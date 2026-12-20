@@ -1,0 +1,21 @@
+Effectue une recherche technique approfondie (en privilégiant les documentations officielles, dépôts GitHub, changelogs et discussions développeurs en anglais, à jour à fin 2026) et rédige le rapport final intégralement en français.
+
+OBJET : Cartographier le Top 5 à 8 des orchestrateurs multi-agents / outils A2A (Agent-to-Agent) les plus solides et actifs permettant de piloter plusieurs modèles/harnais en utilisant des abonnements grand public / logins web / OAuth / CLI associés (sans obligation de facturation purement à l'API par token).
+
+INCLUSIONS OBLIGATOIRES :
+- Traycer (traycer.ai) et Paseo doivent impérativement faire partie de l'analyse, accompagnés des 3 à 6 meilleurs équivalents actuels réellement matures (ex. orchestrateurs CLI/IDE/desktop pilotant Claude Code, Codex CLI, Gemini CLI / Antigravity, OpenCode, etc.).
+- Exclure les frameworks purement API/SDK backend (CrewAI, AutoGen, LangGraph) s'ils ne permettent pas nativement l'orchestration via logins/abonnements CLI ou web.
+
+POUR CHAQUE OUTIL RETENU, FOURNIR UNE FICHE TECHNIQUE NORMALISÉE CONTENANT :
+1. Identité & positionnement : nom, type (IDE extension, desktop app, CLI, daemon), maturité et modèle économique.
+2. Harnais / fournisseurs supportés via login web/abonnement : méthode exacte d'authentification (CLI wrapper, OAuth, session locale) et stabilité connue.
+3. Architecture d'orchestration : rôle Lead/Orchestrateur vs Workers/Sub-agents, support du parallélisme, isolation Git worktree (native, manuelle ou absente).
+4. Fichiers d'instructions & routage : noms et emplacements exacts attendus (ex. AGENTS.md, CLAUDE.md, ~/.traycer/agent-selection-guide.md, fichiers YAML/JSON/MD spécifiques), règles de portée (global vs projet, orchestrateur seul vs injecté aux workers).
+5. Commandes & primitives natives : slash commands ou macros intégrées (notamment pour la revue de code, la planification, le handoff ou la vérification), gestion des artifacts.
+6. Contraintes & limites documentées : plafonds de lignes/tokens recommandés, bugs ou limitations majeures liées à l'orchestration multi-fournisseurs.
+
+FORMAT DE SORTIE STRICT :
+- Section 1 : Tableau comparatif synthétique des 5 à 8 outils (colonnes fixes : Outil | Type | Harnais Login Web | Worktrees | Fichier d'instructions | Revue native | Maturité).
+- Section 2 : Fiches techniques détaillées (une sous-section par outil suivant exactement les 6 points ci-dessus).
+- Section 3 : Tableau de correspondance des schémas de fichiers d'instructions attendus par chaque outil (afin de pouvoir générer automatiquement le bon fichier .md par orchestrateur).
+- Mentionner explicitement "Non documenté / À vérifier" plutôt que d'extrapoler si une information précise manque.

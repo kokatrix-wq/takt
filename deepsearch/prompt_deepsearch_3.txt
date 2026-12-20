@@ -1,0 +1,15 @@
+Effectue une recherche technique ciblée sur les retours d'expérience développeurs, issues GitHub, forums techniques, changelogs et post-mortems (en anglais principalement, à jour à fin 2026) et rédige le rapport final intégralement en français.
+
+OBJET : Recenser les bugs récurrents, limites pratiques, anti-patterns et pièges opérationnels observés en usage réel lors d'orchestrations multi-agents (Traycer, Paseo, Claude Code, Codex CLI, Gemini CLI / Antigravity et équivalents).
+
+AXES À COUVRIR :
+1. Limites par modèle en mode agentique : perte de consignes en cours de session, boucles infinies, refus ou hallucinations d'appels d'outils, mauvaise gestion des captures d'écran / multimodalité, dégradation brutale au-delà d'un seuil de contexte, comportements dangereux sur SQL/sécurité/Rust/refactoring brownfield, paliers d'effort contre-productifs ou non supportés.
+2. Incompatibilités Modèle × Harnais : modèles déconseillés ou cassés en rôle de Lead/Orchestrateur sur certains harnais, bugs de persistance de session, perte de Non-Goals ou de règles système après le premier brief.
+3. Pièges liés aux abonnements web-login / OAuth : limites de quotas/rate-limits silencieux, throttling selon l'effort (high/xhigh/max), gestion des handoffs en cas de saturation de fenêtre ou de quota.
+4. Anti-patterns d'orchestration & revue croisée : biais d'auto-évaluation (même famille ou même harnais), contamination de contexte par les résumés verbaux du worker, conflits de branches sans isolation worktree.
+
+FORMAT DE SORTIE STRICT :
+- Section 1 : Tableau "Contraintes par Modèle" (Modèle | Piège / Limite constatée | Impact | Règle courte impérative à injecter dans un contrat .md).
+- Section 2 : Tableau "Pièges par Harnais / Orchestrateur" (Outil/Harnais | Problème connu | Condition de déclenchement | Contournement).
+- Section 3 : Liste concise des règles de sauvegarde opérationnelles (quand escalader, quand figer un handoff, quand changer de harnais).
+- Privilégier des faits précis et sourçables (numéros d'issues, comportements reproductibles) et indiquer clairement ce qui relève d'un bug logiciel ponctuel vs d'une limite intrinsèque du modèle.

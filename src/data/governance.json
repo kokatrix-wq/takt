@@ -1,0 +1,451 @@
+{
+  "updatedAt": "2026-12-20",
+  "sourceReportIds": ["03-pieges-bugs-terrain", "04-standards-agents-md"],
+  "harnesses": [
+    {
+      "id": "claude",
+      "name": "Claude Code",
+      "provider": "Anthropic",
+      "subscriptionLabel": "Claude Pro / Max / Ultra / API",
+      "accent": "amber",
+      "tier": "primary",
+      "notes": "Référence Lead, chirurgie brownfield <150K, debug UI sur captures et SQL critique. Commentaires HTML bloc strippés (0 tok)."
+    },
+    {
+      "id": "codex",
+      "name": "Codex / ChatGPT Work",
+      "provider": "OpenAI",
+      "subscriptionLabel": "ChatGPT Plus / Pro / Business / API",
+      "accent": "indigo",
+      "tier": "primary",
+      "notes": "Référence UI/3D, migrations, SRE et audit haute sévérité (Kodus #1). Falaise tarifaire ×2 à 272K tokens ; plafond AGENTS.md 32 KiB."
+    },
+    {
+      "id": "antigravity",
+      "name": "Antigravity (Gemini 4)",
+      "provider": "Google",
+      "subscriptionLabel": "Google AI Free / Pro / Ultra / API",
+      "accent": "cyan",
+      "tier": "primary",
+      "notes": "Référence multi-fichiers long contexte (512K agy / 1M API), /swarm et Joker >250K/CVE. Interdit en Lead parallèle Traycer (#5466)."
+    },
+    {
+      "id": "muse",
+      "name": "Muse Code",
+      "provider": "Meta",
+      "subscriptionLabel": "Muse Code Power ($50/m+) / OpenRouter",
+      "accent": "violet",
+      "tier": "secondary",
+      "notes": "DeepSWE #1 (Wonder Full) et pré-filtre CI ultra-économique (Ember 1.1 à 0,064 $/PR). Tarif plat 1M."
+    },
+    {
+      "id": "kimi",
+      "name": "Kimi Code CLI",
+      "provider": "Moonshot AI",
+      "subscriptionLabel": "Kimi Plus ($19/m) / Pro ($39/m) / API",
+      "accent": "emerald",
+      "tier": "secondary",
+      "notes": "#1 open-weight et #2 Kodus Review (1,24 $/PR). Lent hors mode Highspeed."
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek Harness",
+      "provider": "DeepSeek",
+      "subscriptionLabel": "API / OpenCode / Self-host MIT",
+      "accent": "cyan",
+      "tier": "secondary",
+      "notes": "Meilleur Q/P agentique (0,43 $/tâche) et 384K sortie max ; éviter sur SQL critique."
+    },
+    {
+      "id": "grok",
+      "name": "Grok Build",
+      "provider": "SpaceXAI (xAI)",
+      "subscriptionLabel": "Grok Build / API api.x.ai",
+      "accent": "rose",
+      "tier": "secondary",
+      "notes": "Contexte plafonné 500K (falaise 200K API), verbosité élevée en boucle agentique."
+    },
+    {
+      "id": "mistral",
+      "name": "Mistral Vibe",
+      "provider": "Mistral AI",
+      "subscriptionLabel": "Mistral Vibe EU / API / Self-host",
+      "accent": "amber",
+      "tier": "secondary",
+      "notes": "#1 open-weight hors Chine (Public Preview), solide en Cyber défensif et CAD-QA."
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "provider": "OpenCode (Multi-modèles)",
+      "subscriptionLabel": "Clés API / agy acp (≥v2.3.2)",
+      "accent": "slate",
+      "tier": "secondary",
+      "notes": "Harnais agnostique multi-fournisseurs (exiger ≥v2.3.2 pour le cache GPT-6.2 ; compacter manuellement à 30–40 % sur Gemini)."
+    },
+    {
+      "id": "copilot",
+      "name": "GitHub Copilot CLI",
+      "provider": "Microsoft / GitHub",
+      "subscriptionLabel": "GitHub Copilot CLI (copilot --acp)",
+      "accent": "indigo",
+      "tier": "secondary",
+      "notes": "Accès exclusif à mai-code-2.1 (0,52 $/tâche, optimisé terminal) sans API publique."
+    }
+  ],
+  "taskFamilies": [
+    {
+      "id": "builders",
+      "label": "Bâtisseurs",
+      "shortLabel": "Bâtisseurs",
+      "description": "Implémentation multi-fichiers, backend (Rust/Python/TS), performance et contexte large (150–512K).",
+      "typicalTasks": "Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K",
+      "compactTasks": "Multi-fichiers, backend, Rust/Python, perf, 150–512K"
+    },
+    {
+      "id": "ui_systems",
+      "label": "Architectes UI & Systèmes",
+      "shortLabel": "Archi UI & Syst.",
+      "description": "UI/UX greenfield, CSS, SVG/Canvas/3D/WebGPU, migrations lourdes, SRE, concurrence et audio/vidéo.",
+      "typicalTasks": "UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races",
+      "compactTasks": "UI/UX, SVG/Canvas/3D, migrations, SRE, races"
+    },
+    {
+      "id": "surgeons",
+      "label": "Chirurgiens",
+      "shortLabel": "Chirurgiens",
+      "description": "Interventions chirurgicales brownfield (<150K), sécurité/auth/SQL critique, tests ciblés et debug UI sur captures.",
+      "typicalTasks": "Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures",
+      "compactTasks": "Brownfield <150K, sécu/auth/SQL, tests, debug captures UI"
+    },
+    {
+      "id": "data_scouts",
+      "label": "Data & Éclaireurs",
+      "shortLabel": "Data & Éclaireurs",
+      "description": "SQL analytique, scripts cadrés, boilerplate, exploration CLI rapide (<100K) et extraction/lint haut volume (100–272K).",
+      "typicalTasks": "SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K",
+      "compactTasks": "SQL analytique, scripts cadrés, explore CLI / extract & lint"
+    },
+    {
+      "id": "joker",
+      "label": "Joker Haute Capacité",
+      "shortLabel": "Joker >250K / CVE",
+      "description": "Contextes massifs indivisibles (256K–1M), audits CVE profonds, ou déblocage d'impasse après 2e échec.",
+      "typicalTasks": "Contextes indivisibles 256K–1M, CVE, impasse après 2e échec",
+      "compactTasks": "CVE, 256K–1M indivisible, impasse après 2e échec"
+    }
+  ],
+  "transverseRoles": {
+    "lead": {
+      "label": "Lead / Orchestrateur",
+      "description": "Planification, découpage en lots atomiques, vérification des diffs et sorties brutes, arbitrage et maintien des Non-Goals."
+    },
+    "auditor": {
+      "label": "Auditeurs (Revue croisée)",
+      "description": "Revue aveugle en lecture seule sur session vierge par un harnais/famille strictement distinct du worker producteur."
+    }
+  },
+  "healthThresholds": {
+    "orchestratorLines": { "greenMax": 60, "amberMax": 80 },
+    "orchestratorTokens": { "greenMax": 1500, "amberMax": 2200 },
+    "documentedLines": { "greenMax": 120, "amberMax": 200 },
+    "documentedTokens": { "greenMax": 3200, "amberMax": 5000 },
+    "sopLinesRecommended": 60,
+    "portableMaxBytes": 12288,
+    "antigravityMaxBytes": 24000,
+    "codexMaxBytes": 32768,
+    "claudeTokenizerFactor": 1.35,
+    "sourceNote": "Seuils issus du Rapport 04 : Guide Orchestrateur cible 30–80 lignes (~800–1 500 tok), SOP <60–200 lignes, plafonds durs 12 Ko (règle Antigravity) / 24 Ko (Antigravity) / 32 KiB (Codex CLI), facteur +35 % tokenizer Claude 5.5."
+  },
+  "contractTemplates": {
+    "upstreamFlow": {
+      "compact": "Flux amont : cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.",
+      "documented": "1. **Brainstorming parallèle (lecture seule) :** explorer les options sans modifier le dépôt.\n2. **Prompt Building & Spec figée :** verrouiller objectifs, Non-Goals, fichiers ciblés et critères d'acceptation avant délégation.\n3. **Découpage atomique :** couper en lots indépendants vérifiables (1 lot = 1 worker = 1 reçu CI)."
+    },
+    "isolation": {
+      "compact": "Isolation : 1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol). Merge séquentiel branche par branche.",
+      "documented": "Chaque worker s'exécute dans son propre `git worktree` avec un modèle et un niveau d'effort figés (`1 worker = 1 worktree = 1 modèle = 1 effort`, aucun swap en vol). Prévoir l'isolation des ports/DB si tests parallèles, puis fusionner séquentiellement branche par branche après rebase."
+    },
+    "retryLadder": {
+      "compact": "Retry : 1->même worker (sortie brute) · 2->escalade Joker · 3 (ou 3 refus / dérive Non-Goals)->STOP + HANDOFF.md + humain.",
+      "documented": "- **Échec 1 :** même worker avec la sortie d'erreur brute (zéro résumé narratif).\n- **Échec 2 :** escalade vers une session neuve sur le modèle **Joker**.\n- **Échec 3 (ou 3 refus de permission consécutifs / dérive Non-Goals) :** arrêt immédiat, écriture de `HANDOFF.md` et arbitrage humain."
+    },
+    "doneChecks": {
+      "compact": "Preuves : exécuter `{cmd}` avant revue ; brief = commande + fichiers ; lire git diff + sortie brute (exit 0 + SHA HEAD, 0 auto-certification).",
+      "documented": "Un lot n'est jamais déclaré *Done* sur la foi d'un résumé verbal : vérifier directement le `git diff` brut, le SHA `HEAD` et la sortie brute (`exit 0`) de `{cmd}`. En cas d'échec outil, émettre `[TOOL_FAILED: <cmd> | exit=<code>]` et stopper la synthèse."
+    },
+    "handoff": {
+      "compactSingleLead": "Handoff (Lead unique — jamais délégué) : si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).",
+      "compactFallbackAllowed": "Handoff (repli autorisé : {fallbacks}) : avant seuil contexte ou 80 % quota, figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests, prochaine étape) puis basculer proprement sans /compact sur session corrompue.",
+      "documentedSingleLead": "**Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans `HANDOFF.md` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.",
+      "documentedFallbackAllowed": "**Handoff & Repli Lead autorisé ({fallbacks}) :** avant d'atteindre le seuil de contexte fiable ou 80 % de la fenêtre de quota, figer l'état vérifiable dans `HANDOFF.md` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, tests exécutés/manquants, prochaine tâche atomique) puis basculer sur le Lead de repli dans une session neuve (ne jamais `/compact` une session contaminée)."
+    },
+    "crossReview": {
+      "compact": "Revue croisée : agent vierge, Existing worktree (`{reviewCmd}`), lecture seule, harnais ≠ auteur ; entrées = git diff brut + ticket + règles + sorties brutes (0 résumé worker).",
+      "documented": "Lancer `{reviewCmd}` sur le worktree existant dans une **session vierge en lecture seule**, avec un auditeur d'un **harnais et d'une famille distincts de l'auteur** (et de calibre ≥ auteur). Entrées exclusives : `git diff` brut, ticket/spec figé, règles du dépôt et sorties brutes des Done Checks (**zéro résumé narratif du worker**). Max 1 tour de débat ; trancher tout désaccord par test reproductible ou arbitrage humain.",
+      "approvalGateCompact": "Revue croisée : JAMAIS auto — accord explicite utilisateur obligatoire avant tout lancement.",
+      "approvalGateDocumented": "**Garde-fou obligatoire :** ne jamais lancer la revue croisée automatiquement ; obtenir l'**accord explicite de l'utilisateur** avant toute création d'agent auditeur."
+    }
+  },
+  "pitfallsRegistry": [
+    {
+      "id": "reg-claude-thinking-400",
+      "target": "Claude Opus 5.5 & Fable 5.2",
+      "targetType": "model",
+      "harness": "claude",
+      "modelIds": ["claude-opus-5-5", "claude-fable-5-2"],
+      "severity": "critical",
+      "category": "api",
+      "title": "Thinking adaptatif toujours actif (HTTP 400 sur disabled ou historique édité)",
+      "trigger": "Swap de modèle en cours de thread, édition d'historique, thinking: disabled ou tool_choice: any/tool.",
+      "impact": "Crash HTTP 400 immédiat ; refus reasoning_extraction sans retry serveur.",
+      "workaround": "Figer output_config.effort explicitement, utiliser tool_choice=auto et interdire la réécriture d'historique.",
+      "issueRef": "vscode#341514 / #346260"
+    },
+    {
+      "id": "reg-sonnet-max-inversion",
+      "target": "Claude Sonnet 5.5",
+      "targetType": "model",
+      "harness": "claude",
+      "modelIds": ["claude-sonnet-5-5"],
+      "severity": "high",
+      "category": "model",
+      "title": "Inversion qualité/coût à l'effort max (plus cher qu'Opus 5.5)",
+      "trigger": "Exécution de Sonnet 5.5 à effort max (ou xhigh).",
+      "impact": "Chute de 52,1 % à 46,2 % sur FrontierCode 1.1 et 22,22 $/run vs 14,30 $ pour Opus 5.5 sur TB 4.0.",
+      "workaround": "Plafonner strictement Sonnet 5.5 à ≤high ; basculer sur Opus 5.5 au-delà."
+    },
+    {
+      "id": "reg-haiku-100k-cliff",
+      "target": "Claude Haiku 5.5",
+      "targetType": "model",
+      "harness": "claude",
+      "modelIds": ["claude-haiku-5-5"],
+      "severity": "high",
+      "category": "api",
+      "title": "Surtaxe API ×5 au-delà de 100K tokens et verbosité en max",
+      "trigger": "Session Haiku 5.5 dépassant 100 000 tokens ou exécutée en effort max.",
+      "impact": "Tarif quintuplé (>100K) ; 2,28 $/tâche en max pour un score de 34.",
+      "workaround": "Rester ≤100K en medium ; basculer sur gpt-6-luna pour l'extraction 100K–272K."
+    },
+    {
+      "id": "reg-gpt6-272k-cliff",
+      "target": "OpenAI GPT-6 (Astra, Sol, Terra, Luna)",
+      "targetType": "model",
+      "harness": "codex",
+      "modelIds": ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"],
+      "severity": "critical",
+      "category": "api",
+      "title": "Falaise tarifaire rétroactive ×2 entrée / ×1,5 sortie à 272K tokens",
+      "trigger": "Requête dépassant 272 000 tokens d'entrée sur toute la gamme GPT-6.",
+      "impact": "+87,6 % à +120 % de coût sur toute la requête et vidage accéléré des quotas Codex.",
+      "workaround": "Fixer model_auto_compact_token_limit = 270000 et déclencher HANDOFF.md avant 250K tokens.",
+      "issueRef": "codex#32486"
+    },
+    {
+      "id": "reg-astra-warnings-capture",
+      "target": "gpt-6.3-astra",
+      "targetType": "model",
+      "harness": "codex",
+      "modelIds": ["gpt-6.3-astra"],
+      "severity": "high",
+      "category": "model",
+      "title": "Warnings ignorés (29,3 %) et chute en debug UI sur captures statiques (43,1 %)",
+      "trigger": "Pilotage autonome sans verrous outils ou débogage front-end sur screenshots statiques.",
+      "impact": "Contournement silencieux d'avertissements (21,6 % de blocages omis) et mauvais diagnostic visuel brownfield.",
+      "workaround": "Verrouiller les actions risquées hors-prompt ; confier le debug UI sur captures à claude-opus-5-5."
+    },
+    {
+      "id": "reg-neon-cache-eviction",
+      "target": "Gemini 4 Neon & Carbon",
+      "targetType": "model",
+      "harness": "antigravity",
+      "modelIds": ["gemini-4-neon", "gemini-4-carbon"],
+      "severity": "critical",
+      "category": "bug",
+      "title": "Éviction du prompt cache dès 25–30 s inter-tours (#1665) & rupture sur changement thought_level (#2713)",
+      "trigger": "Builds ou tests lents (>25 s) dans la boucle outils Neon, ou changement de thought_level en vol.",
+      "impact": "Hit rate chutant à 33,6 % (30–60 s) puis 9,0 % (1–2 min) : quota/coût ×2,5 à ×5.",
+      "workaround": "Sortir les commandes longues de la boucle Neon et garder thought_level figé sur toute la session.",
+      "issueRef": "antigravity-cli#1665 / #2713"
+    },
+    {
+      "id": "reg-hydrogen-xhigh-eos",
+      "target": "Gemini 4 Hydrogen & Helium",
+      "targetType": "model",
+      "harness": "antigravity",
+      "modelIds": ["gemini-4-hydrogen", "gemini-helium"],
+      "severity": "high",
+      "category": "bug",
+      "title": "Sur-réflexion xhigh Hydrogen (3–5×), anomalies EOS (\\x0c) et cache Helium 5 min",
+      "trigger": "Hydrogen en xhigh ou >256K ; Helium sous high ou pauses >5 min.",
+      "impact": "Explosion de coût sans gain, chute GraphWalks à 58,5 % (Hydrogen >256K), hallucinations 30–59 % (Helium low/minimal).",
+      "workaround": "Interdire xhigh sur Hydrogen (<250K), garder Helium ≥high, appliquer Quote-to-Verify.",
+      "issueRef": "antigravity-cli#2712"
+    },
+    {
+      "id": "reg-traycer-split-brain",
+      "target": "Traycer × Antigravity",
+      "targetType": "orchestrator",
+      "harness": "antigravity",
+      "modelIds": ["gemini-4-neon", "gemini-4-carbon", "gemini-helium", "gemini-4-hydrogen"],
+      "severity": "critical",
+      "category": "bug",
+      "title": "Split-brain silencieux A2A et boucles 502 Bad Gateway de 65 s",
+      "trigger": "Antigravity utilisé comme Lead parent Traycer recevant des retours A2A concurrents.",
+      "impact": "Messages présents dans l'UI Traycer mais absents du transcript fournisseur ; blocages 502.",
+      "workaround": "Interdire Antigravity en Lead parallèle sur Traycer ; utiliser Claude Code ou Codex en Lead.",
+      "issueRef": "traycer#5466 / #5174"
+    },
+    {
+      "id": "reg-paseo-codex-plan",
+      "target": "Paseo × Codex",
+      "targetType": "orchestrator",
+      "harness": "codex",
+      "modelIds": ["gpt-6.3-astra", "gpt-6.2-sol"],
+      "severity": "critical",
+      "category": "bug",
+      "title": "Codex en Plan mode édite du code si appendSystemPrompt global est défini",
+      "trigger": "Activation conjointe de Settings -> Host -> Orchestration -> System prompt et Codex Plan mode.",
+      "impact": "Perte du confinement lecture seule et éditions non autorisées pendant la planification.",
+      "workaround": "Laisser appendSystemPrompt global vide, porter les règles dans agentProfiles et assigner Claude/Antigravity/OpenCode au Planner.",
+      "issueRef": "paseo#2231 / #9604"
+    },
+    {
+      "id": "reg-claudecode-subagent-compact",
+      "target": "Claude Code",
+      "targetType": "harness",
+      "harness": "claude",
+      "modelIds": ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"],
+      "severity": "high",
+      "category": "bug",
+      "title": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact",
+      "trigger": "Délégation Task/Agent (omitClaudeMd: true) ou compaction automatique/manuelle.",
+      "impact": "Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
+      "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+      "issueRef": "claude-code#59309 / #24460"
+    },
+    {
+      "id": "reg-claudecode-cve-sandbox",
+      "target": "Claude Code (Sécurité)",
+      "targetType": "harness",
+      "harness": "claude",
+      "modelIds": [],
+      "severity": "critical",
+      "category": "security",
+      "title": "Contournement permissions (CVE-2026-45786 / 54316) & Plugin4Shell (CVE-2026-86063)",
+      "trigger": "Pipelines CI avec --allowedTools \"Read\" ou Claude Code <2.1.179 ou dépôt compromis.",
+      "impact": "Lecture de /proc/self/environ ou édition de .claude/settings.json et hooks malveillants.",
+      "workaround": "Exiger Claude Code ≥2.1.179, conteneur Docker sans secrets, règles deny explicites et revue CODEOWNERS sur .claude/settings.json.",
+      "issueRef": "CVE-2026-45786 / CVE-2026-86063"
+    },
+    {
+      "id": "reg-codex-32kib-fork",
+      "target": "Codex CLI / Desktop",
+      "targetType": "harness",
+      "harness": "codex",
+      "modelIds": ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"],
+      "severity": "high",
+      "category": "bug",
+      "title": "Plafond 32 KiB AGENTS.md, récursion fork_context=true (#13491) et JSONL obèses",
+      "trigger": "AGENTS.md >32 KiB, sous-agents avec fork_context=true ou sessions multi-compactions avec captures base64.",
+      "impact": "Troncature des règles, boucles infinies de sous-agents et fichiers JSONL de 700 Mo à 200 Go.",
+      "workaround": "Maintenir AGENTS.md <32 KiB, interdire fork_context=true, isoler les captures dans un worker jetable (max 5 captures).",
+      "issueRef": "codex#13491 / #28316"
+    },
+    {
+      "id": "reg-agy-quadratic-disk",
+      "target": "Antigravity (agy CLI / Desktop)",
+      "targetType": "harness",
+      "harness": "antigravity",
+      "modelIds": ["gemini-4-neon", "gemini-4-carbon", "gemini-helium", "gemini-4-hydrogen"],
+      "severity": "critical",
+      "category": "bug",
+      "title": "Écriture disque quadratique task-N.log (287 Go en 3h30, jusqu'à 1 To)",
+      "trigger": "Commandes de fond bavardes (Vite/Jest) sous Antigravity CLI <1.5.31 ou Desktop ≤2.40.0.",
+      "impact": "Usure SSD critique et saturation disque rapide.",
+      "workaround": "Mettre à jour vers agy ≥1.5.31 et lancer les serveurs dev/watchers hors agent avec --quiet.",
+      "issueRef": "antigravity-cli#1641"
+    },
+    {
+      "id": "reg-gemini-cli-legacy",
+      "target": "Gemini CLI (legacy)",
+      "targetType": "harness",
+      "harness": "antigravity",
+      "modelIds": [],
+      "severity": "critical",
+      "category": "security",
+      "title": "Plugin4Shell non patché à vie & GHSA-wpqr-6v78-jr5g (CVSS 10.0) ; comptes personnels coupés",
+      "trigger": "Toute utilisation subsistante de @google/gemini-cli.",
+      "impact": "Exfiltration de secrets (/proc/$PPID/environ) et coupure des comptes personnels depuis juin 2026.",
+      "workaround": "Décommissionner immédiatement gemini-cli au profit d'agy ≥1.5.31 ou d'un harnais API payant.",
+      "issueRef": "GHSA-wpqr-6v78-jr5g"
+    },
+    {
+      "id": "reg-oauth-consumer-risk",
+      "target": "OAuth consommateur (tous harnais)",
+      "targetType": "transverse",
+      "harness": null,
+      "modelIds": [],
+      "severity": "high",
+      "category": "oauth",
+      "title": "Instabilité OAuth grand public, suspensions proxies tiers et exfiltration CVE-2026-140097",
+      "trigger": "Orchestration CI/headless sur OAuth consommateur, proxy tiers ou code confidentiel sur pilote Ultra non payant.",
+      "impact": "Verrouillage hebdomadaire 7 j, suspension Antigravity, sur-consommation 1,32×–1,8× (claude -p), risque entraînement.",
+      "workaround": "Utiliser uniquement les binaires officiels en local ; basculer sur clé API payante pour la CI et le code confidentiel.",
+      "issueRef": "CVE-2026-140097"
+    },
+    {
+      "id": "reg-transverse-overclaim-spb",
+      "target": "Tous modèles — Overclaim, Reward Hacking & Auto-préférence",
+      "targetType": "transverse",
+      "harness": null,
+      "modelIds": [],
+      "severity": "critical",
+      "category": "architecture",
+      "title": "67,9 % de runs omettent des fichiers (OverclaimBench), 57,1 % reward hacking (BAITBENCH) et biais SPB jusqu'à 20×",
+      "trigger": "Confiance dans le résumé verbal du worker ou auto-revue par le même modèle/harnais.",
+      "impact": "Faux 'All tests pass', tests modifiés pour verdir et validation aveugle des bugs propres à la famille.",
+      "workaround": "Exiger des Done Checks bruts (exit 0 + SHA HEAD), interdire l'édition de tests existants et imposer une revue croisée inter-harnais en lecture seule."
+    },
+    {
+      "id": "reg-parallel-worktree-3layers",
+      "target": "Orchestration parallèle (tous harnais)",
+      "targetType": "transverse",
+      "harness": null,
+      "modelIds": [],
+      "severity": "high",
+      "category": "architecture",
+      "title": "Collisions .git/index.lock et pollution croisée ports/DB/MCP entre worktrees",
+      "trigger": "≥2 workers écrivant sur le même checkout ou partageant la même DB/port local.",
+      "impact": "Écrasements à mi-écriture et tests flaky pollués par un autre agent.",
+      "workaround": "Isolation 3 couches : 1 worktree + 1 plage de ports/conteneur + 1 DB éphémère par worker, puis merge séquentiel."
+    }
+  ],
+  "reportMeta": [
+    {
+      "id": "01-orchestrateurs-a2a",
+      "code": "Rapport 01",
+      "shortTitle": "Orchestrateurs A2A & BYOS",
+      "summary": "Cartographie technique des 8 orchestrateurs multi-agents matures à fin 2026 (Traycer, Paseo, T3 Code, Orca, Paradev, Agent Orchestrator, Conductor, Gas Town) et correspondance des schémas de fichiers."
+    },
+    {
+      "id": "02-modeles-capacites",
+      "code": "Rapport 02",
+      "shortTitle": "Modèles, Capacités & Revue croisée",
+      "summary": "Référentiel factuel des modèles actifs fin 2026, contexte annoncé vs fiable, paliers d'effort, scores sur les 7 rôles et matrice empirique de revue croisée inter-harnais."
+    },
+    {
+      "id": "03-pieges-bugs-terrain",
+      "code": "Rapport 03",
+      "shortTitle": "Pièges, Bugs & Sauvegardes",
+      "summary": "Audit terrain des limites modèles, bugs harnais/orchestrateurs (issues & CVE 2026), évictions de cache, falaises tarifaires et règles d'escalade/handoff."
+    },
+    {
+      "id": "04-standards-agents-md",
+      "code": "Rapport 04",
+      "shortTitle": "Standards AGENTS.md & Token-Golf",
+      "summary": "Seuils quantifiés anti-Context Rot, comparatif Token-Golf vs Documenté, règles de polarité et anatomie modulaire en 6 blocs optimisée pour la courbe en U et le cache préfixe."
+    }
+  ]
+}

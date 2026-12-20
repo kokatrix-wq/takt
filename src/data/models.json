@@ -1,0 +1,1132 @@
+{
+  "updatedAt": "2026-12-20",
+  "sourceReportId": "02-modeles-capacites",
+  "models": [
+    {
+      "id": "claude-opus-5-5",
+      "shortId": "claude-opus-5-5",
+      "aliases": ["opus", "opus-5-5"],
+      "provider": "Anthropic",
+      "harness": "claude",
+      "compatibleHarnesses": ["claude", "antigravity"],
+      "supportedEfforts": ["low", "medium", "high", "xhigh", "max"],
+      "defaultEffort": "medium",
+      "recommendedEfforts": {
+        "lead": "medium (high archi/sécu/ambigu)",
+        "builders": "medium–high",
+        "ui_systems": "medium–high",
+        "surgeons": "medium (high captures UI/sécu)",
+        "auditor": "medium (high sécu/critique)"
+      },
+      "avoidEfforts": [
+        {
+          "effort": "max",
+          "reason": "Recule sur ARC-AGI-2 (93,3 % high vs 91,7 % max à 4,5× coût) avec cas de saturation du budget 128K sans sortie."
+        }
+      ],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M (128K out ; tarif plat)",
+      "reliableContextK": 250,
+      "reliableContextLabel": "150K–250K (Lead / multi-hop) ; 300K–400K (boucle std)",
+      "pricingCliffK": null,
+      "status": "recommended",
+      "inReferencePreset": true,
+      "scores": {
+        "lead": 5,
+        "builders": 4,
+        "ui_systems": 4,
+        "surgeons": 5,
+        "data_scouts": 2,
+        "joker": 3,
+        "auditor": 4
+      },
+      "capabilities": {
+        "visualUiDebug": true,
+        "uiGreenfield": true,
+        "massiveContext250kPlus": false,
+        "cveSecurity": true,
+        "lowHallucination": true
+      },
+      "rationale": "Référence Lead & discipline de règles (100 % observance Codi-E) ; #1 debug UI sur captures (70,2 % Vals), 87,1 % BIRD SQL, #1 ProgramBench & Qodo Review oct. (56,8 %) ; recule >250K (66,8 % GraphWalks).",
+      "compactLimit": "opus-5-5 : figer effort (med déf., éviter max), handoff <250K, ≠réécriture historique/reasoning_extraction, périmètre strict (#97117)",
+      "pitfalls": [
+        {
+          "id": "opus-5-5-thinking-api",
+          "severity": "high",
+          "category": "api",
+          "summary": "Thinking adaptatif toujours actif (HTTP 400 sur disabled, tool_choice: any/tool ou historique édité)",
+          "impact": "Crash HTTP 400 immédiat lors d'un swap de modèle ou d'édition d'historique ; refus reasoning_extraction.",
+          "rule": "Figer output_config.effort explicitement ; ne jamais réécrire l'historique ni demander l'affichage du raisonnement interne ; utiliser tool_choice=auto.",
+          "issueRef": "vscode#341514 / #346260"
+        },
+        {
+          "id": "opus-5-5-scope-creep",
+          "severity": "medium",
+          "category": "model",
+          "summary": "Scope creep et dérive hors périmètre signalés en sessions longues",
+          "impact": "Modifications hors brief et régressions sur le code adjacent ; déclin multi-hop >250K (66,8 % GraphWalks).",
+          "rule": "Périmètre strict limité aux fichiers du brief ; handoff structuré avant 250K tokens.",
+          "issueRef": "claude-code#97117"
+        }
+      ],
+      "uncertainFields": []
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "shortId": "claude-sonnet-5-5",
+      "aliases": ["sonnet", "sonnet-5-5"],
+      "provider": "Anthropic",
+      "harness": "claude",
+      "compatibleHarnesses": ["claude", "antigravity"],
+      "supportedEfforts": ["low", "medium", "high", "xhigh", "max"],
+      "defaultEffort": "medium",
+      "recommendedEfforts": {
+        "lead": "high",
+        "builders": "high",
+        "surgeons": "high (≤high)",
+        "data_scouts": "medium",
+        "auditor": "high (faible bruit)"
+      },
+      "avoidEfforts": [
+        {
+          "effort": "max",
+          "reason": "Contre-productif : chute de 52,1 % (xhigh) à 46,2 % (max) sur FrontierCode 1.1 et coût TB 4.0 supérieur à Opus 5.5 max (22,22 $ vs 14,30 $)."
+        },
+        {
+          "effort": "xhigh",
+          "reason": "Recommandation Anthropic : limiter Sonnet 5.5 à ≤high et basculer sur Opus 5.5 au-delà."
+        }
+      ],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M (128K out ; tarif plat)",
+      "reliableContextK": 150,
+      "reliableContextLabel": "≤150K (chirurgie) ; ~250K–300K (général ; 77,9 % GraphWalks)",
+      "pricingCliffK": null,
+      "status": "recommended",
+      "inReferencePreset": true,
+      "scores": {
+        "lead": 3,
+        "builders": 4,
+        "ui_systems": 3,
+        "surgeons": 5,
+        "data_scouts": 3,
+        "joker": 2,
+        "auditor": 4
+      },
+      "capabilities": {
+        "visualUiDebug": true,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": false,
+        "cveSecurity": true,
+        "lowHallucination": true
+      },
+      "rationale": "Chirurgien brownfield <150K : 86,9 % Vals Code Migration, 84,2 % BIRD SQL, 90,3 % SWE-Multilingual (Anthropic), 83,5 % précision Kodus, 149 tok/s ; rester ≤high.",
+      "compactLimit": "sonnet-5-5 : ≤high strict (max interdit → basculer Opus), chirurgie <150K",
+      "pitfalls": [
+        {
+          "id": "sonnet-5-5-max-inversion",
+          "severity": "high",
+          "category": "model",
+          "summary": "Inversion qualité/coût à l'effort max (plus cher et moins bon qu'Opus 5.5)",
+          "impact": "Chute de 52,1 % à 46,2 % sur FrontierCode 1.1 et 22,22 $/run TB 4.0 vs 14,30 $ pour Opus 5.5 ; éditions hors périmètre.",
+          "rule": "Plafonner Sonnet 5.5 à medium/high (max interdit) ; basculer sur Opus 5.5 plutôt que monter l'effort."
+        }
+      ],
+      "uncertainFields": []
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "shortId": "claude-haiku-5-5",
+      "aliases": ["haiku", "haiku-5-5"],
+      "provider": "Anthropic",
+      "harness": "claude",
+      "compatibleHarnesses": ["claude", "opencode"],
+      "supportedEfforts": ["low", "medium", "high", "xhigh", "max"],
+      "defaultEffort": "medium",
+      "recommendedEfforts": {
+        "data_scouts": "medium (≤100K)"
+      },
+      "avoidEfforts": [
+        {
+          "effort": "max",
+          "reason": "Très verbeux (2,28 $/tâche et 18,2 min sur AA Index pour score 34, soit 2× le coût de gpt-6.2-sol max)."
+        }
+      ],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M (128K out ; surtaxe ×5 >100K)",
+      "reliableContextK": 100,
+      "reliableContextLabel": "≤100K (compaction recommandée & falaise ×5 >100K)",
+      "pricingCliffK": 100,
+      "status": "recommended",
+      "inReferencePreset": true,
+      "scores": {
+        "lead": 1,
+        "builders": 2,
+        "ui_systems": 1,
+        "surgeons": 2,
+        "data_scouts": 5,
+        "joker": 1,
+        "auditor": 2
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": false,
+        "cveSecurity": false,
+        "lowHallucination": false
+      },
+      "rationale": "Éclaireur CLI rapide (235–259 tok/s, 0,10 $/0,50 $ ≤100K), 40 % TB 4.1 ; inadapté >100K (surtaxe ×5) et très verbeux en max.",
+      "compactLimit": "haiku-5-5 : ≤100K strict (falaise ×5 >100K), ≠max, explore/triage seuls",
+      "pitfalls": [
+        {
+          "id": "haiku-5-5-cliff-100k",
+          "severity": "high",
+          "category": "api",
+          "summary": "Falaise tarifaire ×5 dès 100K tokens et verbosité excessive en max",
+          "impact": "Tarif quintuplé >100K et 2,28 $/tâche en max pour des performances d'éclaireur.",
+          "rule": "Limiter Haiku 5.5 à ≤100K tokens en medium ; basculer sur gpt-6-luna pour l'extraction 100K–272K."
+        }
+      ],
+      "uncertainFields": []
+    },
+    {
+      "id": "claude-fable-5-2",
+      "shortId": "claude-fable-5-2",
+      "aliases": ["fable", "fable-5-2"],
+      "provider": "Anthropic",
+      "harness": "claude",
+      "compatibleHarnesses": ["claude"],
+      "supportedEfforts": ["low", "medium", "high", "xhigh", "max"],
+      "defaultEffort": "medium",
+      "recommendedEfforts": {
+        "lead": "medium–high",
+        "ui_systems": "high–xhigh",
+        "joker": "xhigh (≠max)"
+      },
+      "avoidEfforts": [
+        {
+          "effort": "max",
+          "reason": "Régresse de 49,1 % (xhigh, 14,19 $) à 45,7 % (max, 44,70 $ avec 22 timeouts) sur FrontierCode 2.0."
+        }
+      ],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M (128K out ; tarif plat)",
+      "reliableContextK": 400,
+      "reliableContextLabel": "250K–400K (auto-compact ~400K CLI ; pas de GraphWalks 1M publié)",
+      "pricingCliffK": null,
+      "status": "specialized",
+      "inReferencePreset": false,
+      "scores": {
+        "lead": 5,
+        "builders": 4,
+        "ui_systems": 5,
+        "surgeons": 4,
+        "data_scouts": 1,
+        "joker": 5,
+        "auditor": 4
+      },
+      "capabilities": {
+        "visualUiDebug": true,
+        "uiGreenfield": true,
+        "massiveContext250kPlus": true,
+        "cveSecurity": true,
+        "lowHallucination": true
+      },
+      "rationale": "#1 AA Index (65 v5.0.2 / 62 v5.1), #1 Agent Arena (1431), 93,0 % SWE-Pro & 69,9 % FrontierSWE v2 (Anthropic), 75,0 % CWE-bench v2 ; freiné par coût (15–33 $/tâche), cap 50 % pool hebdo et classifieurs cyber.",
+      "compactLimit": "fable-5-2 : pic xhigh (≠max), cap 50 % pool hebdo, max_subagents=3 (#117597), refus cyber (bascule Opus 4.8)",
+      "pitfalls": [
+        {
+          "id": "fable-5-2-overthinking-cap",
+          "severity": "high",
+          "category": "model",
+          "summary": "Régression en max, cap 50 % pool hebdo et dérive autonome de sous-agents",
+          "impact": "Coût ×3 en max (44,70 $/tâche + timeouts) et risque de spawn massif de sous-agents (#117597) ; requêtes cyber basculées sur Opus 4.8.",
+          "rule": "Plafonner à xhigh (jamais max), fixer max_subagents=3 et réserver aux impasses algorithmiques hors sécurité offensive.",
+          "issueRef": "claude-code#117597"
+        }
+      ],
+      "uncertainFields": ["Pas de courbe GraphWalks 1M publiée"]
+    },
+    {
+      "id": "gpt-6.3-astra",
+      "shortId": "gpt-6.3-astra",
+      "aliases": ["astra", "astra-6.3"],
+      "provider": "OpenAI",
+      "harness": "codex",
+      "compatibleHarnesses": ["codex"],
+      "supportedEfforts": ["low", "medium", "high", "xhigh", "max"],
+      "defaultEffort": "high",
+      "recommendedEfforts": {
+        "lead": "medium–high",
+        "builders": "high (med std)",
+        "ui_systems": "high (UI) / xhigh (SRE/mig.)",
+        "joker": "xhigh (<250K)",
+        "auditor": "high (xhigh critique)"
+      },
+      "avoidEfforts": [],
+      "announcedContextK": 1050,
+      "announcedContextLabel": "1,05M (272K déf. Codex ; falaise API ×2 >272K)",
+      "reliableContextK": 250,
+      "reliableContextLabel": "≤250K–272K (défaut Codex & falaise API 272K ; pas de courbe 1M)",
+      "pricingCliffK": 272,
+      "status": "recommended",
+      "inReferencePreset": true,
+      "scores": {
+        "lead": 4,
+        "builders": 5,
+        "ui_systems": 5,
+        "surgeons": 3,
+        "data_scouts": 2,
+        "joker": 4,
+        "auditor": 5
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": true,
+        "massiveContext250kPlus": false,
+        "cveSecurity": true,
+        "lowHallucination": false
+      },
+      "rationale": "#1 WebDev (1949), Design (1434), ThreeJS (2311), Vals Migration (91,8 %) & SRE-Bench (82,1 %), TB 4.1 seul (68,2 %), #1 Kodus Review (58,8 % R, 74 % high-sev) ; chute à 43,1 % sur capture UI, ignore 29,3 % des warnings, falaise 272K.",
+      "compactLimit": "astra : ≠persistent (sauf sandbox+vérif.), <250K (falaise 272K), ≠captures UI (43,1 %), verrous warnings (29,3 % ignorés)",
+      "pitfalls": [
+        {
+          "id": "astra-272k-cliff",
+          "severity": "critical",
+          "category": "api",
+          "summary": "Falaise tarifaire ×2 entrée / ×1,5 sortie à 272K tokens et mode Persistent 3× plus cher",
+          "impact": "+87,6 % à +120 % sur la facture dès 272K tokens ; Persistent (24h) coûte 3× max pour un score AA inférieur (63 vs 64).",
+          "rule": "Compacter ou déclencher HANDOFF.md impérativement avant 250K tokens ; éviter Persistent hors boucle à vérificateur automatisé.",
+          "issueRef": "codex#32486"
+        },
+        {
+          "id": "astra-warnings-ui-capture",
+          "severity": "high",
+          "category": "model",
+          "summary": "Ignore 29,3 % des warnings sans confirmation et chute à 43,1 % en debug UI sur captures statiques",
+          "impact": "Actions risquées exécutées malgré avertissements (21,6 % d'omissions de blocages) et mauvais diagnostic sur screenshots brownfield.",
+          "rule": "Exiger des verrous outil hors-prompt pour toute action risquée ; confier le debug UI sur captures statiques à claude-opus-5-5."
+        }
+      ],
+      "uncertainFields": ["Pas de courbe GraphWalks 1M publiée"]
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "shortId": "gpt-6.2-sol",
+      "aliases": ["sol", "sol-6.2"],
+      "provider": "OpenAI",
+      "harness": "codex",
+      "compatibleHarnesses": ["codex", "copilot"],
+      "supportedEfforts": ["low", "medium", "high", "xhigh", "max"],
+      "defaultEffort": "medium",
+      "recommendedEfforts": {
+        "lead": "high",
+        "builders": "high",
+        "ui_systems": "high",
+        "surgeons": "high (scan sécu/tests cadrés)",
+        "data_scouts": "medium"
+      },
+      "avoidEfforts": [
+        {
+          "effort": "none",
+          "reason": "Rejeté ou moins bon et plus cher que low en boucle agentique."
+        },
+        {
+          "effort": "max",
+          "reason": "Coût proche d'Opus 5.5 medium pour un score de code inférieur."
+        }
+      ],
+      "announcedContextK": 1050,
+      "announcedContextLabel": "1,05M (272K déf. Codex ; falaise 272K)",
+      "reliableContextK": 250,
+      "reliableContextLabel": "≤200K–272K (80,1 % GraphWalks ; falaise API 272K)",
+      "pricingCliffK": 272,
+      "status": "recommended",
+      "inReferencePreset": true,
+      "scores": {
+        "lead": 3,
+        "builders": 4,
+        "ui_systems": 4,
+        "surgeons": 4,
+        "data_scouts": 4,
+        "joker": 3,
+        "auditor": 3
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": true,
+        "massiveContext250kPlus": false,
+        "cveSecurity": true,
+        "lowHallucination": false
+      },
+      "rationale": "Meilleur Q/P TB 4.1 (61,5 %) et #1 Semgrep Colosseum sécu (0,620 F1, 93,4 % P) ; 80,1 % GraphWalks ; bruyant sur PR réelles Qodex (12,7 % P) et retours d'over-engineering/omissions (#63466).",
+      "compactLimit": "sol : <250K, ≠none/max, signaler obstacles/omissions (#63466), bruyant en revue PR (12,7 % P Qodex)",
+      "pitfalls": [
+        {
+          "id": "sol-63466-overengineering",
+          "severity": "medium",
+          "category": "model",
+          "summary": "Retours d'over-engineering, omissions silencieuses et bruit en revue PR (12,7 % précision Qodex)",
+          "impact": "Réécritures non sollicitées en brownfield (#63466) et nombreux faux positifs si utilisé en relecteur principal.",
+          "rule": "Cadrer les cibles autorisées et exiger le signalement des obstacles ; ne pas utiliser none ni max par défaut ; préférer Astra/Opus/Neon en revue PR.",
+          "issueRef": "codex#63466"
+        }
+      ],
+      "uncertainFields": []
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "shortId": "gpt-6.1-terra",
+      "aliases": ["terra", "terra-6.1"],
+      "provider": "OpenAI",
+      "harness": "codex",
+      "compatibleHarnesses": ["codex"],
+      "supportedEfforts": ["none", "low", "medium", "high", "xhigh", "max"],
+      "defaultEffort": "medium",
+      "recommendedEfforts": {
+        "ui_systems": "high–max (UI bornée)",
+        "data_scouts": "medium",
+        "auditor": "max (revue bornée / UI)"
+      },
+      "avoidEfforts": [],
+      "announcedContextK": 1050,
+      "announcedContextLabel": "1,05M (272K déf. Codex ; falaise 272K)",
+      "reliableContextK": 200,
+      "reliableContextLabel": "≤200K–272K (76,0 % GraphWalks ; falaise API 272K)",
+      "pricingCliffK": 272,
+      "status": "specialized",
+      "inReferencePreset": true,
+      "scores": {
+        "lead": 2,
+        "builders": 2,
+        "ui_systems": 3,
+        "surgeons": 3,
+        "data_scouts": 4,
+        "joker": 2,
+        "auditor": 3
+      },
+      "capabilities": {
+        "visualUiDebug": true,
+        "uiGreenfield": true,
+        "massiveContext250kPlus": false,
+        "cveSecurity": true,
+        "lowHallucination": false
+      },
+      "rationale": "Rapide (3× Sol selon OpenAI), #1 Q/P multimodal ia-top (83/100), #3 Semgrep sécu (0,30 $/scan), #2 Kombai Design (62,0), 0,045 % incidents Codex ; plafonne en code complexe (50,3 % TB 4.0) et arrêts rapportés sur longs docs.",
+      "compactLimit": "terra : revue bornée/UI/scan sécu seuls (≠code complexe 50,3 % TB 4.0), <250K",
+      "pitfalls": [
+        {
+          "id": "terra-complex-code-cap",
+          "severity": "medium",
+          "category": "model",
+          "summary": "Plafonne en code complexe (50,3 % TB 4.0) et arrêts rapportés sur longs documents",
+          "impact": "Résultats incomplets sur refactorings lourds ou très longs documents.",
+          "rule": "Cantonner gpt-6.1-terra à la revue bornée, au design UI rapide et au triage multimodal (<200K)."
+        }
+      ],
+      "uncertainFields": []
+    },
+    {
+      "id": "gpt-6-luna",
+      "shortId": "gpt-6-luna",
+      "aliases": ["luna"],
+      "provider": "OpenAI",
+      "harness": "codex",
+      "compatibleHarnesses": ["codex", "opencode"],
+      "supportedEfforts": ["none", "low", "medium", "high", "xhigh", "max"],
+      "defaultEffort": "high",
+      "recommendedEfforts": {
+        "data_scouts": "high (100K–272K extraction/lint)"
+      },
+      "avoidEfforts": [],
+      "announcedContextK": 1050,
+      "announcedContextLabel": "1,05M (128K out ; plat jusqu'à 272K)",
+      "reliableContextK": 272,
+      "reliableContextLabel": "≤200K–272K (extraction/lint 100K–272K sans surtaxe ; falaise 272K)",
+      "pricingCliffK": 272,
+      "status": "recommended",
+      "inReferencePreset": true,
+      "scores": {
+        "lead": 1,
+        "builders": 1,
+        "ui_systems": 1,
+        "surgeons": 1,
+        "data_scouts": 5,
+        "joker": 1,
+        "auditor": 1
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": false,
+        "cveSecurity": false,
+        "lowHallucination": false
+      },
+      "rationale": "Spécialiste extraction/lint haut volume 100K–272K (0,10 $/0,50 $ plat jusqu'à 272K) ; 4,5 % recall Kodus, 16,4 % TB 4.0 ; pertinent uniquement en subagent cadré.",
+      "compactLimit": "luna : extraction/lint 100K–272K uniquement (≠code complexe ni revue PR : 4,5 % recall)",
+      "pitfalls": [
+        {
+          "id": "luna-scope",
+          "severity": "medium",
+          "category": "model",
+          "summary": "Inapte à la revue de code (4,5 % recall Kodus) et à l'ingénierie complexe (16,4 % TB 4.0)",
+          "impact": "Revues faussement rassurantes et échecs d'implémentation hors extraction/lint.",
+          "rule": "Réserver exclusivement à l'extraction/lint 100K–272K en subagent cadré."
+        }
+      ],
+      "uncertainFields": []
+    },
+    {
+      "id": "gemini-4-neon",
+      "shortId": "gemini-neon",
+      "aliases": ["gemini-neon", "neon"],
+      "provider": "Google",
+      "harness": "antigravity",
+      "compatibleHarnesses": ["antigravity", "opencode"],
+      "supportedEfforts": ["low", "medium", "high", "xhigh"],
+      "defaultEffort": "high",
+      "recommendedEfforts": {
+        "lead": "high",
+        "builders": "high (med <3 fich.)",
+        "ui_systems": "high",
+        "surgeons": "high",
+        "joker": "xhigh (>250K / AppSec)",
+        "auditor": "high"
+      },
+      "avoidEfforts": [
+        {
+          "effort": "xhigh",
+          "reason": "Non-monotonicité sur FrontierCode 2.0 (46,2 % high -> 44,8 % xhigh) ; réserver xhigh aux tâches >250K/AppSec."
+        }
+      ],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M API / 512K Antigravity (tarif plat)",
+      "reliableContextK": 512,
+      "reliableContextLabel": "350K–512K (agy) / ~600K+ (API ; 95,2 % GraphWalks)",
+      "pricingCliffK": null,
+      "status": "recommended",
+      "inReferencePreset": true,
+      "scores": {
+        "lead": 4,
+        "builders": 5,
+        "ui_systems": 4,
+        "surgeons": 4,
+        "data_scouts": 3,
+        "joker": 4,
+        "auditor": 5
+      },
+      "capabilities": {
+        "visualUiDebug": true,
+        "uiGreenfield": true,
+        "massiveContext250kPlus": true,
+        "cveSecurity": true,
+        "lowHallucination": true
+      },
+      "rationale": "#1 AA Coding Agent Index seul (59), 95,2 % GraphWalks & 90,5 % SEC-bench Pro (Google), #1 Qodex Review (102/102), 86 % non-hallucination, 3 $/15 $ plat ; fort en Rust/perf mais code parfois verbeux ; cadrer les Non-Goals au 1er brief.",
+      "compactLimit": "neon : Non-Goals + règles 1er brief (#5261), éviter outils >25 s inter-tours (éviction cache #1665), ≠changer thought_level (#2713), plafonné 512K agy",
+      "pitfalls": [
+        {
+          "id": "neon-cache-eviction-1665",
+          "severity": "critical",
+          "category": "bug",
+          "summary": "Éviction du prompt cache dès 25–30 s inter-tours et invalidation 100 % sur changement de thought_level",
+          "impact": "Taux de hit chutant à 33,6 % (30–60 s) et 9,0 % (1–2 min), multipliant la consommation de quota/coût par 2,5×–5×.",
+          "rule": "Découper les appels outils lourds (>25 s) hors boucle Neon ; ne jamais modifier thought_level en cours de session.",
+          "issueRef": "antigravity-cli#1665 / #2713"
+        },
+        {
+          "id": "neon-acp-exit-plan",
+          "severity": "high",
+          "category": "bug",
+          "summary": "Traverse silencieusement exit_plan_mode sur ACP (#2709) et code parfois verbeux",
+          "impact": "Plans exécutés sans validation humaine sur ACP ; inflation de lignes sans Non-Goals explicites.",
+          "rule": "Exiger un marqueur d'approbation explicite avant toute écriture et fixer Non-Goals + règles dès le 1er brief.",
+          "issueRef": "antigravity-cli#2709 / traycer#5261"
+        }
+      ],
+      "uncertainFields": []
+    },
+    {
+      "id": "gemini-4-carbon",
+      "shortId": "gemini-carbon",
+      "aliases": ["gemini-carbon", "carbon"],
+      "provider": "Google",
+      "harness": "antigravity",
+      "compatibleHarnesses": ["antigravity", "opencode"],
+      "supportedEfforts": ["low", "medium", "high"],
+      "defaultEffort": "medium",
+      "recommendedEfforts": {
+        "joker": "medium (1 prompt ; high impasse)",
+        "auditor": "medium (diff massif >1500 l.)"
+      },
+      "avoidEfforts": [],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M API (plafond agy non publié ; tarif plat)",
+      "reliableContextK": 750,
+      "reliableContextLabel": "500K–750K+ (API ; 96,2 % GraphWalks 256K–1M)",
+      "pricingCliffK": null,
+      "status": "specialized",
+      "inReferencePreset": true,
+      "scores": {
+        "lead": 3,
+        "builders": 4,
+        "ui_systems": 3,
+        "surgeons": 4,
+        "data_scouts": 1,
+        "joker": 5,
+        "auditor": 4
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": true,
+        "cveSecurity": true,
+        "lowHallucination": true
+      },
+      "rationale": "#1 GraphWalks 1M (96,2 %, Google), 54,8 % ExploitGym (Google), 71,0 % CWE-bench v1, 55,2 % recall sur PR >1 500 lignes (ADK/Qodo) ; lent (34,9 min), rejette xhigh/max (HTTP 400) ; incident tool-skipping ponctuel (#1613).",
+      "compactLimit": "carbon : rejette xhigh/max (HTTP 400), 1 prompt propre (lent), vérifier appels d'outils (#1613)",
+      "pitfalls": [
+        {
+          "id": "carbon-no-xhigh-toolskip",
+          "severity": "high",
+          "category": "api",
+          "summary": "Rejette xhigh/max (HTTP 400) et incident ponctuel de tool-skipping (#1613)",
+          "impact": "Crash API sur effort >high ; actions parfois déclarées faites sans exécution d'outil.",
+          "rule": "Utiliser medium (ou high sur impasse) en 1 prompt propre ; toujours exiger une sortie brute d'outil vérifiée.",
+          "issueRef": "antigravity-cli#1613"
+        }
+      ],
+      "uncertainFields": ["Plafond exact de contexte sous Antigravity non publié"]
+    },
+    {
+      "id": "gemini-helium",
+      "shortId": "gemini-helium",
+      "aliases": ["helium"],
+      "provider": "Google",
+      "harness": "antigravity",
+      "compatibleHarnesses": ["antigravity"],
+      "supportedEfforts": ["minimal", "low", "medium", "high", "xhigh"],
+      "defaultEffort": "high",
+      "recommendedEfforts": {
+        "builders": "high–xhigh",
+        "data_scouts": "high (med scripts courts)"
+      },
+      "avoidEfforts": [
+        {
+          "effort": "minimal",
+          "reason": "Taux d'hallucination AA-Omniscience bondissant à 59 % en minimal (30 % low vs 18 % xhigh)."
+        },
+        {
+          "effort": "low",
+          "reason": "Chute de 15 points sous high et hausse forte des hallucinations (30 %)."
+        }
+      ],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M API / 512K Antigravity (tarif plat)",
+      "reliableContextK": 512,
+      "reliableContextLabel": "300K–512K (86,8 % GraphWalks 256K–1M)",
+      "pricingCliffK": null,
+      "status": "recommended",
+      "inReferencePreset": true,
+      "scores": {
+        "lead": 2,
+        "builders": 4,
+        "ui_systems": 3,
+        "surgeons": 3,
+        "data_scouts": 5,
+        "joker": 3,
+        "auditor": 3
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": true,
+        "cveSecurity": false,
+        "lowHallucination": false
+      },
+      "rationale": "Sorti 18 déc. : 55 AA Index (xhigh) au niveau d'Opus 5.5 à 1/3 du coût, 86,8 % GraphWalks (Google), 251–266 tok/s, −40 % reverts vs Hydrogen (Google), conçu pour /swarm ; chute sous high et 18 % hallucination.",
+      "compactLimit": "helium : garder ≥high en code (chute/hallucinations sous high), cache tombe à 0 % après 5 min (#2712)",
+      "pitfalls": [
+        {
+          "id": "helium-low-effort-cache",
+          "severity": "medium",
+          "category": "model",
+          "summary": "Chute de 15 pts sous high (hallucinations 30–59 %) et cache tombant à 0 % après 5 min",
+          "impact": "Code peu fiable en low/minimal et ré-ingestion complète après pause >5 min.",
+          "rule": "Exécuter Helium à high/xhigh sur le code et privilégier des tâches atomiques rapides (/swarm).",
+          "issueRef": "antigravity-cli#2712"
+        }
+      ],
+      "uncertainFields": []
+    },
+    {
+      "id": "gemini-4-hydrogen",
+      "shortId": "gemini-hydrogen",
+      "aliases": ["gemini-hydrogen", "hydrogen"],
+      "provider": "Google",
+      "harness": "antigravity",
+      "compatibleHarnesses": ["antigravity", "copilot"],
+      "supportedEfforts": ["low", "medium", "high", "xhigh"],
+      "defaultEffort": "medium",
+      "recommendedEfforts": {
+        "data_scouts": "medium–high (≠xhigh)"
+      },
+      "avoidEfforts": [
+        {
+          "effort": "xhigh",
+          "reason": "Consomme 3× à 5× plus de tokens de pensée (+69 % coût, +77 % latence) sans gain réel ; déconseillé par Google."
+        }
+      ],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M API (plafond agy non publié ; tarif plat)",
+      "reliableContextK": 250,
+      "reliableContextLabel": "150K–250K (chute à 58,5 % GraphWalks >256K)",
+      "pricingCliffK": null,
+      "status": "recommended",
+      "inReferencePreset": true,
+      "scores": {
+        "lead": 2,
+        "builders": 3,
+        "ui_systems": 3,
+        "surgeons": 3,
+        "data_scouts": 5,
+        "joker": 1,
+        "auditor": 2
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": false,
+        "cveSecurity": false,
+        "lowHallucination": true
+      },
+      "rationale": "Exécuteur SQL/scripts stable (67,3 % Vals Index, 8 % hallucination, 1,87 $/tâche high) ; s'effondre >256K (58,5 % GraphWalks) et proscrire xhigh (transition progressive vers Helium).",
+      "compactLimit": "hydrogen : ≠xhigh (3–5× tokens inutiles), <250K (chute 58,5 % >256K), Quote-to-Verify & stopper sur \\x0c/stall",
+      "pitfalls": [
+        {
+          "id": "hydrogen-xhigh-eos",
+          "severity": "high",
+          "category": "bug",
+          "summary": "Sur-consommation 3–5× en xhigh, effondrement >256K et anomalies EOS (\\x0c, stall 6 min)",
+          "impact": "Latence/coût explosés en xhigh, perte de contexte >256K et faux résumés 'strictly completed'.",
+          "rule": "Interdire xhigh sur Hydrogen, plafonner <250K, exiger Quote-to-Verify et couper la session au 1er jeton \\x0c ou stall."
+        }
+      ],
+      "uncertainFields": ["Plafond exact de contexte sous Antigravity non publié"]
+    },
+    {
+      "id": "muse-wonder-full-1.0",
+      "shortId": "muse-wonder-full",
+      "aliases": ["muse-wonder-1.0", "muse-wonder"],
+      "provider": "Meta",
+      "harness": "muse",
+      "compatibleHarnesses": ["muse"],
+      "supportedEfforts": ["minimal", "low", "medium", "high", "xhigh", "max"],
+      "defaultEffort": "high",
+      "recommendedEfforts": {
+        "lead": "high",
+        "builders": "high",
+        "ui_systems": "high (hors 3D/spatial)"
+      },
+      "avoidEfforts": [],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M (1 048 576, tarif plat)",
+      "reliableContextK": 400,
+      "reliableContextLabel": "250K–400K (85,5 % MemoryBench 64K–100K ; 1M non publié)",
+      "pricingCliffK": null,
+      "status": "recommended",
+      "inReferencePreset": false,
+      "scores": {
+        "lead": 4,
+        "builders": 4,
+        "ui_systems": 4,
+        "surgeons": 3,
+        "data_scouts": 2,
+        "joker": 3,
+        "auditor": 3
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": true,
+        "massiveContext250kPlus": true,
+        "cveSecurity": false,
+        "lowHallucination": false
+      },
+      "rationale": "#1 DeepSWE 1.1 (79,0 %) & SWE-Marathon (57,5 %), 54 AA Coding Agent Index, #3 Code Arena ; verrouillé à Muse Code (50 $/m+), faible en 3D/spatial ; variante API 1.0 en retrait (−4 pts).",
+      "compactLimit": "muse-wonder : rejette effort=none (HTTP 400), faible en 3D/spatial, Full verrouillé Muse Code",
+      "pitfalls": [
+        {
+          "id": "muse-wonder-none-3d",
+          "severity": "medium",
+          "category": "api",
+          "summary": "Rejette reasoning_effort=none (HTTP 400) et faiblesse documentée en 3D/spatial",
+          "impact": "Erreur 400 sur none ; résultats en retrait sur rendus 3D/WebGPU et revue brownfield non benchmarkée.",
+          "rule": "Utiliser ≥minimal (high conseillé) et exclure Muse Wonder des tâches 3D/spatial."
+        }
+      ],
+      "uncertainFields": ["Courbe 1M non publiée", "Absence de benchmark public de revue brownfield"]
+    },
+    {
+      "id": "muse-ember-1-1",
+      "shortId": "muse-ember-1-1",
+      "aliases": ["ember", "muse-ember"],
+      "provider": "Meta",
+      "harness": "muse",
+      "compatibleHarnesses": ["muse"],
+      "supportedEfforts": ["minimal", "low", "medium", "high", "xhigh", "max"],
+      "defaultEffort": "max",
+      "recommendedEfforts": {
+        "data_scouts": "high",
+        "auditor": "high (pré-filtre CI 0,064 $/PR)"
+      },
+      "avoidEfforts": [],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M (524K out max, tarif plat)",
+      "reliableContextK": 250,
+      "reliableContextLabel": "150K–250K (non documenté >250K)",
+      "pricingCliffK": null,
+      "status": "recommended",
+      "inReferencePreset": false,
+      "scores": {
+        "lead": 1,
+        "builders": 2,
+        "ui_systems": 2,
+        "surgeons": 2,
+        "data_scouts": 5,
+        "joker": 1,
+        "auditor": 4
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": false,
+        "cveSecurity": false,
+        "lowHallucination": false
+      },
+      "rationale": "0,07 $ / 0,35 $, 41 AA Index à 0,08 $/tâche, #3 Kodus Review (42,0 % recall à 0,064 $/PR) ; excellent subagent économique et pré-filtre CI.",
+      "compactLimit": "muse-ember : rejette none (HTTP 400), pré-filtre CI & subagent <250K uniquement",
+      "pitfalls": [
+        {
+          "id": "muse-ember-scope",
+          "severity": "medium",
+          "category": "model",
+          "summary": "Rejette none (HTTP 400) et fiabilité non documentée >250K",
+          "impact": "Insuffisant en seul auditeur sur PR critique ou code complexe.",
+          "rule": "Cantonner au pré-filtre CI et aux tâches subagents cadrées <250K."
+        }
+      ],
+      "uncertainFields": ["Fiabilité >250K non documentée"]
+    },
+    {
+      "id": "kimi-k3.1-pro",
+      "shortId": "kimi-k3.1-pro",
+      "aliases": ["k3.1-pro", "k3.1-pro-highspeed"],
+      "provider": "Moonshot AI",
+      "harness": "kimi",
+      "compatibleHarnesses": ["kimi", "claude", "opencode"],
+      "supportedEfforts": ["low", "high", "max"],
+      "defaultEffort": "high",
+      "recommendedEfforts": {
+        "builders": "high",
+        "joker": "high–max",
+        "auditor": "high–max (#2 Kodus 1,24 $/PR)"
+      },
+      "avoidEfforts": [],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M (256K sur plan Plus ; tarif plat)",
+      "reliableContextK": 400,
+      "reliableContextLabel": "250K–400K (KDA + Gated DSA ; RULER/GraphWalks 1M absents)",
+      "pricingCliffK": null,
+      "status": "recommended",
+      "inReferencePreset": false,
+      "scores": {
+        "lead": 3,
+        "builders": 4,
+        "ui_systems": 4,
+        "surgeons": 3,
+        "data_scouts": 2,
+        "joker": 4,
+        "auditor": 5
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": true,
+        "massiveContext250kPlus": true,
+        "cveSecurity": false,
+        "lowHallucination": false
+      },
+      "rationale": "#1 open-weight (47 AA Index v5.0.2), 67,2 % TB 4.0 AA, #2 Kodus Review (51,8 % R, 75,2 % P, 1,24 $/PR) ; lent hors Highspeed (38–42 min) et données cyber bridées en open-weight.",
+      "compactLimit": "kimi-k3.1-pro : lent hors Highspeed (38–42 min), ≠audits cyber avancés, 256K sur plan Plus",
+      "pitfalls": [
+        {
+          "id": "kimi-latency-cyber",
+          "severity": "medium",
+          "category": "model",
+          "summary": "Latence élevée hors variante Highspeed (38–42 min) et données cyber bridées",
+          "impact": "Timeouts en boucle interactive ; couvertures CVE limitées.",
+          "rule": "Privilégier k3.1-pro-highspeed en interactif et réserver les audits cyber critiques à Carbon/Astra."
+        }
+      ],
+      "uncertainFields": ["Benchmarks RULER / GraphWalks 1M absents"]
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "shortId": "deepseek-flash",
+      "aliases": ["deepseek-flash"],
+      "provider": "DeepSeek",
+      "harness": "deepseek",
+      "compatibleHarnesses": ["deepseek", "claude", "codex", "opencode"],
+      "supportedEfforts": ["none", "low", "high", "xhigh", "max"],
+      "defaultEffort": "high",
+      "recommendedEfforts": {
+        "builders": "high",
+        "data_scouts": "high",
+        "auditor": "high (pré-filtre 0,14 $/PR)"
+      },
+      "avoidEfforts": [],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M (384K out max ; 200K OpenCode free)",
+      "reliableContextK": 300,
+      "reliableContextLabel": "200K–300K (GraphWalks non publié)",
+      "pricingCliffK": null,
+      "status": "recommended",
+      "inReferencePreset": false,
+      "scores": {
+        "lead": 2,
+        "builders": 4,
+        "ui_systems": 3,
+        "surgeons": 3,
+        "data_scouts": 5,
+        "joker": 3,
+        "auditor": 4
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": false,
+        "cveSecurity": false,
+        "lowHallucination": false
+      },
+      "rationale": "Meilleur Q/P agentique : 49 AA Coding Agent Index à 0,43 $/tâche (19,4 min), 57,0 % TB 4.1, 384K sortie max, outils parallèles, #4 Kodus Review (0,14 $/PR) ; faible en SQL BIRD (59,7 %).",
+      "compactLimit": "deepseek-flash : ≠SQL critique (59,7 % BIRD), 200K sur OpenCode free",
+      "pitfalls": [
+        {
+          "id": "deepseek-sql-weak",
+          "severity": "medium",
+          "category": "model",
+          "summary": "Score faible en SQL critique (59,7 % sur BIRD Mini-Dev)",
+          "impact": "Risque élevé de requêtes SQL erronées sur schémas complexes.",
+          "rule": "Écarter DeepSeek V4.1 Flash du SQL critique (préférer Opus 5.5 / Sonnet 5.5 / Hydrogen)."
+        }
+      ],
+      "uncertainFields": ["GraphWalks 1M non publié"]
+    },
+    {
+      "id": "grok-4.7",
+      "shortId": "grok-4.7",
+      "aliases": ["grok"],
+      "provider": "SpaceXAI (xAI)",
+      "harness": "grok",
+      "compatibleHarnesses": ["grok"],
+      "supportedEfforts": ["low", "medium", "high", "xhigh"],
+      "defaultEffort": "high",
+      "recommendedEfforts": {
+        "builders": "medium–high"
+      },
+      "avoidEfforts": [
+        {
+          "effort": "xhigh",
+          "reason": "Verbosité extrême (240M tok sortie sur AA Index à 39,5 tok/s -> 15,35 $/tâche)."
+        }
+      ],
+      "announcedContextK": 500,
+      "announcedContextLabel": "500K (256K std Grok Build ; falaise ×2 à 200K API)",
+      "reliableContextK": 200,
+      "reliableContextLabel": "150K–250K (falaise ×2 à 200K API / 256K Grok Build)",
+      "pricingCliffK": 200,
+      "status": "specialized",
+      "inReferencePreset": false,
+      "scores": {
+        "lead": 2,
+        "builders": 3,
+        "ui_systems": 3,
+        "surgeons": 2,
+        "data_scouts": 2,
+        "joker": 2,
+        "auditor": 2
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": false,
+        "cveSecurity": false,
+        "lowHallucination": false
+      },
+      "rationale": "71,0 % DeepSWE 1.1 (xAI), fort en juridique/EEBench ; mais 42 AA Coding Agent Index pour 15,35 $/tâche, lent (39,5 tok/s), contexte limité à 500K et fiabilité multi-heures contestée.",
+      "compactLimit": "grok-4.7 : <200K (falaise ×2), très verbeux/lent (39,5 tok/s), éviter sessions multi-heures",
+      "pitfalls": [
+        {
+          "id": "grok-verbosity-cliff",
+          "severity": "medium",
+          "category": "api",
+          "summary": "Verbosité extrême (15,35 $/tâche), débit lent (39,5 tok/s) et falaise ×2 à 200K API",
+          "impact": "Explosion des coûts et latence élevée en boucle agentique.",
+          "rule": "Plafonner sous 200K tokens et éviter xhigh."
+        }
+      ],
+      "uncertainFields": []
+    },
+    {
+      "id": "mistral-5-flash",
+      "shortId": "mistral-5-flash",
+      "aliases": ["mistral-5-nano"],
+      "provider": "Mistral AI",
+      "harness": "mistral",
+      "compatibleHarnesses": ["mistral", "opencode"],
+      "supportedEfforts": ["low", "high", "max"],
+      "defaultEffort": "high",
+      "recommendedEfforts": {
+        "data_scouts": "high",
+        "builders": "high"
+      },
+      "avoidEfforts": [],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M (256K out max ; Public Preview)",
+      "reliableContextK": 250,
+      "reliableContextLabel": "150K–250K (Public Preview ; aucune courbe 1M publiée)",
+      "pricingCliffK": null,
+      "status": "preview",
+      "inReferencePreset": false,
+      "scores": {
+        "lead": 2,
+        "builders": 3,
+        "ui_systems": 3,
+        "surgeons": 3,
+        "data_scouts": 4,
+        "joker": 2,
+        "auditor": 3
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": false,
+        "cveSecurity": true,
+        "lowHallucination": false
+      },
+      "rationale": "#1 open-weight hors Chine (40 AA Index v5.0.2), 43,1 Coding Agent Index (0,67 $/tâche), 65,0 AA Cyber Index défensif (préliminaire), solide en CAD-QA ; statut Public Preview.",
+      "compactLimit": "mistral-5-flash : Public Preview (<250K, aucune courbe 1M publiée)",
+      "pitfalls": [
+        {
+          "id": "mistral-preview",
+          "severity": "medium",
+          "category": "model",
+          "summary": "Statut Public Preview sans courbe 1M publiée",
+          "impact": "Stabilité long contexte non vérifiée en production critique.",
+          "rule": "Rester sous 250K tokens et ne pas utiliser en Lead unique critique."
+        }
+      ],
+      "uncertainFields": ["Statut Public Preview", "Aucune courbe 1M publiée"]
+    },
+    {
+      "id": "qwen4-max",
+      "shortId": "qwen4-max",
+      "aliases": ["qwen4"],
+      "provider": "Alibaba",
+      "harness": "opencode",
+      "compatibleHarnesses": ["opencode"],
+      "supportedEfforts": ["low", "high", "xhigh"],
+      "defaultEffort": "high",
+      "recommendedEfforts": {
+        "builders": "high"
+      },
+      "avoidEfforts": [],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "984K–1M (sortie parfois bridée 64K selon route)",
+      "reliableContextK": 300,
+      "reliableContextLabel": "150K–300K (données 1M indépendantes absentes)",
+      "pricingCliffK": null,
+      "status": "specialized",
+      "inReferencePreset": false,
+      "scores": {
+        "lead": 3,
+        "builders": 4,
+        "ui_systems": 3,
+        "surgeons": 3,
+        "data_scouts": 3,
+        "joker": 3,
+        "auditor": 3
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": false,
+        "cveSecurity": false,
+        "lowHallucination": false
+      },
+      "rationale": "MoE 2,4T/71B, 43 AA Index (xhigh), #6 Code Arena Agentic (1363), cache très bas (0,075 $/M), solide sur bases polyglottes ; verbeux (127M tokens Index).",
+      "compactLimit": "qwen4-max : verbeux, sortie parfois bridée 64K selon route, <300K",
+      "pitfalls": [
+        {
+          "id": "qwen4-verbosity",
+          "severity": "medium",
+          "category": "model",
+          "summary": "Verbosité élevée et sortie parfois bridée à 64K selon la route",
+          "impact": "Latence accrue et risque de troncature sur très gros patches.",
+          "rule": "Découper les gros lots et vérifier le plafond de sortie de la route OpenCode."
+        }
+      ],
+      "uncertainFields": ["Données 1M indépendantes absentes"]
+    },
+    {
+      "id": "mai-code-2.1",
+      "shortId": "mai-code-2.1",
+      "aliases": ["mai-code"],
+      "provider": "Microsoft",
+      "harness": "copilot",
+      "compatibleHarnesses": ["copilot"],
+      "supportedEfforts": ["max"],
+      "defaultEffort": "max",
+      "recommendedEfforts": {
+        "builders": "max (piloté par Copilot CLI)",
+        "data_scouts": "max"
+      },
+      "avoidEfforts": [],
+      "announcedContextK": 922,
+      "announcedContextLabel": "922K (fermé, Copilot CLI seul)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté",
+      "pricingCliffK": null,
+      "status": "specialized",
+      "inReferencePreset": false,
+      "scores": {
+        "lead": 2,
+        "builders": 4,
+        "ui_systems": 3,
+        "surgeons": 3,
+        "data_scouts": 4,
+        "joker": 2,
+        "auditor": 3
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": false,
+        "cveSecurity": false,
+        "lowHallucination": false
+      },
+      "rationale": "53 AA Coding Agent Index à 0,52 $/tâche (922K ctx, 208 tours/tâche, optimisé terminal) ; strictement cantonné à GitHub Copilot CLI, sans API ni benchmark indépendant de revue ou d'UI.",
+      "compactLimit": "mai-code-2.1 : Copilot CLI uniquement, contexte fiable & revue/UI non documentés",
+      "pitfalls": [
+        {
+          "id": "mai-code-closed",
+          "severity": "medium",
+          "category": "api",
+          "summary": "Cantonné à GitHub Copilot CLI sans API publique ni benchmark indépendant de revue/UI",
+          "impact": "Non portable hors Copilot CLI ; fiabilité long contexte non documentée.",
+          "rule": "Utiliser comme worker terminal sous Copilot CLI ; auditer par un autre harnais."
+        }
+      ],
+      "uncertainFields": ["Contexte fiable non documenté", "Aucun benchmark indépendant de revue ou d'UI"]
+    }
+  ]
+}

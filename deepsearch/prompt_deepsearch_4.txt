@@ -1,0 +1,15 @@
+Effectue une recherche technique approfondie (documentations officielles OpenAI/Anthropic/Google, spécifications AGENTS.md, études empiriques et guides d'ingénierie contextuelle en anglais, à jour à fin 2026) et rédige le rapport final intégralement en français.
+
+OBJET : Synthétiser les meilleures pratiques prouvées pour concevoir des fichiers d'instructions d'orchestration (guides de sélection d'agents réservés au Lead) et des fichiers SOP projet (AGENTS.md, CLAUDE.md, etc.) à haute conformité et faible coût en tokens.
+
+AXES À COUVRIR :
+1. Budgets de taille & Context Rot : seuils empiriques de lignes/tokens au-delà desquels le taux de suivi des instructions chute (distinguer guide Orchestrateur vs fichier projet injecté aux workers).
+2. Formatage & densité ("Token-Golf" vs structuré) : impact réel des tableaux Markdown, listes impératives, balises XML, commentaires HTML marqueurs (ex. blocs auto-générés), et formulations négatives ("ne pas faire") vs positives sur la conformité des modèles récents.
+3. Séparation des responsabilités : ce qui doit rester strictement côté Orchestrateur (matrice de routage, replis, limites modèles) vs ce qui appartient au SOP projet (commandes de build/test, invariants, architecture).
+4. Contrats de preuve déterministe (Done Checks) & protocoles de revue : structure minimale efficace pour forcer la vérification sur sorties brutes et diffs (jamais de résumé verbal), protocole d'isolation (worktree), échelle de retry/escalade, et cahier des charges d'une revue aveugle sur agent vierge.
+5. Différences de syntaxe et conventions entre outils : comment adapter un même modèle de gouvernance pour qu'il soit nativement optimal selon l'orchestrateur cible (Traycer, Paseo, Claude Code, Codex, etc.).
+
+FORMAT DE SORTIE STRICT :
+- Section 1 : Tableau des seuils et règles d'or quantifiées (Métrique | Seuil recommandé | Risque si dépassé | Source/justification).
+- Section 2 : Comparatif des styles de rédaction (Ultra-compact Token-Golf vs Documenté Équipe) avec avantages, limites et règles de syntaxe optimales.
+- Section 3 : Anatomie modulaire idéale d'un fichier d'orchestration généré automatiquement (ordre optimal des sections pour minimiser l'effet "lost in the middle").

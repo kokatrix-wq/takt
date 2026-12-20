@@ -1,0 +1,242 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: #0b0f17;
+    color: #e2e8f0;
+    scroll-behavior: smooth;
+  }
+
+  code,
+  pre,
+  kbd,
+  samp,
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Custom thin dark scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0b0f17;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.35);
+}
+
+/* Editorial dark-mode Markdown prose styling */
+.takt-prose {
+  color: #cbd5e1;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+.takt-prose.takt-prose-compact {
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.takt-prose h1 {
+  color: #f8fafc;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin-top: 0.25rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.takt-prose.takt-prose-compact h1 {
+  font-size: 1.15rem;
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.4rem;
+}
+
+.takt-prose h2 {
+  color: #f1f5f9;
+  font-size: 1.22rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  scroll-margin-top: 5.5rem;
+}
+
+.takt-prose.takt-prose-compact h2 {
+  font-size: 0.98rem;
+  margin-top: 1.15rem;
+  margin-bottom: 0.45rem;
+}
+
+.takt-prose h3 {
+  color: #e2e8f0;
+  font-size: 1.04rem;
+  font-weight: 600;
+  margin-top: 1.5rem;
+  margin-bottom: 0.55rem;
+  scroll-margin-top: 5.5rem;
+}
+
+.takt-prose.takt-prose-compact h3 {
+  font-size: 0.88rem;
+  margin-top: 0.9rem;
+  margin-bottom: 0.35rem;
+}
+
+.takt-prose h4 {
+  color: #cbd5e1;
+  font-size: 0.94rem;
+  font-weight: 600;
+  margin-top: 1.15rem;
+  margin-bottom: 0.4rem;
+}
+
+.takt-prose p {
+  margin-top: 0.65rem;
+  margin-bottom: 0.65rem;
+}
+
+.takt-prose strong {
+  color: #f8fafc;
+  font-weight: 600;
+}
+
+.takt-prose a {
+  color: #38bdf8;
+  text-decoration: underline;
+  text-decoration-color: rgba(56, 189, 248, 0.35);
+  text-underline-offset: 3px;
+  word-break: break-word;
+}
+
+.takt-prose a:hover {
+  color: #7dd3fc;
+  text-decoration-color: rgba(125, 211, 252, 0.8);
+}
+
+.takt-prose blockquote {
+  border-left: 2px solid #f59e0b;
+  background: rgba(245, 158, 11, 0.06);
+  color: #e2e8f0;
+  padding: 0.6rem 0.95rem;
+  margin: 0.85rem 0;
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.takt-prose blockquote p {
+  margin: 0.2rem 0;
+}
+
+.takt-prose ul,
+.takt-prose ol {
+  margin: 0.65rem 0;
+  padding-left: 1.35rem;
+}
+
+.takt-prose ul {
+  list-style-type: disc;
+}
+
+.takt-prose ol {
+  list-style-type: decimal;
+}
+
+.takt-prose li {
+  margin: 0.3rem 0;
+}
+
+.takt-prose code {
+  background: rgba(255, 255, 255, 0.07);
+  color: #fcd34d;
+  padding: 0.12rem 0.35rem;
+  border-radius: 0.3rem;
+  font-size: 0.85em;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.takt-prose pre {
+  background: #090d14;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.6rem;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+
+.takt-prose pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: #e2e8f0;
+  font-size: 0.82rem;
+}
+
+.takt-prose .table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1rem 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.6rem;
+  background: #0e1420;
+}
+
+.takt-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.takt-prose thead {
+  background: #161e2e;
+}
+
+.takt-prose th {
+  color: #f8fafc;
+  font-weight: 600;
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  white-space: nowrap;
+}
+
+.takt-prose td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  vertical-align: top;
+  color: #cbd5e1;
+}
+
+.takt-prose tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.takt-prose tbody tr:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.takt-prose hr {
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  margin: 1.5rem 0;
+}

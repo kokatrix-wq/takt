@@ -1,0 +1,23 @@
+Effectue une recherche technique approfondie (en privilégiant les documentations officielles fournisseurs, changelogs CLI, benchmarks orientés génie logiciel / SWE / UI / agentic coding en anglais, à jour à fin 2026) et rédige le rapport final intégralement en français.
+
+OBJET : Établir un référentiel factuel des modèles IA actifs fin 2026 utilisables en développement agentique via les principaux abonnements et harnais (écosystèmes Claude/Anthropic, Gemini/Antigravity/Google, ChatGPT/Codex/OpenAI, et tout acteur majeur supporté par les orchestrateurs multi-agents actuels).
+
+POUR CHAQUE MODÈLE ACTIF, DOCUMENTER :
+1. Identifiant exact (ID technique / nom dans les CLI et orchestrateurs), fournisseur et harnais d'appartenance.
+2. Paliers de raisonnement / effort réellement supportés (ex. low, medium, high, xhigh, max) et impact constaté sur la qualité vs latence/quota.
+3. Fenêtre de contexte : taille annoncée VS seuil de contexte "efficace" recommandé en pratique avant dégradation (context rot) sur du code réel.
+4. Évaluation factuelle sur 7 rôles précis (note de 1 à 5 + justification courte) :
+   - Lead / Orchestration & planification (découpage, respect des consignes, arbitrage)
+   - Bâtisseur (features multi-fichiers, backend, Rust/Python/TS, performance)
+   - Architecte UI & Systèmes (UI/UX, CSS, SVG, Canvas, 3D/WebGPU, migrations lourdes, SRE)
+   - Chirurgien (brownfield ciblé, sécurité/auth, SQL critique, tests, debug visuel sur captures)
+   - Data & Éclaireur (SQL analytique, scripts/boilerplate cadré, exploration CLI rapide, extraction/lint)
+   - Joker Haute Capacité (contextes massifs indivisibles >250K, audit CVE, déblocage d'impasse)
+   - Auditeur (revue croisée stricte sur diff brut, détection de régressions et failles)
+5. Statut cycle de vie : Actif recommandé / Spécialisé / Legacy à éviter.
+
+FORMAT DE SORTIE STRICT :
+- Section 1 : Tableau maître des modèles actifs (ID | Harnais | Efforts supportés | Contexte annoncé | Contexte fiable | Statut).
+- Section 2 : Matrice d'attribution par rôle (pour chacun des 7 rôles : Top 2 modèles principaux avec effort recommandé + 2 replis + justification factuelle).
+- Section 3 : Matrice de revue croisée recommandée (quel couple Modèle + Effort d'un harnais B est le meilleur auditeur pour du code produit par un harnais A).
+- Aucune généralité marketing : s'appuyer sur des capacités concrètes, des benchmarks d'ingénierie logicielle vérifiables et des retours terrain documentés.

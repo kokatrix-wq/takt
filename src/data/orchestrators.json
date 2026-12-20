@@ -1,0 +1,622 @@
+{
+  "updatedAt": "2026-12-20",
+  "sourceReportId": "01-orchestrateurs-a2a",
+  "orchestrators": [
+    {
+      "id": "traycer",
+      "name": "Traycer",
+      "shortName": "Traycer",
+      "type": "Desktop (Win/Mac/Linux) + Mobile + CLI + Extension VS Code",
+      "maturity": "Établi et très actif (v1.5, SOC 2 Type II)",
+      "license": "Clients MIT / Host & Cloud propriétaires ($0 BYOA individuel)",
+      "platforms": ["Windows x64", "macOS", "Linux", "iOS / Android"],
+      "webLoginHarnessesSummary": "19 agents (Claude Code, Codex, Antigravity, OpenCode, Cursor, Grok, Kimi, Copilot, Qwen, Amp, etc.) + multi-profils & failover",
+      "supportedHarnesses": [
+        "claude",
+        "codex",
+        "antigravity",
+        "opencode",
+        "kimi",
+        "grok",
+        "copilot"
+      ],
+      "forbiddenLeadHarnesses": [
+        {
+          "harness": "antigravity",
+          "severity": "block",
+          "reason": "Antigravity interdit en Lead A2A parallèle sur Traycer : split-brain silencieux lors de retours concurrents (steeringTransport: null) et boucles 502 Bad Gateway de 65 s.",
+          "issueRef": "#5466 / #5174"
+        }
+      ],
+      "targetFile": {
+        "fileName": "agent-selection-guide.md",
+        "pathHint": "~/.traycer/agent-selection-guide.md ou <repo>/.traycer/agent-selection-guide.md",
+        "channelNote": "Guides additifs (Workspace lu avant Global). Gouverne uniquement les agents créés par Traycer, pas les subagents natifs des CLIs.",
+        "maxBytes": null,
+        "maxLines": null,
+        "limitNote": "Plafond officiel non documenté (cible recommandée : 30–80 lignes, ≤ 6 Ko ; crédit Traycer Inference ×2 >200K tokens)."
+      },
+      "sopFile": "AGENTS.md",
+      "worktreeSupport": {
+        "native": true,
+        "pathPattern": "~/.traycer/worktrees/",
+        "worktreeInclude": "native",
+        "summary": "Natif par dossier (Local, New worktree avec --carry-uncommitted, Existing worktree), Sweep et scripts .traycer/environment.json."
+      },
+      "nativeReview": {
+        "supported": true,
+        "command": "$traycer-review",
+        "inlineDiffComments": false,
+        "summary": "Revue structurée via artifacts ($traycer-review, $traycer-changeset-walkthrough). Aucun commentaire inline ni bouton commit/merge dans le panneau Git Diff."
+      },
+      "injectionRules": {
+        "mechanism": "Injection additive Workspace (.traycer/agent-selection-guide.md) puis Global (~/.traycer/agent-selection-guide.md) vers le Lead ; .traycer/auto-policy.md restrictif seul (Ask first / Never allow).",
+        "precedence": "Workspace .traycer/agent-selection-guide.md > Global ~/.traycer/agent-selection-guide.md",
+        "htmlCommentsStripped": "unknown",
+        "leadOnlyNotice": "Orchestrateur seul. Ne pas injecter aux workers."
+      },
+      "nativePrimitives": [
+        "$traycer-epic-brief",
+        "$traycer-core-flows",
+        "$traycer-tech-plan",
+        "$traycer-artifact-critique",
+        "$traycer-ticket-breakdown",
+        "$traycer-execute",
+        "$traycer-autobuild",
+        "$traycer-review",
+        "$traycer-changeset-walkthrough"
+      ],
+      "peculiarities": [
+        "Nouvelles conversations (y compris workers A2A) démarrent en Full access par défaut ; verrouiller via .traycer/auto-policy.md.",
+        "Inclure le texte complet des règles + Non-Goals dès le 1er brief A2A (#5261).",
+        "Branches tronquées à 80 caractères ; setup annulé après 5 min sans sortie, teardown plafonné à 60 s.",
+        "Seuls Claude Code, Codex et OpenCode tournent dans leur vrai CLI terminal (seul Claude Code dispose d'une boîte de réception A2A en Terminal)."
+      ],
+      "knownPitfalls": [
+        {
+          "id": "traycer-5466",
+          "severity": "critical",
+          "title": "Split-brain silencieux A2A avec Antigravity parent",
+          "trigger": "Orchestrateur parent sous Antigravity recevant des retours A2A concurrents avant nativeAnchorPersisted=true.",
+          "workaround": "Utiliser Claude Code ou Codex en Lead ; interdire Antigravity en Lead parallèle.",
+          "issueRef": "traycer#5466 / #5174"
+        },
+        {
+          "id": "traycer-5261",
+          "severity": "high",
+          "title": "Chargement incohérent des règles au démarrage ACP",
+          "trigger": "Chat ACP démarré sans bloc de règles explicite.",
+          "workaround": "Inclure Non-Goals et règles critiques dès le 1er brief A2A.",
+          "issueRef": "traycer#5261"
+        },
+        {
+          "id": "traycer-4781",
+          "severity": "medium",
+          "title": "Fuite disque dossiers _MEI* Windows (agy_acp_server 1.4.3)",
+          "trigger": "Terminaison brutale du runtime PyInstaller onefile sous Windows.",
+          "workaround": "Migrer vers le runtime Go agy acp 1.5.x et purger les dossiers _MEI* orphelins.",
+          "issueRef": "traycer#4781"
+        }
+      ]
+    },
+    {
+      "id": "paseo",
+      "name": "Paseo",
+      "shortName": "Paseo",
+      "type": "Daemon local-first + Desktop + Web + Mobile + CLI + Docker",
+      "maturity": "Mature et très actif (~28k ★, v0.20.0 ; Paseo Hub early dev)",
+      "license": "Apache-2.0 (100% gratuit, sans télémétrie ni compte obligatoire)",
+      "platforms": ["macOS", "Windows", "Linux", "Docker", "iOS / Android"],
+      "webLoginHarnessesSummary": "11 natifs (Claude Code, Codex, Antigravity, Copilot, OpenCode, Muse Code, Mistral Vibe, Pi...) + 37+ via catalogue ACP",
+      "supportedHarnesses": [
+        "claude",
+        "codex",
+        "antigravity",
+        "muse",
+        "mistral",
+        "opencode",
+        "copilot",
+        "kimi",
+        "grok"
+      ],
+      "forbiddenLeadHarnesses": [
+        {
+          "harness": "codex",
+          "severity": "warning",
+          "reason": "Codex en Plan mode sous Paseo perd ses consignes et édite du code si daemon.appendSystemPrompt global est défini (#2231 / #9604) ; le rôle Planner exige un provider read-only (Claude, Antigravity ou OpenCode).",
+          "issueRef": "paseo#2231 / #9604"
+        }
+      ],
+      "targetFile": {
+        "fileName": "paseo-orchestration-guide.md",
+        "pathHint": "~/.paseo/config.json (agentProfiles[].notes & systemPrompt) + <repo>/AGENTS.md",
+        "channelNote": "Paseo n'a pas de fichier .md de routage natif : porter les règles dans agentProfiles[].notes / systemPrompt (laisser appendSystemPrompt global vide si Codex est utilisé).",
+        "maxBytes": 262144,
+        "maxLines": null,
+        "limitNote": "paseo.json ≤ 256 KiB strict (clés inconnues rejetées) ; portScript ≤ 1 KiB / 10 s ; plafond appendSystemPrompt non documenté."
+      },
+      "sopFile": "AGENTS.md",
+      "worktreeSupport": {
+        "native": true,
+        "pathPattern": "~/.paseo/worktrees/<hash>/<slug>",
+        "worktreeInclude": "native",
+        "summary": "Natif (Branch off / Check out PR), .worktreeinclude (sans symlinks), allocation dynamique de ports $PASEO_PORT."
+      },
+      "nativeReview": {
+        "supported": true,
+        "command": "/paseo-advisor",
+        "inlineDiffComments": true,
+        "summary": "Vue Changes avec commentaires inline, navigateur intégré, skills officiels /paseo-advisor (second avis lecture seule) et /paseo-committee (binôme multi-familles)."
+      },
+      "injectionRules": {
+        "mechanism": "71 outils MCP intégrés + Agent Profiles (~/.paseo/config.json) inspectés par le Lead via list_profiles ; AGENTS.md/CLAUDE.md lus par les CLIs dans chaque worktree.",
+        "precedence": "paseo.json (projet) > ~/.paseo/config.json (hôte) ; env prime uniquement en mode avant-plan/Docker.",
+        "htmlCommentsStripped": "unknown",
+        "leadOnlyNotice": "Destiné aux Agent Profiles Lead / Planner Paseo (ne pas dupliquer dans appendSystemPrompt global si Codex Plan mode est actif)."
+      },
+      "nativePrimitives": [
+        "/paseo",
+        "/paseo-handoff",
+        "/paseo-committee",
+        "/paseo-advisor",
+        "paseo run --new-workspace worktree",
+        "paseo send --behavior queue",
+        "create_agent / list_profiles"
+      ],
+      "peculiarities": [
+        "Passer --behavior queue (activeTurnBehavior: \"queue\") au lieu de steer pour éviter d'annuler un outil en vol (#4112).",
+        "Toujours fournir un initialPrompt à la création d'un agent Codex (#8212).",
+        "Laisser daemon.tools.enabled: true pour préserver les outils MCP Antigravity (#14068).",
+        "Sauvegarder ~/.paseo/projects.json et pousser les branches avant la fin d'un schedule local (#14002)."
+      ],
+      "knownPitfalls": [
+        {
+          "id": "paseo-2231",
+          "severity": "critical",
+          "title": "Codex Plan mode édite du code avec System prompt global",
+          "trigger": "Settings -> Host -> Orchestration -> System prompt renseigné avec Codex Plan mode.",
+          "workaround": "Laisser appendSystemPrompt global vide et porter les directives dans agentProfiles ; assigner Claude/Antigravity/OpenCode au Planner read-only.",
+          "issueRef": "paseo#2231 / #9604"
+        },
+        {
+          "id": "paseo-4112",
+          "severity": "high",
+          "title": "Mode steer annulant l'outil en cours ou interrompant le parent",
+          "trigger": "Envoi de messages concurrents en mode steer ou notification de fin d'enfant.",
+          "workaround": "Utiliser --behavior queue (activeTurnBehavior: \"queue\") et éviter additionalModels en pilotage temps réel.",
+          "issueRef": "paseo#4112 / #4000"
+        }
+      ]
+    },
+    {
+      "id": "agent-orchestrator",
+      "name": "Agent Orchestrator",
+      "shortName": "Agent Orchestrator (ao)",
+      "type": "Go daemon + Desktop (Win/Mac/Linux) + CLI ao + Mobile + Cloud",
+      "maturity": "Actif (~16k ★, v0.16.0 ; exiger >0.14.5 pour CVE-2026-150803)",
+      "license": "Apache-2.0",
+      "platforms": ["Windows", "macOS", "Linux", "Mobile / Cloud"],
+      "webLoginHarnessesSummary": "35+ agents (Claude Code, Codex, Cursor, OpenCode, Kimi, Copilot, Grok, Aider, Droid, Unreal Agent...)",
+      "supportedHarnesses": [
+        "claude",
+        "codex",
+        "antigravity",
+        "opencode",
+        "kimi",
+        "grok",
+        "copilot"
+      ],
+      "forbiddenLeadHarnesses": [],
+      "targetFile": {
+        "fileName": "ao-orchestrator-rules.md",
+        "pathHint": "--orchestrator-rules (Lead) · --agent-rules-file docs/ao-worker-rules.md (Workers) · <repo>/AGENTS.md",
+        "channelNote": "Séparation tripartite native stricte (Orchestrator vs Worker vs Reviewer) stockée dans SQLite ~/.ao.",
+        "maxBytes": null,
+        "maxLines": null,
+        "limitNote": "Plafond .md non documenté. Piège CLI : --config-json / ao project set-config remplace toute la config projet (toujours réinjecter l'objet complet)."
+      },
+      "sopFile": "AGENTS.md",
+      "worktreeSupport": {
+        "native": true,
+        "pathPattern": "~/.ao/worktrees/",
+        "worktreeInclude": "native",
+        "summary": "Natif (~/.ao), symlinks, scripts post-create et support .worktreeinclude."
+      },
+      "nativeReview": {
+        "supported": true,
+        "command": "ao review trigger",
+        "inlineDiffComments": true,
+        "summary": "Agents reviewers dédiés (ao review trigger, autoReview) n'héritant jamais des permissions workers + réinjection auto des commentaires GitHub/CI."
+      },
+      "injectionRules": {
+        "mechanism": "Séparation stricte --orchestrator-rules (Lead seul) vs --agent-rules-file (Workers) + partage cross-agents des skills opt-in + Project Cues.",
+        "precedence": "Skill du dépôt > Configuration SQLite ~/.ao > AGENTS.md",
+        "htmlCommentsStripped": "unknown",
+        "leadOnlyNotice": "Plan de contrôle Lead seul (--orchestrator-rules). Les workers reçoivent --agent-rules-file et AGENTS.md."
+      },
+      "nativePrimitives": [
+        "ao review trigger",
+        "ao pr merge --expected-head-sha",
+        "--orchestrator-rules",
+        "--agent-rules-file",
+        "Project Cues",
+        "Codes de sortie sémantiques (0, 1, 3, 4, 5=GRANT_REFUSED)"
+      ],
+      "peculiarities": [
+        "Exiger impérativement une version > 0.14.5 (correctif CVE-2026-150803).",
+        "Ne jamais invoquer ao project set-config avec un --config-json partiel sous peine d'écraser toute la configuration projet.",
+        "Reviewers nativement isolés des permissions d'écriture workers."
+      ],
+      "knownPitfalls": [
+        {
+          "id": "ao-cve-150803",
+          "severity": "critical",
+          "title": "Vulnérabilité CVE-2026-150803 sur versions ≤ 0.14.5",
+          "trigger": "Exécution d'Agent Orchestrator ≤ v0.14.5.",
+          "workaround": "Mettre à jour vers v0.16.0+ avant tout déploiement.",
+          "issueRef": "CVE-2026-150803"
+        },
+        {
+          "id": "ao-config-overwrite",
+          "severity": "high",
+          "title": "Écrasement total via --config-json partiel",
+          "trigger": "Appel de ao project set-config avec un fragment JSON.",
+          "workaround": "Toujours lire, fusionner puis réinjecter l'objet JSON projet complet."
+        }
+      ]
+    },
+    {
+      "id": "t3code",
+      "name": "T3 Code",
+      "shortName": "T3 Code",
+      "type": "Serveur local Node.js + Desktop + Web + Mobile + CLI",
+      "maturity": "Beta pré-1.0 (v0.1.17, ~100k–104k ★, évolution rapide)",
+      "license": "MIT (code source ; T3 Connect gratuit jusqu'à 3 machines)",
+      "platforms": ["macOS (Apple Silicon CLI)", "Windows", "Linux", "iOS / Android"],
+      "webLoginHarnessesSummary": "10 intégrés (Claude Code, Codex, OpenCode, Antigravity, Grok Build, Cursor, Muse Code, Kiro, Pi, fx) + registre ACP",
+      "supportedHarnesses": [
+        "claude",
+        "codex",
+        "antigravity",
+        "opencode",
+        "grok",
+        "muse",
+        "deepseek",
+        "copilot"
+      ],
+      "forbiddenLeadHarnesses": [],
+      "targetFile": {
+        "fileName": "AGENTS.md",
+        "pathHint": "<repo>/AGENTS.md (+ <repo>/CLAUDE.md pont @AGENTS.md) & <repo>/t3.json",
+        "channelNote": "T3 Code ne définit pas de .md propriétaire et délègue CLAUDE.md/AGENTS.md aux CLIs natifs ; config projet dans t3.json (≤ 50 scripts).",
+        "maxBytes": 32768,
+        "maxLines": 200,
+        "limitNote": "Soumis aux plafonds des harnais (32 KiB Codex, <200 l. Claude) ; composer plafonné à 120K car. (pièce jointe auto >32 KiB) et t3.json ≤ 50 scripts."
+      },
+      "sopFile": "AGENTS.md",
+      "worktreeSupport": {
+        "native": true,
+        "pathPattern": "Worktree par thread (t3.json) + checkpoints Git cachés par tour",
+        "worktreeInclude": "script-required",
+        "summary": "Worktrees natifs + rollback par tour ('Revert files too'). .worktreeinclude absent en v0.1.7 (#6905) : utiliser runOnWorktreeCreate dans t3.json."
+      },
+      "nativeReview": {
+        "supported": true,
+        "command": "Write guide (PR Review Guide)",
+        "inlineDiffComments": true,
+        "summary": "Diffs par tour avec rollback, PR Review Guides (Codex ou Claude requis), flux PR 1-clic multi-forges."
+      },
+      "injectionRules": {
+        "mechanism": "Délégation native de AGENTS.md / CLAUDE.md aux CLIs ; coordination externe via serveur MCP intégré (/mcp : t3_thread_launch/wait/read).",
+        "precedence": "Managed Policy (policy.json) > surcharge projet UI > environnement UI > t3.json > défauts",
+        "htmlCommentsStripped": "unknown",
+        "leadOnlyNotice": "Guide Lead compilé pour orchestration T3 Code (ne pas confondre avec le SOP projet minimal)."
+      },
+      "nativePrimitives": [
+        "t3_thread_launch / t3_thread_wait / t3_thread_read (/mcp)",
+        "Handoff inter-fournisseurs en cours de thread",
+        "Checkpoints Git cachés (Revert files too)",
+        "SnapShots (double Shift)",
+        "Write guide (PR Review Guides)",
+        "t3.json (runOnWorktreeCreate)"
+      ],
+      "peculiarities": [
+        "Nouveaux threads démarrent en Full access par défaut ; verrouiller via Managed Policy si besoin.",
+        "Drain accéléré signalé sur les limites Claude via Agent SDK.",
+        "Bug #40502 : les threads Cursor ne chargent pas AGENTS.md / CLAUDE.md / .cursor/rules.",
+        "Utiliser runOnWorktreeCreate dans t3.json pour copier .env / CLAUDE.local.md dans les worktrees (#6905)."
+      ],
+      "knownPitfalls": [
+        {
+          "id": "t3-6905",
+          "severity": "medium",
+          "title": "Absence de .worktreeinclude natif vérifiée en v0.1.7",
+          "trigger": "Création de worktree par thread avec fichiers .env gitignorés.",
+          "workaround": "Déclarer un script runOnWorktreeCreate dans t3.json.",
+          "issueRef": "t3code#6905"
+        },
+        {
+          "id": "t3-40502",
+          "severity": "high",
+          "title": "Threads Cursor ignorant les fichiers de règles workspace",
+          "trigger": "Exécution d'un thread sous fournisseur Cursor dans T3 Code.",
+          "workaround": "Privilégier Claude Code, Codex ou Antigravity pour les tâches gouvernées par AGENTS.md.",
+          "issueRef": "t3code#40502"
+        }
+      ]
+    },
+    {
+      "id": "orca",
+      "name": "Orca",
+      "shortName": "Orca",
+      "type": "Desktop ADE Electron (Win/Mac/Linux) + CLI + SSH/Remote + Mobile + Bots",
+      "maturity": "Très actif (v1.4.261+, ~120k–191k ★) ; CLI & Orchestration expérimentaux",
+      "license": "MIT (gratuit localement ; Orca Cloud / Enterprise optionnels)",
+      "platforms": ["macOS", "Windows", "Linux", "iOS / Android"],
+      "webLoginHarnessesSummary": "40+ CLIs préconfigurés (Claude Code, Codex, OpenCode, Antigravity, Grok, DeepSeek Harness, Kimi, Mistral Vibe, Muse Code...) + tout CLI",
+      "supportedHarnesses": [
+        "claude",
+        "codex",
+        "antigravity",
+        "muse",
+        "kimi",
+        "deepseek",
+        "grok",
+        "mistral",
+        "opencode",
+        "copilot"
+      ],
+      "forbiddenLeadHarnesses": [],
+      "targetFile": {
+        "fileName": "AGENTS.md",
+        "pathHint": "<repo>/AGENTS.md (+ <repo>/orca.yaml & Bots: SOUL.md / MEMORY.md)",
+        "channelNote": "Orca laisse CLAUDE.md et AGENTS.md intacts pour les harnais natifs ; en mode orca orchestration, un préambule protocolaire (worker_done) est injecté aux workers.",
+        "maxBytes": 262144,
+        "maxLines": null,
+        "limitNote": "orca.yaml ≤ 256 KiB et 0 clé YAML dupliquée (rejet intégral sinon) ; .worktreeinclude littéral uniquement (sans globs ni négations)."
+      },
+      "sopFile": "AGENTS.md",
+      "worktreeSupport": {
+        "native": true,
+        "pathPattern": "Worktrees gérés + clonage copy-on-write APFS (macOS)",
+        "worktreeInclude": "literal-only",
+        "summary": "Natif avec clonage APFS copy-on-write (sharedDirectories dans orca.yaml) + .worktreeinclude en chemins littéraux uniquement."
+      },
+      "nativeReview": {
+        "supported": true,
+        "command": "Annotate AI Diff (Send to agent)",
+        "inlineDiffComments": true,
+        "summary": "Annotate AI Diff (commentaires Markdown ligne par ligne renvoyés à l'agent), Attribution, Design Mode navigateur."
+      },
+      "injectionRules": {
+        "mechanism": "Héritage natif CLAUDE.md/AGENTS.md par les CLIs + hooks de statut (endpoint.env) + préambule worker_done en mode orchestration.",
+        "precedence": "Settings paths > orca.yaml sharedDirectories > .worktreeinclude (littéral seul)",
+        "htmlCommentsStripped": "unknown",
+        "leadOnlyNotice": "Guide Coordinateur Orca (Run / Dispatches / prompt fan-out). Garder le SOP worker séparé si besoin."
+      },
+      "nativePrimitives": [
+        "Annotate AI Diff (+ / touche c)",
+        "Prompt fan-out multi-harnais",
+        "orca orchestration dispatch / send / ask / approve",
+        "worker_done --outcome",
+        "Design Mode navigateur",
+        "Hot-swap de comptes multiples & alerte quota 80%"
+      ],
+      "peculiarities": [
+        "orca.yaml rejeté intégralement en cas de clé YAML dupliquée ou > 256 KiB.",
+        ".worktreeinclude n'accepte que des chemins littéraux (ni globs ni négations).",
+        "Profondeur d'imbrication des sous-workers plafonnée à 4 par défaut ; fermer worktrees/onglets inutilisés (fuites RAM orca-terminal-daemon #12728)."
+      ],
+      "knownPitfalls": [
+        {
+          "id": "orca-12728",
+          "severity": "medium",
+          "title": "Fuites mémoire orca-terminal-daemon & gels thread principal",
+          "trigger": "Multiplication de worktrees/terminaux laissés ouverts (300–400+ Mo par processus).",
+          "workaround": "Fermer activement les worktrees et onglets navigateur terminés ; désactiver la télémétrie via ORCA_TELEMETRY_DISABLED=1.",
+          "issueRef": "orca#12728 / #53209"
+        }
+      ]
+    },
+    {
+      "id": "paradev",
+      "name": "Paradev (ex-Superset)",
+      "shortName": "Paradev",
+      "type": "Desktop ADE (macOS, Linux exp., sans Windows) + CLI + MCP + Mobile",
+      "maturity": "Actif (~17,5k ★, MIT nov. 2026 ; Linux expérimental, Windows absent)",
+      "license": "MIT (plan Free local ; Pro/Team/Ultra pour Cloud/Mobile)",
+      "platforms": ["macOS", "Linux (expérimental)", "iOS / Android"],
+      "webLoginHarnessesSummary": "21 intégrés (Claude Code, Codex, OpenCode, Antigravity, Kimi, Grok, Mistral Vibe, Cursor, Amp...) + tout CLI arbitraire",
+      "supportedHarnesses": [
+        "claude",
+        "codex",
+        "antigravity",
+        "kimi",
+        "grok",
+        "mistral",
+        "opencode"
+      ],
+      "forbiddenLeadHarnesses": [],
+      "targetFile": {
+        "fileName": "AGENTS.md",
+        "pathHint": "<repo>/AGENTS.md + ~/.agents/skills/ & <repo>/.paradev/config.json",
+        "channelNote": "Pas de .md de routage propriétaire ; skills gérés en Markdown dans ~/.claude/skills/paradev/ et ~/.agents/skills/, scripts dans .paradev/config.json.",
+        "maxBytes": null,
+        "maxLines": null,
+        "limitNote": "Plafonds .md et config.json non documentés. Attention : les CLIs sont lancés en mode permissif par défaut."
+      },
+      "sopFile": "AGENTS.md",
+      "worktreeSupport": {
+        "native": true,
+        "pathPattern": "~/.paradev/worktrees/",
+        "worktreeInclude": "native",
+        "summary": "Natif (~/.paradev/worktrees/) avec scripts .paradev/config.json (ex-.superset/) ; pas de plage de ports auto."
+      },
+      "nativeReview": {
+        "supported": true,
+        "command": "Vue Changes (diff + commentaires inline)",
+        "inlineDiffComments": true,
+        "summary": "Vue Changes avec diff, commentaires inline et édition directe, panneau PR/CI, Paradev Pages HTML."
+      },
+      "injectionRules": {
+        "mechanism": "Lecture native CLAUDE.md/AGENTS.md par chaque CLI dans son worktree + hooks de cycle de vie injectés via ~/.paradev/bin.",
+        "precedence": "config.local.json (worktree > repo) > ~/.paradev/projects/.../config.json > <worktree>/.paradev/config.json > <repo>/.paradev/config.json",
+        "htmlCommentsStripped": "unknown",
+        "leadOnlyNotice": "Guide d'orchestration Paradev (à placer en skill dédié ~/.agents/skills/ pour le Lead ou en référence projet)."
+      },
+      "nativePrimitives": [
+        "Vue Changes (commentaires inline + édition)",
+        "Paradev Pages HTML",
+        "Serveur MCP distant (api.paradev.com/mcp)",
+        "Skills ~/.agents/skills/ & ~/.agents/commands/",
+        "paradev CLI"
+      ],
+      "peculiarities": [
+        "Aucune version Windows disponible à fin 2026 (macOS prioritaire, Linux AppImage expérimental).",
+        "Lance les CLIs en mode permissif par défaut : doubler par permissions.deny et hooks hors-prompt.",
+        "Pas d'allocation automatique de plage de ports par worktree."
+      ],
+      "knownPitfalls": [
+        {
+          "id": "paradev-permissive",
+          "severity": "high",
+          "title": "Mode permissif par défaut sur les CLIs lancés",
+          "trigger": "Lancement d'agents sans politique deny explicite au niveau harnais/OS.",
+          "workaround": "Verrouiller permissions.deny (Claude Code) et execpolicy (Codex) en dehors du Markdown."
+        }
+      ]
+    },
+    {
+      "id": "conductor",
+      "name": "Conductor",
+      "shortName": "Conductor",
+      "type": "Desktop natif macOS seul + iOS + Cloud Workspaces + MCP API",
+      "maturity": "Très poli (v0.95+, SOC 2 Type II) ; risque gouvernance post-rachat Meta",
+      "license": "Propriétaire",
+      "platforms": ["macOS uniquement", "iOS", "Cloud Workspaces"],
+      "webLoginHarnessesSummary": "6 harnais (Claude Code, Codex, Muse Code, Antigravity, OpenCode, Cursor via API key seule)",
+      "supportedHarnesses": [
+        "claude",
+        "codex",
+        "muse",
+        "antigravity",
+        "opencode"
+      ],
+      "forbiddenLeadHarnesses": [],
+      "targetFile": {
+        "fileName": "AGENTS.md",
+        "pathHint": "<repo>/AGENTS.md (+ <repo>/CLAUDE.md & <workspace>/.context/* pour handoffs)",
+        "channelNote": "Ne plus générer conductor.json ni .conductor/settings.toml (obsolètes et ignorés) ; 6 préférences de prompts gérées dans l'app Mac.",
+        "maxBytes": null,
+        "maxLines": null,
+        "limitNote": "Plafond .md non documenté ; chargement du profil shell zsh limité à 5 s."
+      },
+      "sopFile": "AGENTS.md",
+      "worktreeSupport": {
+        "native": true,
+        "pathPattern": "~/conductor/workspaces/",
+        "worktreeInclude": "native",
+        "summary": "Natif avec allocation auto de 10 ports ($CONDUCTOR_PORT) et support .worktreeinclude local."
+      },
+      "nativeReview": {
+        "supported": true,
+        "command": "Action Review (Diff Viewer)",
+        "inlineDiffComments": true,
+        "summary": "Diff Viewer avec commentaires inline, action Review dédiée, onglet Checks et bouton Ship it."
+      },
+      "injectionRules": {
+        "mechanism": "Support explicite AGENTS.md, CLAUDE.md, .claude/commands, Skills et <workspace>/.context/* pour les handoffs non commités.",
+        "precedence": "~/.conductor/settings.managed.toml > Repository Settings (app Mac) > User Settings (app Mac) > Defaults",
+        "htmlCommentsStripped": "unknown",
+        "leadOnlyNotice": "Guide d'orchestration Conductor (durable dans AGENTS.md / handoffs éphémères dans <workspace>/.context/)."
+      },
+      "nativePrimitives": [
+        "Action Review & Diff Viewer inline",
+        "$CONDUCTOR_PORT (plage auto de 10 ports)",
+        "<workspace>/.context/* (handoff non commité)",
+        "Onglet Checks & Ship it",
+        "~/.conductor/settings.managed.toml"
+      ],
+      "peculiarities": [
+        "macOS uniquement (pas de client Windows ni Linux).",
+        "Ne jamais émettre conductor.json ou .conductor/settings.toml (ignorés après migration).",
+        "Scripts de chargement de profil zsh strictement plafonnés à 5 secondes."
+      ],
+      "knownPitfalls": [
+        {
+          "id": "conductor-legacy-config",
+          "severity": "medium",
+          "title": "Fichiers conductor.json et .conductor/settings.toml ignorés",
+          "trigger": "Génération des anciens fichiers de config JSON/TOML projet.",
+          "workaround": "Utiliser AGENTS.md / CLAUDE.md, .worktreeinclude et les Repository Settings de l'app Mac."
+        }
+      ]
+    },
+    {
+      "id": "gastown",
+      "name": "Gas Town / Gas City",
+      "shortName": "Gas Town / City",
+      "type": "CLI / Daemon / tmux en Go (Mac/Linux/WSL ; K8s & ACP sous Gas City)",
+      "maturity": "Populaire (~19,2k ★ + Beads ~29,7k ★), expérimental pour experts Stage 7–8",
+      "license": "MIT",
+      "platforms": ["Linux", "macOS", "Windows (WSL)", "Kubernetes (Gas City)"],
+      "webLoginHarnessesSummary": "Claude Code, Codex, Gemini/Antigravity, Copilot, OpenCode, Kiro + tout CLI terminal (presets agents.json & ACP)",
+      "supportedHarnesses": [
+        "claude",
+        "codex",
+        "antigravity",
+        "copilot",
+        "opencode"
+      ],
+      "forbiddenLeadHarnesses": [],
+      "targetFile": {
+        "fileName": "mayor.md",
+        "pathHint": "~/gt/directives/mayor.md (Gas Town) ou agents/mayor/prompt.template.md (Gas City)",
+        "channelNote": "Concaténation additive des directives .md (Town puis Rig avec marqueur Rig Policy) + amorce éphémère gt prime (~300–500 l./rôle).",
+        "maxBytes": null,
+        "maxLines": null,
+        "limitNote": "Plafond directives/<role>.md non documenté (gt prime injecte déjà ~300–500 l./rôle ; garder les directives compactes)."
+      },
+      "sopFile": "AGENTS.md",
+      "worktreeSupport": {
+        "native": true,
+        "pathPattern": "Worktrees par Polecat/Crew + état Git/Dolt via Beads",
+        "worktreeInclude": "native",
+        "summary": "Worktrees natifs par Polecat/Crew, persistance Git/Dolt via Beads, fusion bisectante automatisée via Refinery."
+      },
+      "nativeReview": {
+        "supported": true,
+        "command": "Refinery (file de fusion bisectante + formules TOML)",
+        "inlineDiffComments": false,
+        "summary": "Revue et fusion automatisées par Refinery et formules TOML ; pas d'interface graphique de diff interactive."
+      },
+      "injectionRules": {
+        "mechanism": "Ancre ~/gt/CLAUDE.md + directives/<role>.md (Town puis Rig) + gt prime au SessionStart ; CLAUDE.md/AGENTS.md du dépôt préservés en additif.",
+        "precedence": "Directives .md additives (Town + Rig) ; Overlays .toml exclusifs (Rig écrase Town) ; role_agents Rig > Town > agent Rig > default_agent Town.",
+        "htmlCommentsStripped": "unknown",
+        "leadOnlyNotice": "Directives Mayor / Orchestrateur seul (ne pas injecter aux Polecats)."
+      },
+      "nativePrimitives": [
+        "gt prime (amorce SessionStart)",
+        "gt handoff",
+        "Refinery (merge bisectant)",
+        "Beads (état persisté Git/Dolt)",
+        "directives/<role>.md & formula-overlays/<f>.toml"
+      ],
+      "peculiarities": [
+        "gt prime consomme déjà ~300–500 lignes par rôle au démarrage : maintenir directives/mayor.md en mode Token-Golf strict.",
+        "Sous Gas City, un champ schema inconnu dans pack.toml fait rejeter tout le pack.",
+        "Conçu pour des pipelines autonomes avancés (pas d'UI diff interactive)."
+      ],
+      "knownPitfalls": [
+        {
+          "id": "gastown-prime-bloat",
+          "severity": "medium",
+          "title": "Budget de démarrage élevé via gt prime (~300–500 lignes)",
+          "trigger": "Ajout de directives verbeuses par-dessus gt prime.",
+          "workaround": "Privilégier le mode Token-Golf pour directives/<role>.md et déporter les recettes dans formula-overlays/*.toml."
+        }
+      ]
+    }
+  ]
+}

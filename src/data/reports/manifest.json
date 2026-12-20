@@ -1,0 +1,133 @@
+{
+  "generatedAt": "2026-12-20",
+  "reports": [
+    {
+      "id": "01-orchestrateurs-a2a",
+      "title": "Cartographie technique des 8 orchestrateurs multi-agents BYOS et A2A les plus matures à fin 2026",
+      "sourceFile": "01-orchestrateurs-a2a.zip",
+      "updatedAt": "2026-12-20",
+      "lineCount": 499,
+      "wordCount": 14183,
+      "tableCount": 2,
+      "imageCount": 4,
+      "images": [
+        {
+          "fileName": "image1.png",
+          "publicPath": "/reports/01-orchestrateurs-a2a/image1.png",
+          "bytes": 1588
+        },
+        {
+          "fileName": "image2.png",
+          "publicPath": "/reports/01-orchestrateurs-a2a/image2.png",
+          "bytes": 272429
+        },
+        {
+          "fileName": "image3.png",
+          "publicPath": "/reports/01-orchestrateurs-a2a/image3.png",
+          "bytes": 535377
+        },
+        {
+          "fileName": "image4.png",
+          "publicPath": "/reports/01-orchestrateurs-a2a/image4.png",
+          "bytes": 528544
+        }
+      ]
+    },
+    {
+      "id": "02-modeles-capacites",
+      "title": "Référentiel factuel des modèles IA actifs pour le développement agentique (fin 2026)",
+      "sourceFile": "02-modeles-capacites.zip",
+      "updatedAt": "2026-12-20",
+      "lineCount": 385,
+      "wordCount": 9878,
+      "tableCount": 5,
+      "imageCount": 6,
+      "images": [
+        {
+          "fileName": "image1.png",
+          "publicPath": "/reports/02-modeles-capacites/image1.png",
+          "bytes": 326
+        },
+        {
+          "fileName": "image2.png",
+          "publicPath": "/reports/02-modeles-capacites/image2.png",
+          "bytes": 337778
+        },
+        {
+          "fileName": "image3.png",
+          "publicPath": "/reports/02-modeles-capacites/image3.png",
+          "bytes": 1319
+        },
+        {
+          "fileName": "image4.png",
+          "publicPath": "/reports/02-modeles-capacites/image4.png",
+          "bytes": 315304
+        },
+        {
+          "fileName": "image5.png",
+          "publicPath": "/reports/02-modeles-capacites/image5.png",
+          "bytes": 367981
+        },
+        {
+          "fileName": "image6.png",
+          "publicPath": "/reports/02-modeles-capacites/image6.png",
+          "bytes": 1256
+        }
+      ]
+    },
+    {
+      "id": "03-pieges-bugs-terrain",
+      "title": "Audit technique 2026 : limites, bugs récurrents et anti-patterns en orchestration multi-agents",
+      "sourceFile": "03-pieges-bugs-terrain.zip",
+      "updatedAt": "2026-12-20",
+      "lineCount": 267,
+      "wordCount": 7972,
+      "tableCount": 2,
+      "imageCount": 4,
+      "images": [
+        {
+          "fileName": "image1.png",
+          "publicPath": "/reports/03-pieges-bugs-terrain/image1.png",
+          "bytes": 196540
+        },
+        {
+          "fileName": "image2.png",
+          "publicPath": "/reports/03-pieges-bugs-terrain/image2.png",
+          "bytes": 779375
+        },
+        {
+          "fileName": "image3.png",
+          "publicPath": "/reports/03-pieges-bugs-terrain/image3.png",
+          "bytes": 265979
+        },
+        {
+          "fileName": "image4.png",
+          "publicPath": "/reports/03-pieges-bugs-terrain/image4.png",
+          "bytes": 357546
+        }
+      ]
+    },
+    {
+      "id": "04-standards-agents-md",
+      "title": "Ingénierie des fichiers d'instructions agents : seuils empiriques, formats à haute conformité et anatomie d'orchestration à fin 2026",
+      "sourceFile": "04-standards-agents-md.zip",
+      "updatedAt": "2026-12-20",
+      "lineCount": 353,
+      "wordCount": 9838,
+      "tableCount": 6,
+      "imageCount": 2,
+      "images": [
+        {
+          "fileName": "image1.png",
+          "publicPath": "/reports/04-standards-agents-md/image1.png",
+          "bytes": 651476
+        },
+        {
+          "fileName": "image2.png",
+          "publicPath": "/reports/04-standards-agents-md/image2.png",
+          "bytes": 311179
+        }
+      ]
+    }
+  ]
+}
