@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Takt — Générateur statique de guides d'orchestration multi-agents (agent.md / AGENTS.md)",
+  "description": "Takt — Choisissez les bons agents IA (Claude, Codex, Gemini) et générez vos guides AGENTS.md, CLAUDE.md, HANDOFF.md et réglages natifs en 1 clic.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

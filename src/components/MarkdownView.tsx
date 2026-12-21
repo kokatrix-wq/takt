@@ -85,29 +85,29 @@ export function MarkdownView({ markdown, compact = false, className = '' }: Mark
                     src={resolved}
                     alt=""
                     aria-hidden="true"
-                    className="inline-block h-4 w-auto align-middle mx-0.5 rounded-xs bg-white/90 px-0.5"
+                    className="mx-0.5 inline-block h-4 w-auto rounded-xs bg-white/90 px-0.5 align-middle"
                     loading="lazy"
                   />
                 );
               }
 
               return (
-                <span className="block my-5">
+                <span className="my-5 block">
                   <button
                     type="button"
                     onClick={() => setZoomedImg({ src: resolved, alt: altText })}
-                    className="group relative block w-full overflow-hidden rounded-xl border border-white/[0.1] bg-[#0e1420] p-2 text-left transition hover:border-cyan-400/40 cursor-zoom-in"
+                    className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl border border-white/[0.1] bg-[#0b0e0c] p-2 text-left transition hover:border-[#00c37b]/45"
                     title="Cliquer pour agrandir"
                   >
                     <img
                       src={resolved}
                       alt={altText}
-                      className="mx-auto max-h-[560px] w-auto rounded-lg object-contain bg-white"
+                      className="mx-auto max-h-[560px] w-auto rounded-lg bg-white object-contain"
                       loading="lazy"
                     />
-                    <span className="mt-2 flex items-center justify-between px-1 text-xs text-slate-400">
+                    <span className="mt-2 flex items-center justify-between px-1 text-xs text-[#a0a7a2]">
                       <span className="truncate font-mono">{altText}</span>
-                      <span className="inline-flex items-center gap-1 text-cyan-400 opacity-75 group-hover:opacity-100">
+                      <span className="inline-flex items-center gap-1 text-[#5ee9b5] opacity-80 group-hover:opacity-100">
                         <Maximize2 className="h-3.5 w-3.5" />
                         Agrandir
                       </span>
@@ -131,15 +131,15 @@ export function MarkdownView({ markdown, compact = false, className = '' }: Mark
           aria-label={zoomedImg.alt}
         >
           <div
-            className="relative max-h-[92vh] max-w-[94vw] overflow-auto rounded-xl border border-white/15 bg-[#111827] p-3 shadow-2xl"
+            className="relative max-h-[92vh] max-w-[94vw] overflow-auto rounded-xl border border-white/15 bg-[#121513] p-3 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-2 flex items-center justify-between gap-4 px-1">
-              <span className="font-mono text-xs text-slate-300">{zoomedImg.alt}</span>
+              <span className="font-mono text-xs text-[#d6dbd7]">{zoomedImg.alt}</span>
               <button
                 type="button"
                 onClick={() => setZoomedImg(null)}
-                className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
+                className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-[#a0a7a2] hover:bg-white/10 hover:text-[#f5f5f5]"
                 aria-label="Fermer"
               >
                 <X className="h-4 w-4" />

@@ -1,10 +1,45 @@
-# Takt — Compilateur statique de guides d'orchestration multi-agents
+# Takt — Choisissez les bons agents IA et générez vos guides en 1 clic
 
-**Takt** est une application web **100 % statique** (zéro backend, zéro clé API, zéro télémétrie, zéro appel réseau au runtime) permettant de configurer un orchestrateur A2A, ses abonnements/harnais, ses modèles actifs et ses règles de gouvernance pour compiler instantanément un fichier `.md` (`agent-selection-guide.md`, `AGENTS.md`, `ao-orchestrator-rules.md`, etc.) déterministe et anti-*Context Rot*.
+![Takt — Choisissez les bons agents IA et générez vos guides prêts à l'emploi](./public/og-image.png)
+
+> **Application en ligne :** [takt-rose.vercel.app](https://takt-rose.vercel.app) · **Code source :** [github.com/kokatrix-wq/takt](https://github.com/kokatrix-wq/takt)
+
+**Takt** est un outil web **simple, gratuit et 100 % local** qui vous aide à tirer le meilleur de vos assistants IA de développement (Claude, ChatGPT/Codex, Gemini…) :
+
+1. **Savoir quel modèle utiliser pour quelle tâche** (architecture, interface, correction ciblée, données, revue de code ou contexte massif), grâce à un assistant interactif et un **comparateur côte à côte**.
+2. **Générer en un clic vos fichiers de règles prêts à coller** dans votre projet et votre orchestrateur (Traycer, Paseo, Conductor, T3 Code, Agent Orchestrator, Orca, Paradev, Gas Town) : guide principal du Lead, fichier `AGENTS.md` / `CLAUDE.md`, modèle de passation `HANDOFF.md` et blocs de configuration natifs.
+3. **Éviter les pièges terrain connus** (limites de contexte réel, réglages d’effort qui cassent ou surconsomment, revue biaisée sur le même modèle) sans avoir à tout retenir.
+
+**Zéro inscription, zéro backend, zéro clé API, zéro télémétrie et zéro stockage local** : tout s’exécute directement dans votre navigateur, et vous pouvez partager une configuration complète par simple lien (`#config=...`).
+
+---
+
+## Ce que vous pouvez faire avec Takt
+
+### 1. Configurateur `.md` & Studio de sorties
+Cochez votre orchestrateur, vos abonnements actifs et vos préférences à gauche ; vos fichiers se mettent à jour instantanément à droite dans un studio à 4 onglets :
+- **Guide Lead** : le fichier de routage adapté au nom et aux commandes natives de votre orchestrateur (`agent-selection-guide.md`, `AGENTS.md`, etc.), en mode **Token-Golf** (ultra-compact) ou **Documenté** (lisible en équipe), avec jauge de santé anti-*Context Rot*.
+- **SOP Projet (`AGENTS.md` / `CLAUDE.md`)** : un fichier compagnon concis (≤ 60 lignes) pour vos agents de code, personnalisable avec votre stack, vos répertoires clés et vos interdits.
+- **`HANDOFF.md`** : un modèle de passation propre pour relayer une session sans perdre le fil ni contaminer le contexte.
+- **Snippets natifs par harnais** : blocs prêts à copier (`.claude/settings.json`, `config.toml` Codex, règles Antigravity, `.worktreeinclude` / `t3.json` / script worktree, garde-fou Paseo, `opencode.json`), filtrés uniquement sur les outils que vous avez cochés.
+- **Détecteur d’angles morts en temps réel** : signale immédiatement un réglage incompatible, une revue croisée impossible (un seul fournisseur actif) ou l’absence de modèle adapté aux captures UI / très grands contextes.
+- **Partage sans compte** : bouton **Partager le lien** qui encode votre configuration dans le fragment d’URL (`#config=...`), ainsi que l’export/import `.json` validé par Zod.
+
+### 2. Modèles & Capacités (Aide au choix & Duel côte à côte)
+Conçu pour ceux qui souhaitent aussi piloter leurs agents manuellement :
+- **Assistant « Quelle tâche souhaitez-vous confier ? »** : cliquez sur un type de tâche pour voir le #1 recommandé, l’alternative, l’effort conseillé et l’auditeur de revue croisée idéal (sur un autre harnais).
+- **Tableau comparatif à en-têtes figés** avec infobulles détaillées sur chaque catégorie, recherche, filtres par capacité et fiches complètes dépliables (efforts recommandés, efforts à éviter, pièges sourcés).
+- **Comparateur côte à côte (2 à 3 modèles)** : sélectionnez 2 ou 3 modèles (ou lancez un duel en un clic) pour comparer leurs scores par rôle (avec mise en évidence des meilleurs axes), leur contexte fiable réel, leurs capacités et leur compatibilité en revue croisée.
+
+### 3. Base de Connaissance
+- **Matrices interactives** : comparatif des 8 orchestrateurs A2A et registre filtrable des pièges & contournements terrain.
+- **4 rapports Deep Research complets** : consultables directement dans l’application avec sommaire automatique, recherche rapide et graphiques agrandissables.
+
+---
 
 ## Architecture & Source Unique de Vérité (SSOT)
 
-Les 4 exports Google Docs Deep Research (`sources/raw/*.zip`) ne sont jamais parsés au runtime par le navigateur :
+Takt est une application **100 % statique** : les archives sources Google Docs (`sources/raw/*.zip`) sont traitées uniquement au build, jamais par le navigateur.
 
 ```text
 sources/raw/*.zip
@@ -15,36 +50,24 @@ sources/raw/*.zip
 
 src/data/
    ├── orchestrators.json  (8 orchestrateurs A2A — validé Zod)
-   ├── models.json         (catalogue modèles actifs & scores — validé Zod)
-   └── governance.json     (5 familles pérennes, seuils Rapport 04, registre pièges — validé Zod)
+   ├── models.json         (catalogue modèles, scores & pièges — validé Zod)
+   └── governance.json     (5 familles pérennes, seuils & registre — validé Zod)
 ```
 
-## Fonctionnalités
-
-- **Configurateur & Générateur `.md`** (écran scindé avec Preview Live collante) :
-  - Adaptation native par orchestrateur (Traycer, Paseo, Agent Orchestrator, T3 Code, Orca, Paradev, Conductor, Gas Town / City).
-  - Routage dynamique sur les **5 familles pérennes** (*Bâtisseurs*, *Architectes UI & Systèmes*, *Chirurgiens*, *Data & Éclaireurs*, *Joker Haute Capacité*) + *Lead* et *Auditeurs*.
-  - Matrice de revue croisée imposant `harnais_auditeur ≠ harnais_worker`.
-  - Détecteur d'angles morts en temps réel (mono-harnais, Lead incompatible `#5466/#5174`, effort invalide, absence Joker >250K ou debug UI captures).
-  - Modes `Token-Golf (Ultra-compact)` et `Documenté (Équipe)`, jauge anti-*Context Rot* (lignes + tokens `o200k` / `Claude +35%`), Export/Import `.json` validé par Zod.
-- **Base de Connaissance** :
-  - Matrices interactives filtrables (Orchestrateurs, Modèles & Capacités, Registre Pièges & Limites terrain).
-  - Lecteur des 4 rapports sources Deep Research avec sommaire H2/H3, recherche rapide et graphiques extraits agrandissables.
-
-## Commandes locales
+## Développement local
 
 ```bash
 npm install
-npm run ingest      # Extrait sources/raw/*.zip -> Markdown nettoyé + images public/reports/
 npm run dev         # Serveur de développement Vite
 npm run typecheck   # Vérification TypeScript stricte (tsc --noEmit)
-npm run test        # Suite de tests Vitest (schémas Zod + moteur de compilation)
+npm run test        # Suite de tests Vitest (schémas, compilateur, SOP/HANDOFF, URL)
 npm run build       # Build statique de production dans dist/
+npm run ingest      # Ré-ingère les exports Google Docs depuis sources/raw/*.zip
 ```
 
-## Stack
+## Stack technique
 
 - **Vite + React + TypeScript (strict) + Tailwind CSS**
-- **Zod** (verrouillage SSOT + import/export JSON)
-- **Vitest** (tests unitaires)
-- **react-markdown + remark-gfm** (rendu Markdown et tableaux GFM côté client)
+- **Zod** pour la validation des données SSOT, de l’import/export JSON et du partage d’URL
+- **Vitest** pour les tests unitaires du moteur déterministe
+- **react-markdown + remark-gfm** pour le rendu Markdown et tableaux côté client

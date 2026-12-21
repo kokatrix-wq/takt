@@ -11,15 +11,19 @@ import {
   Compass,
   Eye,
   Filter,
+  GitCompareArrows,
   Info,
   Layers,
+  Minus,
   Plus,
   RotateCcw,
   Search,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
+  Trophy,
   Wrench,
+  X,
 } from 'lucide-react';
 import { MODELS, governanceData } from '../data/ssot';
 import type { EffortLevel, HarnessId, ModelSpec, RoleId } from '../types/schema';
@@ -42,36 +46,49 @@ interface RoleColumnMeta {
 type SortKey = 'default' | 'reliableContext' | RoleId;
 type CapabilityKey = keyof ModelSpec['capabilities'];
 
+const MAX_COMPARE = 3;
+
 const CAPABILITY_BADGES: { key: CapabilityKey; label: string; shortLabel: string; tone: string }[] = [
   {
     key: 'visualUiDebug',
     label: 'Debug UI sur captures',
     shortLabel: 'Captures UI',
-    tone: 'border-amber-500/35 bg-amber-500/12 text-amber-200',
+    tone: 'border-[#fcbb00]/35 bg-[#fcbb00]/12 text-[#ffd236]',
   },
   {
     key: 'uiGreenfield',
     label: 'UI / Design Greenfield',
     shortLabel: 'UI Greenfield',
-    tone: 'border-indigo-500/35 bg-indigo-500/12 text-indigo-200',
+    tone: 'border-[#625fff]/35 bg-[#625fff]/15 text-[#9fa6ff]',
   },
   {
     key: 'massiveContext250kPlus',
     label: 'Contexte fiable > 250K',
     shortLabel: '>250K fiable',
-    tone: 'border-cyan-500/35 bg-cyan-500/12 text-cyan-200',
+    tone: 'border-[#00bcfe]/35 bg-[#00bcfe]/12 text-[#7dd3fc]',
   },
   {
     key: 'cveSecurity',
     label: 'Sécurité / Audit CVE',
     shortLabel: 'Sécu / CVE',
-    tone: 'border-rose-500/35 bg-rose-500/12 text-rose-200',
+    tone: 'border-[#ff6568]/35 bg-[#ff6568]/12 text-[#ff8f91]',
   },
   {
     key: 'lowHallucination',
     label: 'Faible hallucination',
     shortLabel: 'Haute fiabilité',
-    tone: 'border-emerald-500/35 bg-emerald-500/12 text-emerald-200',
+    tone: 'border-[#00c37b]/40 bg-[#0f301f] text-[#5ee9b5]',
+  },
+];
+
+const QUICK_COMPARE_PRESETS: { label: string; ids: string[] }[] = [
+  {
+    label: 'Duel Leads (Opus vs GPT-6.3 vs Carbon)',
+    ids: ['claude-opus-5-5', 'gpt-6.3-astra', 'gemini-4-carbon'],
+  },
+  {
+    label: 'Duel UI & Code (Sonnet vs Helium vs Astra)',
+    ids: ['claude-sonnet-5-1', 'gemini-helium', 'gpt-6.3-astra'],
   },
 ];
 
@@ -142,16 +159,16 @@ const ROLE_COLUMNS: RoleColumnMeta[] = (() => {
 function ScoreCell({ value, highlighted = false }: { value: number; highlighted?: boolean }) {
   const cls =
     value >= 5
-      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 font-semibold'
+      ? 'bg-[#0f301f] text-[#5ee9b5] border-[#00c37b]/50 font-semibold'
       : value === 4
-        ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+        ? 'bg-[#00bcfe]/14 text-[#7dd3fc] border-[#00bcfe]/30'
         : value === 3
-          ? 'bg-slate-500/15 text-slate-300 border-white/10'
-          : 'bg-rose-500/12 text-rose-300/80 border-rose-500/20';
+          ? 'bg-white/[0.06] text-[#d6dbd7] border-white/12'
+          : 'bg-[#ff6568]/12 text-[#ff8f91] border-[#ff6568]/25';
   return (
     <span
       className={`inline-flex h-6 w-6 items-center justify-center rounded border font-mono text-[11px] transition ${cls} ${
-        highlighted ? 'ring-2 ring-amber-400/50 ring-offset-1 ring-offset-[#111827]' : ''
+        highlighted ? 'ring-2 ring-[#00c37b]/60 ring-offset-1 ring-offset-[#121513]' : ''
       }`}
     >
       {value}
@@ -210,7 +227,7 @@ function RoleHeaderCell({ role, sortKey, sortDir, onSort }: RoleHeaderCellProps)
   return (
     <th
       scope="col"
-      className="border-b border-white/[0.1] bg-[#0e1420] px-1.5 py-3 text-center align-middle"
+      className="border-b border-white/[0.1] bg-[#0b0e0c] px-1.5 py-3 text-center align-middle"
     >
       <button
         ref={triggerRef}
@@ -223,17 +240,17 @@ function RoleHeaderCell({ role, sortKey, sortDir, onSort }: RoleHeaderCellProps)
         aria-label={`Catégorie ${role.fullLabel} : ${role.description}. Cliquer pour trier.`}
         className={`group inline-flex items-center justify-center gap-1 rounded-md px-1.5 py-1 text-[10px] font-semibold uppercase tracking-wider transition ${
           isSorted
-            ? 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/35'
-            : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
+            ? 'bg-[#0f301f] text-[#5ee9b5] ring-1 ring-[#00c37b]/50'
+            : 'text-[#d6dbd7] hover:bg-white/[0.06] hover:text-[#f5f5f5]'
         }`}
       >
         <span>{role.shortHeader}</span>
-        <Info className="h-3 w-3 shrink-0 text-cyan-400/80 transition group-hover:text-cyan-300" />
+        <Info className="h-3 w-3 shrink-0 text-[#00c37b]/85 transition group-hover:text-[#5ee9b5]" />
         {isSorted ? (
           sortDir === 'desc' ? (
-            <ArrowDown className="h-2.5 w-2.5 shrink-0 text-amber-300" />
+            <ArrowDown className="h-2.5 w-2.5 shrink-0 text-[#5ee9b5]" />
           ) : (
-            <ArrowUp className="h-2.5 w-2.5 shrink-0 text-amber-300" />
+            <ArrowUp className="h-2.5 w-2.5 shrink-0 text-[#5ee9b5]" />
           )
         ) : (
           <ArrowUpDown className="h-2.5 w-2.5 shrink-0 opacity-35 transition group-hover:opacity-80" />
@@ -253,20 +270,20 @@ function RoleHeaderCell({ role, sortKey, sortDir, onSort }: RoleHeaderCellProps)
                   ? 'translate(-50%, -100%)'
                   : 'translate(-50%, 0)',
             }}
-            className="pointer-events-none fixed z-[100] w-72 rounded-xl border border-cyan-500/35 bg-[#0f172a]/98 p-3.5 text-left shadow-2xl shadow-black/70 backdrop-blur-md"
+            className="pointer-events-none fixed z-[100] w-72 rounded-xl border border-[#00c37b]/40 bg-[#121513]/98 p-3.5 text-left shadow-2xl shadow-black/80 backdrop-blur-md"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-white">{role.fullLabel}</span>
-              <span className="rounded bg-cyan-500/15 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-cyan-300">
+              <span className="text-xs font-semibold text-[#f5f5f5]">{role.fullLabel}</span>
+              <span className="rounded bg-[#0f301f] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[#5ee9b5]">
                 {role.badge}
               </span>
             </div>
-            <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">{role.description}</p>
-            <div className="mt-2 border-t border-white/[0.08] pt-1.5 text-[10px] leading-snug text-slate-400">
-              <strong className="text-slate-200">Exemples : </strong>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-[#d6dbd7]">{role.description}</p>
+            <div className="mt-2 border-t border-white/[0.08] pt-1.5 text-[10px] leading-snug text-[#a0a7a2]">
+              <strong className="text-[#f5f5f5]">Exemples : </strong>
               {role.typicalTasks}
             </div>
-            <div className="mt-1.5 font-mono text-[9px] text-amber-300/90">
+            <div className="mt-1.5 font-mono text-[9px] text-[#5ee9b5]">
               Cliquer sur l’en-tête pour trier par ce score (1–5)
             </div>
           </div>,
@@ -284,6 +301,331 @@ function rankModelsForRole(pool: readonly ModelSpec[], role: RoleId): ModelSpec[
     if (refDiff !== 0) return refDiff;
     return (b.reliableContextK ?? 0) - (a.reliableContextK ?? 0);
   });
+}
+
+interface ModelCompareModalProps {
+  models: ModelSpec[];
+  enabledSet: Set<string>;
+  onClose: () => void;
+  onRemoveModel: (modelId: string) => void;
+  onToggleInConfig: (modelId: string, harness: HarnessId) => void;
+}
+
+function ModelCompareModal({
+  models,
+  enabledSet,
+  onClose,
+  onRemoveModel,
+  onToggleInConfig,
+}: ModelCompareModalProps) {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
+  const maxReliableCtx = Math.max(...models.map((m) => m.reliableContextK ?? 0), 200);
+  const distinctHarnesses = new Set(models.map((m) => m.harness));
+  const crossReviewValid = distinctHarnesses.size >= 2;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-xs sm:p-6"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Comparateur de modèles côte à côte"
+    >
+      <div
+        className="flex max-h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-white/[0.14] bg-[#121513] shadow-2xl shadow-black/80"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Modal Header */}
+        <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.1] bg-[#1d201e] px-5 py-3.5">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#00c37b]/40 bg-[#0f301f]">
+              <GitCompareArrows className="h-4 w-4 text-[#5ee9b5]" />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-[#f5f5f5]">
+                Comparateur côte à côte ({models.length} modèles)
+              </h3>
+              <p className="text-[11px] text-[#a0a7a2]">
+                Les meilleurs scores sur chaque axe sont surlignés en vert émeraude.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${
+                crossReviewValid
+                  ? 'border-[#00c37b]/40 bg-[#0f301f] text-[#5ee9b5]'
+                  : 'border-[#fcbb00]/40 bg-[#fcbb00]/12 text-[#ffd236]'
+              }`}
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              {crossReviewValid
+                ? `${distinctHarnesses.size} harnais distincts · Revue croisée valide`
+                : 'Même harnais · Revue croisée biaisée'}
+            </span>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg border border-white/[0.12] bg-[#121513] p-1.5 text-[#a0a7a2] transition hover:border-white/25 hover:text-[#f5f5f5]"
+              aria-label="Fermer le comparateur"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Modal Body — Independent Scroll */}
+        <div className="min-h-0 flex-1 overflow-y-auto p-5">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[680px] border-separate border-spacing-0 text-left text-xs">
+              <thead>
+                <tr>
+                  <th className="w-44 border-b border-white/[0.1] pb-3 pr-4 align-bottom font-mono text-[10px] uppercase tracking-wider text-[#a0a7a2]">
+                    Critère
+                  </th>
+                  {models.map((m) => {
+                    const style = HARNESS_STYLES[m.harness];
+                    const isInConfig = enabledSet.has(m.id);
+                    return (
+                      <th
+                        key={m.id}
+                        className="border-b border-white/[0.1] px-3 pb-3 align-top"
+                      >
+                        <div className="rounded-xl border border-white/[0.1] bg-[#0b0e0c] p-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="font-mono text-xs font-bold text-[#f5f5f5]">
+                              {m.id}
+                            </span>
+                            {models.length > 2 && (
+                              <button
+                                type="button"
+                                onClick={() => onRemoveModel(m.id)}
+                                className="rounded p-0.5 text-[#a0a7a2] hover:bg-white/10 hover:text-[#f5f5f5]"
+                                title={`Retirer ${m.id}`}
+                              >
+                                <X className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                          </div>
+                          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] ${style.pill}`}
+                            >
+                              <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
+                              {m.harness}
+                            </span>
+                            <span className="text-[10px] font-normal text-[#a0a7a2]">
+                              {m.provider}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => onToggleInConfig(m.id, m.harness)}
+                            className={`mt-2.5 inline-flex w-full items-center justify-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition ${
+                              isInConfig
+                                ? 'border-[#00c37b]/45 bg-[#0f301f] text-[#a4f4cf] hover:bg-[#0f301f]/70'
+                                : 'border-white/[0.12] bg-[#121513] text-[#d6dbd7] hover:border-[#00c37b]/45 hover:text-[#f5f5f5]'
+                            }`}
+                          >
+                            {isInConfig ? (
+                              <>
+                                <Check className="h-3 w-3 text-[#00c37b]" />
+                                Actif dans Configurateur
+                              </>
+                            ) : (
+                              <>
+                                <Plus className="h-3 w-3" />
+                                Activer dans Configurateur
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </th>
+                    );
+                  })}
+                </tr>
+              </thead>
+
+              <tbody className="divide-y divide-white/[0.06]">
+                {/* Contexte fiable */}
+                <tr>
+                  <td className="py-3 pr-4 align-top font-semibold text-[#d6dbd7]">
+                    Contexte fiable
+                  </td>
+                  {models.map((m) => {
+                    const ctx = m.reliableContextK ?? 0;
+                    const bestCtx = Math.max(...models.map((x) => x.reliableContextK ?? 0));
+                    const isBest = ctx > 0 && ctx === bestCtx;
+                    const pct = ctx > 0 ? Math.max(12, Math.round((ctx / maxReliableCtx) * 100)) : 8;
+                    return (
+                      <td key={m.id} className="px-3 py-3 align-top">
+                        <div className="flex items-center justify-between gap-2 font-mono">
+                          <span className={isBest ? 'font-bold text-[#5ee9b5]' : 'text-[#f5f5f5]'}>
+                            {m.reliableContextLabel}
+                          </span>
+                          {isBest && <Trophy className="h-3.5 w-3.5 shrink-0 text-[#00c37b]" />}
+                        </div>
+                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                          <div
+                            className={`h-full rounded-full ${isBest ? 'bg-[#00c37b]' : 'bg-white/30'}`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                        <div className="mt-1 text-[10px] text-[#a0a7a2]">
+                          Annoncé : {m.announcedContextLabel}
+                        </div>
+                        {m.pricingCliffK && (
+                          <span className="mt-1 inline-block rounded bg-[#ff6568]/15 px-1.5 py-0.5 font-mono text-[9px] text-[#ff8f91]">
+                            Falaise tarifaire &gt;{m.pricingCliffK}K
+                          </span>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+
+                {/* 7 Role Scores with Winner Highlight */}
+                {ROLE_COLUMNS.map((role) => {
+                  const maxScore = Math.max(...models.map((m) => m.scores[role.id]));
+                  return (
+                    <tr key={role.id}>
+                      <td className="py-2.5 pr-4 align-middle">
+                        <div className="font-medium text-[#f5f5f5]">{role.fullLabel}</div>
+                        <div className="text-[10px] text-[#717873]">{role.badge}</div>
+                      </td>
+                      {models.map((m) => {
+                        const score = m.scores[role.id];
+                        const isWinner = score === maxScore && maxScore >= 4;
+                        return (
+                          <td key={m.id} className="px-3 py-2.5 align-middle">
+                            <div
+                              className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 ${
+                                isWinner
+                                  ? 'border-[#00c37b]/45 bg-[#0f301f]/65'
+                                  : 'border-white/[0.06] bg-[#0b0e0c]'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2">
+                                <ScoreCell value={score} />
+                                <span className="font-mono text-[10px] text-[#a0a7a2]">
+                                  {m.recommendedEfforts[role.id] ?? m.defaultEffort}
+                                </span>
+                              </div>
+                              {isWinner && (
+                                <span className="inline-flex items-center gap-0.5 rounded bg-[#00c37b]/20 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[#5ee9b5]">
+                                  <Trophy className="h-2.5 w-2.5" />
+                                  Top
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  );
+                })}
+
+                {/* Capabilities */}
+                <tr>
+                  <td className="py-3 pr-4 align-top font-semibold text-[#d6dbd7]">
+                    Capacités clés
+                  </td>
+                  {models.map((m) => (
+                    <td key={m.id} className="px-3 py-3 align-top">
+                      <ul className="space-y-1.5">
+                        {CAPABILITY_BADGES.map((cap) => {
+                          const has = m.capabilities[cap.key];
+                          return (
+                            <li
+                              key={cap.key}
+                              className={`flex items-center gap-1.5 text-[11px] ${
+                                has ? 'text-[#f5f5f5]' : 'text-[#717873]'
+                              }`}
+                            >
+                              {has ? (
+                                <Check className="h-3.5 w-3.5 shrink-0 text-[#00c37b]" />
+                              ) : (
+                                <Minus className="h-3.5 w-3.5 shrink-0 opacity-45" />
+                              )}
+                              <span>{cap.label}</span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Efforts */}
+                <tr>
+                  <td className="py-3 pr-4 align-top font-semibold text-[#d6dbd7]">
+                    Efforts &amp; interdits
+                  </td>
+                  {models.map((m) => (
+                    <td key={m.id} className="px-3 py-3 align-top font-mono text-[10px]">
+                      <div className="text-[#d6dbd7]">{m.supportedEfforts.join(', ')}</div>
+                      <div className="mt-1 text-[#5ee9b5]">Défaut : {m.defaultEffort}</div>
+                      {m.avoidEfforts.length > 0 && (
+                        <div className="mt-1.5 space-y-1">
+                          {m.avoidEfforts.map((av) => (
+                            <div
+                              key={av.effort}
+                              className="rounded border border-[#ff6568]/30 bg-[#ff6568]/10 px-2 py-1 font-sans text-[10px] text-[#ff8f91]"
+                            >
+                              <strong className="font-mono">Éviter {av.effort} :</strong> {av.reason}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Compact Rule & Pitfalls */}
+                <tr>
+                  <td className="py-3 pr-4 align-top font-semibold text-[#d6dbd7]">
+                    Garde-fou &amp; pièges
+                  </td>
+                  {models.map((m) => (
+                    <td key={m.id} className="px-3 py-3 align-top text-[11px]">
+                      <div className="rounded-lg border border-white/[0.08] bg-[#0b0e0c] p-2.5 font-mono text-[10px] text-[#e8ece9]">
+                        {m.compactLimit}
+                      </div>
+                      {m.pitfalls.length > 0 && (
+                        <div className="mt-2 space-y-1.5">
+                          {m.pitfalls.map((p) => (
+                            <div
+                              key={p.id}
+                              className="rounded-lg border border-[#ff6568]/25 bg-[#ff6568]/[0.07] p-2 text-[10px]"
+                            >
+                              <div className="flex items-center justify-between gap-1 font-semibold text-[#ff8f91]">
+                                <span>{p.summary}</span>
+                                {p.issueRef && <span className="font-mono text-[9px]">{p.issueRef}</span>}
+                              </div>
+                              <p className="mt-0.5 text-[#d6dbd7]">{p.rule}</p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
 }
 
 export function ModelsCatalogTab({
@@ -308,7 +650,39 @@ export function ModelsCatalogTab({
   // Expanded operational sheet rows
   const [expandedModelId, setExpandedModelId] = useState<string | null>(null);
 
+  // Side-by-side 2-3 model comparator state
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [compareModalOpen, setCompareModalOpen] = useState(false);
+
   const enabledSet = useMemo(() => new Set(enabledModelIds), [enabledModelIds]);
+
+  const comparedModels = useMemo(
+    () =>
+      compareIds
+        .map((id) => MODELS.find((m) => m.id === id))
+        .filter((m): m is ModelSpec => m !== undefined),
+    [compareIds],
+  );
+
+  const toggleCompare = (modelId: string) => {
+    setCompareIds((prev) => {
+      if (prev.includes(modelId)) {
+        const next = prev.filter((id) => id !== modelId);
+        if (next.length < 2) setCompareModalOpen(false);
+        return next;
+      }
+      if (prev.length >= MAX_COMPARE) return prev;
+      return [...prev, modelId];
+    });
+  };
+
+  const applyQuickCompare = (ids: string[]) => {
+    const valid = ids.filter((id) => MODELS.some((m) => m.id === id)).slice(0, MAX_COMPARE);
+    setCompareIds(valid);
+    if (valid.length >= 2) {
+      setCompareModalOpen(true);
+    }
+  };
 
   const guidePool = useMemo(() => {
     if (!onlyActiveFromConfig) return MODELS;
@@ -326,7 +700,6 @@ export function ModelsCatalogTab({
     const secondary = ranked[1] ?? null;
     const fallbacks = ranked.slice(2, 4);
 
-    // Pick best cross-review auditor from a strictly different harness than the top producer
     let suggestedAuditor: ModelSpec | null = null;
     if (primary && selectedTaskRole !== 'auditor') {
       const distinctPool = guidePool.filter((m) => m.harness !== primary.harness);
@@ -425,20 +798,20 @@ export function ModelsCatalogTab({
     model.recommendedEfforts[role] ?? `${model.defaultEffort} (défaut)`;
 
   return (
-    <div className="mx-auto max-w-[1520px] px-4 py-5 sm:px-6">
+    <div className={`mx-auto max-w-[1520px] px-4 py-5 sm:px-6 ${compareIds.length > 0 ? 'pb-24' : ''}`}>
       {/* Page Title & Quick Context Strip */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-emerald-400">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#00c37b]">
               Aide à l’orchestration manuelle · SSOT {governanceData.updatedAt}
             </span>
           </div>
-          <h2 className="mt-0.5 text-lg font-semibold tracking-tight text-white">
-            Modèles &amp; Capacités — Choisir le bon agent pour chaque tâche
+          <h2 className="mt-0.5 text-lg font-semibold tracking-tight text-[#f5f5f5]">
+            Modèles &amp; Capacités — Choisir et comparer le bon agent IA
           </h2>
-          <p className="mt-0.5 text-xs text-slate-400">
-            Survolez chaque catégorie (Lead, Bât., UI/Sy, Chir., Data, Joker, Audit) pour voir son périmètre, cliquez sur un en-tête pour trier ou sur une ligne pour consulter les pièges et efforts recommandés.
+          <p className="mt-0.5 text-xs text-[#a0a7a2]">
+            Survolez chaque catégorie pour voir son périmètre, cliquez sur un en-tête pour trier, ou sélectionnez 2 à 3 modèles pour les comparer côte à côte.
           </p>
         </div>
 
@@ -448,23 +821,21 @@ export function ModelsCatalogTab({
             onClick={() => setOnlyActiveFromConfig((v) => !v)}
             className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
               onlyActiveFromConfig
-                ? 'border-amber-500/45 bg-amber-500/15 text-amber-200'
-                : 'border-white/10 bg-[#111827] text-slate-300 hover:border-white/20 hover:text-white'
+                ? 'border-[#00c37b]/55 bg-[#0f301f] text-[#a4f4cf]'
+                : 'border-white/[0.12] bg-[#121513] text-[#d6dbd7] hover:border-white/25 hover:text-[#f5f5f5]'
             }`}
             title="Filtrer l'assistant et le tableau uniquement sur les modèles cochés dans le Configurateur .md"
           >
-            <Layers className="h-3.5 w-3.5 text-amber-400" />
-            <span>
-              Ma pile active ({enabledModelIds.length})
-            </span>
+            <Layers className="h-3.5 w-3.5 text-[#00c37b]" />
+            <span>Ma pile active ({enabledModelIds.length})</span>
           </button>
 
           <button
             type="button"
             onClick={() => setGuideOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#111827] px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-white/20 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#121513] px-3 py-1.5 text-xs font-medium text-[#d6dbd7] transition hover:border-white/25 hover:text-[#f5f5f5]"
           >
-            <Compass className="h-3.5 w-3.5 text-emerald-400" />
+            <Compass className="h-3.5 w-3.5 text-[#5ee9b5]" />
             <span>{guideOpen ? 'Masquer l’assistant' : 'Assistant de choix'}</span>
             {guideOpen ? (
               <ChevronDown className="h-3.5 w-3.5 opacity-70" />
@@ -477,15 +848,15 @@ export function ModelsCatalogTab({
 
       {/* SECTION 1: INTERACTIVE MANUAL ORCHESTRATION ASSISTANT */}
       {guideOpen && (
-        <section className="mb-5 rounded-xl border border-white/[0.08] bg-[#111827] p-4">
+        <section className="mb-5 rounded-xl border border-white/[0.1] bg-[#121513] p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-emerald-400" />
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-200">
+              <Sparkles className="h-4 w-4 text-[#00c37b]" />
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#f5f5f5]">
                 Quelle tâche souhaitez-vous confier ?
               </h3>
             </div>
-            <span className="font-mono text-[11px] text-slate-400">
+            <span className="font-mono text-[11px] text-[#a0a7a2]">
               Classement dynamique sur {onlyActiveFromConfig ? `votre pile active (${guidePool.length})` : `tout le catalogue (${guidePool.length})`}
             </span>
           </div>
@@ -501,8 +872,8 @@ export function ModelsCatalogTab({
                   onClick={() => setSelectedTaskRole(role.id)}
                   className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                     selected
-                      ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200 shadow-xs'
-                      : 'border-white/[0.07] bg-[#161E2E]/70 text-slate-300 hover:border-white/15 hover:text-white'
+                      ? 'border-[#00c37b]/55 bg-[#0f301f] text-[#a4f4cf] shadow-xs'
+                      : 'border-white/[0.08] bg-[#0b0e0c] text-[#d6dbd7] hover:border-white/20 hover:text-[#f5f5f5]'
                   }`}
                 >
                   {role.fullLabel}
@@ -514,38 +885,66 @@ export function ModelsCatalogTab({
           {/* Selected Role Scope + Top Agents & Cross-Review Recommendation */}
           <div className="mt-3.5 grid grid-cols-1 gap-3 lg:grid-cols-12">
             {/* Scope & Quick Action */}
-            <div className="rounded-lg border border-white/[0.06] bg-[#0e1420] p-3.5 lg:col-span-4">
+            <div className="rounded-lg border border-white/[0.08] bg-[#0b0e0c] p-3.5 lg:col-span-4">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-white">{activeTaskMeta.fullLabel}</span>
-                <span className="rounded bg-cyan-500/15 px-1.5 py-0.5 font-mono text-[10px] text-cyan-300">
+                <span className="text-xs font-semibold text-[#f5f5f5]">{activeTaskMeta.fullLabel}</span>
+                <span className="rounded bg-[#0f301f] px-1.5 py-0.5 font-mono text-[10px] text-[#5ee9b5]">
                   {activeTaskMeta.badge}
                 </span>
               </div>
-              <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">
+              <p className="mt-1.5 text-[11px] leading-relaxed text-[#d6dbd7]">
                 {activeTaskMeta.description}
               </p>
-              <p className="mt-2 text-[11px] text-slate-400">
-                <strong className="text-slate-200">Cas typiques : </strong>
+              <p className="mt-2 text-[11px] text-[#a0a7a2]">
+                <strong className="text-[#f5f5f5]">Cas typiques : </strong>
                 {activeTaskMeta.typicalTasks}
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSortKey(selectedTaskRole);
-                  setSortDir('desc');
-                }}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-medium text-cyan-200 transition hover:bg-cyan-500/20"
-              >
-                <ArrowDown className="h-3 w-3" />
-                Trier le tableau sur « {activeTaskMeta.shortHeader} »
-              </button>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSortKey(selectedTaskRole);
+                    setSortDir('desc');
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#00c37b]/40 bg-[#0f301f]/70 px-2.5 py-1 text-[11px] font-medium text-[#a4f4cf] transition hover:border-[#00c37b] hover:bg-[#0f301f]"
+                >
+                  <ArrowDown className="h-3 w-3" />
+                  Trier sur « {activeTaskMeta.shortHeader} »
+                </button>
+                {taskRecommendations.primary && taskRecommendations.secondary && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      applyQuickCompare([
+                        taskRecommendations.primary!.id,
+                        taskRecommendations.secondary!.id,
+                        ...(taskRecommendations.fallbacks[0]
+                          ? [taskRecommendations.fallbacks[0].id]
+                          : []),
+                      ])
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.12] bg-[#1d201e] px-2.5 py-1 text-[11px] font-medium text-[#f5f5f5] transition hover:border-[#00c37b]/50"
+                  >
+                    <GitCompareArrows className="h-3 w-3 text-[#00c37b]" />
+                    Comparer le Top {taskRecommendations.fallbacks[0] ? 3 : 2}
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Recommended Primary & Runner-up */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-5">
               {[
-                { label: '#1 Recommandé', model: taskRecommendations.primary, accent: 'border-emerald-500/35 bg-emerald-500/[0.06]' },
-                { label: '#2 Alternative / Repli', model: taskRecommendations.secondary, accent: 'border-cyan-500/25 bg-cyan-500/[0.05]' },
+                {
+                  label: '#1 Recommandé',
+                  model: taskRecommendations.primary,
+                  accent: 'border-[#00c37b]/40 bg-[#0f301f]/45',
+                },
+                {
+                  label: '#2 Alternative / Repli',
+                  model: taskRecommendations.secondary,
+                  accent: 'border-white/[0.1] bg-[#0b0e0c]',
+                },
               ].map((slot) => {
                 const m = slot.model;
                 const style = m ? HARNESS_STYLES[m.harness] : null;
@@ -558,13 +957,13 @@ export function ModelsCatalogTab({
                       <>
                         <div>
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-300">
+                            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#d6dbd7]">
                               {slot.label}
                             </span>
                             <ScoreCell value={m.scores[selectedTaskRole]} />
                           </div>
                           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-xs font-bold text-white">{m.id}</span>
+                            <span className="font-mono text-xs font-bold text-[#f5f5f5]">{m.id}</span>
                             <span
                               className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 font-mono text-[10px] ${style.pill}`}
                             >
@@ -573,19 +972,19 @@ export function ModelsCatalogTab({
                             </span>
                           </div>
                           <div className="mt-2 space-y-1 text-[11px]">
-                            <div className="text-slate-300">
-                              <span className="text-slate-400">Effort : </span>
-                              <code className="font-mono text-amber-300">
+                            <div className="text-[#d6dbd7]">
+                              <span className="text-[#a0a7a2]">Effort : </span>
+                              <code className="font-mono text-[#ffd236]">
                                 {getEffortHint(m, selectedTaskRole)}
                               </code>
                             </div>
-                            <div className="text-slate-300">
-                              <span className="text-slate-400">Contexte fiable : </span>
-                              <span className="font-mono text-cyan-300">
+                            <div className="text-[#d6dbd7]">
+                              <span className="text-[#a0a7a2]">Contexte fiable : </span>
+                              <span className="font-mono text-[#5ee9b5]">
                                 {m.reliableContextK ? `≤${m.reliableContextK}K` : 'N/D'}
                               </span>
                               {m.pricingCliffK && (
-                                <span className="ml-1.5 rounded bg-rose-500/15 px-1 py-0.5 font-mono text-[9px] text-rose-300">
+                                <span className="ml-1.5 rounded bg-[#ff6568]/15 px-1 py-0.5 font-mono text-[9px] text-[#ff8f91]">
                                   falaise {m.pricingCliffK}K
                                 </span>
                               )}
@@ -593,13 +992,13 @@ export function ModelsCatalogTab({
                           </div>
                         </div>
 
-                        <p className="mt-2 border-t border-white/[0.06] pt-2 text-[10px] leading-snug text-slate-400">
-                          <strong className="text-slate-300">Garde-fou : </strong>
+                        <p className="mt-2 border-t border-white/[0.07] pt-2 text-[10px] leading-snug text-[#a0a7a2]">
+                          <strong className="text-[#d6dbd7]">Garde-fou : </strong>
                           {m.compactLimit}
                         </p>
                       </>
                     ) : (
-                      <div className="text-xs text-slate-400">
+                      <div className="text-xs text-[#a0a7a2]">
                         Aucun modèle disponible dans le filtre actuel.
                       </div>
                     )}
@@ -609,9 +1008,9 @@ export function ModelsCatalogTab({
             </div>
 
             {/* Cross-Review Auditor Pair + Fallbacks */}
-            <div className="flex flex-col justify-between rounded-lg border border-white/[0.07] bg-[#0e1420] p-3 lg:col-span-3">
+            <div className="flex flex-col justify-between rounded-lg border border-white/[0.08] bg-[#0b0e0c] p-3 lg:col-span-3">
               <div>
-                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#5ee9b5]">
                   <ShieldCheck className="h-3.5 w-3.5" />
                   <span>
                     {selectedTaskRole === 'auditor'
@@ -621,23 +1020,23 @@ export function ModelsCatalogTab({
                 </div>
 
                 {selectedTaskRole === 'auditor' ? (
-                  <p className="mt-2 text-[11px] leading-relaxed text-slate-300">
-                    Toujours lancer l’auditeur sur un <strong>harnais distinct du worker auteur</strong>, en session vierge lecture seule sur le <code className="font-mono text-amber-300">git diff</code> brut (0 résumé narratif).
+                  <p className="mt-2 text-[11px] leading-relaxed text-[#d6dbd7]">
+                    Toujours lancer l’auditeur sur un <strong>harnais distinct du worker auteur</strong>, en session vierge lecture seule sur le <code className="font-mono text-[#5ee9b5]">git diff</code> brut (0 résumé narratif).
                   </p>
                 ) : taskRecommendations.suggestedAuditor && taskRecommendations.primary ? (
                   <div className="mt-2 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-semibold text-white">
+                      <span className="font-mono text-xs font-semibold text-[#f5f5f5]">
                         {taskRecommendations.suggestedAuditor.id}
                       </span>
                       <ScoreCell value={taskRecommendations.suggestedAuditor.scores.auditor} />
                     </div>
                     <div className="flex items-center gap-1.5 text-[10px]">
-                      <span className="text-slate-400">Audite</span>
-                      <span className="font-mono text-slate-300">
+                      <span className="text-[#a0a7a2]">Audite</span>
+                      <span className="font-mono text-[#d6dbd7]">
                         {taskRecommendations.primary.harness}
                       </span>
-                      <span className="text-slate-500">→</span>
+                      <span className="text-[#717873]">→</span>
                       <span
                         className={`rounded-full border px-1.5 py-0.5 font-mono ${
                           HARNESS_STYLES[taskRecommendations.suggestedAuditor.harness].pill
@@ -646,23 +1045,23 @@ export function ModelsCatalogTab({
                         {taskRecommendations.suggestedAuditor.harness}
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-300">
-                      <span className="text-slate-400">Effort : </span>
-                      <code className="font-mono text-amber-300">
+                    <div className="text-[11px] text-[#d6dbd7]">
+                      <span className="text-[#a0a7a2]">Effort : </span>
+                      <code className="font-mono text-[#ffd236]">
                         {getEffortHint(taskRecommendations.suggestedAuditor, 'auditor')}
                       </code>
                     </div>
                   </div>
                 ) : (
-                  <p className="mt-2 text-[11px] text-amber-300/90">
+                  <p className="mt-2 text-[11px] text-[#ffd236]">
                     Activez au moins 2 harnais distincts pour obtenir une paire de revue croisée indépendante.
                   </p>
                 )}
               </div>
 
               {taskRecommendations.fallbacks.length > 0 && (
-                <div className="mt-2.5 border-t border-white/[0.06] pt-2 text-[10px] text-slate-400">
-                  <span className="font-semibold text-slate-300">Autres options : </span>
+                <div className="mt-2.5 border-t border-white/[0.07] pt-2 text-[10px] text-[#a0a7a2]">
+                  <span className="font-semibold text-[#d6dbd7]">Autres options : </span>
                   {taskRecommendations.fallbacks
                     .map((f) => `${f.id} (${f.scores[selectedTaskRole]}/5)`)
                     .join(' · ')}
@@ -674,25 +1073,25 @@ export function ModelsCatalogTab({
       )}
 
       {/* SECTION 2: FILTER BAR + FROZEN-HEADER COMPARATIVE TABLE */}
-      <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#111827] shadow-xl">
+      <div className="overflow-hidden rounded-xl border border-white/[0.1] bg-[#121513] shadow-xl">
         {/* Filters Bar */}
-        <div className="space-y-3 border-b border-white/[0.08] bg-[#161E2E] p-4">
+        <div className="space-y-3 border-b border-white/[0.08] bg-[#1d201e] p-4">
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="relative min-w-[200px] max-w-xs flex-1">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#717873]" />
               <input
                 type="text"
                 value={modelSearch}
                 onChange={(e) => setModelSearch(e.target.value)}
                 placeholder="Modèle, fournisseur, benchmark, piège..."
-                className="w-full rounded-lg border border-white/10 bg-[#0B0F17] py-2 pl-9 pr-3 text-xs text-white placeholder:text-slate-500 outline-none focus:border-cyan-500/50"
+                className="w-full rounded-lg border border-white/[0.12] bg-[#0b0e0c] py-2 pl-9 pr-3 text-xs text-[#f5f5f5] placeholder:text-[#717873] outline-none focus:border-[#00c37b]"
               />
             </div>
 
             <select
               value={modelHarness}
               onChange={(e) => setModelHarness(e.target.value as HarnessId | 'all')}
-              className="rounded-lg border border-white/10 bg-[#0B0F17] px-2.5 py-2 text-xs text-slate-200 outline-none focus:border-cyan-500/50"
+              className="rounded-lg border border-white/[0.12] bg-[#0b0e0c] px-2.5 py-2 text-xs text-[#f5f5f5] outline-none focus:border-[#00c37b]"
             >
               <option value="all">Tous les harnais</option>
               {governanceData.harnesses.map((h) => (
@@ -705,7 +1104,7 @@ export function ModelsCatalogTab({
             <select
               value={modelRoleFilter}
               onChange={(e) => setModelRoleFilter(e.target.value as RoleId | 'all')}
-              className="rounded-lg border border-white/10 bg-[#0B0F17] px-2.5 py-2 text-xs text-slate-200 outline-none focus:border-cyan-500/50"
+              className="rounded-lg border border-white/[0.12] bg-[#0b0e0c] px-2.5 py-2 text-xs text-[#f5f5f5] outline-none focus:border-[#00c37b]"
             >
               <option value="all">Tous les rôles</option>
               {ROLE_COLUMNS.map((r) => (
@@ -718,7 +1117,7 @@ export function ModelsCatalogTab({
             <select
               value={modelMinCtx}
               onChange={(e) => setModelMinCtx(e.target.value as 'all' | '250' | '400')}
-              className="rounded-lg border border-white/10 bg-[#0B0F17] px-2.5 py-2 text-xs text-slate-200 outline-none focus:border-cyan-500/50"
+              className="rounded-lg border border-white/[0.12] bg-[#0b0e0c] px-2.5 py-2 text-xs text-[#f5f5f5] outline-none focus:border-[#00c37b]"
             >
               <option value="all">Tout contexte fiable</option>
               <option value="250">Fiable ≥ 250K</option>
@@ -728,7 +1127,7 @@ export function ModelsCatalogTab({
             <select
               value={modelEffort}
               onChange={(e) => setModelEffort(e.target.value as EffortLevel | 'all')}
-              className="rounded-lg border border-white/10 bg-[#0B0F17] px-2.5 py-2 text-xs text-slate-200 outline-none focus:border-cyan-500/50"
+              className="rounded-lg border border-white/[0.12] bg-[#0b0e0c] px-2.5 py-2 text-xs text-[#f5f5f5] outline-none focus:border-[#00c37b]"
             >
               <option value="all">Tout effort</option>
               {(['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'] as EffortLevel[]).map(
@@ -744,72 +1143,88 @@ export function ModelsCatalogTab({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2 text-[11px] font-medium text-slate-300 transition hover:bg-white/[0.08] hover:text-white"
+                className="inline-flex items-center gap-1 rounded-lg border border-white/[0.12] bg-[#121513] px-2.5 py-2 text-[11px] font-medium text-[#d6dbd7] transition hover:border-white/25 hover:text-[#f5f5f5]"
               >
                 <RotateCcw className="h-3 w-3" />
                 Réinitialiser
               </button>
             )}
 
-            <span className="ml-auto font-mono text-[11px] text-slate-400">
+            <span className="ml-auto font-mono text-[11px] text-[#a0a7a2]">
               {filteredModels.length}/{MODELS.length} modèles
             </span>
           </div>
 
-          {/* Capability Quick-Filter Chips */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 inline-flex items-center gap-1 text-[11px] text-slate-400">
-              <Filter className="h-3 w-3" />
-              Capacités :
-            </span>
-            {CAPABILITY_BADGES.map((cap) => {
-              const active = requiredCaps.includes(cap.key);
-              return (
+          {/* Capability Quick-Filter Chips + 1-Click Duel Shortcuts */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 inline-flex items-center gap-1 text-[11px] text-[#a0a7a2]">
+                <Filter className="h-3 w-3" />
+                Capacités :
+              </span>
+              {CAPABILITY_BADGES.map((cap) => {
+                const active = requiredCaps.includes(cap.key);
+                return (
+                  <button
+                    key={cap.key}
+                    type="button"
+                    onClick={() => toggleCapability(cap.key)}
+                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition ${
+                      active
+                        ? cap.tone
+                        : 'border-white/[0.1] bg-[#0b0e0c] text-[#a0a7a2] hover:border-white/20 hover:text-[#f5f5f5]'
+                    }`}
+                  >
+                    {cap.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {QUICK_COMPARE_PRESETS.map((preset) => (
                 <button
-                  key={cap.key}
+                  key={preset.label}
                   type="button"
-                  onClick={() => toggleCapability(cap.key)}
-                  className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition ${
-                    active
-                      ? cap.tone
-                      : 'border-white/10 bg-[#0B0F17]/70 text-slate-400 hover:border-white/20 hover:text-slate-200'
-                  }`}
+                  onClick={() => applyQuickCompare(preset.ids)}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#00c37b]/35 bg-[#0f301f]/65 px-2.5 py-0.5 text-[11px] font-medium text-[#a4f4cf] transition hover:border-[#00c37b] hover:bg-[#0f301f]"
                 >
-                  {cap.label}
+                  <GitCompareArrows className="h-3 w-3 text-[#00c37b]" />
+                  {preset.label}
                 </button>
-              );
-            })}
+              ))}
+            </div>
           </div>
         </div>
 
         {/* Dedicated Scrollable Table Viewport with Frozen Column Header */}
         <div className="max-h-[calc(100vh-145px)] min-h-[420px] overflow-auto">
-          <table className="w-full min-w-[1120px] border-separate border-spacing-0 text-left text-xs">
-            <thead className="sticky top-0 z-20 bg-[#0e1420] shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
-              <tr className="text-[10px] uppercase tracking-wider text-slate-400">
+          <table className="w-full min-w-[1140px] border-separate border-spacing-0 text-left text-xs">
+            <thead className="sticky top-0 z-20 bg-[#0b0e0c] shadow-[0_2px_10px_rgba(0,0,0,0.6)]">
+              <tr className="text-[10px] uppercase tracking-wider text-[#a0a7a2]">
                 <th
                   scope="col"
-                  className="border-b border-white/[0.1] bg-[#0e1420] px-4 py-3 text-left"
+                  className="border-b border-white/[0.1] bg-[#0b0e0c] px-4 py-3 text-left"
                 >
-                  Modèle &amp; Harnais
+                  Modèle, Harnais &amp; Duel
                 </th>
                 <th
                   scope="col"
-                  className="border-b border-white/[0.1] bg-[#0e1420] px-3 py-3 text-left"
+                  className="border-b border-white/[0.1] bg-[#0b0e0c] px-3 py-3 text-left"
                 >
                   Efforts
                 </th>
                 <th
                   scope="col"
-                  className="border-b border-white/[0.1] bg-[#0e1420] px-3 py-3 text-left"
+                  className="border-b border-white/[0.1] bg-[#0b0e0c] px-3 py-3 text-left"
                 >
                   <button
                     type="button"
                     onClick={() => handleSort('reliableContext')}
                     className={`inline-flex items-center gap-1 rounded px-1 py-0.5 uppercase tracking-wider transition ${
                       sortKey === 'reliableContext'
-                        ? 'bg-amber-500/15 text-amber-300'
-                        : 'text-slate-300 hover:text-white'
+                        ? 'bg-[#0f301f] text-[#5ee9b5]'
+                        : 'text-[#d6dbd7] hover:text-[#f5f5f5]'
                     }`}
                   >
                     <span>Contexte fiable</span>
@@ -837,7 +1252,7 @@ export function ModelsCatalogTab({
 
                 <th
                   scope="col"
-                  className="border-b border-white/[0.1] bg-[#0e1420] px-4 py-3 text-left"
+                  className="border-b border-white/[0.1] bg-[#0b0e0c] px-4 py-3 text-left"
                 >
                   Synthèse factuelle &amp; Fiche
                 </th>
@@ -847,12 +1262,12 @@ export function ModelsCatalogTab({
             <tbody>
               {filteredModels.length === 0 ? (
                 <tr>
-                  <td colSpan={11} className="px-6 py-10 text-center text-xs text-slate-400">
+                  <td colSpan={11} className="px-6 py-10 text-center text-xs text-[#a0a7a2]">
                     Aucun modèle ne correspond à ces filtres.{' '}
                     <button
                       type="button"
                       onClick={resetFilters}
-                      className="ml-1 font-medium text-cyan-300 underline hover:text-cyan-200"
+                      className="ml-1 font-medium text-[#5ee9b5] underline hover:text-[#a4f4cf]"
                     >
                       Réinitialiser les filtres
                     </button>
@@ -863,34 +1278,38 @@ export function ModelsCatalogTab({
                   const style = HARNESS_STYLES[m.harness];
                   const isExpanded = expandedModelId === m.id;
                   const isInConfig = enabledSet.has(m.id);
+                  const isCompared = compareIds.includes(m.id);
+                  const compareFull = !isCompared && compareIds.length >= MAX_COMPARE;
 
                   return (
                     <Fragment key={m.id}>
                       <tr
                         onClick={() => setExpandedModelId(isExpanded ? null : m.id)}
                         className={`cursor-pointer transition ${
-                          isExpanded
-                            ? 'bg-white/[0.045]'
-                            : 'hover:bg-white/[0.025]'
+                          isCompared
+                            ? 'bg-[#0f301f]/30 hover:bg-[#0f301f]/45'
+                            : isExpanded
+                              ? 'bg-white/[0.045]'
+                              : 'hover:bg-white/[0.025]'
                         }`}
                       >
                         <td className="border-b border-white/[0.06] px-4 py-3 align-top">
                           <div className="flex items-start gap-2">
-                            <span className="mt-0.5 text-slate-500">
+                            <span className="mt-0.5 text-[#717873]">
                               {isExpanded ? (
-                                <ChevronDown className="h-3.5 w-3.5 text-amber-400" />
+                                <ChevronDown className="h-3.5 w-3.5 text-[#00c37b]" />
                               ) : (
                                 <ChevronRight className="h-3.5 w-3.5" />
                               )}
                             </span>
-                            <div className="min-w-0">
+                            <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="font-mono text-xs font-semibold text-white">
+                                <span className="font-mono text-xs font-semibold text-[#f5f5f5]">
                                   {m.id}
                                 </span>
                                 {isInConfig && (
                                   <span
-                                    className="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] text-amber-300"
+                                    className="rounded bg-[#0f301f] px-1.5 py-0.5 font-mono text-[9px] text-[#5ee9b5]"
                                     title="Actif dans votre Configurateur .md"
                                   >
                                     Actif
@@ -904,28 +1323,62 @@ export function ModelsCatalogTab({
                                   <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
                                   {m.harness}
                                 </span>
-                                <span className="text-[10px] text-slate-500">{m.provider}</span>
+                                <span className="text-[10px] text-[#717873]">{m.provider}</span>
                               </div>
+                              <button
+                                type="button"
+                                disabled={compareFull}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleCompare(m.id);
+                                }}
+                                className={`mt-2 inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-medium transition ${
+                                  isCompared
+                                    ? 'border-[#00c37b] bg-[#00c37b] text-[#010f07]'
+                                    : compareFull
+                                      ? 'cursor-not-allowed border-white/[0.06] bg-white/[0.02] text-[#717873] opacity-55'
+                                      : 'border-white/[0.12] bg-[#0b0e0c] text-[#a0a7a2] hover:border-[#00c37b]/50 hover:text-[#f5f5f5]'
+                                }`}
+                                title={
+                                  compareFull
+                                    ? `Maximum ${MAX_COMPARE} modèles en comparaison simultanée`
+                                    : isCompared
+                                      ? 'Retirer de la comparaison'
+                                      : 'Ajouter à la comparaison côte à côte'
+                                }
+                              >
+                                {isCompared ? (
+                                  <>
+                                    <Check className="h-3 w-3" />
+                                    Sélectionné
+                                  </>
+                                ) : (
+                                  <>
+                                    <GitCompareArrows className="h-3 w-3" />
+                                    Comparer
+                                  </>
+                                )}
+                              </button>
                             </div>
                           </div>
                         </td>
 
-                        <td className="max-w-[155px] border-b border-white/[0.06] px-3 py-3 align-top font-mono text-[10px] text-slate-300">
+                        <td className="max-w-[155px] border-b border-white/[0.06] px-3 py-3 align-top font-mono text-[10px] text-[#d6dbd7]">
                           <div>{m.supportedEfforts.join(', ')}</div>
                           {m.avoidEfforts.length > 0 && (
-                            <div className="mt-1 text-rose-300/90">
+                            <div className="mt-1 text-[#ff8f91]">
                               Éviter : {m.avoidEfforts.map((a) => a.effort).join(', ')}
                             </div>
                           )}
                         </td>
 
-                        <td className="max-w-[200px] border-b border-white/[0.06] px-3 py-3 align-top text-[11px] text-slate-300">
-                          <div className="font-mono text-cyan-300">{m.reliableContextLabel}</div>
-                          <div className="mt-0.5 text-[10px] text-slate-500">
+                        <td className="max-w-[200px] border-b border-white/[0.06] px-3 py-3 align-top text-[11px] text-[#d6dbd7]">
+                          <div className="font-mono text-[#5ee9b5]">{m.reliableContextLabel}</div>
+                          <div className="mt-0.5 text-[10px] text-[#717873]">
                             Annoncé : {m.announcedContextLabel}
                           </div>
                           {m.pricingCliffK && (
-                            <span className="mt-1 inline-block rounded bg-rose-500/15 px-1.5 py-0.5 font-mono text-[9px] text-rose-300">
+                            <span className="mt-1 inline-block rounded bg-[#ff6568]/15 px-1.5 py-0.5 font-mono text-[9px] text-[#ff8f91]">
                               Falaise tarifaire &gt;{m.pricingCliffK}K
                             </span>
                           )}
@@ -943,7 +1396,7 @@ export function ModelsCatalogTab({
                           </td>
                         ))}
 
-                        <td className="max-w-[330px] border-b border-white/[0.06] px-4 py-3 align-top text-[11px] leading-relaxed text-slate-300">
+                        <td className="max-w-[330px] border-b border-white/[0.06] px-4 py-3 align-top text-[11px] leading-relaxed text-[#d6dbd7]">
                           <p>{m.rationale}</p>
                           <div className="mt-1.5 flex flex-wrap items-center gap-1">
                             {CAPABILITY_BADGES.filter((c) => m.capabilities[c.key]).map((c) => (
@@ -955,14 +1408,14 @@ export function ModelsCatalogTab({
                               </span>
                             ))}
                             {m.pitfalls.length > 0 && (
-                              <span className="inline-flex items-center gap-0.5 rounded border border-rose-500/30 bg-rose-500/10 px-1.5 py-0.2 font-mono text-[9px] text-rose-300">
+                              <span className="inline-flex items-center gap-0.5 rounded border border-[#ff6568]/35 bg-[#ff6568]/10 px-1.5 py-0.2 font-mono text-[9px] text-[#ff8f91]">
                                 <AlertTriangle className="h-2.5 w-2.5" />
                                 {m.pitfalls.length} piège{m.pitfalls.length > 1 ? 's' : ''}
                               </span>
                             )}
                           </div>
                           {m.uncertainFields.length > 0 && (
-                            <p className="mt-1 text-[10px] text-amber-300/85">
+                            <p className="mt-1 text-[10px] text-[#ffd236]/85">
                               Non documenté : {m.uncertainFields.join(' · ')}
                             </p>
                           )}
@@ -971,43 +1424,41 @@ export function ModelsCatalogTab({
 
                       {/* EXPANDED OPERATIONAL MODEL SHEET */}
                       {isExpanded && (
-                        <tr className="bg-[#0b111d]">
+                        <tr className="bg-[#0b0e0c]">
                           <td colSpan={11} className="border-b border-white/[0.1] px-5 py-4">
                             <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                               {/* Left: Recommended & Avoided Efforts + Compact Rule */}
                               <div className="space-y-3 lg:col-span-5">
-                                <div className="rounded-lg border border-white/[0.07] bg-[#111827] p-3">
-                                  <div className="mb-2 flex items-center justify-between gap-2">
-                                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-cyan-300">
-                                      <Wrench className="h-3.5 w-3.5" />
-                                      Efforts recommandés par rôle
-                                    </span>
-                                    <span className="font-mono text-[10px] text-slate-400">
-                                      Défaut : {m.defaultEffort}
-                                    </span>
+                                <div className="rounded-lg border border-white/[0.08] bg-[#121513] p-3">
+                                  <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5ee9b5]">
+                                    <Wrench className="h-3.5 w-3.5" />
+                                    Efforts recommandés par rôle
                                   </div>
-                                  <div className="flex flex-wrap gap-1.5">
+                                  <div className="mt-2 flex flex-wrap gap-1.5">
                                     {ROLE_COLUMNS.filter((r) => m.recommendedEfforts[r.id]).map(
                                       (r) => (
                                         <span
                                           key={r.id}
-                                          className="rounded-md border border-white/10 bg-[#0e1420] px-2 py-1 text-[11px] text-slate-200"
+                                          className="rounded border border-white/[0.1] bg-[#0b0e0c] px-2 py-1 text-[10px] text-[#d6dbd7]"
                                         >
-                                          <strong className="text-slate-400">{r.shortHeader} :</strong>{' '}
-                                          <code className="font-mono text-amber-300">
+                                          <strong className="text-[#f5f5f5]">{r.shortHeader}</strong> :{' '}
+                                          <code className="font-mono text-[#ffd236]">
                                             {m.recommendedEfforts[r.id]}
                                           </code>
                                         </span>
                                       ),
                                     )}
+                                    <span className="rounded border border-white/[0.08] bg-[#1d201e] px-2 py-1 text-[10px] text-[#a0a7a2]">
+                                      Défaut : <code className="font-mono text-[#f5f5f5]">{m.defaultEffort}</code>
+                                    </span>
                                   </div>
 
                                   {m.avoidEfforts.length > 0 && (
-                                    <div className="mt-2.5 space-y-1 border-t border-white/[0.06] pt-2">
+                                    <div className="mt-2.5 space-y-1">
                                       {m.avoidEfforts.map((av) => (
                                         <div
                                           key={av.effort}
-                                          className="rounded border border-rose-500/25 bg-rose-500/[0.07] px-2.5 py-1.5 text-[11px] text-rose-200"
+                                          className="rounded border border-[#ff6568]/30 bg-[#ff6568]/10 px-2.5 py-1.5 text-[11px] text-[#ff8f91]"
                                         >
                                           <strong className="font-mono">Éviter {av.effort} :</strong>{' '}
                                           {av.reason}
@@ -1017,17 +1468,17 @@ export function ModelsCatalogTab({
                                   )}
                                 </div>
 
-                                <div className="rounded-lg border border-white/[0.07] bg-[#111827] p-3 text-[11px]">
-                                  <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                                <div className="rounded-lg border border-white/[0.08] bg-[#121513] p-3 text-[11px]">
+                                  <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#ffd236]">
                                     Règle compacte à retenir (contrat)
                                   </div>
-                                  <p className="mt-1 font-mono text-[11px] text-slate-200">
+                                  <p className="mt-1 font-mono text-[11px] text-[#e8ece9]">
                                     {m.compactLimit}
                                   </p>
-                                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2 text-[10px] text-slate-400">
+                                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-2 text-[10px] text-[#a0a7a2]">
                                     <span>
                                       Harnais compatibles :{' '}
-                                      <code className="font-mono text-slate-200">
+                                      <code className="font-mono text-[#f5f5f5]">
                                         {m.compatibleHarnesses.join(', ')}
                                       </code>
                                     </span>
@@ -1039,18 +1490,18 @@ export function ModelsCatalogTab({
                                       }}
                                       className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 font-sans text-[11px] font-medium transition ${
                                         isInConfig
-                                          ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
-                                          : 'border-amber-500/40 bg-amber-500/12 text-amber-200 hover:bg-amber-500/20'
+                                          ? 'border-[#00c37b]/45 bg-[#0f301f] text-[#a4f4cf] hover:bg-[#0f301f]/75'
+                                          : 'border-[#00c37b]/35 bg-[#1d201e] text-[#f5f5f5] hover:border-[#00c37b]'
                                       }`}
                                     >
                                       {isInConfig ? (
                                         <>
-                                          <Check className="h-3 w-3" />
+                                          <Check className="h-3 w-3 text-[#00c37b]" />
                                           Dans le Configurateur .md (retirer)
                                         </>
                                       ) : (
                                         <>
-                                          <Plus className="h-3 w-3" />
+                                          <Plus className="h-3 w-3 text-[#00c37b]" />
                                           Ajouter au Configurateur .md
                                         </>
                                       )}
@@ -1061,12 +1512,12 @@ export function ModelsCatalogTab({
 
                               {/* Right: Detailed Field Pitfalls & Rules */}
                               <div className="lg:col-span-7">
-                                <div className="mb-2 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-rose-300">
+                                <div className="mb-2 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#ff8f91]">
                                   <ShieldAlert className="h-3.5 w-3.5" />
                                   Pièges &amp; limites terrain sourcés ({m.pitfalls.length})
                                 </div>
                                 {m.pitfalls.length === 0 ? (
-                                  <div className="rounded-lg border border-white/[0.07] bg-[#111827] p-3 text-xs text-slate-400">
+                                  <div className="rounded-lg border border-white/[0.08] bg-[#121513] p-3 text-xs text-[#a0a7a2]">
                                     Aucun piège critique spécifique recensé au-delà de la limite compacte.
                                   </div>
                                 ) : (
@@ -1074,7 +1525,7 @@ export function ModelsCatalogTab({
                                     {m.pitfalls.map((p) => (
                                       <div
                                         key={p.id}
-                                        className="rounded-lg border border-white/[0.08] bg-[#111827] p-3 text-xs"
+                                        className="rounded-lg border border-white/[0.08] bg-[#121513] p-3 text-xs"
                                       >
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                           <div className="flex items-center gap-1.5">
@@ -1083,21 +1534,21 @@ export function ModelsCatalogTab({
                                             >
                                               {SEVERITY_LABELS[p.severity]}
                                             </span>
-                                            <span className="font-semibold text-white">
+                                            <span className="font-semibold text-[#f5f5f5]">
                                               {p.summary}
                                             </span>
                                           </div>
                                           {p.issueRef && (
-                                            <span className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[10px] text-rose-300">
+                                            <span className="rounded bg-black/45 px-1.5 py-0.5 font-mono text-[10px] text-[#ff8f91]">
                                               {p.issueRef}
                                             </span>
                                           )}
                                         </div>
-                                        <p className="mt-1 text-[11px] text-slate-400">
-                                          <strong className="text-slate-300">Impact : </strong>
+                                        <p className="mt-1 text-[11px] text-[#a0a7a2]">
+                                          <strong className="text-[#d6dbd7]">Impact : </strong>
                                           {p.impact}
                                         </p>
-                                        <p className="mt-1.5 rounded border border-emerald-500/20 bg-emerald-500/[0.06] px-2.5 py-1 text-[11px] text-emerald-200">
+                                        <p className="mt-1.5 rounded border border-[#00c37b]/25 bg-[#0f301f]/55 px-2.5 py-1 text-[11px] text-[#a4f4cf]">
                                           <strong>Règle opérationnelle : </strong>
                                           {p.rule}
                                         </p>
@@ -1119,10 +1570,10 @@ export function ModelsCatalogTab({
         </div>
 
         {/* Score Legend Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] bg-[#0e1420] px-4 py-2.5 text-[11px] text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] bg-[#0b0e0c] px-4 py-2.5 text-[11px] text-[#a0a7a2]">
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-1.5">
-              <Eye className="h-3.5 w-3.5 text-slate-500" />
+              <Eye className="h-3.5 w-3.5 text-[#717873]" />
               Barème factuel (Rapport 02) :
             </span>
             <span className="inline-flex items-center gap-1">
@@ -1138,11 +1589,80 @@ export function ModelsCatalogTab({
               <ScoreCell value={2} /> Déconseillé
             </span>
           </div>
-          <span className="font-mono text-[10px] text-slate-500">
-            Cliquer sur une ligne pour ouvrir la fiche complète · En-têtes figés au défilement
+          <span className="font-mono text-[10px] text-[#717873]">
+            Cliquer sur une ligne pour la fiche · « Comparer » pour un duel (2–3 modèles)
           </span>
         </div>
       </div>
+
+      {/* FLOATING COMPARISON DOCK (when >= 1 model selected) */}
+      {comparedModels.length > 0 && (
+        <div className="fixed bottom-4 left-1/2 z-30 w-[min(94vw,860px)] -translate-x-1/2 rounded-2xl border border-[#00c37b]/45 bg-[#121513]/95 px-4 py-3 shadow-2xl shadow-black/80 backdrop-blur-md">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#5ee9b5]">
+                <GitCompareArrows className="h-4 w-4 text-[#00c37b]" />
+                Duel ({comparedModels.length}/{MAX_COMPARE})
+              </span>
+              {comparedModels.map((m) => (
+                <span
+                  key={m.id}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.14] bg-[#1d201e] px-2.5 py-1 font-mono text-[11px] text-[#f5f5f5]"
+                >
+                  {m.id}
+                  <button
+                    type="button"
+                    onClick={() => toggleCompare(m.id)}
+                    className="rounded-full p-0.5 text-[#a0a7a2] hover:bg-white/10 hover:text-[#f5f5f5]"
+                    aria-label={`Retirer ${m.id} de la comparaison`}
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setCompareIds([]);
+                  setCompareModalOpen(false);
+                }}
+                className="rounded-lg border border-white/[0.12] bg-[#1d201e] px-2.5 py-1.5 text-xs text-[#a0a7a2] transition hover:text-[#f5f5f5]"
+              >
+                Vider
+              </button>
+              <button
+                type="button"
+                disabled={comparedModels.length < 2}
+                onClick={() => setCompareModalOpen(true)}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                  comparedModels.length >= 2
+                    ? 'bg-[#00c37b] text-[#010f07] hover:bg-[#00d294]'
+                    : 'cursor-not-allowed border border-white/10 bg-white/5 text-[#717873]'
+                }`}
+              >
+                <GitCompareArrows className="h-3.5 w-3.5" />
+                {comparedModels.length >= 2
+                  ? `Comparer côte à côte (${comparedModels.length})`
+                  : 'Choisissez encore 1 modèle'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* SIDE-BY-SIDE COMPARISON MODAL */}
+      {compareModalOpen && comparedModels.length >= 2 && (
+        <ModelCompareModal
+          models={comparedModels}
+          enabledSet={enabledSet}
+          onClose={() => setCompareModalOpen(false)}
+          onRemoveModel={(id) => toggleCompare(id)}
+          onToggleInConfig={onToggleModelInConfig}
+        />
+      )}
     </div>
   );
 }
