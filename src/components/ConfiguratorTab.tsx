@@ -34,6 +34,7 @@ const ALL_EFFORTS: EffortLevel[] = ['none', 'minimal', 'low', 'medium', 'high', 
 export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
   const [previewMode, setPreviewMode] = useState<'raw' | 'rendered'>('raw');
   const [showSecondaryHarnesses, setShowSecondaryHarnesses] = useState(false);
+  const [alertsExpanded, setAlertsExpanded] = useState(true);
   const [copied, setCopied] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
   const [ioNotice, setIoNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -178,7 +179,7 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
   }[metrics.healthLevel];
 
   return (
-    <div className="mx-auto max-w-[1520px] px-4 py-6 sm:px-6">
+    <div className="mx-auto max-w-[1520px] px-4 py-5 sm:px-6">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         {/* LEFT COLUMN — Structured Configurator */}
         <div className="space-y-5 lg:col-span-6 xl:col-span-6">
@@ -680,11 +681,11 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
           </section>
         </div>
 
-        {/* RIGHT COLUMN — Sticky Live Preview & Blind-Spot Detector */}
-        <div className="space-y-4 lg:sticky lg:top-[76px] lg:col-span-6 xl:col-span-6">
+        {/* RIGHT COLUMN — Viewport-Bounded Sticky Live Preview & Blind-Spot Detector */}
+        <div className="space-y-3 lg:sticky lg:top-[72px] lg:col-span-6 lg:flex lg:h-[calc(100vh-96px)] lg:flex-col lg:space-y-0 lg:gap-3 lg:overflow-hidden xl:col-span-6">
           {/* Blind-Spot Alerts Panel */}
-          <div className="rounded-xl border border-white/[0.08] bg-[#111827] p-4">
-            <div className="mb-2.5 flex items-center justify-between gap-2">
+          <div className="shrink-0 rounded-xl border border-white/[0.08] bg-[#111827] px-4 py-3">
+            <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 {criticalCount > 0 ? (
                   <ShieldAlert className="h-4 w-4 text-rose-400" />
@@ -713,58 +714,74 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
                     0 angle mort critique
                   </span>
                 )}
+                {alerts.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setAlertsExpanded((v) => !v)}
+                    className="ml-1 inline-flex items-center gap-0.5 rounded border border-white/10 bg-[#161E2E] px-1.5 py-0.5 font-sans text-[10px] text-slate-300 hover:border-white/20 hover:text-white"
+                    aria-label={alertsExpanded ? 'Réduire les alertes' : 'Afficher les alertes'}
+                  >
+                    {alertsExpanded ? (
+                      <ChevronUp className="h-3 w-3" />
+                    ) : (
+                      <ChevronDown className="h-3 w-3" />
+                    )}
+                  </button>
+                )}
               </div>
             </div>
 
             {alerts.length === 0 ? (
-              <p className="rounded-lg border border-emerald-500/20 bg-emerald-500/[0.06] px-3 py-2 text-xs text-emerald-200/90">
+              <p className="mt-2 rounded-lg border border-emerald-500/20 bg-emerald-500/[0.06] px-3 py-1.5 text-[11px] text-emerald-200/90">
                 Configuration équilibrée : Lead compatible avec {orchestrator.shortName}, revue croisée inter-harnais active, couverture UI/Visuel et Joker &gt;250K assurée.
               </p>
             ) : (
-              <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
-                {alerts.map((alert) => {
-                  const tone =
-                    alert.severity === 'critical'
-                      ? 'border-rose-500/35 bg-rose-500/[0.09] text-rose-200'
-                      : alert.severity === 'warning'
-                        ? 'border-amber-500/30 bg-amber-500/[0.08] text-amber-100'
-                        : 'border-cyan-500/25 bg-cyan-500/[0.07] text-cyan-100';
-                  const Icon =
-                    alert.severity === 'critical'
-                      ? AlertOctagon
-                      : alert.severity === 'warning'
-                        ? AlertTriangle
-                        : Info;
-                  return (
-                    <div key={alert.id} className={`rounded-lg border px-3 py-2 text-xs ${tone}`}>
-                      <div className="flex items-start gap-2">
-                        <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center justify-between gap-1 font-semibold">
-                            <span>{alert.title}</span>
-                            {alert.issueRef && (
-                              <span className="rounded bg-black/30 px-1.5 py-0.5 font-mono text-[10px]">
-                                {alert.issueRef}
-                              </span>
-                            )}
+              alertsExpanded && (
+                <div className="mt-2 max-h-36 space-y-2 overflow-y-auto pr-1">
+                  {alerts.map((alert) => {
+                    const tone =
+                      alert.severity === 'critical'
+                        ? 'border-rose-500/35 bg-rose-500/[0.09] text-rose-200'
+                        : alert.severity === 'warning'
+                          ? 'border-amber-500/30 bg-amber-500/[0.08] text-amber-100'
+                          : 'border-cyan-500/25 bg-cyan-500/[0.07] text-cyan-100';
+                    const Icon =
+                      alert.severity === 'critical'
+                        ? AlertOctagon
+                        : alert.severity === 'warning'
+                          ? AlertTriangle
+                          : Info;
+                    return (
+                      <div key={alert.id} className={`rounded-lg border px-3 py-2 text-xs ${tone}`}>
+                        <div className="flex items-start gap-2">
+                          <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center justify-between gap-1 font-semibold">
+                              <span>{alert.title}</span>
+                              {alert.issueRef && (
+                                <span className="rounded bg-black/30 px-1.5 py-0.5 font-mono text-[10px]">
+                                  {alert.issueRef}
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-0.5 text-[11px] opacity-85">{alert.detail}</p>
+                            <p className="mt-1 text-[11px] font-medium opacity-95">
+                              → {alert.remediation}
+                            </p>
                           </div>
-                          <p className="mt-0.5 text-[11px] opacity-85">{alert.detail}</p>
-                          <p className="mt-1 text-[11px] font-medium opacity-95">
-                            → {alert.remediation}
-                          </p>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+              )
             )}
           </div>
 
-          {/* Live Preview Card */}
-          <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#111827] shadow-xl">
+          {/* Live Preview Card — Fills remaining viewport height with its own internal scroll */}
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#111827] shadow-xl">
             {/* Preview Top Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#161E2E] px-4 py-3">
+            <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#161E2E] px-4 py-2.5">
               <div className="flex items-center gap-2">
                 <span className="font-mono text-xs font-semibold text-white">
                   {compiled.fileName}
@@ -804,9 +821,9 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
             </div>
 
             {/* Live Counters & Anti-Context-Rot Health Gauge */}
-            <div className="border-b border-white/[0.06] bg-[#0e1420] px-4 py-3">
+            <div className="shrink-0 border-b border-white/[0.06] bg-[#0e1420] px-4 py-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-3 font-mono text-[11px]">
+                <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
                   <span className="text-slate-200">
                     <strong className="text-white">{metrics.lineCount}</strong> lignes
                   </span>
@@ -831,17 +848,17 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
                 </span>
               </div>
 
-              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
+              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${healthColors.bar}`}
                   style={{ width: `${Math.max(8, metrics.healthPercent)}%` }}
                 />
               </div>
-              <p className="mt-1.5 text-[11px] text-slate-400">{metrics.healthReason}</p>
+              <p className="mt-1 text-[11px] text-slate-400">{metrics.healthReason}</p>
             </div>
 
             {/* Action Toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#111827] px-4 py-2.5">
+            <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#111827] px-4 py-2">
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
@@ -897,7 +914,7 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
 
             {ioNotice && (
               <div
-                className={`border-b border-white/[0.06] px-4 py-2 text-xs ${
+                className={`shrink-0 border-b border-white/[0.06] px-4 py-2 text-xs ${
                   ioNotice.type === 'ok'
                     ? 'bg-emerald-500/10 text-emerald-300'
                     : 'bg-rose-500/15 text-rose-300'
@@ -907,8 +924,8 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
               </div>
             )}
 
-            {/* Preview Content Body */}
-            <div className="max-h-[calc(100vh-370px)] min-h-[380px] overflow-y-auto bg-[#090d14] p-4">
+            {/* Preview Content Body — Independent scrollable area */}
+            <div className="min-h-[360px] max-h-[65vh] overflow-y-auto bg-[#090d14] p-4 lg:max-h-none lg:min-h-0 lg:flex-1">
               {previewMode === 'raw' ? (
                 <pre className="whitespace-pre-wrap break-words font-mono text-[12px] leading-relaxed text-slate-200">
                   {compiled.markdown}

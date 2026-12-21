@@ -3,7 +3,6 @@ import {
   AlertOctagon,
   BookMarked,
   CalendarClock,
-  Cpu,
   FileText,
   Filter,
   Image as ImageIcon,
@@ -14,40 +13,13 @@ import {
   X,
 } from 'lucide-react';
 import { LOADED_REPORTS, REPORTS_GENERATED_AT } from '../data/reportsLoader';
-import { MODELS, ORCHESTRATORS, governanceData } from '../data/ssot';
-import type { EffortLevel, HarnessId, RoleId, Severity } from '../types/schema';
+import { ORCHESTRATORS, governanceData } from '../data/ssot';
+import type { HarnessId, Severity } from '../types/schema';
 import { HARNESS_STYLES, SEVERITY_LABELS, SEVERITY_STYLES } from './harnessStyles';
 import { MarkdownView } from './MarkdownView';
 
 type KnowledgeSubView = 'matrices' | 'reports';
-type MatrixTab = 'orchestrators' | 'models' | 'pitfalls';
-
-const ROLE_FILTER_OPTIONS: { id: RoleId | 'all'; label: string }[] = [
-  { id: 'all', label: 'Tous les rôles' },
-  { id: 'lead', label: 'Lead (≥4)' },
-  { id: 'builders', label: 'Bâtisseurs (≥4)' },
-  { id: 'ui_systems', label: 'Archi UI & Syst. (≥4)' },
-  { id: 'surgeons', label: 'Chirurgiens (≥4)' },
-  { id: 'data_scouts', label: 'Data & Éclaireurs (≥4)' },
-  { id: 'joker', label: 'Joker >250K (≥4)' },
-  { id: 'auditor', label: 'Auditeurs (≥4)' },
-];
-
-function ScoreCell({ value }: { value: number }) {
-  const cls =
-    value >= 5
-      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35 font-semibold'
-      : value === 4
-        ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
-        : value === 3
-          ? 'bg-slate-500/15 text-slate-300 border-white/10'
-          : 'bg-rose-500/12 text-rose-300/80 border-rose-500/20';
-  return (
-    <span className={`inline-flex h-6 w-6 items-center justify-center rounded border font-mono text-[11px] ${cls}`}>
-      {value}
-    </span>
-  );
-}
+type MatrixTab = 'orchestrators' | 'pitfalls';
 
 export function KnowledgeBaseTab() {
   const [subView, setSubView] = useState<KnowledgeSubView>('matrices');
@@ -56,13 +28,6 @@ export function KnowledgeBaseTab() {
   // Orchestrator filters
   const [orchSearch, setOrchSearch] = useState('');
   const [orchInlineOnly, setOrchInlineOnly] = useState(false);
-
-  // Model filters
-  const [modelSearch, setModelSearch] = useState('');
-  const [modelHarness, setModelHarness] = useState<HarnessId | 'all'>('all');
-  const [modelRole, setModelRole] = useState<RoleId | 'all'>('all');
-  const [modelEffort, setModelEffort] = useState<EffortLevel | 'all'>('all');
-  const [modelMinCtx, setModelMinCtx] = useState<'all' | '250' | '400'>('all');
 
   // Pitfalls filters
   const [pitfallSearch, setPitfallSearch] = useState('');
@@ -89,23 +54,6 @@ export function KnowledgeBaseTab() {
       );
     });
   }, [orchSearch, orchInlineOnly]);
-
-  const filteredModels = useMemo(() => {
-    const q = modelSearch.trim().toLowerCase();
-    return MODELS.filter((m) => {
-      if (modelHarness !== 'all' && m.harness !== modelHarness) return false;
-      if (modelRole !== 'all' && m.scores[modelRole] < 4) return false;
-      if (modelEffort !== 'all' && !m.supportedEfforts.includes(modelEffort)) return false;
-      if (modelMinCtx !== 'all' && (m.reliableContextK ?? 0) < Number(modelMinCtx)) return false;
-      if (!q) return true;
-      return (
-        m.id.toLowerCase().includes(q) ||
-        m.provider.toLowerCase().includes(q) ||
-        m.rationale.toLowerCase().includes(q) ||
-        m.aliases.some((a) => a.toLowerCase().includes(q))
-      );
-    });
-  }, [modelSearch, modelHarness, modelRole, modelEffort, modelMinCtx]);
 
   const filteredPitfalls = useMemo(() => {
     const q = pitfallSearch.trim().toLowerCase();
@@ -222,11 +170,6 @@ export function KnowledgeBaseTab() {
                 icon: Layers,
               },
               {
-                id: 'models' as const,
-                label: `Modèles & Capacités (${MODELS.length})`,
-                icon: Cpu,
-              },
-              {
                 id: 'pitfalls' as const,
                 label: `Pièges & Limites terrain (${governanceData.pitfallsRegistry.length})`,
                 icon: AlertOctagon,
@@ -254,9 +197,9 @@ export function KnowledgeBaseTab() {
 
           {/* MATRIX 1: ORCHESTRATORS */}
           {matrixTab === 'orchestrators' && (
-            <div className="rounded-xl border border-white/[0.08] bg-[#111827] overflow-hidden">
+            <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#111827]">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#161E2E] p-4">
-                <div className="relative min-w-[240px] flex-1 max-w-md">
+                <div className="relative min-w-[240px] max-w-md flex-1">
                   <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
                   <input
                     type="text"
@@ -338,153 +281,11 @@ export function KnowledgeBaseTab() {
             </div>
           )}
 
-          {/* MATRIX 2: MODELS & CAPABILITIES */}
-          {matrixTab === 'models' && (
-            <div className="rounded-xl border border-white/[0.08] bg-[#111827] overflow-hidden">
-              <div className="flex flex-wrap items-center gap-2.5 border-b border-white/[0.08] bg-[#161E2E] p-4">
-                <div className="relative min-w-[200px] flex-1 max-w-xs">
-                  <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
-                  <input
-                    type="text"
-                    value={modelSearch}
-                    onChange={(e) => setModelSearch(e.target.value)}
-                    placeholder="Modèle, fournisseur, benchmark..."
-                    className="w-full rounded-lg border border-white/10 bg-[#0B0F17] py-2 pl-9 pr-3 text-xs text-white placeholder:text-slate-500 outline-none focus:border-cyan-500/50"
-                  />
-                </div>
-
-                <select
-                  value={modelHarness}
-                  onChange={(e) => setModelHarness(e.target.value as HarnessId | 'all')}
-                  className="rounded-lg border border-white/10 bg-[#0B0F17] px-2.5 py-2 text-xs text-slate-200 outline-none"
-                >
-                  <option value="all">Tous les harnais</option>
-                  {governanceData.harnesses.map((h) => (
-                    <option key={h.id} value={h.id}>
-                      {h.name}
-                    </option>
-                  ))}
-                </select>
-
-                <select
-                  value={modelRole}
-                  onChange={(e) => setModelRole(e.target.value as RoleId | 'all')}
-                  className="rounded-lg border border-white/10 bg-[#0B0F17] px-2.5 py-2 text-xs text-slate-200 outline-none"
-                >
-                  {ROLE_FILTER_OPTIONS.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.label}
-                    </option>
-                  ))}
-                </select>
-
-                <select
-                  value={modelMinCtx}
-                  onChange={(e) => setModelMinCtx(e.target.value as 'all' | '250' | '400')}
-                  className="rounded-lg border border-white/10 bg-[#0B0F17] px-2.5 py-2 text-xs text-slate-200 outline-none"
-                >
-                  <option value="all">Tout contexte fiable</option>
-                  <option value="250">Fiable ≥ 250K</option>
-                  <option value="400">Fiable ≥ 400K</option>
-                </select>
-
-                <select
-                  value={modelEffort}
-                  onChange={(e) => setModelEffort(e.target.value as EffortLevel | 'all')}
-                  className="rounded-lg border border-white/10 bg-[#0B0F17] px-2.5 py-2 text-xs text-slate-200 outline-none"
-                >
-                  <option value="all">Tout effort</option>
-                  {(['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'] as EffortLevel[]).map(
-                    (e) => (
-                      <option key={e} value={e}>
-                        Supporte {e}
-                      </option>
-                    ),
-                  )}
-                </select>
-
-                <span className="ml-auto font-mono text-[11px] text-slate-400">
-                  {filteredModels.length}/{MODELS.length} modèles
-                </span>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-left text-xs">
-                  <thead className="bg-[#0e1420] text-[10px] uppercase tracking-wider text-slate-400">
-                    <tr>
-                      <th className="border-b border-white/[0.08] px-4 py-3">Modèle & Harnais</th>
-                      <th className="border-b border-white/[0.08] px-3 py-3">Efforts</th>
-                      <th className="border-b border-white/[0.08] px-3 py-3">Contexte fiable</th>
-                      <th className="border-b border-white/[0.08] px-2 py-3 text-center">Lead</th>
-                      <th className="border-b border-white/[0.08] px-2 py-3 text-center">Bât.</th>
-                      <th className="border-b border-white/[0.08] px-2 py-3 text-center">UI/Sy</th>
-                      <th className="border-b border-white/[0.08] px-2 py-3 text-center">Chir.</th>
-                      <th className="border-b border-white/[0.08] px-2 py-3 text-center">Data</th>
-                      <th className="border-b border-white/[0.08] px-2 py-3 text-center">Joker</th>
-                      <th className="border-b border-white/[0.08] px-2 py-3 text-center">Audit</th>
-                      <th className="border-b border-white/[0.08] px-4 py-3">Synthèse factuelle</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/[0.06]">
-                    {filteredModels.map((m) => {
-                      const style = HARNESS_STYLES[m.harness];
-                      return (
-                        <tr key={m.id} className="hover:bg-white/[0.02]">
-                          <td className="px-4 py-3 align-top">
-                            <div className="font-mono text-xs font-semibold text-white">{m.id}</div>
-                            <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                              <span
-                                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] ${style.pill}`}
-                              >
-                                <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
-                                {m.harness}
-                              </span>
-                              <span className="text-[10px] text-slate-500">{m.provider}</span>
-                            </div>
-                          </td>
-                          <td className="max-w-[150px] px-3 py-3 align-top font-mono text-[10px] text-slate-300">
-                            <div>{m.supportedEfforts.join(', ')}</div>
-                            {m.avoidEfforts.length > 0 && (
-                              <div className="mt-1 text-rose-300/90">
-                                Éviter : {m.avoidEfforts.map((a) => a.effort).join(', ')}
-                              </div>
-                            )}
-                          </td>
-                          <td className="max-w-[200px] px-3 py-3 align-top text-[11px] text-slate-300">
-                            <div className="font-mono text-cyan-300">{m.reliableContextLabel}</div>
-                            <div className="mt-0.5 text-[10px] text-slate-500">
-                              Annoncé : {m.announcedContextLabel}
-                            </div>
-                          </td>
-                          <td className="px-2 py-3 text-center align-top"><ScoreCell value={m.scores.lead} /></td>
-                          <td className="px-2 py-3 text-center align-top"><ScoreCell value={m.scores.builders} /></td>
-                          <td className="px-2 py-3 text-center align-top"><ScoreCell value={m.scores.ui_systems} /></td>
-                          <td className="px-2 py-3 text-center align-top"><ScoreCell value={m.scores.surgeons} /></td>
-                          <td className="px-2 py-3 text-center align-top"><ScoreCell value={m.scores.data_scouts} /></td>
-                          <td className="px-2 py-3 text-center align-top"><ScoreCell value={m.scores.joker} /></td>
-                          <td className="px-2 py-3 text-center align-top"><ScoreCell value={m.scores.auditor} /></td>
-                          <td className="max-w-[320px] px-4 py-3 align-top text-[11px] leading-relaxed text-slate-300">
-                            <p>{m.rationale}</p>
-                            {m.uncertainFields.length > 0 && (
-                              <p className="mt-1 text-[10px] text-amber-300/85">
-                                Non documenté : {m.uncertainFields.join(' · ')}
-                              </p>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-
-          {/* MATRIX 3: PITFALLS REGISTRY */}
+          {/* MATRIX 2: PITFALLS REGISTRY */}
           {matrixTab === 'pitfalls' && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-white/[0.08] bg-[#161E2E] p-4">
-                <div className="relative min-w-[220px] flex-1 max-w-md">
+                <div className="relative min-w-[220px] max-w-md flex-1">
                   <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
                   <input
                     type="text"

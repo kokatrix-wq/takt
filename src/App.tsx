@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { ConfiguratorTab } from './components/ConfiguratorTab';
 import { Header, type AppTab } from './components/Header';
 import { KnowledgeBaseTab } from './components/KnowledgeBaseTab';
-import { governanceData } from './data/ssot';
+import { ModelsCatalogTab } from './components/ModelsCatalogTab';
+import { MODELS, governanceData } from './data/ssot';
 import { CONFIG_PRESETS, DEFAULT_CONFIG, type ConfigPreset } from './engine/presets';
-import type { GeneratorConfig } from './types/schema';
+import type { GeneratorConfig, HarnessId } from './types/schema';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('configurator');
@@ -25,6 +26,32 @@ export function App() {
     setActivePresetId(preset.id);
   };
 
+  const handleToggleModelFromCatalog = (modelId: string, modelHarness: HarnessId) => {
+    const exists = config.enabledModelIds.includes(modelId);
+    if (exists) {
+      const nextModels = config.enabledModelIds.filter((id) => id !== modelId);
+      const remainingOnHarness = MODELS.some(
+        (m) => m.harness === modelHarness && nextModels.includes(m.id),
+      );
+      const nextHarnesses = remainingOnHarness
+        ? config.enabledHarnesses
+        : config.enabledHarnesses.filter((h) => h !== modelHarness);
+      handleConfigChange(
+        { ...config, enabledModelIds: nextModels, enabledHarnesses: nextHarnesses },
+        true,
+      );
+    } else {
+      const nextModels = [...config.enabledModelIds, modelId];
+      const nextHarnesses = config.enabledHarnesses.includes(modelHarness)
+        ? config.enabledHarnesses
+        : [...config.enabledHarnesses, modelHarness];
+      handleConfigChange(
+        { ...config, enabledModelIds: nextModels, enabledHarnesses: nextHarnesses },
+        true,
+      );
+    }
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-[#0B0F17] text-slate-100">
       <Header
@@ -35,11 +62,16 @@ export function App() {
       />
 
       <main className="flex-1">
-        {activeTab === 'configurator' ? (
+        {activeTab === 'configurator' && (
           <ConfiguratorTab config={config} onChange={handleConfigChange} />
-        ) : (
-          <KnowledgeBaseTab />
         )}
+        {activeTab === 'models' && (
+          <ModelsCatalogTab
+            enabledModelIds={config.enabledModelIds}
+            onToggleModelInConfig={handleToggleModelFromCatalog}
+          />
+        )}
+        {activeTab === 'knowledge' && <KnowledgeBaseTab />}
       </main>
 
       <footer className="mt-10 border-t border-white/[0.06] bg-[#090d14] py-4">
