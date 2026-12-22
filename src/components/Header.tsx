@@ -44,7 +44,7 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-bg/55 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-border bg-bg/70 lg:bg-bg/55 backdrop-blur-xl">
       <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6 lg:flex-nowrap">
         {/* Brand */}
         <div className="flex shrink-0 items-center gap-2.5">
