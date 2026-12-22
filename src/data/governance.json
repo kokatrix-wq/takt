@@ -522,10 +522,10 @@
     "claude-code#59309": [{ "label": "claude-code #59309", "url": "https://github.com/anthropics/claude-code/issues/59309" }],
     "claude-code#24460": [{ "label": "claude-code #24460", "url": "https://github.com/anthropics/claude-code/issues/24460" }],
     "CVE-2026-45786 / CVE-2026-86063": [
-      { "label": "CVE-2026-45786", "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-45786" },
+      { "label": "CVE-2026-45786", "url": "https://novee.security/blog/breaking-ai-agent-sandboxes/" },
       { "label": "CVE-2026-86063", "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-86063" }
     ],
-    "CVE-2026-45786": [{ "label": "CVE-2026-45786", "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-45786" }],
+    "CVE-2026-45786": [{ "label": "CVE-2026-45786", "url": "https://novee.security/blog/breaking-ai-agent-sandboxes/" }],
     "CVE-2026-86063": [{ "label": "CVE-2026-86063", "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-86063" }],
     "codex#13491 / #28316": [
       { "label": "codex #13491", "url": "https://github.com/openai/codex/issues/13491" },
