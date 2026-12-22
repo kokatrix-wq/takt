@@ -11,29 +11,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DEFAULT_ROOT_DIR = path.resolve(__dirname, '..');
 
-const SUPERSCRIPT_MAP = {
-  '0': '⁰',
-  '1': '¹',
-  '2': '²',
-  '3': '³',
-  '4': '⁴',
-  '5': '⁵',
-  '6': '⁶',
-  '7': '⁷',
-  '8': '⁸',
-  '9': '⁹',
-  ',': '˒',
-  '-': '⁻',
-};
-
-function toUnicodeSuperscript(text) {
-  return text
-    .trim()
-    .split('')
-    .map((ch) => SUPERSCRIPT_MAP[ch] ?? ch)
-    .join('');
-}
-
 function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true });
 }
@@ -188,6 +165,7 @@ function extractStyleSemantics($) {
   const italicClasses = new Set();
   const codeClasses = new Set();
   const strikeClasses = new Set();
+  const superClasses = new Set();
 
   $('style').each((_, el) => {
     const css = $(el).html() || '';
@@ -212,10 +190,60 @@ function extractStyleSemantics($) {
       if (/text-decoration\s*:[^;]*line-through/.test(declarations)) {
         strikeClasses.add(className);
       }
+      // Google Docs exports superscripts as span classes (names change per archive)
+      if (/vertical-align\s*:\s*super\b/.test(declarations)) {
+        superClasses.add(className);
+      }
     }
   });
 
-  return { boldClasses, italicClasses, codeClasses, strikeClasses };
+  return { boldClasses, italicClasses, codeClasses, strikeClasses, superClasses };
+}
+
+const SUPERSCRIPT_STYLE_RE = /vertical-align\s*:\s*super\b/;
+// Numeric note calls only: "5" or a list such as "5, 12" / "5;12" (no ranges, no text).
+const NOTE_CALL_RE = /^[1-9]\d*(?:\s*[,;]\s*[1-9]\d*)*$/;
+
+function noteLinkHtml(number) {
+  return `<a href="#source-${number}">${number}</a>`;
+}
+
+/**
+ * Convert numeric superscripts (Google Docs span classes detected from the
+ * stylesheet, inline styles, or real <sup> tags) into links to the report's
+ * source list. One link per number; separators are kept as-is.
+ * Non-numeric superscripts keep their text untouched.
+ * Returns the number of converted note calls.
+ */
+function convertNoteCalls($, superClasses) {
+  let converted = 0;
+  const candidates = $('sup, span').filter((_, el) => {
+    if (el.tagName === 'sup') return true;
+    const $el = $(el);
+    return (
+      hasAnyClass($el.attr('class'), superClasses) ||
+      SUPERSCRIPT_STYLE_RE.test(($el.attr('style') || '').toLowerCase())
+    );
+  });
+
+  candidates.each((_, el) => {
+    const $el = $(el);
+    if ($el.children().length > 0) return;
+    const text = $el.text().replace(/\u00a0/g, ' ').trim();
+    if (!NOTE_CALL_RE.test(text)) return;
+    // A link cannot nest inside another link in Markdown: leave the text as-is.
+    if ($el.closest('a').length > 0) {
+      console.warn(`  [WARN] note call "${text}" is inside a link and was not converted`);
+      return;
+    }
+    const html = text.replace(/[1-9]\d*/g, (n) => {
+      converted += 1;
+      return noteLinkHtml(n);
+    });
+    $el.replaceWith(html);
+  });
+
+  return converted;
 }
 
 function hasAnyClass(classAttr, set) {
@@ -225,18 +253,10 @@ function hasAnyClass(classAttr, set) {
 
 function cleanGoogleDocsHtml(html, reportId, extractedImageMeta) {
   const $ = cheerio.load(html, { decodeEntities: true });
-  const { boldClasses, italicClasses, codeClasses, strikeClasses } = extractStyleSemantics($);
+  const { boldClasses, italicClasses, codeClasses, strikeClasses, superClasses } =
+    extractStyleSemantics($);
 
   $('head, style, script, meta, link, noscript').remove();
-
-  // Convert footnote superscripts into clean Unicode superscripts
-  $('sup').each((_, el) => {
-    const $sup = $(el);
-    const txt = $sup.text().trim();
-    if (/^[\d,\s-]+$/.test(txt) && txt.length > 0) {
-      $sup.replaceWith(toUnicodeSuperscript(txt));
-    }
-  });
 
   // Replace Google Docs title/subtitle paragraphs with H1/blockquote
   $('p.title').each((_, el) => {
@@ -280,6 +300,10 @@ function cleanGoogleDocsHtml(html, reportId, extractedImageMeta) {
     const cleanHref = decodeGoogleRedirectUrl(href);
     $a.attr('href', cleanHref);
   });
+
+  // Convert numeric note calls (superscripts) into links to the source list.
+  // Must run after the anchor cleanup above, which drops "#..." links.
+  const noteCalls = convertNoteCalls($, superClasses);
 
   // Rewrite images to /reports/<id>/<filename>
   let chartIndex = 0;
@@ -426,7 +450,7 @@ function cleanGoogleDocsHtml(html, reportId, extractedImageMeta) {
   $('[id]').removeAttr('id');
 
   const bodyHtml = $('body').length > 0 ? $('body').html() || '' : $.html();
-  return bodyHtml;
+  return { html: bodyHtml, noteCalls };
 }
 
 function escapeTableCellPipes(content) {
@@ -493,14 +517,22 @@ function postProcessMarkdown(md) {
   return out;
 }
 
+function stripTitleMarkup(text) {
+  return text
+    .replace(/\[\d+\]\(#source-\d+\)/g, '') // note calls are not part of a title
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1') // any other link keeps its label only
+    .replace(/\*\*/g, '')
+    .trim();
+}
+
 function extractTitle(markdown, fallbackId) {
   const match = markdown.match(/^#\s+(.+)$/m);
   if (match && match[1]) {
-    return match[1].replace(/\*\*/g, '').trim();
+    return stripTitleMarkup(match[1]);
   }
   const h2Match = markdown.match(/^##\s+(.+)$/m);
   if (h2Match && h2Match[1]) {
-    return h2Match[1].replace(/\*\*/g, '').trim();
+    return stripTitleMarkup(h2Match[1]);
   }
   return fallbackId;
 }
@@ -675,7 +707,7 @@ function stageSource(source, turndown, stageDirs, updatedAt) {
     extractedImageMeta.set(baseName, meta);
   }
 
-  const cleanedHtml = cleanGoogleDocsHtml(htmlContent, id, extractedImageMeta);
+  const { html: cleanedHtml, noteCalls } = cleanGoogleDocsHtml(htmlContent, id, extractedImageMeta);
   const rawMarkdown = turndown.turndown(cleanedHtml);
   const markdown = postProcessMarkdown(rawMarkdown);
 
@@ -685,6 +717,7 @@ function stageSource(source, turndown, stageDirs, updatedAt) {
   fs.writeFileSync(dataMdPath, markdown, 'utf8');
 
   const title = extractTitle(markdown, id);
+  console.log(`  [notes] ${id}: ${noteCalls} note call(s) converted to #source-N links`);
   const lineCount = markdown.split('\n').length;
   const wordCount = markdown.split(/\s+/).filter(Boolean).length;
   const tableCount = (markdown.match(/^\|(?:\s*:?-+:?\s*\|)+$/gm) || []).length;
