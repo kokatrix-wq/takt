@@ -412,6 +412,10 @@
   --takt-margin-gap: 1.75rem;
 }
 
+.takt-prose-editorial table {
+  line-height: 1.65;
+}
+
 .takt-prose-editorial > h1,
 .takt-prose-editorial > h2,
 .takt-prose-editorial > h3,
@@ -549,13 +553,21 @@
   overflow-wrap: anywhere;
 }
 
-/* Appels de note en exposant (>= 12 px partout, appels voisins distincts) */
+/* Appels de note en exposant (>= 12 px partout, appels voisins distincts).
+   Réinitialise `top: -0.5em` du preflight Tailwind pour éviter la double élévation
+   et conserver un interligne uniforme sans recouvrir les descendantes de la ligne au-dessus. */
 .takt-prose .takt-cite {
+  position: relative;
+  top: -0.32em;
   font-size: 0.75rem;
-  line-height: 1;
-  vertical-align: super;
+  line-height: 0;
+  vertical-align: baseline;
   margin-left: 0.16rem;
   font-variant-numeric: tabular-nums;
+}
+
+.takt-prose table .takt-cite {
+  top: -0.25em;
 }
 
 .takt-prose .takt-cite + .takt-cite {
@@ -564,7 +576,8 @@
 
 .takt-prose .takt-cite-link {
   display: inline-block;
-  padding: 0.06rem 0.26rem;
+  line-height: 1.05;
+  padding: 0.03rem 0.25rem;
   border-radius: 0.22rem;
   background: var(--takt-surface-active);
   color: var(--takt-action-text);
@@ -618,11 +631,12 @@
 .takt-prose .takt-source-back {
   display: inline-block;
   margin-left: 0.45rem;
-  padding: 0.06rem 0.35rem;
+  padding: 0.02rem 0.35rem;
   border-radius: 0.25rem;
   background: var(--takt-surface-active);
   color: var(--takt-action-text);
   font-size: 0.75rem;
+  line-height: 1.25;
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
