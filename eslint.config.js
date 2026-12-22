@@ -14,11 +14,6 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
-    rules: {
-      // Existing violation in src/engine/compiler.ts:521 (idx++ after last use);
-      // kept as warn without modifying src/** per C2 scope.
-      'no-useless-assignment': 'warn',
-    },
   },
   {
     files: ['scripts/**/*.{js,mjs,cjs}', '*.config.{js,mjs,cjs,ts}'],
