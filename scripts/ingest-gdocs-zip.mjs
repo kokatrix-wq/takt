@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import AdmZip from 'adm-zip';
 import * as cheerio from 'cheerio';
 import TurndownService from 'turndown';
@@ -205,7 +205,72 @@ const SUPERSCRIPT_STYLE_RE = /vertical-align\s*:\s*super\b/;
 const NOTE_CALL_RE = /^[1-9]\d*(?:\s*[,;]\s*[1-9]\d*)*$/;
 
 function noteLinkHtml(number) {
-  return `<a href="#source-${number}">${number}</a>`;
+  return `<a href="#source-${number}" data-note-call="true">${number}</a>`;
+}
+
+// A bare URL (autolink literal) runs until the next whitespace in GFM, so a note
+// call written right after it would be swallowed into the URL.
+const BARE_URL_TAIL_RE = /(?<![A-Za-z0-9])(?:https?:\/\/|www\.)[^\s<]*$/i;
+const NON_AUTOLINK_ELEMENTS = new Set(['a', 'code', 'pre', 'img', 'br']);
+
+function escapeHtml(text) {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/** Apply the GFM autolink rules that exclude trailing punctuation and unbalanced ")". */
+function trimBareUrl(candidate) {
+  let url = candidate;
+  for (;;) {
+    const previous = url;
+    url = url.replace(/[?!.,:*_~'"]+$/, '');
+    if (url.endsWith(')')) {
+      const open = (url.match(/\(/g) || []).length;
+      const close = (url.match(/\)/g) || []).length;
+      if (close > open) url = url.slice(0, -1);
+    }
+    if (url === previous) return url;
+  }
+}
+
+/**
+ * Turn a bare URL that is immediately followed by a note call into an explicit
+ * link, so the Markdown renderer cannot extend the URL over the note call.
+ * Text and destination of the URL are unchanged.
+ */
+function terminateBareUrlsBeforeNoteCalls($) {
+  let terminated = 0;
+  $('a[data-note-call]').each((_, el) => {
+    let node = el.prev;
+    while (
+      node &&
+      node.type === 'tag' &&
+      !NON_AUTOLINK_ELEMENTS.has(node.name) &&
+      node.children.length > 0
+    ) {
+      node = node.children[node.children.length - 1];
+    }
+    if (!node || node.type !== 'text') return;
+
+    // Adjacent text nodes (left by span flattening) form one text run.
+    while (node.prev && node.prev.type === 'text') {
+      node.data = node.prev.data + node.data;
+      $(node.prev).remove();
+    }
+
+    const match = BARE_URL_TAIL_RE.exec(node.data);
+    if (!match) return;
+    const url = trimBareUrl(match[0]);
+    if (!url) return;
+
+    const before = node.data.slice(0, match.index);
+    const after = node.data.slice(match.index + url.length);
+    const href = /^www\./i.test(url) ? `http://${url}` : url;
+    $(node).replaceWith(
+      `${escapeHtml(before)}<a href="${escapeHtml(href)}">${escapeHtml(url)}</a>${escapeHtml(after)}`,
+    );
+    terminated += 1;
+  });
+  return terminated;
 }
 
 /**
@@ -379,6 +444,10 @@ function cleanGoogleDocsHtml(html, reportId, extractedImageMeta) {
     }
     $span.replaceWith(inner);
   });
+
+  // Spans are flattened: bare URLs followed by a note call can now be isolated.
+  terminateBareUrlsBeforeNoteCalls($);
+  $('[data-note-call]').removeAttr('data-note-call');
 
   // Normalize tables for clean GFM output
   $('table').each((_, tableEl) => {
@@ -911,9 +980,14 @@ function main() {
   }
 }
 
-try {
-  main();
-} catch (err) {
-  console.error(`[ERROR] ${err instanceof Error ? err.message : String(err)}`);
-  process.exitCode = 1;
+export { cleanGoogleDocsHtml, createTurndown, postProcessMarkdown };
+
+// Run only when executed directly (not when imported by the tests).
+if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+  try {
+    main();
+  } catch (err) {
+    console.error(`[ERROR] ${err instanceof Error ? err.message : String(err)}`);
+    process.exitCode = 1;
+  }
 }
