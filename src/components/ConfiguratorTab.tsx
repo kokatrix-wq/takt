@@ -337,7 +337,12 @@ function CriticalConfirmDialog({
   );
 }
 
-type Notice = { type: 'ok' | 'err'; text: string };
+/**
+ * `origin: 'zip'` : notice du pack ZIP, affichée près du bouton cliqué (en haut de page sous `lg`,
+ * dans le studio à partir de `lg`). L'autre emplacement est en `display:none` : hors de l'arbre
+ * d'accessibilité, la notice n'est donc annoncée qu'une fois.
+ */
+type Notice = { type: 'ok' | 'err'; text: string; origin?: 'zip' };
 
 // ---------------------------------------------------------------------------
 // Composant principal
@@ -568,7 +573,12 @@ export function ConfiguratorTab({
   };
 
   /** Télécharge un Blob ; l'URL d'objet est toujours révoquée. Renvoie `false` en cas d'échec. */
-  const downloadBlob = (blob: Blob, fileName: string, key: string): boolean => {
+  const downloadBlob = (
+    blob: Blob,
+    fileName: string,
+    key: string,
+    origin?: Notice['origin'],
+  ): boolean => {
     let url: string | null = null;
     try {
       url = URL.createObjectURL(blob);
@@ -583,7 +593,7 @@ export function ConfiguratorTab({
       return true;
     } catch {
       setDownloadedKey((curr) => (curr === key ? null : curr));
-      showNotice({ type: 'err', text: `Téléchargement de ${fileName} impossible dans ce navigateur.` });
+      showNotice({ type: 'err', text: `Téléchargement de ${fileName} impossible dans ce navigateur.`, origin });
       return false;
     } finally {
       if (url) {
@@ -632,11 +642,13 @@ export function ConfiguratorTab({
         new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/zip' }),
         pack.fileName,
         'zip',
+        'zip',
       );
       if (ok) {
         showNotice({
           type: 'ok',
           text: `Pack ${pack.fileName} téléchargé (${pack.files.length} fichiers, dont INSTALL.md).`,
+          origin: 'zip',
         });
       }
     } catch (err) {
@@ -644,11 +656,62 @@ export function ConfiguratorTab({
       showNotice({
         type: 'err',
         text: `Échec de la génération du pack ZIP${detail}. Réessayez ou téléchargez les fichiers un par un.`,
+        origin: 'zip',
       });
     } finally {
       setZipLoading(false);
     }
   };
+
+  const handleZipClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    // aria-disabled plutôt que disabled : le focus rendu après confirmation reste sur le bouton.
+    if (zipLoading) return;
+    guarded(event, 'télécharger le pack ZIP', 'Télécharger quand même', () => void handleDownloadZip());
+  };
+
+  /**
+   * Bouton du pack ZIP, rendu à deux endroits (haut de page sous `lg`, studio à partir de `lg`) :
+   * `visibilityClass` en masque toujours un en `display:none`, un seul est visible et accessible.
+   */
+  const renderZipButton = (visibilityClass: string) => (
+    <button
+      type="button"
+      onClick={handleZipClick}
+      aria-disabled={zipLoading}
+      aria-busy={zipLoading}
+      className={`${visibilityClass} items-center gap-1.5 rounded-lg bg-[#00c37b] font-bold text-[#010f07] shadow-md shadow-[#00c37b]/20 transition hover:bg-[#00d294] aria-disabled:cursor-wait aria-disabled:opacity-75`}
+      title="Guide du Lead, SOP, HANDOFF.md, snippets natifs et INSTALL.md dans une seule archive"
+    >
+      {zipLoading ? (
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+      ) : downloadedKey === 'zip' ? (
+        <Check className="h-4 w-4" aria-hidden="true" />
+      ) : (
+        <Package className="h-4 w-4" aria-hidden="true" />
+      )}
+      {zipLoading ? 'Génération du pack…' : 'Télécharger le pack ZIP (+ INSTALL.md)'}
+    </button>
+  );
+
+  /** Notice (succès ou erreur) ; `visibilityClass` porte le `display` selon l'emplacement. */
+  const renderNotice = (notice: Notice, visibilityClass: string, extraClass: string) => (
+    <div
+      role={notice.type === 'err' ? 'alert' : 'status'}
+      className={`${visibilityClass} items-start justify-between gap-2 px-4 py-2 text-xs ${extraClass} ${
+        notice.type === 'ok' ? 'bg-[#0f301f]/80 text-[#a4f4cf]' : 'bg-[#ff6568]/15 text-[#ff8f91]'
+      }`}
+    >
+      <span className="min-w-0 break-words">{notice.text}</span>
+      <button
+        type="button"
+        onClick={() => setIoNotice(null)}
+        className="shrink-0 rounded p-0.5 opacity-75 hover:bg-white/10 hover:opacity-100"
+        aria-label="Fermer le message"
+      >
+        <X className="h-3.5 w-3.5" />
+      </button>
+    </div>
+  );
 
   const handleCopyShareLink = async () => {
     let url: string;
@@ -879,6 +942,21 @@ export function ConfiguratorTab({
           })}
         </div>
       </section>
+
+      {/* Pack ZIP en haut de page sous `lg` (colonnes empilées) ; `display:none` à partir de `lg`. */}
+      <div className="mb-5 space-y-2 lg:hidden">
+        {renderZipButton('flex w-full min-h-11 justify-center px-4 py-2.5 text-sm')}
+        {criticalCount > 0 && (
+          <p className="inline-flex items-start gap-1.5 text-[11px] text-[#ff8f91]">
+            <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>
+              {criticalCount} alerte{criticalCount > 1 ? 's' : ''} critique{criticalCount > 1 ? 's' : ''} : une
+              confirmation sera demandée. Détail dans le Détecteur d’angles morts, plus bas.
+            </span>
+          </p>
+        )}
+        {ioNotice?.origin === 'zip' && renderNotice(ioNotice, 'flex', 'rounded-lg')}
+      </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         {/* LEFT COLUMN — Structured Configurator */}
@@ -1593,32 +1671,8 @@ export function ConfiguratorTab({
               }}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    // aria-disabled plutôt que disabled : le focus rendu après confirmation reste sur le bouton.
-                    if (zipLoading) return;
-                    guarded(
-                      e,
-                      'télécharger le pack ZIP',
-                      'Télécharger quand même',
-                      () => void handleDownloadZip(),
-                    );
-                  }}
-                  aria-disabled={zipLoading}
-                  aria-busy={zipLoading}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#00c37b] px-3.5 py-2 text-xs font-bold text-[#010f07] shadow-md shadow-[#00c37b]/20 transition hover:bg-[#00d294] aria-disabled:cursor-wait aria-disabled:opacity-75"
-                  title="Guide du Lead, SOP, HANDOFF.md, snippets natifs et INSTALL.md dans une seule archive"
-                >
-                  {zipLoading ? (
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  ) : downloadedKey === 'zip' ? (
-                    <Check className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <Package className="h-4 w-4" aria-hidden="true" />
-                  )}
-                  {zipLoading ? 'Génération du pack…' : 'Télécharger le pack ZIP (+ INSTALL.md)'}
-                </button>
+                {/* Masqué sous `lg` : le bouton du haut de page prend le relais. */}
+                {renderZipButton('hidden lg:inline-flex px-3.5 py-2 text-xs')}
 
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
@@ -1741,26 +1795,13 @@ export function ConfiguratorTab({
               )}
             </div>
 
-            {ioNotice && (
-              <div
-                role={ioNotice.type === 'err' ? 'alert' : 'status'}
-                className={`flex shrink-0 items-start justify-between gap-2 border-b border-white/[0.07] px-4 py-2 text-xs ${
-                  ioNotice.type === 'ok'
-                    ? 'bg-[#0f301f]/80 text-[#a4f4cf]'
-                    : 'bg-[#ff6568]/15 text-[#ff8f91]'
-                }`}
-              >
-                <span className="min-w-0 break-words">{ioNotice.text}</span>
-                <button
-                  type="button"
-                  onClick={() => setIoNotice(null)}
-                  className="shrink-0 rounded p-0.5 opacity-75 hover:bg-white/10 hover:opacity-100"
-                  aria-label="Fermer le message"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            )}
+            {ioNotice &&
+              renderNotice(
+                ioNotice,
+                // Notice ZIP : ici seulement à partir de `lg` (sous `lg`, elle s'affiche en haut de page).
+                ioNotice.origin === 'zip' ? 'hidden lg:flex' : 'flex',
+                'shrink-0 border-b border-white/[0.07]',
+              )}
 
             {ioWarnings && (
               <div
