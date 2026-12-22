@@ -1,0 +1,178 @@
+<!--
+  Source éditable de public/og-image.png (1200 × 630 px, hors-ligne via @fontsource).
+
+  Commande pour régénérer public/og-image.png depuis la racine du dépôt (après `npm ci`) :
+
+    Windows (PowerShell) :
+      & "C:\Program Files\Google\Chrome\Application\chrome.exe" `
+        --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 `
+        --window-size=1200,630 `
+        --screenshot="$(Resolve-Path public)\og-image.png" `
+        "file:///$((Resolve-Path design\og-image.html).Path -replace '\\','/')"
+
+    macOS / Linux :
+      google-chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
+        --window-size=1200,630 \
+        --screenshot="$(pwd)/public/og-image.png" \
+        "file://$(pwd)/design/og-image.html"
+-->
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1200, initial-scale=1.0" />
+    <title>Takt — Image de partage (1200 × 630)</title>
+    <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-sans/latin-400.css" />
+    <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-sans/latin-500.css" />
+    <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-sans/latin-600.css" />
+    <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-mono/latin-400.css" />
+    <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-mono/latin-500.css" />
+    <style>
+      :root {
+        --takt-bg: #060807;
+        --takt-surface: #121513;
+        --takt-ink: #f5f5f5;
+        --takt-ink-secondary: #d6dbd7;
+        --takt-ink-muted: #a0a7a2;
+        --takt-border: rgba(255, 255, 255, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: var(--takt-bg);
+        color: var(--takt-ink);
+        font-family: 'IBM Plex Sans', sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .frame {
+        width: 1200px;
+        height: 630px;
+        padding: 24px;
+        display: flex;
+      }
+
+      .card {
+        flex: 1;
+        background: var(--takt-surface);
+        border: 1px solid var(--takt-border);
+        border-radius: 16px;
+        padding: 54px 72px 46px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+      }
+
+      .brand-mark {
+        width: 64px;
+        height: 64px;
+        flex-shrink: 0;
+        color: var(--takt-ink);
+      }
+
+      .brand-name {
+        font-size: 56px;
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: -0.025em;
+        color: var(--takt-ink);
+      }
+
+      .main {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .headline {
+        font-size: 64px;
+        font-weight: 600;
+        line-height: 1.13;
+        letter-spacing: -0.028em;
+        color: var(--takt-ink);
+      }
+
+      .files {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 32px;
+        font-weight: 500;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+        color: var(--takt-ink-secondary);
+      }
+
+      .footer {
+        border-top: 1px solid var(--takt-border);
+        padding-top: 26px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .meta {
+        font-size: 28px;
+        font-weight: 500;
+        color: var(--takt-ink-muted);
+      }
+
+      .url {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 28px;
+        font-weight: 500;
+        color: var(--takt-ink-secondary);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="frame">
+      <section class="card">
+        <header class="brand">
+          <svg
+            class="brand-mark"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 16 16"
+            width="64"
+            height="64"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <rect x="1" y="1" width="2" height="14" />
+            <rect x="5" y="5" width="2" height="6" />
+            <rect x="9" y="5" width="2" height="6" />
+            <rect x="13" y="5" width="2" height="6" />
+          </svg>
+          <span class="brand-name">Takt</span>
+        </header>
+
+        <div class="main">
+          <h1 class="headline">
+            Choisissez les bons agents IA.<br />
+            Générez vos guides et réglages.
+          </h1>
+          <p class="files">AGENTS.md · CLAUDE.md · HANDOFF.md</p>
+        </div>
+
+        <footer class="footer">
+          <span class="meta">100 % local · Sans compte</span>
+          <span class="url">takt-rose.vercel.app</span>
+        </footer>
+      </section>
+    </main>
+  </body>
+</html>
