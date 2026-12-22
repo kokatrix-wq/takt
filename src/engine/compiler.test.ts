@@ -359,6 +359,42 @@ describe('C3 — ranking.ts (M-12, m-17)', () => {
   const traycer = CONFIG_PRESETS.find((p) => p.id === 'traycer-reference')!.config;
   const traycerModels = MODELS.filter((m) => traycer.enabledModelIds.includes(m.id));
 
+  it('fige les 4 premiers des 7 rôles sur le catalogue complet (hors règle d’orchestrateur)', () => {
+    // Lead, Bâtisseurs, UI, Chirurgiens et Data suivent la matrice §2 du Rapport 02.
+    // Joker et Auditeurs s'écartent VOLONTAIREMENT du Rapport 02 (décision utilisateur du 2026-12-22) :
+    // Takt garde son ordre (Joker : Neon avant Astra et Kimi en 4e ; Auditeurs : Kimi avant Opus).
+    const top4 = Object.fromEntries(
+      (['lead', 'builders', 'ui_systems', 'surgeons', 'data_scouts', 'joker', 'auditor'] as const).map((role) => [
+        role,
+        rankModelsForRole(role, MODELS).slice(0, 4).map((m) => m.id),
+      ]),
+    );
+    expect(top4).toEqual({
+      lead: ['claude-opus-5-5', 'claude-fable-5-2', 'gemini-4-neon', 'gpt-6.3-astra'],
+      builders: ['gemini-4-neon', 'gpt-6.3-astra', 'claude-sonnet-5-5', 'gpt-6.2-sol'],
+      ui_systems: ['gpt-6.3-astra', 'claude-fable-5-2', 'gemini-4-neon', 'claude-opus-5-5'],
+      surgeons: ['claude-sonnet-5-5', 'claude-opus-5-5', 'gemini-4-neon', 'gpt-6.2-sol'],
+      data_scouts: ['gemini-helium', 'claude-haiku-5-5', 'gpt-6-luna', 'gemini-4-hydrogen'],
+      joker: ['gemini-4-carbon', 'claude-fable-5-2', 'gemini-4-neon', 'kimi-k3.1-pro'],
+      auditor: ['gpt-6.3-astra', 'gemini-4-neon', 'kimi-k3.1-pro', 'claude-opus-5-5'],
+    });
+  });
+
+  it('Bâtisseurs : rolePreferences avant le contexte fiable, contexte fiable ensuite pour les non listés', () => {
+    const builders = governanceData.rolePreferences.families.builders;
+    const sonnet = getModelById('claude-sonnet-5-5')!;
+    const carbon = getModelById('gemini-4-carbon')!;
+    const helium = getModelById('gemini-helium')!;
+    expect(builders).toContain(sonnet.id);
+    expect(builders).not.toContain(carbon.id);
+    expect(sonnet.scores.builders).toBe(carbon.scores.builders);
+    expect(carbon.reliableContextK!).toBeGreaterThan(sonnet.reliableContextK!);
+    expect(compareModelsForFamily('builders', sonnet, carbon)).toBeLessThan(0);
+    // Deux non listés de même score : contexte fiable (Carbon 750K) avant Helium (512K)
+    expect(builders).not.toContain(helium.id);
+    expect(compareModelsForFamily('builders', carbon, helium)).toBeLessThan(0);
+  });
+
   it('garde les primaires du preset Traycer', () => {
     const primaries = Object.fromEntries(
       (['builders', 'ui_systems', 'surgeons', 'data_scouts', 'joker'] as const).map((f) => [
@@ -853,7 +889,7 @@ describe('C3 — harnais déconseillés en Lead : rétrogradés, pas exclus', ()
 
   it('Paseo, Claude + Codex + Antigravity : Codex passe après les autres, ordre interne inchangé', () => {
     const models = pick(CONFIG_PRESETS.find((p) => p.id === 'paseo-team-documented')!.config.enabledModelIds);
-    expect(legacyFallbacks(models, paseo).map((m) => m.id)).toEqual(['gpt-6.3-astra', 'gemini-4-neon']);
+    expect(legacyFallbacks(models, paseo).map((m) => m.id)).toEqual(['gemini-4-neon', 'gpt-6.3-astra']);
     expect(selectLeadFallbacks(models, opus, paseo).map((m) => m.id)).toEqual(['gemini-4-neon', 'claude-sonnet-5-5']);
 
     const ranked = rankLeadCandidates(models, paseo);
