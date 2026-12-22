@@ -9,6 +9,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { governanceData } from '../data/ssot';
+import { Logo } from './Logo';
 
 export type AppTab = 'configurator' | 'models' | 'knowledge';
 
@@ -47,10 +48,7 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
       <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6 lg:flex-nowrap">
         {/* Brand */}
         <div className="flex shrink-0 items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-strong bg-surface-active shadow-inner">
-            <span className="font-mono text-base font-bold tracking-tight text-ink">T</span>
-            <span className="mt-2 h-1.5 w-1.5 rounded-full bg-ink-muted" />
-          </div>
+          <Logo size={32} className="h-8 w-8 shrink-0 text-ink" />
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-base font-semibold tracking-tight text-ink">Takt</h1>
