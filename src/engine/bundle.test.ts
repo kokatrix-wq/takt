@@ -15,7 +15,14 @@ import {
   type InstallPack,
 } from './bundle';
 import { compileGuide } from './compiler';
-import { DEFAULT_PROJECT_CONTEXT, WORKTREE_LOCAL_FILES, type ProjectContextInput } from './companion';
+import {
+  DEFAULT_PROJECT_CONTEXT,
+  WORKTREE_LOCAL_FILES,
+  compileHandoffTemplate,
+  compileProjectSop,
+  generateHarnessSnippets,
+  type ProjectContextInput,
+} from './companion';
 import { CONFIG_PRESETS, DEFAULT_CONFIG } from './presets';
 
 const SOP_TARGETS = ['AGENTS.md', 'CLAUDE.md'] as const;
@@ -393,6 +400,13 @@ describe('INSTALL.md', () => {
     expect(fileOf(noClaude, 'INSTALL.md')).not.toContain('@AGENTS.md');
   });
 
+  it('warns that the hook test is mandatory on Windows without Git Bash', () => {
+    expect(orca).toContain('Windows sans Git Bash');
+    expect(orca).toContain('indispensable');
+    const noClaude = fileOf(pack(forOrchestrator('orca', { enabledHarnesses: ['codex'], enabledModelIds: ['gpt-6.3-astra'], leadModelId: 'gpt-6.3-astra' })), 'INSTALL.md')!;
+    expect(noClaude).not.toContain('Windows sans Git Bash');
+  });
+
   it('shows the sanitized Done Checks command and flags a replaced one', () => {
     const ok = fileOf(pack(forOrchestrator('orca')), 'INSTALL.md')!;
     expect(ok).toContain(`\`${DEFAULT_CONFIG.customDoneChecksCmd}\``);
@@ -469,5 +483,52 @@ describe('project field injection through the whole pack', () => {
         expect(() => zipInstallPack(got), label).not.toThrow();
       }
     }
+  });
+});
+
+describe('pack files are strictly identical to the direct generator output (no double escaping)', () => {
+  const hostile: ProjectContextInput = {
+    projectName: 'Mon <repo> [x] `code` a\\b',
+    stackSummary: 'https://ex.com [x] <b> `tick` a\\b',
+    keyPaths: '<repo>/src, [docs], `x`, C:\\dev, www.ex.com',
+    nonGoals: 'ne pas toucher <repo> \\ [lien](https://ex.com) `',
+    sopTarget: 'AGENTS.md',
+  };
+
+  it('keeps SOP, HANDOFF, guide and every snippet byte-identical to the generators', () => {
+    for (const orch of ORCHESTRATORS) {
+      for (const sopTarget of SOP_TARGETS) {
+        for (const preset of CONFIG_PRESETS) {
+          const config = { ...preset.config, orchestratorId: orch.id };
+          const compiled = compileGuide(config);
+          const project = { ...hostile, sopTarget };
+          const built = buildInstallPack(config, compiled, project);
+          const label = `${orch.id}/${preset.id}/${sopTarget}`;
+
+          const sop = compileProjectSop(config, compiled, project);
+          expect(fileOf(built, sop.fileName) === sop.markdown, `SOP ${label}`).toBe(true);
+          expect(fileOf(built, 'HANDOFF.md') === compileHandoffTemplate(config, compiled, project).markdown, `HANDOFF ${label}`).toBe(true);
+          expect(fileOf(built, compiled.orchestrator.targetFile.bundlePath) === compiled.markdown, `guide ${label}`).toBe(true);
+          for (const snippet of generateHarnessSnippets(config, compiled, project)) {
+            expect(fileOf(built, snippet.bundlePath!) === snippet.content, `${snippet.id} ${label}`).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it('escapes the fields exactly once in the packed SOP', () => {
+    const config = forOrchestrator('orca');
+    const sop = fileOf(buildInstallPack(config, compileGuide(config), hostile), 'AGENTS.md')!;
+    expect(sop).toContain('\\<repo>/src');
+    expect(sop).not.toContain('\\\\\\<repo>');
+    expect(sop).toContain('`https://ex.com` \\[x\\]');
+    expect(sop).not.toContain('\\\\[x');
+  });
+
+  it('computes the ZIP name from the raw project name', () => {
+    const config = forOrchestrator('orca');
+    const name = buildInstallPack(config, compileGuide(config), { ...hostile, projectName: 'Café <Repo>' }).fileName;
+    expect(name).toBe('takt-orca-cafe-repo.zip');
   });
 });

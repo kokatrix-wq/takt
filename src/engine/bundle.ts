@@ -1,12 +1,14 @@
 import { strToU8, zipSync, type Zippable } from 'fflate';
 import { governanceData } from '../data/ssot';
-import type { GeneratorConfig, HarnessId } from '../types/schema';
+import { PROJECT_CONTEXT_LIMITS, type GeneratorConfig, type HarnessId } from '../types/schema';
 import { sanitizeDoneChecksCmd, toInlineCode, type CompiledGuideResult } from './compiler';
 import {
+  DEFAULT_PROJECT_CONTEXT,
   compileHandoffTemplate,
   compileProjectSop,
   generateHarnessSnippets,
   normalizeProjectContext,
+  sanitizeProjectField,
   type HarnessSnippet,
   type ProjectContextInput,
 } from './companion';
@@ -303,6 +305,7 @@ function buildInstallMarkdown(
     ...(active.has('claude') && snippets.some((s) => s.id === 'claude-settings')
       ? [
           '   - Claude Code : demandez à l’agent de modifier `.env` — la modification doit être **refusée** (message `Takt guard` du hook, ou règle `permissions.deny`). Le hook exige `node` dans le PATH.',
+          '   - **Windows sans Git Bash :** Claude Code exécute alors le hook dans PowerShell et sa documentation ne précise pas comment le code de sortie y est propagé : ce test du hook est **indispensable**. Si `.env` n’est pas refusé, ne comptez que sur `permissions.deny` (ou installez Git for Windows).',
         ]
       : []),
     `   - Santé du guide : ${compiled.metrics.healthLabel} (${compiled.metrics.lineCount} lignes, ${compiled.metrics.byteSize} octets).`,
@@ -333,11 +336,13 @@ export function buildInstallPack(
   compiled: CompiledGuideResult,
   project: ProjectContextInput,
 ): InstallPack {
+  // Les générateurs reçoivent le contexte BRUT et l'assainissent eux-mêmes : lui passer `ctx` (déjà échappé)
+  // l'échapperait deux fois. `ctx` ne sert qu'à ce que ce module écrit lui-même (INSTALL.md).
   const ctx = normalizeProjectContext(project);
   const orch = compiled.orchestrator;
-  const sop = compileProjectSop(config, compiled, ctx);
-  const handoff = compileHandoffTemplate(config, compiled, ctx);
-  const snippets = generateHarnessSnippets(config, compiled, ctx);
+  const sop = compileProjectSop(config, compiled, project);
+  const handoff = compileHandoffTemplate(config, compiled, project);
+  const snippets = generateHarnessSnippets(config, compiled, project);
 
   const body: InstallPackFile[] = [];
   const roles = new Map<string, string>();
@@ -356,7 +361,12 @@ export function buildInstallPack(
   const files = [{ path: 'INSTALL.md', content: install }, ...body.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))];
 
   assertUniquePackPaths(files.map((f) => f.path));
-  return { fileName: buildPackFileName(orch.id, ctx.projectName), files };
+  // Nom du ZIP calculé sur le nom brut (valeur vide ou invisible : nom par défaut).
+  const rawName = typeof project.projectName === 'string' ? project.projectName : '';
+  const nameForFile =
+    sanitizeProjectField(rawName, PROJECT_CONTEXT_LIMITS.projectName) === '' ? DEFAULT_PROJECT_CONTEXT.projectName : rawName;
+  const fileName = buildPackFileName(orch.id, nameForFile);
+  return { fileName, files };
 }
 
 /** Date fixe des entrées ZIP (date SSOT, midi heure locale : les champs DOS lus par fflate sont locaux). */
