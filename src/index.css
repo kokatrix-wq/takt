@@ -208,6 +208,7 @@
   font-size: 1rem;
   line-height: 1.7;
   overflow-wrap: break-word;
+  min-width: 0;
 }
 
 .takt-prose.takt-prose-compact {
@@ -240,7 +241,7 @@
   letter-spacing: -0.015em;
   margin-top: 2rem;
   margin-bottom: 0.75rem;
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: 12rem;
 }
 
 .takt-prose.takt-prose-compact h2 {
@@ -255,7 +256,7 @@
   font-weight: 600;
   margin-top: 1.5rem;
   margin-bottom: 0.55rem;
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: 12rem;
 }
 
 .takt-prose.takt-prose-compact h3 {
@@ -288,6 +289,7 @@
   text-decoration-color: color-mix(in srgb, var(--takt-action) 45%, transparent);
   text-underline-offset: 3px;
   word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .takt-prose a:hover {
@@ -402,4 +404,250 @@
   border: none;
   border-top: 1px solid var(--takt-border);
   margin: 1.5rem 0;
+}
+
+/* Mise en page éditoriale des rapports (mesure 70–75 caractères, marge >= 1280 px, appels de note) */
+.takt-prose-editorial {
+  --takt-prose-measure: 34.5rem;
+  --takt-margin-gap: 1.75rem;
+}
+
+.takt-prose-editorial > h1,
+.takt-prose-editorial > h2,
+.takt-prose-editorial > h3,
+.takt-prose-editorial > h4,
+.takt-prose-editorial > p,
+.takt-prose-editorial > blockquote,
+.takt-prose-editorial > hr,
+.takt-prose-editorial > pre,
+.takt-prose-editorial > ul:not([data-body-list]),
+.takt-prose-editorial > ol:not([data-body-list]) {
+  max-width: var(--takt-prose-measure);
+}
+
+.takt-prose-editorial > .table-wrap,
+.takt-prose-editorial > .takt-prose-wide {
+  max-width: none;
+  width: 100%;
+}
+
+.takt-prose-editorial .takt-prose-row,
+.takt-prose-editorial .takt-prose-li-row {
+  display: block;
+}
+
+.takt-prose-editorial .takt-prose-row > p {
+  max-width: var(--takt-prose-measure);
+}
+
+.takt-prose-editorial .takt-prose-li-main,
+.takt-prose-editorial .takt-body-li-plain {
+  max-width: calc(var(--takt-prose-measure) - 1.35rem);
+}
+
+.takt-prose-editorial .takt-margin-notes {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .takt-prose-editorial .takt-prose-row {
+    display: grid;
+    grid-template-columns: minmax(0, var(--takt-prose-measure)) minmax(0, 1fr);
+    column-gap: var(--takt-margin-gap);
+    align-items: start;
+    margin-top: 0.65rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .takt-prose-editorial .takt-prose-row > p {
+    margin-top: 0;
+    margin-bottom: 0;
+    max-width: none;
+  }
+
+  .takt-prose-editorial .takt-prose-li-row {
+    display: grid;
+    grid-template-columns: minmax(0, calc(var(--takt-prose-measure) - 1.35rem)) minmax(0, 1fr);
+    column-gap: var(--takt-margin-gap);
+    align-items: start;
+  }
+
+  .takt-prose-editorial .takt-prose-li-main {
+    max-width: none;
+    min-width: 0;
+  }
+
+  .takt-prose-editorial .takt-margin-notes {
+    display: block;
+    min-width: 0;
+    max-width: 22rem;
+    border-left: 1px solid var(--takt-border-subtle);
+    padding-left: 0.85rem;
+    padding-top: 0.1rem;
+  }
+}
+
+.takt-prose .takt-margin-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.takt-prose .takt-margin-note {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.45rem;
+  align-items: baseline;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--takt-ink-muted);
+}
+
+.takt-prose .takt-margin-num {
+  font-family: var(--takt-font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--takt-ink-secondary);
+  min-width: 1.5rem;
+  text-align: right;
+}
+
+.takt-prose .takt-margin-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  overflow-wrap: anywhere;
+}
+
+.takt-prose .takt-margin-link {
+  color: var(--takt-action-text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.takt-prose .takt-margin-link:hover {
+  color: var(--takt-action-text-strong);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--takt-action-text-strong) 85%, transparent);
+}
+
+.takt-prose .takt-margin-text {
+  color: var(--takt-ink-secondary);
+  overflow-wrap: anywhere;
+}
+
+.takt-prose .takt-margin-host {
+  font-family: var(--takt-font-mono);
+  font-size: 0.75rem;
+  color: var(--takt-ink-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Appels de note en exposant (>= 12 px partout, appels voisins distincts) */
+.takt-prose .takt-cite {
+  font-size: 0.75rem;
+  line-height: 1;
+  vertical-align: super;
+  margin-left: 0.16rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.takt-prose .takt-cite + .takt-cite {
+  margin-left: 0.24rem;
+}
+
+.takt-prose .takt-cite-link {
+  display: inline-block;
+  padding: 0.06rem 0.26rem;
+  border-radius: 0.22rem;
+  background: var(--takt-surface-active);
+  color: var(--takt-action-text);
+  font-weight: 500;
+  text-decoration: none;
+  scroll-margin-top: 12rem;
+}
+
+.takt-prose .takt-cite-link:hover {
+  background: var(--takt-action-surface);
+  color: var(--takt-action-text-strong);
+  text-decoration: none;
+}
+
+.takt-prose .takt-cite-link:target {
+  background: var(--takt-action-surface);
+  color: var(--takt-action-text-strong);
+  outline: 2px solid var(--takt-focus);
+  outline-offset: 1px;
+}
+
+/* Liste finale des sources + lien de retour vers le texte */
+.takt-prose [data-sources-heading] {
+  margin-top: 2.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--takt-border);
+  color: var(--takt-ink);
+  font-size: 1rem;
+}
+
+.takt-prose [data-sources-list] {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  padding-left: 2.35rem;
+}
+
+.takt-prose .takt-source-item {
+  padding: 0.25rem 0.5rem;
+  margin: 0.2rem 0;
+  border-radius: 0.35rem;
+  scroll-margin-top: 12rem;
+  overflow-wrap: anywhere;
+}
+
+.takt-prose .takt-source-item:target,
+.takt-prose .takt-source-item:focus {
+  background: var(--takt-surface-active);
+  box-shadow: inset 2px 0 0 var(--takt-action);
+}
+
+.takt-prose .takt-source-back {
+  display: inline-block;
+  margin-left: 0.45rem;
+  padding: 0.06rem 0.35rem;
+  border-radius: 0.25rem;
+  background: var(--takt-surface-active);
+  color: var(--takt-action-text);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.takt-prose .takt-source-back:hover {
+  background: var(--takt-action-surface);
+  color: var(--takt-action-text-strong);
+  text-decoration: none;
+}
+
+@media (min-width: 640px) {
+  .takt-prose h2,
+  .takt-prose h3,
+  .takt-prose .takt-source-item,
+  .takt-prose .takt-cite-link {
+    scroll-margin-top: 8.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .takt-prose h2,
+  .takt-prose h3,
+  .takt-prose .takt-source-item,
+  .takt-prose .takt-cite-link {
+    scroll-margin-top: calc(var(--takt-header-h) + 1.5rem);
+  }
 }

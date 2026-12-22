@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import {
   AlertOctagon,
   BookMarked,
@@ -12,7 +12,12 @@ import {
   Table2,
   X,
 } from 'lucide-react';
-import { LOADED_REPORTS, REPORTS_GENERATED_AT, extractTocHeadings } from '../data/reportsLoader';
+import {
+  LOADED_REPORTS,
+  REPORTS_GENERATED_AT,
+  extractTocHeadings,
+  searchReportBlocks,
+} from '../data/reportsLoader';
 import { ORCHESTRATORS, governanceData } from '../data/ssot';
 import type { HarnessId, Severity } from '../types/schema';
 import { HARNESS_STYLES, SEVERITY_LABELS, SEVERITY_STYLES } from './harnessStyles';
@@ -97,6 +102,12 @@ export function KnowledgeBaseTab() {
     LOADED_REPORTS[0]?.id ?? '01-orchestrateurs-a2a',
   );
   const [reportSearch, setReportSearch] = useState('');
+  const [activeHeadingId, setActiveHeadingId] = useState<string | null>(null);
+
+  const tocNavRef = useRef<HTMLElement | null>(null);
+  const tocLinkRefs = useRef<Map<string, HTMLAnchorElement>>(new Map());
+  const clickLockRef = useRef<{ id: string; until: number } | null>(null);
+  const pendingJumpRef = useRef<{ id: string; focus: boolean } | null>(null);
 
   const filteredOrchestrators = useMemo(() => {
     const q = orchSearch.trim().toLowerCase();
@@ -144,41 +155,147 @@ export function KnowledgeBaseTab() {
   const reportMarkdown = useMemo(() => activeReport.markdown.replace(/\r\n?/g, '\n'), [activeReport]);
   const reportToc = useMemo(() => extractTocHeadings(reportMarkdown), [reportMarkdown]);
 
-  // Quick search matches inside the active report
-  const reportSearchResults = useMemo(() => {
-    const q = reportSearch.trim().toLowerCase();
-    if (!q || q.length < 2) return null;
-    const blocks = reportMarkdown.split(/\n\n+/);
-    const matchingBlocks: { index: number; preview: string; heading: string }[] = [];
-    let currentHeading = activeReport.title;
+  // Recherche sur le texte lu uniquement (ignore la syntaxe `(#source-N)`).
+  const reportSearchResults = useMemo(
+    () => searchReportBlocks(reportMarkdown, activeReport.title, reportSearch),
+    [activeReport.title, reportMarkdown, reportSearch],
+  );
 
-    blocks.forEach((block, idx) => {
-      const headingMatch = block.match(/^#{1,3}\s+(.+)$/m);
-      if (headingMatch?.[1]) {
-        currentHeading = headingMatch[1].replace(/\*\*/g, '').trim();
-      }
-      if (block.toLowerCase().includes(q)) {
-        const clean = block.replace(/\s+/g, ' ').trim();
-        matchingBlocks.push({
-          index: idx,
-          heading: currentHeading,
-          preview: clean.length > 260 ? `${clean.slice(0, 260)}…` : clean,
-        });
+  const effectiveActiveHeadingId = useMemo(() => {
+    if (activeHeadingId && reportToc.some((h) => h.id === activeHeadingId)) {
+      return activeHeadingId;
+    }
+    return reportToc[0]?.id ?? null;
+  }, [activeHeadingId, reportToc]);
+
+  const selectReport = useCallback((id: string) => {
+    setSelectedReportId(id);
+    setReportSearch('');
+    setActiveHeadingId(null);
+    clickLockRef.current = null;
+    pendingJumpRef.current = null;
+    if (tocNavRef.current) tocNavRef.current.scrollTop = 0;
+  }, []);
+
+  // Revenir au rapport complet sur `#source-N` depuis un appel de note dans les extraits de recherche.
+  const handleJumpToSourceFromSearch = useCallback((sourceNum: number) => {
+    pendingJumpRef.current = { id: `source-${sourceNum}`, focus: true };
+    setReportSearch('');
+  }, []);
+
+  // Exécute un saut différé (ex. clic sur un appel de note ou un chapitre du sommaire pendant une recherche).
+  useEffect(() => {
+    if (subView !== 'reports' || reportSearchResults !== null) return;
+    const pending = pendingJumpRef.current;
+    if (!pending) return;
+    pendingJumpRef.current = null;
+
+    const frame = requestAnimationFrame(() => {
+      const target = document.getElementById(pending.id);
+      if (!target) return;
+      window.history.replaceState(window.history.state, '', `#${pending.id}`);
+      target.scrollIntoView({ block: 'start' });
+      if (pending.focus) {
+        target.focus({ preventScroll: true });
       }
     });
+    return () => cancelAnimationFrame(frame);
+  }, [subView, selectedReportId, reportSearchResults]);
 
-    return {
-      query: reportSearch.trim(),
-      count: matchingBlocks.length,
-      matches: matchingBlocks,
-      filteredMarkdown:
-        matchingBlocks.length > 0
-          ? matchingBlocks
-              .map((m) => `> **Extrait — ${m.heading}**\n\n${blocks[m.index]}`)
-              .join('\n\n---\n\n')
-          : '',
+  // Suivi du chapitre actif au défilement (lecture seule dans rAF, sans re-rendre MarkdownView).
+  useEffect(() => {
+    if (subView !== 'reports' || reportSearchResults !== null || reportToc.length === 0) return;
+
+    const getHeaderThreshold = () => {
+      const header = document.querySelector('header');
+      const headerHeight = header ? header.getBoundingClientRect().height : 65;
+      return headerHeight + 36;
     };
-  }, [activeReport, reportMarkdown, reportSearch]);
+
+    let rafId: number | null = null;
+    const updateActiveHeading = () => {
+      rafId = null;
+      const lock = clickLockRef.current;
+      if (lock && Date.now() < lock.until) {
+        setActiveHeadingId((prev) => (prev === lock.id ? prev : lock.id));
+        return;
+      }
+      clickLockRef.current = null;
+
+      const threshold = getHeaderThreshold();
+      let currentId = reportToc[0]!.id;
+      for (const item of reportToc) {
+        const el = document.getElementById(item.id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= threshold) {
+          currentId = item.id;
+        } else {
+          break;
+        }
+      }
+      setActiveHeadingId((prev) => (prev === currentId ? prev : currentId));
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(updateActiveHeading);
+    };
+
+    const releaseClickLock = () => {
+      clickLockRef.current = null;
+    };
+
+    scheduleUpdate();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    window.addEventListener('wheel', releaseClickLock, { passive: true });
+    window.addEventListener('touchstart', releaseClickLock, { passive: true });
+
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      window.removeEventListener('wheel', releaseClickLock);
+      window.removeEventListener('touchstart', releaseClickLock);
+    };
+  }, [subView, reportSearchResults, reportToc]);
+
+  // Garde le chapitre actif visible dans un sommaire long sans jamais faire défiler la page.
+  useEffect(() => {
+    if (subView !== 'reports' || !effectiveActiveHeadingId) return;
+    const nav = tocNavRef.current;
+    const link = tocLinkRefs.current.get(effectiveActiveHeadingId);
+    if (!nav || !link || nav.scrollHeight <= nav.clientHeight) return;
+
+    const navRect = nav.getBoundingClientRect();
+    const linkRect = link.getBoundingClientRect();
+    const pad = 12;
+    if (linkRect.top < navRect.top + pad) {
+      nav.scrollTop -= navRect.top + pad - linkRect.top;
+    } else if (linkRect.bottom > navRect.bottom - pad) {
+      nav.scrollTop += linkRect.bottom - (navRect.bottom - pad);
+    }
+  }, [subView, effectiveActiveHeadingId]);
+
+  const handleTocClick = useCallback(
+    (event: MouseEvent<HTMLAnchorElement>, headingId: string) => {
+      event.preventDefault();
+      setActiveHeadingId(headingId);
+      clickLockRef.current = { id: headingId, until: Date.now() + 1800 };
+
+      if (reportSearch) {
+        pendingJumpRef.current = { id: headingId, focus: false };
+        setReportSearch('');
+        return;
+      }
+
+      const target = document.getElementById(headingId);
+      if (!target) return;
+      window.history.replaceState(window.history.state, '', `#${headingId}`);
+      target.scrollIntoView({ block: 'start' });
+    },
+    [reportSearch],
+  );
 
   return (
     <div className="mx-auto max-w-[1520px] px-4 py-6 sm:px-6">
@@ -537,21 +654,9 @@ export function KnowledgeBaseTab() {
                   aria-controls={reportPanelId}
                   tabIndex={selected ? 0 : -1}
                   onKeyDown={(e) =>
-                    tabKeyDown(
-                      e,
-                      REPORT_IDS,
-                      activeReport.id,
-                      (id) => {
-                        setSelectedReportId(id);
-                        setReportSearch('');
-                      },
-                      reportTabId,
-                    )
+                    tabKeyDown(e, REPORT_IDS, activeReport.id, selectReport, reportTabId)
                   }
-                  onClick={() => {
-                    setSelectedReportId(report.id);
-                    setReportSearch('');
-                  }}
+                  onClick={() => selectReport(report.id)}
                   className={`rounded-xl border p-4 text-left transition ${
                     selected
                       ? 'border-action/55 bg-action-surface/75 shadow-md'
@@ -590,15 +695,15 @@ export function KnowledgeBaseTab() {
             })}
           </div>
 
-          {/* Report Reader Layout: Sticky TOC Left + Markdown Body Right */}
+          {/* Report Reader Layout: Sticky TOC Left + Editorial Column Right */}
           <div
             role="tabpanel"
             id={reportPanelId}
             aria-labelledby={reportTabId(activeReport.id)}
-            className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start"
+            className="grid grid-cols-1 gap-6 lg:grid-cols-[224px_minmax(0,1fr)] lg:items-start 2xl:grid-cols-[240px_minmax(0,1fr)]"
           >
             {/* Left Sidebar: Quick Search + TOC */}
-            <aside className="space-y-4 lg:sticky lg:top-[calc(var(--takt-header-h)+12px)] lg:col-span-3">
+            <aside className="min-w-0 space-y-4 lg:sticky lg:top-[calc(var(--takt-header-h)+12px)]">
               {/* Quick In-Report Search */}
               <div className="rounded-xl border border-border bg-surface p-3.5">
                 <label
@@ -642,31 +747,46 @@ export function KnowledgeBaseTab() {
                   <ListTree className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
                   Sommaire ({reportToc.length})
                 </div>
-                <nav aria-label="Sommaire du rapport" className="max-h-[calc(100vh-300px)] space-y-1 overflow-y-auto pr-1">
-                  {reportToc.map((item) => (
-                    <a
-                      key={item.id}
-                      href={`#${item.id}`}
-                      onClick={() => {
-                        if (reportSearch) setReportSearch('');
-                      }}
-                      className={`block rounded-md px-2 py-1.5 text-sm transition hover:bg-surface-active hover:text-ink ${
-                        item.level === 2
-                          ? 'font-medium text-ink-secondary'
-                          : 'pl-4 text-[13px] text-ink-muted'
-                      }`}
-                    >
-                      {item.text}
-                    </a>
-                  ))}
+                <nav
+                  ref={tocNavRef}
+                  aria-label="Sommaire du rapport"
+                  className="max-h-[calc(100vh-300px)] space-y-0.5 overflow-y-auto pr-1"
+                >
+                  {reportToc.map((item) => {
+                    const isActive =
+                      reportSearchResults === null && effectiveActiveHeadingId === item.id;
+                    return (
+                      <a
+                        key={item.id}
+                        ref={(el) => {
+                          if (el) tocLinkRefs.current.set(item.id, el);
+                          else tocLinkRefs.current.delete(item.id);
+                        }}
+                        href={`#${item.id}`}
+                        aria-current={isActive ? 'location' : undefined}
+                        onClick={(e) => handleTocClick(e, item.id)}
+                        className={`block border-l-2 py-1.5 pr-2 text-sm leading-snug transition ${
+                          item.level === 2 ? 'pl-2.5' : 'pl-4 text-[13px]'
+                        } ${
+                          isActive
+                            ? 'rounded-r-md border-action bg-action-surface/70 font-medium text-action-text-strong'
+                            : item.level === 2
+                              ? 'rounded-r-md border-transparent font-medium text-ink-secondary hover:bg-surface-active hover:text-ink'
+                              : 'rounded-r-md border-transparent text-ink-muted hover:bg-surface-active hover:text-ink'
+                        }`}
+                      >
+                        {item.text}
+                      </a>
+                    );
+                  })}
                 </nav>
               </div>
             </aside>
 
-            {/* Right Main Column: Report Markdown + Extracted Charts */}
-            <div className="rounded-xl border border-border bg-surface p-5 sm:p-8 lg:col-span-9">
+            {/* Right Main Column: Report Markdown + Margin Notes + Full-Width Tables & Charts */}
+            <article className="min-w-0 rounded-xl border border-border bg-surface p-4 sm:p-6 xl:px-7 xl:py-7">
               <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3 text-[13px] text-ink-muted">
-                <span>
+                <span className="min-w-0 break-words">
                   Source archivée : <code className="font-mono text-ink">{activeReport.sourceFile}</code>
                 </span>
                 <span className="tabular-nums">
@@ -677,7 +797,7 @@ export function KnowledgeBaseTab() {
               {reportSearchResults ? (
                 reportSearchResults.count > 0 ? (
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between gap-2 rounded-lg border border-border-strong bg-surface-active px-3.5 py-2 text-sm text-ink">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface-active px-3.5 py-2 text-sm text-ink">
                       <span>
                         Affichage filtré : <strong>{reportSearchResults.count}</strong> bloc(s) contenant «{' '}
                         {reportSearchResults.query} »
@@ -690,17 +810,21 @@ export function KnowledgeBaseTab() {
                         Voir tout le rapport
                       </button>
                     </div>
-                    <MarkdownView markdown={reportSearchResults.filteredMarkdown} />
+                    <MarkdownView
+                      markdown={reportSearchResults.filteredMarkdown}
+                      editorialSources="excerpt"
+                      onSourceJump={handleJumpToSourceFromSearch}
+                    />
                   </div>
                 ) : (
-                  <div className="rounded-lg border border-border bg-bg p-8 text-center text-base text-ink-muted">
+                  <div className="rounded-lg bg-bg p-8 text-center text-base text-ink-muted">
                     Aucun passage ne correspond à « {reportSearchResults.query} » dans ce rapport.
                   </div>
                 )
               ) : (
-                <MarkdownView markdown={reportMarkdown} />
+                <MarkdownView markdown={reportMarkdown} editorialSources="full" />
               )}
-            </div>
+            </article>
           </div>
         </div>
       )}

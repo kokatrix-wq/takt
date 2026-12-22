@@ -3,7 +3,12 @@ import { resolve } from 'node:path';
 import { StrictMode } from 'react';
 import { renderToStaticMarkup, renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LOADED_REPORTS, extractTocHeadings } from '../data/reportsLoader';
+import {
+  LOADED_REPORTS,
+  extractTocHeadings,
+  searchReportBlocks,
+  toSearchableReportText,
+} from '../data/reportsLoader';
 import {
   MarkdownView,
   isSafeLinkHref,
@@ -326,5 +331,217 @@ describe('MarkdownView — ancres des titres (sommaire)', () => {
       expect(rendered, report.id).toEqual(extractTocHeadings(markdown).map((t) => t.id));
       expect(new Set(rendered).size, `${report.id} ids must be unique`).toBe(rendered.length);
     }
+  });
+});
+
+describe('MarkdownView — mode éditorial des rapports (appels, sources, retours, marge)', () => {
+  it('poses a unique #source-N target and return link for every cited source across all four reports', () => {
+    for (const report of LOADED_REPORTS) {
+      const markdown = report.markdown.replace(/\r\n?/g, '\n');
+      const html = renderToStaticMarkup(
+        <MarkdownView markdown={markdown} editorialSources="full" />,
+      );
+
+      // Tous les id du document doivent être uniques (aucun doublon, y compris avec les notes en marge).
+      const allIds = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]!);
+      expect(new Set(allIds).size, `${report.id}: duplicate DOM id`).toBe(allIds.length);
+      const idSet = new Set(allIds);
+
+      // Chaque #source-N appelé dans le rapport a une cible unique <li id="source-N"> + lien retour valide.
+      const citedNums = [
+        ...new Set([...markdown.matchAll(/\[(\d+)\]\(#source-(\d+)\)/g)].map((m) => Number(m[2]))),
+      ];
+      expect(citedNums.length, report.id).toBeGreaterThan(50);
+
+      for (const num of citedNums) {
+        const targetMatches = html.match(new RegExp(`id="source-${num}"`, 'g')) ?? [];
+        expect(targetMatches.length, `${report.id}: #source-${num}`).toBe(1);
+        expect(html, `${report.id}: aria-label Source ${num}`).toContain(
+          `aria-label="Source ${num}"`,
+        );
+        expect(html, `${report.id}: return link for source ${num}`).toContain(
+          `aria-label="Retour au texte (source ${num})"`,
+        );
+        expect(idSet.has(`source-${num}-ref-1`), `${report.id}: ref target for ${num}`).toBe(true);
+      }
+
+      // Les notes de marge sont masquées aux lecteurs d'écran, sans id, sans doublon interne, liens sûrs.
+      const asides = [...html.matchAll(/<aside class="takt-margin-notes"[^>]*>[\s\S]*?<\/aside>/g)];
+      expect(asides.length, `${report.id}: has margin asides`).toBeGreaterThan(0);
+      for (const [asideHtml] of asides) {
+        expect(asideHtml).toContain('aria-hidden="true"');
+        expect(asideHtml).not.toMatch(/\bid="/);
+        const noteNums = [...asideHtml.matchAll(/class="takt-margin-num">(\d+)</g)].map((m) => m[1]);
+        expect(new Set(noteNums).size, `${report.id}: duplicate margin note in one block`).toBe(
+          noteNums.length,
+        );
+        for (const linkMatch of asideHtml.matchAll(/<a [^>]*href="([^"]+)"[^>]*>/g)) {
+          expect(isSafeLinkHref(linkMatch[1])).toBe(true);
+          expect(linkMatch[0]).toContain('tabindex="-1"');
+          expect(linkMatch[0]).toContain('rel="noopener noreferrer"');
+        }
+      }
+    }
+  });
+
+  it('deduplicates margin notes per paragraph, keeps adjacent calls distinct, and omits back-links on uncited sources', () => {
+    const md = [
+      'Premier paragraphe citant deux fois la même source[2](#source-2), puis deux appels voisins[1](#source-1)[2](#source-2).',
+      '',
+      '#### Sources des citations',
+      '',
+      '1.  Première source, [https://example.com/one](https://example.com/one)',
+      '2.  Deuxième source, [https://example.com/two](https://example.com/two)',
+      '3.  Troisième source non citée, [https://example.com/three](https://example.com/three)',
+    ].join('\n');
+
+    const html = renderToStaticMarkup(<MarkdownView markdown={md} editorialSources="full" />);
+
+    // Trois appels distincts dans le paragraphe (2, 1, 2) avec leurs id uniques.
+    expect(html).toContain('id="source-2-ref-1"');
+    expect(html).toContain('id="source-1-ref-1"');
+    expect(html).toContain('id="source-2-ref-2"');
+    const sups = html.match(/<sup class="takt-cite">/g) ?? [];
+    expect(sups.length).toBe(3);
+
+    // Notes de marge du paragraphe : [2, 1] sans doublon pour 2.
+    const asideMatch = /<aside class="takt-margin-notes"[\s\S]*?<\/aside>/.exec(html);
+    expect(asideMatch).not.toBeNull();
+    const marginNums = [...asideMatch![0].matchAll(/class="takt-margin-num">(\d+)</g)].map(
+      (m) => m[1],
+    );
+    expect(marginNums).toEqual(['2', '1']);
+
+    // Retour vers le texte présent pour 1 et 2, absent pour 3 (non citée).
+    expect(html).toContain('href="#source-1-ref-1"');
+    expect(html).toContain('href="#source-2-ref-1"');
+    expect(html).toContain('id="source-3"');
+    expect(html).not.toContain('Retour au texte (source 3)');
+  });
+
+  it('blocks unsafe external URLs in both final sources list and margin notes', () => {
+    const md = [
+      'Un appel[1](#source-1).',
+      '',
+      '#### Sources des citations',
+      '',
+      '1.  Source piégée, [javascript:alert(1)](javascript:alert(1))',
+    ].join('\n');
+
+    const html = renderToStaticMarkup(<MarkdownView markdown={md} editorialSources="full" />);
+    expect(html).not.toMatch(/href="javascript:/i);
+    expect(html).toContain('Source piégée');
+  });
+
+  it('handles citations in tables and headings without margin notes, and attaches margin notes to top-level body lists', () => {
+    const md = [
+      '## Chapitre avec appel [1](#source-1)',
+      '',
+      '| Outil | Note |',
+      '| --- | --- |',
+      '| Takt | Cellule citée[2](#source-2) |',
+      '',
+      '1.  Élément de liste citant[1](#source-1) et encore[1](#source-1).',
+      '',
+      '#### Sources des citations',
+      '',
+      '1.  Source un, [https://example.com/1](https://example.com/1)',
+      '2.  Source deux, [https://example.com/2](https://example.com/2)',
+    ].join('\n');
+
+    const html = renderToStaticMarkup(<MarkdownView markdown={md} editorialSources="full" />);
+
+    // Le titre h2 a une ancre sans appel de note, et l'appel dans le titre + tableau est bien un exposant cliquable.
+    expect(html).toContain('<h2 id="chapitre-avec-appel">');
+    expect(html).toContain('aria-label="Source 1"');
+    expect(html).toContain('aria-label="Source 2"');
+
+    // Un seul <aside> (celui de l'élément de liste), sans doublon, et aucun pour le titre ni le tableau.
+    const asides = [...html.matchAll(/<aside class="takt-margin-notes"[\s\S]*?<\/aside>/g)];
+    expect(asides.length).toBe(1);
+    const listMarginNums = [...asides[0]![0].matchAll(/class="takt-margin-num">(\d+)</g)].map(
+      (m) => m[1],
+    );
+    expect(listMarginNums).toEqual(['1']);
+  });
+
+  it('does NOT activate any source processing outside reports (untrusted #config= guides)', () => {
+    const untrustedGuide = [
+      '## Guide [1](#source-1)',
+      '',
+      'Texte venant d’un lien partagé[1](#source-1).',
+      '',
+      '#### Sources des citations',
+      '',
+      '1.  Fausse source, [https://example.com/untrusted](https://example.com/untrusted)',
+    ].join('\n');
+
+    const html = renderToStaticMarkup(<MarkdownView markdown={untrustedGuide} />);
+    expect(html).not.toContain('takt-prose-editorial');
+    expect(html).not.toContain('takt-cite');
+    expect(html).not.toContain('takt-margin-notes');
+    expect(html).not.toContain('takt-source-back');
+    expect(html).not.toContain('id="source-1"');
+    expect(html).toContain('<a href="#source-1">1</a>');
+  });
+});
+
+describe('Sommaire et recherche dans les rapports (sans appels de note)', () => {
+  it('strips citation calls from TOC labels, heading anchors, and search excerpt headings', () => {
+    const md = [
+      '## Architecture [5](#source-5)',
+      '',
+      '### Détails [12](#source-12) et suite',
+      '',
+      'Paragraphe sur Claude[5](#source-5) et Codex[12](#source-12).',
+      '',
+      '#### Sources des citations',
+      '',
+      '5.  Source 5, [https://example.com/5](https://example.com/5)',
+    ].join('\n');
+
+    const toc = extractTocHeadings(md);
+    expect(toc).toEqual([
+      { id: 'architecture', level: 2, text: 'Architecture' },
+      { id: 'details-et-suite', level: 3, text: 'Détails et suite' },
+    ]);
+
+    const html = renderToStaticMarkup(<MarkdownView markdown={md} editorialSources="full" />);
+    const renderedHeadingIds = [...html.matchAll(/<h[23] id="([^"]+)"/g)].map((m) => m[1]!);
+    expect(renderedHeadingIds).toEqual(['architecture', 'details-et-suite']);
+
+    const search = searchReportBlocks(md, 'Titre', 'Claude');
+    expect(search).not.toBeNull();
+    expect(search!.count).toBe(1);
+    expect(search!.matches[0]!.heading).toBe('Détails et suite');
+    expect(search!.filteredMarkdown).toContain('> **Extrait — Détails et suite**');
+    expect(search!.filteredMarkdown).not.toContain('Extrait — Détails [12]');
+  });
+
+  it('searches read text only and never matches (#source-N) syntax across the four reports', () => {
+    expect(toSearchableReportText('Texte sur Claude[5](#source-5) et Codex.')).toBe(
+      'Texte sur Claude et Codex.',
+    );
+
+    for (const report of LOADED_REPORTS) {
+      const md = report.markdown.replace(/\r\n?/g, '\n');
+      expect(searchReportBlocks(md, report.title, '#source-5')?.count ?? 0, report.id).toBe(0);
+      expect(searchReportBlocks(md, report.title, 'source-1')?.count ?? 0, report.id).toBe(0);
+      expect(searchReportBlocks(md, report.title, '#source-')?.count ?? 0, report.id).toBe(0);
+    }
+
+    const r1 = LOADED_REPORTS[0]!;
+    const hit = searchReportBlocks(r1.markdown, r1.title, 'Anthropic');
+    expect(hit).not.toBeNull();
+    expect(hit!.count).toBeGreaterThan(0);
+
+    // En mode extrait, les appels restent des exposants cliquables utiles (sans notes en marge ni id source-N).
+    const excerptHtml = renderToStaticMarkup(
+      <MarkdownView markdown={hit!.filteredMarkdown} editorialSources="excerpt" />,
+    );
+    expect(excerptHtml).toContain('class="takt-cite"');
+    expect(excerptHtml).toMatch(/aria-label="Source \d+"/);
+    expect(excerptHtml).toMatch(/href="#source-\d+"/);
+    expect(excerptHtml).not.toContain('takt-margin-notes');
   });
 });
