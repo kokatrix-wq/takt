@@ -520,7 +520,10 @@ describe('issue links (Q11)', () => {
     for (const [ref, entries] of Object.entries(urls)) {
       for (const e of entries) {
         const atom = e.label.replace(' #', '#');
-        if (/^CVE-/.test(atom)) expect(e.url).toBe(`https://nvd.nist.gov/vuln/detail/${atom}`);
+        // CVE-2026-45786: attribuée, fiche NVD non publiée au 2026-12-22 (Rapport 03, note 114) :
+        // exception limitée à ce seul numéro, lien vers l'article source.
+        if (atom === 'CVE-2026-45786') expect(e.url).toBe('https://novee.security/blog/breaking-ai-agent-sandboxes/');
+        else if (/^CVE-/.test(atom)) expect(e.url).toBe(`https://nvd.nist.gov/vuln/detail/${atom}`);
         else if (/^GHSA-/.test(atom)) expect(e.url).toBe(`https://github.com/advisories/${atom}`);
         else expect(e.url, ref).toMatch(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/(issues|discussions)\/\d+$/);
       }
