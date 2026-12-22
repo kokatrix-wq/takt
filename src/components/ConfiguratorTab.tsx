@@ -47,7 +47,12 @@ import {
   type SopTargetFile,
 } from '../engine/companion';
 import { CONFIG_PRESETS, type ConfigPreset } from '../engine/presets';
-import { getBlockedLeadHarnesses, getEffectiveHarness, rankModelsForRole } from '../engine/ranking';
+import {
+  getBlockedLeadHarnesses,
+  getDiscouragedLeadHarnesses,
+  getEffectiveHarness,
+  rankLeadCandidates,
+} from '../engine/ranking';
 import { buildShareableUrl } from '../engine/urlState';
 import {
   PROJECT_CONTEXT_LIMITS,
@@ -116,42 +121,45 @@ function pickLeadEffort(model: ModelSpec): EffortLevel {
 }
 
 type LeadSuggestion =
-  | { kind: 'ok'; model: ModelSpec; effort: EffortLevel; onDiscouragedHarness: boolean }
+  | {
+      kind: 'ok';
+      model: ModelSpec;
+      effort: EffortLevel;
+      /** Le modèle retenu est sur un harnais effectif déconseillé en Lead. */
+      onDiscouragedHarness: boolean;
+      /** Premier candidat sur un harnais autorisé, s'il diffère du modèle retenu (forcément sous-dimensionné). */
+      firstAllowed: ModelSpec | null;
+    }
   | { kind: 'none'; reason: string };
 
 /**
- * Meilleur Lead parmi les modèles cochés, exécutables sur l'orchestrateur et hors harnais bloqués en
- * Lead, classés par `ranking.ts`. Un harnais seulement « déconseillé » n'est retenu qu'à défaut d'autre.
+ * Meilleur Lead parmi les modèles cochés : premier de `rankLeadCandidates` (moteur, seule source du
+ * classement : harnais bloqués exclus, Leads faibles et harnais déconseillés rétrogradés).
  */
 function suggestBestActiveLead(
   routableModels: readonly ModelSpec[],
   orchestrator: Orchestrator,
 ): LeadSuggestion {
-  const blocked = getBlockedLeadHarnesses(orchestrator);
-  const discouraged = new Set(
-    orchestrator.forbiddenLeadHarnesses.filter((f) => f.severity === 'warning').map((f) => f.harness),
-  );
-  const candidates = routableModels.filter((m) => {
-    const h = getEffectiveHarness(m, orchestrator);
-    return h !== null && !blocked.has(h);
-  });
-  if (candidates.length === 0) {
+  const ranked = rankLeadCandidates(routableModels, orchestrator);
+  const best = ranked[0];
+  if (!best) {
     return {
       kind: 'none',
       reason: `Aucun modèle coché n’est utilisable en Lead sur ${orchestrator.shortName} (exécutable et hors harnais bloqué) : cochez-en un dans la section 02.`,
     };
   }
-  const preferred = candidates.filter((m) => {
+  const discouraged = getDiscouragedLeadHarnesses(orchestrator);
+  const isDiscouraged = (m: ModelSpec) => {
     const h = getEffectiveHarness(m, orchestrator);
-    return h !== null && !discouraged.has(h);
-  });
-  const pool = preferred.length > 0 ? preferred : candidates;
-  const best = rankModelsForRole('lead', pool)[0]!;
+    return h !== null && discouraged.has(h);
+  };
+  const onDiscouragedHarness = isDiscouraged(best);
   return {
     kind: 'ok',
     model: best,
     effort: pickLeadEffort(best),
-    onDiscouragedHarness: preferred.length === 0,
+    onDiscouragedHarness,
+    firstAllowed: onDiscouragedHarness ? (ranked.find((m) => !isDiscouraged(m)) ?? null) : null,
   };
 }
 
@@ -439,6 +447,7 @@ export function ConfiguratorTab({
     () => suggestBestActiveLead(compiled.routableModels, orchestrator),
     [compiled.routableModels, orchestrator],
   );
+  const blockedLeadHarnesses = useMemo(() => getBlockedLeadHarnesses(orchestrator), [orchestrator]);
   const doneCmdCheck = sanitizeDoneChecksCmd(config.customDoneChecksCmd);
 
   const activeDoc =
@@ -842,7 +851,10 @@ export function ConfiguratorTab({
 
   const docKey = `doc-${outputTab}`;
 
-  /** Bouton de correction du Lead, ou explication s'il n'y a aucun candidat. */
+  /**
+   * Bouton de correction du Lead, désactivé avec explication quand il ne corrigerait rien :
+   * aucun candidat, candidat qui laisserait l'alerte « harnais déconseillé » en place, ou Lead actuel.
+   */
   const renderLeadFix = (alert: BlindSpotAlert) => {
     if (!LEAD_FIX_CODES.has(alert.code)) return null;
     let disabledReason: string | null = null;
@@ -853,7 +865,12 @@ export function ConfiguratorTab({
       alert.severity === 'warning' &&
       leadSuggestion.onDiscouragedHarness
     ) {
-      disabledReason = `Tous les Leads disponibles sont sur un harnais déconseillé sur ${orchestrator.shortName} : cochez un modèle d’un autre harnais.`;
+      const { firstAllowed } = leadSuggestion;
+      disabledReason = firstAllowed
+        ? `Les Leads disponibles hors harnais déconseillé sur ${orchestrator.shortName} sont sous-dimensionnés (meilleur : ${firstAllowed.id}, Lead ${firstAllowed.scores.lead}/5) : cochez un modèle mieux noté d’un autre harnais.`
+        : `Tous les Leads disponibles sont sur un harnais déconseillé sur ${orchestrator.shortName} : cochez un modèle d’un autre harnais.`;
+    } else if (leadSuggestion.model.id === config.leadModelId) {
+      disabledReason = `Le Lead actuel (${leadSuggestion.model.id}) est déjà le meilleur candidat actif sur ${orchestrator.shortName}.`;
     }
     return (
       <div className="mt-1.5 flex flex-wrap items-center gap-2">
@@ -1198,9 +1215,9 @@ export function ConfiguratorTab({
                 >
                   {MODELS.map((m) => {
                     const isActive = config.enabledModelIds.includes(m.id);
-                    const isForbidden = orchestrator.forbiddenLeadHarnesses.some(
-                      (f) => f.harness === m.harness && f.severity === 'block',
-                    );
+                    const effectiveHarness = getEffectiveHarness(m, orchestrator);
+                    const isForbidden =
+                      effectiveHarness !== null && blockedLeadHarnesses.has(effectiveHarness);
                     return (
                       <option key={m.id} value={m.id}>
                         {m.id} ({m.harness} · Lead {m.scores.lead}/5)
