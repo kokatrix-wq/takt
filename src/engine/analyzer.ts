@@ -2,9 +2,11 @@ import { governanceData } from '../data/ssot';
 import type {
   DensityMode,
   GeneratorConfig,
+  HarnessId,
   ModelSpec,
   Orchestrator,
 } from '../types/schema';
+import { getEffectiveHarness, getRecommendedEffort, rankModelsForRole } from './ranking';
 
 export type HealthLevel = 'green' | 'amber' | 'red';
 
@@ -30,9 +32,86 @@ export interface BlindSpotAlert {
   issueRef?: string;
 }
 
+/**
+ * Profil de mesure : densité du guide Lead (`token-golf` / `documented`), SOP Workers
+ * (`AGENTS.md` / `CLAUDE.md`) ou gabarit `HANDOFF.md`.
+ */
+export type MetricsProfile = DensityMode | 'sop' | 'handoff';
+
+interface LineOrTokenLimits {
+  greenMax: number;
+  amberMax: number;
+}
+
+interface ByteCap {
+  limit: number;
+  label: string;
+}
+
+function formatKo(bytes: number): string {
+  return `${(bytes / 1024).toFixed(1)} Ko`;
+}
+
+function resolveProfileLimits(
+  profile: MetricsProfile,
+  orchestrator: Orchestrator,
+): {
+  lines: LineOrTokenLimits;
+  tokens: LineOrTokenLimits;
+  hardLines: { limit: number; label: string } | null;
+  hardBytes: ByteCap;
+  warnBytes: ByteCap | null;
+  targetLabel: string;
+} {
+  const t = governanceData.healthThresholds;
+  if (profile === 'sop' || profile === 'handoff') {
+    // SOP / HANDOFF lus par les CLIs natifs : cible ≤ sopLinesRecommended, plafond dur Codex 32 KiB,
+    // et plafond cumulé Antigravity (24 Ko) en vigilance.
+    return {
+      lines: { greenMax: t.sopLinesRecommended, amberMax: t.documentedLines.amberMax },
+      tokens: t.documentedTokens,
+      hardLines: null,
+      hardBytes: {
+        limit: t.codexMaxBytes,
+        label: `plafond dur Codex CLI ${(t.codexMaxBytes / 1024).toFixed(0)} KiB (project_doc_max_bytes)`,
+      },
+      warnBytes: {
+        limit: t.antigravityMaxBytes,
+        label: `plafond cumulé Antigravity ${(t.antigravityMaxBytes / 1000).toFixed(0)} Ko`,
+      },
+      targetLabel: profile === 'sop' ? 'SOP Workers' : 'HANDOFF.md',
+    };
+  }
+
+  const compact = profile === 'token-golf';
+  const target = orchestrator.targetFile;
+  const hardBytes: ByteCap =
+    target.maxBytes !== null
+      ? { limit: target.maxBytes, label: `plafond ${target.fileName} (${orchestrator.shortName})` }
+      : {
+          limit: t.portableMaxBytes,
+          label: `plafond portable ${(t.portableMaxBytes / 1024).toFixed(0)} Ko (règle Antigravity)`,
+        };
+  return {
+    lines: compact ? t.orchestratorLines : t.documentedLines,
+    tokens: compact ? t.orchestratorTokens : t.documentedTokens,
+    hardLines:
+      target.maxLines !== null
+        ? { limit: target.maxLines, label: `plafond ${target.fileName} (${orchestrator.shortName})` }
+        : null,
+    hardBytes,
+    // Sans plafond propre à l'orchestrateur, le plafond portable est déjà le plafond dur.
+    warnBytes:
+      target.maxBytes !== null && target.maxBytes > t.portableMaxBytes
+        ? { limit: t.portableMaxBytes, label: `plafond portable ${(t.portableMaxBytes / 1024).toFixed(0)} Ko` }
+        : null,
+    targetLabel: compact ? 'Guide Lead (Token-Golf)' : 'Guide Lead (Documenté)',
+  };
+}
+
 export function computeDocumentMetrics(
   markdown: string,
-  density: DensityMode,
+  profile: MetricsProfile,
   orchestrator: Orchestrator,
 ): DocumentMetrics {
   const trimmed = markdown.trim();
@@ -46,51 +125,57 @@ export function computeDocumentMetrics(
     estimatedTokensO200k * governanceData.healthThresholds.claudeTokenizerFactor,
   );
 
-  const thresholds = governanceData.healthThresholds;
-  const lineLimits =
-    density === 'token-golf' ? thresholds.orchestratorLines : thresholds.documentedLines;
-  const tokenLimits =
-    density === 'token-golf' ? thresholds.orchestratorTokens : thresholds.documentedTokens;
+  const limits = resolveProfileLimits(profile, orchestrator);
+  const lineLimits = limits.lines;
+  const tokenLimits = limits.tokens;
 
-  const hardByteLimit = orchestrator.targetFile.maxBytes ?? thresholds.portableMaxBytes;
-  const effectiveByteWarn = Math.min(hardByteLimit, thresholds.portableMaxBytes);
+  const redReasons: string[] = [];
+  if (byteSize > limits.hardBytes.limit) {
+    redReasons.push(`taille ${formatKo(byteSize)} > ${limits.hardBytes.label} (${formatKo(limits.hardBytes.limit)})`);
+  }
+  if (limits.hardLines && lineCount > limits.hardLines.limit) {
+    redReasons.push(`${lineCount} lignes > ${limits.hardLines.label} (${limits.hardLines.limit} l.)`);
+  }
+  if (lineCount > lineLimits.amberMax) {
+    redReasons.push(`${lineCount} lignes > seuil critique ${lineLimits.amberMax}`);
+  }
+  if (estimatedTokensO200k > tokenLimits.amberMax) {
+    redReasons.push(`~${estimatedTokensO200k} tok > ${tokenLimits.amberMax} tok`);
+  }
+
+  const amberReasons: string[] = [];
+  if (limits.warnBytes && byteSize > limits.warnBytes.limit) {
+    amberReasons.push(`taille ${formatKo(byteSize)} > ${limits.warnBytes.label}`);
+  }
+  if (lineCount > lineLimits.greenMax) {
+    amberReasons.push(`${lineCount} lignes > cible ${lineLimits.greenMax}`);
+  }
+  if (estimatedTokensO200k > tokenLimits.greenMax) {
+    amberReasons.push(`~${estimatedTokensO200k} tok > cible ${tokenLimits.greenMax}`);
+  }
 
   let healthLevel: HealthLevel = 'green';
   let healthLabel = 'Optimal · Anti-Context Rot';
-  let healthReason = `Dans la cible Rapport 04 (≤ ${lineLimits.greenMax} l. et ≤ ${tokenLimits.greenMax} tok o200k).`;
+  let healthReason = `${limits.targetLabel} dans la cible Rapport 04 (≤ ${lineLimits.greenMax} l., ≤ ${tokenLimits.greenMax} tok o200k, ${formatKo(byteSize)} ≤ ${limits.hardBytes.label}).`;
 
-  if (
-    byteSize > hardByteLimit ||
-    lineCount > lineLimits.amberMax ||
-    estimatedTokensO200k > tokenLimits.amberMax
-  ) {
+  if (redReasons.length > 0) {
     healthLevel = 'red';
     healthLabel = 'Risque Context Rot / Troncature';
-    const reasons: string[] = [];
-    if (byteSize > hardByteLimit) {
-      reasons.push(`taille ${(byteSize / 1024).toFixed(1)} Ko > plafond ${(hardByteLimit / 1024).toFixed(0)} Ko`);
-    }
-    if (lineCount > lineLimits.amberMax) {
-      reasons.push(`${lineCount} lignes > seuil critique ${lineLimits.amberMax}`);
-    }
-    if (estimatedTokensO200k > tokenLimits.amberMax) {
-      reasons.push(`~${estimatedTokensO200k} tok > ${tokenLimits.amberMax} tok`);
-    }
-    healthReason = `Dépassement des seuils Rapport 04 : ${reasons.join(' · ')}.`;
-  } else if (
-    byteSize > effectiveByteWarn ||
-    lineCount > lineLimits.greenMax ||
-    estimatedTokensO200k > tokenLimits.greenMax
-  ) {
+    healthReason = `${limits.targetLabel} — dépassement des seuils Rapport 04 : ${redReasons.join(' · ')}.`;
+  } else if (amberReasons.length > 0) {
     healthLevel = 'amber';
     healthLabel = 'Vigilance · Densité élevée';
-    healthReason = `Proche du plafond recommandé (${lineCount}/${lineLimits.amberMax} l., ~${estimatedTokensO200k}/${tokenLimits.amberMax} tok o200k).`;
+    healthReason = `${limits.targetLabel} proche du plafond recommandé : ${amberReasons.join(' · ')} (seuil critique ${lineLimits.amberMax} l. / ${tokenLimits.amberMax} tok o200k).`;
   }
 
-  // Compute gauge fill percentage relative to amberMax
-  const lineRatio = lineCount / lineLimits.amberMax;
-  const tokenRatio = estimatedTokensO200k / tokenLimits.amberMax;
-  const healthPercent = Math.min(100, Math.round(Math.max(lineRatio, tokenRatio) * 100));
+  // Compute gauge fill percentage relative to amberMax (and hard caps)
+  const ratios = [
+    lineCount / lineLimits.amberMax,
+    estimatedTokensO200k / tokenLimits.amberMax,
+    byteSize / limits.hardBytes.limit,
+  ];
+  if (limits.hardLines) ratios.push(lineCount / limits.hardLines.limit);
+  const healthPercent = Math.min(100, Math.round(Math.max(...ratios) * 100));
 
   return {
     lineCount,
@@ -105,11 +190,92 @@ export function computeDocumentMetrics(
   };
 }
 
+/** Producteur pour lequel seul un auditeur sous `rolePreferences.minAuditorScore` existe. */
+export interface WeakAuditorProducer {
+  producerHarness: HarnessId;
+  bestCandidate: ModelSpec | null;
+}
+
+/** Contexte de routage calculé par le compilateur (facultatif, rétrocompatible). */
+export interface BlindSpotContext {
+  /** Modèles cochés exécutables sur l'orchestrateur (défaut : tous les modèles actifs). */
+  routableModels?: readonly ModelSpec[];
+  /** Modèles cochés écartés car aucun harnais compatible n'est supporté par l'orchestrateur. */
+  incompatibleModels?: readonly ModelSpec[];
+  /** Producteurs sans auditeur IA assez fort (-> revue humaine + CI). */
+  weakAuditorProducers?: readonly WeakAuditorProducer[];
+}
+
+function extractIssueNumbers(ref: string | undefined): Set<string> {
+  return new Set(ref ? Array.from(ref.matchAll(/#(\d+)/g), (m) => m[1]!) : []);
+}
+
+/**
+ * Remédiation d'un Lead interdit, dérivée des métadonnées : modèles actifs routables hors harnais
+ * interdits en Lead (classés par `rankModelsForRole('lead')`), harnais autorisés, et contournement
+ * des `knownPitfalls` partageant la même issue.
+ */
+function buildForbiddenLeadRemediation(
+  orchestrator: Orchestrator,
+  forbidden: Orchestrator['forbiddenLeadHarnesses'][number],
+  routableModels: readonly ModelSpec[],
+  leadModel: ModelSpec,
+): string {
+  const forbiddenHarnesses = new Set(orchestrator.forbiddenLeadHarnesses.map((f) => f.harness));
+  const alternatives = rankModelsForRole(
+    'lead',
+    routableModels.filter((m) => {
+      if (m.id === leadModel.id) return false;
+      const h = getEffectiveHarness(m, orchestrator);
+      return h !== null && !forbiddenHarnesses.has(h);
+    }),
+  ).slice(0, 2);
+  const allowedHarnesses = orchestrator.supportedHarnesses.filter((h) => !forbiddenHarnesses.has(h));
+
+  const parts: string[] = [];
+  if (alternatives.length > 0) {
+    const list = alternatives
+      .map((m) => `${m.id} (${getRecommendedEffort(m, 'lead')}, ${getEffectiveHarness(m, orchestrator)})`)
+      .join(' ou ');
+    parts.push(`Basculer le Lead sur ${list}.`);
+  } else {
+    parts.push(
+      `Activer un Lead sur un harnais autorisé par ${orchestrator.shortName} : ${allowedHarnesses.join(', ')}.`,
+    );
+  }
+
+  const issueNumbers = extractIssueNumbers(forbidden.issueRef);
+  const pitfall = orchestrator.knownPitfalls.find((p) => {
+    const nums = extractIssueNumbers(p.issueRef);
+    return Array.from(nums).some((n) => issueNumbers.has(n));
+  });
+  if (pitfall) {
+    parts.push(`Contournement documenté : ${pitfall.workaround}`);
+  }
+  return parts.join(' ');
+}
+
+/**
+ * Libellé court et sûr pour une valeur libre de la config (entrée non fiable : `#config=`, import JSON) :
+ * retire caractères de contrôle, séparateurs de ligne Unicode, caractères bidi/invisibles et backticks,
+ * puis tronque à `max` caractères.
+ */
+export function sanitizeInlineLabel(raw: string, max = 80): string {
+  const cleaned = raw
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001F\u007F-\u009F\u2028\u2029\u061C\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF`|*_<>[\]\\]/g, '')
+    .trim();
+  return cleaned.length > max ? `${cleaned.slice(0, max)}…` : cleaned;
+}
+
+const safeLabel = sanitizeInlineLabel;
+
 export function analyzeBlindSpots(
   config: GeneratorConfig,
   orchestrator: Orchestrator,
   activeModels: readonly ModelSpec[],
   leadModel: ModelSpec | undefined,
+  context: BlindSpotContext = {},
 ): BlindSpotAlert[] {
   const alerts: BlindSpotAlert[] = [];
 
@@ -125,6 +291,30 @@ export function analyzeBlindSpots(
     return alerts;
   }
 
+  const routableModels = context.routableModels ?? activeModels;
+  const incompatibleModels = context.incompatibleModels ?? [];
+
+  // 0. Compatibilité modèle × orchestrateur (M-04)
+  if (incompatibleModels.length > 0) {
+    const names = incompatibleModels.map((m) => `${m.id} (${m.compatibleHarnesses.join('/')})`).join(', ');
+    const noneLeft = routableModels.length === 0;
+    alerts.push({
+      id: 'model-incompatible',
+      severity: noneLeft ? 'critical' : 'warning',
+      code: 'MODEL_INCOMPATIBLE',
+      title: noneLeft
+        ? `Aucun modèle actif n'est exécutable sur ${orchestrator.shortName}`
+        : `${incompatibleModels.length} modèle(s) écarté(s) : non exécutable(s) sur ${orchestrator.shortName}`,
+      detail: `Écartés du routage (workers, auditeurs, replis Lead) : ${names}. Harnais supportés par ${orchestrator.shortName} : ${orchestrator.supportedHarnesses.join(', ')}.`,
+      remediation: noneLeft
+        ? `Activez au moins un modèle dont un harnais compatible est supporté par ${orchestrator.shortName}, ou changez d'orchestrateur.`
+        : `Décochez ces modèles ou choisissez un orchestrateur qui supporte leur harnais.`,
+    });
+    if (noneLeft) {
+      return alerts;
+    }
+  }
+
   // 1. Lead presence & compatibility with orchestrator
   if (!leadModel || !activeModels.some((m) => m.id === leadModel.id)) {
     alerts.push({
@@ -132,28 +322,24 @@ export function analyzeBlindSpots(
       severity: 'critical',
       code: 'LEAD_DISABLED',
       title: 'Modèle Lead absent des modèles actifs',
-      detail: `Le Lead configuré (${config.leadModelId}) n'est pas activé dans les abonnements courants.`,
+      detail: `Le Lead configuré (${safeLabel(config.leadModelId)}) n'est pas activé dans les abonnements courants.`,
       remediation: 'Activez le modèle Lead ou choisissez un autre Lead parmi vos modèles cochés.',
     });
   } else {
-    // Check forbidden Lead harness rules on orchestrator
-    const forbidden = orchestrator.forbiddenLeadHarnesses.find(
-      (f) => f.harness === leadModel.harness,
-    );
+    // Check forbidden Lead harness rules on orchestrator (harnais effectif s'il est routable)
+    const leadHarness = getEffectiveHarness(leadModel, orchestrator) ?? leadModel.harness;
+    const forbidden = orchestrator.forbiddenLeadHarnesses.find((f) => f.harness === leadHarness);
     if (forbidden) {
       alerts.push({
-        id: `lead-forbidden-${orchestrator.id}-${leadModel.harness}`,
+        id: `lead-forbidden-${orchestrator.id}-${leadHarness}`,
         severity: forbidden.severity === 'block' ? 'critical' : 'warning',
         code: 'LEAD_INCOMPATIBLE',
         title:
           forbidden.severity === 'block'
-            ? `Lead bloqué sur ${orchestrator.shortName} : harnais ${leadModel.harness}`
-            : `Lead déconseillé sur ${orchestrator.shortName} : harnais ${leadModel.harness}`,
+            ? `Lead bloqué sur ${orchestrator.shortName} : harnais ${leadHarness}`
+            : `Lead déconseillé sur ${orchestrator.shortName} : harnais ${leadHarness}`,
         detail: forbidden.reason,
-        remediation:
-          orchestrator.id === 'traycer'
-            ? 'Basculer le Lead sur Claude Code (claude-opus-5-5 medium) ou Codex.'
-            : 'Assigner Claude Code, Antigravity ou OpenCode au rôle Planner/Lead, ou laisser appendSystemPrompt global vide.',
+        remediation: buildForbiddenLeadRemediation(orchestrator, forbidden, routableModels, leadModel),
         issueRef: forbidden.issueRef,
       });
     }
@@ -210,8 +396,10 @@ export function analyzeBlindSpots(
     }
   }
 
-  // 2. Single-harness check for cross-review
-  const activeHarnesses = new Set(activeModels.map((m) => m.harness));
+  // 2. Single-harness check for cross-review (harnais effectifs des modèles routables)
+  const activeHarnesses = new Set(
+    routableModels.map((m) => getEffectiveHarness(m, orchestrator) ?? m.harness),
+  );
   if (config.includeCrossReview && activeHarnesses.size < 2) {
     const onlyHarness = Array.from(activeHarnesses)[0] ?? 'unique';
     alerts.push({
@@ -226,8 +414,35 @@ export function analyzeBlindSpots(
     });
   }
 
+  // 2b. Auditeurs trop faibles (M-05) : revue humaine + CI pour ces producteurs
+  const weak = context.weakAuditorProducers ?? [];
+  if (config.includeCrossReview && weak.length > 0) {
+    const minScore = governanceData.rolePreferences.minAuditorScore;
+    const producers = weak.map((w) => w.producerHarness).join(', ');
+    const best = weak
+      .map((w) =>
+        w.bestCandidate
+          ? `${w.producerHarness} : meilleur candidat ${w.bestCandidate.id} (${w.bestCandidate.scores.auditor}/5)`
+          : null,
+      )
+      .filter((s): s is string => s !== null);
+    const suggestions = Array.from(
+      new Set(
+        weak.flatMap((w) => governanceData.rolePreferences.auditorByProducer[w.producerHarness] ?? []),
+      ),
+    ).slice(0, 3);
+    alerts.push({
+      id: 'weak-auditor',
+      severity: 'warning',
+      code: 'WEAK_AUDITOR',
+      title: `Aucun auditeur IA ≥ ${minScore}/5 sur un autre harnais pour : ${producers}`,
+      detail: `Seuls des auditeurs sous le score minimal (${minScore}/5) sont disponibles${best.length > 0 ? ` (${best.join(' · ')})` : ''} : la revue IA est remplacée par une revue humaine + CI pour ces producteurs.`,
+      remediation: `Imposer une revue humaine + SAST/CI, ou activer un auditeur de rang supérieur sur un autre harnais${suggestions.length > 0 ? ` (ex. ${suggestions.join(', ')})` : ''}.`,
+    });
+  }
+
   // 3. Blind spot: Joker >250K indivisible context
-  const hasMassiveContext = activeModels.some(
+  const hasMassiveContext = routableModels.some(
     (m) => m.capabilities.massiveContext250kPlus && (m.reliableContextK ?? 0) >= 300,
   );
   if (!hasMassiveContext) {
@@ -244,10 +459,10 @@ export function analyzeBlindSpots(
   }
 
   // 4. Blind spot: UI Greenfield & Visual UI Debug on screenshots
-  const hasUiGreenfield = activeModels.some(
+  const hasUiGreenfield = routableModels.some(
     (m) => m.capabilities.uiGreenfield && m.scores.ui_systems >= 4,
   );
-  const hasVisualDebug = activeModels.some((m) => m.capabilities.visualUiDebug);
+  const hasVisualDebug = routableModels.some((m) => m.capabilities.visualUiDebug);
 
   if (!hasUiGreenfield) {
     alerts.push({

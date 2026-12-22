@@ -1,0 +1,187 @@
+/**
+ * Classement déterministe des modèles par rôle (M-12, m-17) — seule source de classement.
+ *
+ * Ordre de départage, pour chaque rôle :
+ *   1. score du rôle (décroissant) ;
+ *   2. critères de capacité propres au rôle (contexte fiable, UI greenfield, CVE…) ;
+ *   3. `governance.rolePreferences` (Rapport 02 §2 et §3) ;
+ *   4. statut (recommended > specialized > preview), puis preset de référence, puis id.
+ *
+ * Module pur : aucune dépendance à React ni à la configuration utilisateur.
+ */
+import { governanceData } from '../data/ssot';
+import type {
+  HarnessId,
+  ModelSpec,
+  Orchestrator,
+  RoleId,
+  TaskFamilyId,
+} from '../types/schema';
+
+const STATUS_RANK: Record<ModelSpec['status'], number> = {
+  recommended: 0,
+  specialized: 1,
+  preview: 2,
+};
+
+/** Position dans une liste de préférences ; les modèles absents passent après tous les listés. */
+function preferenceRank(list: readonly string[] | undefined, id: string): number {
+  if (!list) return Number.MAX_SAFE_INTEGER;
+  const idx = list.indexOf(id);
+  return idx === -1 ? Number.MAX_SAFE_INTEGER : idx;
+}
+
+function compareByPreference(list: readonly string[] | undefined, a: ModelSpec, b: ModelSpec): number {
+  const ra = preferenceRank(list, a.id);
+  const rb = preferenceRank(list, b.id);
+  if (ra === rb) return 0;
+  return ra < rb ? -1 : 1;
+}
+
+/** Départage final commun à tous les rôles : statut, preset de référence, id. */
+function compareStatusPresetId(a: ModelSpec, b: ModelSpec): number {
+  const statusDiff = STATUS_RANK[a.status] - STATUS_RANK[b.status];
+  if (statusDiff !== 0) return statusDiff;
+  if (a.inReferencePreset !== b.inReferencePreset) {
+    return a.inReferencePreset ? -1 : 1;
+  }
+  return a.id.localeCompare(b.id);
+}
+
+function compareBoolDesc(a: boolean, b: boolean): number {
+  if (a === b) return 0;
+  return a ? -1 : 1;
+}
+
+/** Critères de capacité propres à chaque famille (inchangés depuis la v1.0 du compilateur). */
+function compareFamilyCapabilities(familyId: TaskFamilyId, a: ModelSpec, b: ModelSpec): number {
+  switch (familyId) {
+    case 'builders':
+      // Contexte fiable élevé d'abord (Neon -> Astra -> Sonnet…).
+      return (b.reliableContextK ?? 0) - (a.reliableContextK ?? 0);
+    case 'ui_systems':
+      return compareBoolDesc(a.capabilities.uiGreenfield, b.capabilities.uiGreenfield);
+    case 'joker': {
+      // Carbon (96,2 % GraphWalks 1M) -> Fable -> Astra -> Neon.
+      const ctxDiff = (b.reliableContextK ?? 0) - (a.reliableContextK ?? 0);
+      if (ctxDiff !== 0) return ctxDiff;
+      return compareBoolDesc(a.capabilities.cveSecurity, b.capabilities.cveSecurity);
+    }
+    case 'surgeons':
+    case 'data_scouts':
+      return 0;
+  }
+}
+
+export function compareModelsForFamily(familyId: TaskFamilyId, a: ModelSpec, b: ModelSpec): number {
+  const scoreDiff = b.scores[familyId] - a.scores[familyId];
+  if (scoreDiff !== 0) return scoreDiff;
+  const capDiff = compareFamilyCapabilities(familyId, a, b);
+  if (capDiff !== 0) return capDiff;
+  const prefDiff = compareByPreference(governanceData.rolePreferences.families[familyId], a, b);
+  if (prefDiff !== 0) return prefDiff;
+  return compareStatusPresetId(a, b);
+}
+
+export function compareAuditors(a: ModelSpec, b: ModelSpec): number {
+  const scoreDiff = b.scores.auditor - a.scores.auditor;
+  if (scoreDiff !== 0) return scoreDiff;
+  const prefDiff = compareByPreference(governanceData.rolePreferences.auditor, a, b);
+  if (prefDiff !== 0) return prefDiff;
+  return compareStatusPresetId(a, b);
+}
+
+export function compareLeads(a: ModelSpec, b: ModelSpec): number {
+  const scoreDiff = b.scores.lead - a.scores.lead;
+  if (scoreDiff !== 0) return scoreDiff;
+  const prefDiff = compareByPreference(governanceData.rolePreferences.lead, a, b);
+  if (prefDiff !== 0) return prefDiff;
+  return compareStatusPresetId(a, b);
+}
+
+/** Classe une copie de `models` pour l'un des 7 rôles (meilleur en premier). */
+export function rankModelsForRole(role: RoleId, models: readonly ModelSpec[]): ModelSpec[] {
+  const sorted = [...models];
+  if (role === 'lead') return sorted.sort(compareLeads);
+  if (role === 'auditor') return sorted.sort(compareAuditors);
+  return sorted.sort((a, b) => compareModelsForFamily(role, a, b));
+}
+
+/**
+ * Classe les auditeurs candidats pour un harnais producteur :
+ * `rolePreferences.auditorByProducer[producer]` d'abord (dans l'ordre), puis `compareAuditors`.
+ * Ne filtre rien : le filtrage (harnais, score minimal) relève de l'appelant.
+ */
+export function rankAuditorsForProducer(
+  producerHarness: HarnessId,
+  candidates: readonly ModelSpec[],
+): ModelSpec[] {
+  const pref = governanceData.rolePreferences.auditorByProducer[producerHarness];
+  return [...candidates].sort((a, b) => {
+    const prefDiff = compareByPreference(pref, a, b);
+    if (prefDiff !== 0) return prefDiff;
+    return compareAuditors(a, b);
+  });
+}
+
+/** Effort recommandé (texte libre des données, ex. `medium (high sécu)`) ou effort par défaut. */
+export function getRecommendedEffort(model: ModelSpec, role: RoleId): string {
+  return model.recommendedEfforts[role] ?? model.defaultEffort;
+}
+
+// ---------------------------------------------------------------------------
+// Compatibilité modèle × orchestrateur (M-04)
+// ---------------------------------------------------------------------------
+
+/**
+ * Harnais effectif d'un modèle sur un orchestrateur : son harnais natif s'il est supporté,
+ * sinon le premier `compatibleHarnesses` supporté, sinon `null` (non routable).
+ */
+export function getEffectiveHarness(model: ModelSpec, orchestrator: Orchestrator): HarnessId | null {
+  const supported = orchestrator.supportedHarnesses;
+  if (supported.includes(model.harness)) return model.harness;
+  return model.compatibleHarnesses.find((h) => supported.includes(h)) ?? null;
+}
+
+export function isRoutableOn(model: ModelSpec, orchestrator: Orchestrator): boolean {
+  return getEffectiveHarness(model, orchestrator) !== null;
+}
+
+/** Sépare les modèles exécutables sur l'orchestrateur des modèles écartés (ordre préservé). */
+export function partitionRoutableModels(
+  models: readonly ModelSpec[],
+  orchestrator: Orchestrator,
+): { routable: ModelSpec[]; incompatible: ModelSpec[] } {
+  const routable: ModelSpec[] = [];
+  const incompatible: ModelSpec[] = [];
+  for (const m of models) {
+    (isRoutableOn(m, orchestrator) ? routable : incompatible).push(m);
+  }
+  return { routable, incompatible };
+}
+
+/** Harnais bloqués en Lead (`severity: 'block'`) sur l'orchestrateur. */
+export function getBlockedLeadHarnesses(orchestrator: Orchestrator): Set<HarnessId> {
+  return new Set(
+    orchestrator.forbiddenLeadHarnesses.filter((f) => f.severity === 'block').map((f) => f.harness),
+  );
+}
+
+/**
+ * Replis Lead : modèles routables sur l'orchestrateur, hors Lead courant et hors harnais
+ * bloqués en Lead, classés par `rankModelsForRole('lead')`.
+ */
+export function selectLeadFallbacks(
+  models: readonly ModelSpec[],
+  leadModel: ModelSpec | undefined,
+  orchestrator: Orchestrator,
+  limit = 2,
+): ModelSpec[] {
+  const blocked = getBlockedLeadHarnesses(orchestrator);
+  const candidates = models.filter((m) => {
+    if (m.id === leadModel?.id) return false;
+    const effective = getEffectiveHarness(m, orchestrator);
+    return effective !== null && !blocked.has(effective);
+  });
+  return rankModelsForRole('lead', candidates).slice(0, limit);
+}
