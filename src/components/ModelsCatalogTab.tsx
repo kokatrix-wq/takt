@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
@@ -27,7 +27,13 @@ import {
 } from 'lucide-react';
 import { MODELS, governanceData } from '../data/ssot';
 import type { EffortLevel, HarnessId, ModelSpec, RoleId } from '../types/schema';
+import {
+  getRecommendedEffort,
+  rankAuditorsForProducer,
+  rankModelsForRole,
+} from '../engine/ranking';
 import { HARNESS_STYLES, SEVERITY_LABELS, SEVERITY_STYLES } from './harnessStyles';
+import { useModalDialog } from './MarkdownView';
 
 interface ModelsCatalogTabProps {
   enabledModelIds: string[];
@@ -47,6 +53,8 @@ type SortKey = 'default' | 'reliableContext' | RoleId;
 type CapabilityKey = keyof ModelSpec['capabilities'];
 
 const MAX_COMPARE = 3;
+
+const sheetId = (modelId: string) => `model-sheet-${modelId}`;
 
 const CAPABILITY_BADGES: { key: CapabilityKey; label: string; shortLabel: string; tone: string }[] = [
   {
@@ -81,16 +89,42 @@ const CAPABILITY_BADGES: { key: CapabilityKey; label: string; shortLabel: string
   },
 ];
 
-const QUICK_COMPARE_PRESETS: { label: string; ids: string[] }[] = [
+const RAW_QUICK_COMPARE_PRESETS: { label: string; ids: string[] }[] = [
   {
     label: 'Duel Leads (Opus vs GPT-6.3 vs Carbon)',
     ids: ['claude-opus-5-5', 'gpt-6.3-astra', 'gemini-4-carbon'],
   },
   {
     label: 'Duel UI & Code (Sonnet vs Helium vs Astra)',
-    ids: ['claude-sonnet-5-1', 'gemini-helium', 'gpt-6.3-astra'],
+    ids: ['claude-sonnet-5-5', 'gemini-helium', 'gpt-6.3-astra'],
   },
 ];
+
+/**
+ * Raccourcis de comparaison : seuls les ID existants dans le SSOT sont conservés, et un preset
+ * dont le contenu (ensemble d'ID) est identique à un preset précédent n'est pas affiché.
+ */
+export function buildQuickComparePresets(
+  presets: readonly { label: string; ids: string[] }[],
+  knownIds: ReadonlySet<string>,
+): { label: string; ids: string[] }[] {
+  const seen = new Set<string>();
+  const result: { label: string; ids: string[] }[] = [];
+  for (const preset of presets) {
+    const ids = preset.ids.filter((id) => knownIds.has(id)).slice(0, MAX_COMPARE);
+    if (ids.length < 2) continue;
+    const key = [...ids].sort().join('|');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push({ label: preset.label, ids });
+  }
+  return result;
+}
+
+const QUICK_COMPARE_PRESETS = buildQuickComparePresets(
+  RAW_QUICK_COMPARE_PRESETS,
+  new Set(MODELS.map((m) => m.id)),
+);
 
 const ROLE_COLUMNS: RoleColumnMeta[] = (() => {
   const familyMap = new Map(governanceData.taskFamilies.map((f) => [f.id, f]));
@@ -155,6 +189,35 @@ const ROLE_COLUMNS: RoleColumnMeta[] = (() => {
     },
   ];
 })();
+
+/**
+ * `issueRef` cliquable (Q11) : `governanceData.issueUrls[ref]` donne un lien par référence
+ * atomique (une ref composite `a / b` donne plusieurs liens). Texte simple si la ref est absente.
+ * Le clic ne remonte pas : un lien placé dans une ligne cliquable ne la déclenche pas.
+ */
+export function IssueRefLinks({ issueRef }: { issueRef: string }) {
+  const entries = governanceData.issueUrls[issueRef];
+  if (!entries || entries.length === 0) return <>{issueRef}</>;
+  return (
+    <>
+      {entries.map((entry, index) => (
+        <Fragment key={entry.url}>
+          {index > 0 && <span aria-hidden="true"> / </span>}
+          <a
+            href={entry.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="underline decoration-dotted underline-offset-2 hover:text-[#f5f5f5]"
+          >
+            {entry.label}
+            <span className="sr-only"> (s’ouvre dans un nouvel onglet)</span>
+          </a>
+        </Fragment>
+      ))}
+    </>
+  );
+}
 
 function ScoreCell({ value, highlighted = false }: { value: number; highlighted?: boolean }) {
   const cls =
@@ -227,6 +290,7 @@ function RoleHeaderCell({ role, sortKey, sortDir, onSort }: RoleHeaderCellProps)
   return (
     <th
       scope="col"
+      aria-sort={isSorted ? (sortDir === 'desc' ? 'descending' : 'ascending') : undefined}
       className="border-b border-white/[0.1] bg-[#0b0e0c] px-1.5 py-3 text-center align-middle"
     >
       <button
@@ -237,6 +301,9 @@ function RoleHeaderCell({ role, sortKey, sortDir, onSort }: RoleHeaderCellProps)
         onMouseLeave={closeTooltip}
         onFocus={openTooltip}
         onBlur={closeTooltip}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') closeTooltip();
+        }}
         aria-label={`Catégorie ${role.fullLabel} : ${role.description}. Cliquer pour trier.`}
         className={`group inline-flex items-center justify-center gap-1 rounded-md px-1.5 py-1 text-[10px] font-semibold uppercase tracking-wider transition ${
           isSorted
@@ -293,16 +360,6 @@ function RoleHeaderCell({ role, sortKey, sortDir, onSort }: RoleHeaderCellProps)
   );
 }
 
-function rankModelsForRole(pool: readonly ModelSpec[], role: RoleId): ModelSpec[] {
-  return [...pool].sort((a, b) => {
-    const scoreDiff = b.scores[role] - a.scores[role];
-    if (scoreDiff !== 0) return scoreDiff;
-    const refDiff = Number(b.inReferencePreset) - Number(a.inReferencePreset);
-    if (refDiff !== 0) return refDiff;
-    return (b.reliableContextK ?? 0) - (a.reliableContextK ?? 0);
-  });
-}
-
 interface ModelCompareModalProps {
   models: ModelSpec[];
   enabledSet: Set<string>;
@@ -318,13 +375,10 @@ function ModelCompareModal({
   onRemoveModel,
   onToggleInConfig,
 }: ModelCompareModalProps) {
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
+  const dialogRef = useModalDialog(onClose, {
+    fallbackFocus: () => document.querySelector<HTMLElement>('[data-compare-dock]'),
+  });
+  const titleId = useId();
 
   const maxReliableCtx = Math.max(...models.map((m) => m.reliableContextK ?? 0), 200);
   const distinctHarnesses = new Set(models.map((m) => m.harness));
@@ -334,11 +388,13 @@ function ModelCompareModal({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-xs sm:p-6"
       onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Comparateur de modèles côte à côte"
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
         className="flex max-h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-white/[0.14] bg-[#121513] shadow-2xl shadow-black/80"
         onClick={(e) => e.stopPropagation()}
       >
@@ -349,7 +405,7 @@ function ModelCompareModal({
               <GitCompareArrows className="h-4 w-4 text-[#5ee9b5]" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-[#f5f5f5]">
+              <h3 id={titleId} className="text-sm font-semibold text-[#f5f5f5]">
                 Comparateur côte à côte ({models.length} modèles)
               </h3>
               <p className="text-[11px] text-[#a0a7a2]">
@@ -374,6 +430,7 @@ function ModelCompareModal({
             <button
               type="button"
               onClick={onClose}
+              data-autofocus=""
               className="rounded-lg border border-white/[0.12] bg-[#121513] p-1.5 text-[#a0a7a2] transition hover:border-white/25 hover:text-[#f5f5f5]"
               aria-label="Fermer le comparateur"
             >
@@ -410,6 +467,7 @@ function ModelCompareModal({
                                 onClick={() => onRemoveModel(m.id)}
                                 className="rounded p-0.5 text-[#a0a7a2] hover:bg-white/10 hover:text-[#f5f5f5]"
                                 title={`Retirer ${m.id}`}
+                                aria-label={`Retirer ${m.id} de la comparaison`}
                               >
                                 <X className="h-3.5 w-3.5" />
                               </button>
@@ -499,7 +557,7 @@ function ModelCompareModal({
                     <tr key={role.id}>
                       <td className="py-2.5 pr-4 align-middle">
                         <div className="font-medium text-[#f5f5f5]">{role.fullLabel}</div>
-                        <div className="text-[10px] text-[#717873]">{role.badge}</div>
+                        <div className="text-[10px] text-[#8d948f]">{role.badge}</div>
                       </td>
                       {models.map((m) => {
                         const score = m.scores[role.id];
@@ -516,7 +574,7 @@ function ModelCompareModal({
                               <div className="flex items-center gap-2">
                                 <ScoreCell value={score} />
                                 <span className="font-mono text-[10px] text-[#a0a7a2]">
-                                  {m.recommendedEfforts[role.id] ?? m.defaultEffort}
+                                  {getRecommendedEffort(m, role.id)}
                                 </span>
                               </div>
                               {isWinner && (
@@ -547,7 +605,7 @@ function ModelCompareModal({
                             <li
                               key={cap.key}
                               className={`flex items-center gap-1.5 text-[11px] ${
-                                has ? 'text-[#f5f5f5]' : 'text-[#717873]'
+                                has ? 'text-[#f5f5f5]' : 'text-[#8d948f]'
                               }`}
                             >
                               {has ? (
@@ -608,7 +666,11 @@ function ModelCompareModal({
                             >
                               <div className="flex items-center justify-between gap-1 font-semibold text-[#ff8f91]">
                                 <span>{p.summary}</span>
-                                {p.issueRef && <span className="font-mono text-[9px]">{p.issueRef}</span>}
+                                {p.issueRef && (
+                                  <span className="font-mono text-[9px]">
+                                    <IssueRefLinks issueRef={p.issueRef} />
+                                  </span>
+                                )}
                               </div>
                               <p className="mt-0.5 text-[#d6dbd7]">{p.rule}</p>
                             </div>
@@ -654,6 +716,8 @@ export function ModelsCatalogTab({
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareModalOpen, setCompareModalOpen] = useState(false);
 
+  const guidePanelId = useId();
+  const capsLabelId = useId();
   const enabledSet = useMemo(() => new Set(enabledModelIds), [enabledModelIds]);
 
   const comparedModels = useMemo(
@@ -695,15 +759,25 @@ export function ModelsCatalogTab({
   );
 
   const taskRecommendations = useMemo(() => {
-    const ranked = rankModelsForRole(guidePool, selectedTaskRole);
+    const ranked = rankModelsForRole(selectedTaskRole, guidePool);
     const primary = ranked[0] ?? null;
     const secondary = ranked[1] ?? null;
     const fallbacks = ranked.slice(2, 4);
 
+    // Même règle que le Configurateur (computeCrossReviewMatrix) : auditeur d'un autre harnais ET
+    // d'un autre fournisseur que le producteur, score auditeur minimal, puis `rankAuditorsForProducer`.
     let suggestedAuditor: ModelSpec | null = null;
     if (primary && selectedTaskRole !== 'auditor') {
-      const distinctPool = guidePool.filter((m) => m.harness !== primary.harness);
-      suggestedAuditor = rankModelsForRole(distinctPool, 'auditor')[0] ?? null;
+      const producerProviders = new Set(
+        guidePool.filter((m) => m.harness === primary.harness).map((m) => m.provider),
+      );
+      const candidates = guidePool.filter(
+        (m) =>
+          m.harness !== primary.harness &&
+          !producerProviders.has(m.provider) &&
+          m.scores.auditor >= governanceData.rolePreferences.minAuditorScore,
+      );
+      suggestedAuditor = rankAuditorsForProducer(primary.harness, candidates)[0] ?? null;
     }
 
     return { primary, secondary, fallbacks, suggestedAuditor };
@@ -774,13 +848,17 @@ export function ModelsCatalogTab({
 
     if (sortKey === 'default') return list;
 
-    return [...list].sort((a, b) => {
-      const valA = sortKey === 'reliableContext' ? (a.reliableContextK ?? 0) : a.scores[sortKey];
-      const valB = sortKey === 'reliableContext' ? (b.reliableContextK ?? 0) : b.scores[sortKey];
-      const diff = sortDir === 'desc' ? valB - valA : valA - valB;
-      if (diff !== 0) return diff;
-      return (b.reliableContextK ?? 0) - (a.reliableContextK ?? 0);
-    });
+    // Tri par rôle : l'ordre « meilleur d'abord » est exactement celui du moteur (score, puis
+    // départages du Configurateur) ; le sens inverse en est le miroir exact, donc reste cohérent.
+    // Seul le tri par contexte fiable (sans rapport avec un rôle) est local.
+    const bestFirst =
+      sortKey === 'reliableContext'
+        ? [...list].sort(
+            (a, b) =>
+              (b.reliableContextK ?? 0) - (a.reliableContextK ?? 0) || a.id.localeCompare(b.id),
+          )
+        : rankModelsForRole(sortKey, list);
+    return sortDir === 'desc' ? bestFirst : bestFirst.reverse();
   }, [
     modelSearch,
     onlyActiveFromConfig,
@@ -795,7 +873,9 @@ export function ModelsCatalogTab({
   ]);
 
   const getEffortHint = (model: ModelSpec, role: RoleId) =>
-    model.recommendedEfforts[role] ?? `${model.defaultEffort} (défaut)`;
+    model.recommendedEfforts[role]
+      ? getRecommendedEffort(model, role)
+      : `${getRecommendedEffort(model, role)} (défaut)`;
 
   return (
     <div className={`mx-auto max-w-[1520px] px-4 py-5 sm:px-6 ${compareIds.length > 0 ? 'pb-24' : ''}`}>
@@ -819,6 +899,7 @@ export function ModelsCatalogTab({
           <button
             type="button"
             onClick={() => setOnlyActiveFromConfig((v) => !v)}
+            aria-pressed={onlyActiveFromConfig}
             className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
               onlyActiveFromConfig
                 ? 'border-[#00c37b]/55 bg-[#0f301f] text-[#a4f4cf]'
@@ -833,6 +914,8 @@ export function ModelsCatalogTab({
           <button
             type="button"
             onClick={() => setGuideOpen((v) => !v)}
+            aria-expanded={guideOpen}
+            aria-controls={guidePanelId}
             className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#121513] px-3 py-1.5 text-xs font-medium text-[#d6dbd7] transition hover:border-white/25 hover:text-[#f5f5f5]"
           >
             <Compass className="h-3.5 w-3.5 text-[#5ee9b5]" />
@@ -848,7 +931,11 @@ export function ModelsCatalogTab({
 
       {/* SECTION 1: INTERACTIVE MANUAL ORCHESTRATION ASSISTANT */}
       {guideOpen && (
-        <section className="mb-5 rounded-xl border border-white/[0.1] bg-[#121513] p-4">
+        <section
+          id={guidePanelId}
+          aria-label="Assistant de choix du modèle"
+          className="mb-5 rounded-xl border border-white/[0.1] bg-[#121513] p-4"
+        >
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-[#00c37b]" />
@@ -862,7 +949,7 @@ export function ModelsCatalogTab({
           </div>
 
           {/* 7 Role Selector Pills */}
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Rôle à confier">
             {ROLE_COLUMNS.map((role) => {
               const selected = role.id === selectedTaskRole;
               return (
@@ -870,6 +957,7 @@ export function ModelsCatalogTab({
                   key={role.id}
                   type="button"
                   onClick={() => setSelectedTaskRole(role.id)}
+                  aria-pressed={selected}
                   className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                     selected
                       ? 'border-[#00c37b]/55 bg-[#0f301f] text-[#a4f4cf] shadow-xs'
@@ -1036,7 +1124,7 @@ export function ModelsCatalogTab({
                       <span className="font-mono text-[#d6dbd7]">
                         {taskRecommendations.primary.harness}
                       </span>
-                      <span className="text-[#717873]">→</span>
+                      <span className="text-[#8d948f]">→</span>
                       <span
                         className={`rounded-full border px-1.5 py-0.5 font-mono ${
                           HARNESS_STYLES[taskRecommendations.suggestedAuditor.harness].pill
@@ -1078,20 +1166,22 @@ export function ModelsCatalogTab({
         <div className="space-y-3 border-b border-white/[0.08] bg-[#1d201e] p-4">
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="relative min-w-[200px] max-w-xs flex-1">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#717873]" />
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#8d948f]" />
               <input
                 type="text"
                 value={modelSearch}
                 onChange={(e) => setModelSearch(e.target.value)}
+                aria-label="Rechercher un modèle"
                 placeholder="Modèle, fournisseur, benchmark, piège..."
-                className="w-full rounded-lg border border-white/[0.12] bg-[#0b0e0c] py-2 pl-9 pr-3 text-xs text-[#f5f5f5] placeholder:text-[#717873] outline-none focus:border-[#00c37b]"
+                className="w-full rounded-lg border border-white/[0.12] bg-[#0b0e0c] py-2 pl-9 pr-3 text-xs text-[#f5f5f5] placeholder:text-[#8d948f] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5ee9b5] focus:border-[#00c37b]"
               />
             </div>
 
             <select
+              aria-label="Filtrer par harnais"
               value={modelHarness}
               onChange={(e) => setModelHarness(e.target.value as HarnessId | 'all')}
-              className="rounded-lg border border-white/[0.12] bg-[#0b0e0c] px-2.5 py-2 text-xs text-[#f5f5f5] outline-none focus:border-[#00c37b]"
+              className="rounded-lg border border-white/[0.12] bg-[#0b0e0c] px-2.5 py-2 text-xs text-[#f5f5f5] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5ee9b5] focus:border-[#00c37b]"
             >
               <option value="all">Tous les harnais</option>
               {governanceData.harnesses.map((h) => (
@@ -1102,9 +1192,10 @@ export function ModelsCatalogTab({
             </select>
 
             <select
+              aria-label="Filtrer par rôle (score au moins 4)"
               value={modelRoleFilter}
               onChange={(e) => setModelRoleFilter(e.target.value as RoleId | 'all')}
-              className="rounded-lg border border-white/[0.12] bg-[#0b0e0c] px-2.5 py-2 text-xs text-[#f5f5f5] outline-none focus:border-[#00c37b]"
+              className="rounded-lg border border-white/[0.12] bg-[#0b0e0c] px-2.5 py-2 text-xs text-[#f5f5f5] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5ee9b5] focus:border-[#00c37b]"
             >
               <option value="all">Tous les rôles</option>
               {ROLE_COLUMNS.map((r) => (
@@ -1115,9 +1206,10 @@ export function ModelsCatalogTab({
             </select>
 
             <select
+              aria-label="Filtrer par contexte fiable minimal"
               value={modelMinCtx}
               onChange={(e) => setModelMinCtx(e.target.value as 'all' | '250' | '400')}
-              className="rounded-lg border border-white/[0.12] bg-[#0b0e0c] px-2.5 py-2 text-xs text-[#f5f5f5] outline-none focus:border-[#00c37b]"
+              className="rounded-lg border border-white/[0.12] bg-[#0b0e0c] px-2.5 py-2 text-xs text-[#f5f5f5] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5ee9b5] focus:border-[#00c37b]"
             >
               <option value="all">Tout contexte fiable</option>
               <option value="250">Fiable ≥ 250K</option>
@@ -1125,9 +1217,10 @@ export function ModelsCatalogTab({
             </select>
 
             <select
+              aria-label="Filtrer par effort supporté"
               value={modelEffort}
               onChange={(e) => setModelEffort(e.target.value as EffortLevel | 'all')}
-              className="rounded-lg border border-white/[0.12] bg-[#0b0e0c] px-2.5 py-2 text-xs text-[#f5f5f5] outline-none focus:border-[#00c37b]"
+              className="rounded-lg border border-white/[0.12] bg-[#0b0e0c] px-2.5 py-2 text-xs text-[#f5f5f5] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5ee9b5] focus:border-[#00c37b]"
             >
               <option value="all">Tout effort</option>
               {(['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'] as EffortLevel[]).map(
@@ -1150,15 +1243,18 @@ export function ModelsCatalogTab({
               </button>
             )}
 
-            <span className="ml-auto font-mono text-[11px] text-[#a0a7a2]">
+            <span role="status" className="ml-auto font-mono text-[11px] text-[#a0a7a2]">
               {filteredModels.length}/{MODELS.length} modèles
             </span>
           </div>
 
           {/* Capability Quick-Filter Chips + 1-Click Duel Shortcuts */}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 inline-flex items-center gap-1 text-[11px] text-[#a0a7a2]">
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-labelledby={capsLabelId}>
+              <span
+                id={capsLabelId}
+                className="mr-1 inline-flex items-center gap-1 text-[11px] text-[#a0a7a2]"
+              >
                 <Filter className="h-3 w-3" />
                 Capacités :
               </span>
@@ -1169,6 +1265,7 @@ export function ModelsCatalogTab({
                     key={cap.key}
                     type="button"
                     onClick={() => toggleCapability(cap.key)}
+                    aria-pressed={active}
                     className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition ${
                       active
                         ? cap.tone
@@ -1199,7 +1296,9 @@ export function ModelsCatalogTab({
 
         {/* Dedicated Scrollable Table Viewport with Frozen Column Header */}
         <div className="max-h-[calc(100vh-145px)] min-h-[420px] overflow-auto">
-          <table className="w-full min-w-[1140px] border-separate border-spacing-0 text-left text-xs">
+          <table
+            aria-label="Catalogue des modèles : scores par rôle, efforts et contexte fiable"
+            className="w-full min-w-[1140px] border-separate border-spacing-0 text-left text-xs">
             <thead className="sticky top-0 z-20 bg-[#0b0e0c] shadow-[0_2px_10px_rgba(0,0,0,0.6)]">
               <tr className="text-[10px] uppercase tracking-wider text-[#a0a7a2]">
                 <th
@@ -1216,6 +1315,13 @@ export function ModelsCatalogTab({
                 </th>
                 <th
                   scope="col"
+                  aria-sort={
+                    sortKey === 'reliableContext'
+                      ? sortDir === 'desc'
+                        ? 'descending'
+                        : 'ascending'
+                      : undefined
+                  }
                   className="border-b border-white/[0.1] bg-[#0b0e0c] px-3 py-3 text-left"
                 >
                   <button
@@ -1284,7 +1390,13 @@ export function ModelsCatalogTab({
                   return (
                     <Fragment key={m.id}>
                       <tr
-                        onClick={() => setExpandedModelId(isExpanded ? null : m.id)}
+                        // Confort souris : le clic sur la ligne bascule la fiche. L'accès clavier/AT
+                        // passe par le vrai bouton ci-dessous ; un clic sur un lien, bouton ou champ
+                        // de la ligne ne la déclenche pas.
+                        onClick={(e) => {
+                          if ((e.target as HTMLElement).closest('a, button, input, select, label')) return;
+                          setExpandedModelId(isExpanded ? null : m.id);
+                        }}
                         className={`cursor-pointer transition ${
                           isCompared
                             ? 'bg-[#0f301f]/30 hover:bg-[#0f301f]/45'
@@ -1295,18 +1407,23 @@ export function ModelsCatalogTab({
                       >
                         <td className="border-b border-white/[0.06] px-4 py-3 align-top">
                           <div className="flex items-start gap-2">
-                            <span className="mt-0.5 text-[#717873]">
-                              {isExpanded ? (
-                                <ChevronDown className="h-3.5 w-3.5 text-[#00c37b]" />
-                              ) : (
-                                <ChevronRight className="h-3.5 w-3.5" />
-                              )}
-                            </span>
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="font-mono text-xs font-semibold text-[#f5f5f5]">
+                                <button
+                                  type="button"
+                                  onClick={() => setExpandedModelId(isExpanded ? null : m.id)}
+                                  aria-expanded={isExpanded}
+                                  aria-controls={isExpanded ? sheetId(m.id) : undefined}
+                                  aria-label={`${isExpanded ? 'Masquer' : 'Afficher'} la fiche de ${m.id}`}
+                                  className="-ml-1 inline-flex items-center gap-1 rounded px-1 py-0.5 text-left font-mono text-xs font-semibold text-[#f5f5f5] hover:bg-white/[0.06]"
+                                >
+                                  {isExpanded ? (
+                                    <ChevronDown className="h-3.5 w-3.5 text-[#00c37b]" />
+                                  ) : (
+                                    <ChevronRight className="h-3.5 w-3.5 text-[#8d948f]" />
+                                  )}
                                   {m.id}
-                                </span>
+                                </button>
                                 {isInConfig && (
                                   <span
                                     className="rounded bg-[#0f301f] px-1.5 py-0.5 font-mono text-[9px] text-[#5ee9b5]"
@@ -1323,7 +1440,7 @@ export function ModelsCatalogTab({
                                   <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
                                   {m.harness}
                                 </span>
-                                <span className="text-[10px] text-[#717873]">{m.provider}</span>
+                                <span className="text-[10px] text-[#8d948f]">{m.provider}</span>
                               </div>
                               <button
                                 type="button"
@@ -1332,11 +1449,13 @@ export function ModelsCatalogTab({
                                   e.stopPropagation();
                                   toggleCompare(m.id);
                                 }}
+                                aria-pressed={isCompared}
+                                aria-label={`${isCompared ? 'Retirer' : 'Ajouter'} ${m.id} ${isCompared ? 'de' : 'à'} la comparaison`}
                                 className={`mt-2 inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-medium transition ${
                                   isCompared
                                     ? 'border-[#00c37b] bg-[#00c37b] text-[#010f07]'
                                     : compareFull
-                                      ? 'cursor-not-allowed border-white/[0.06] bg-white/[0.02] text-[#717873] opacity-55'
+                                      ? 'cursor-not-allowed border-white/[0.06] bg-white/[0.02] text-[#8d948f] opacity-55'
                                       : 'border-white/[0.12] bg-[#0b0e0c] text-[#a0a7a2] hover:border-[#00c37b]/50 hover:text-[#f5f5f5]'
                                 }`}
                                 title={
@@ -1374,7 +1493,7 @@ export function ModelsCatalogTab({
 
                         <td className="max-w-[200px] border-b border-white/[0.06] px-3 py-3 align-top text-[11px] text-[#d6dbd7]">
                           <div className="font-mono text-[#5ee9b5]">{m.reliableContextLabel}</div>
-                          <div className="mt-0.5 text-[10px] text-[#717873]">
+                          <div className="mt-0.5 text-[10px] text-[#8d948f]">
                             Annoncé : {m.announcedContextLabel}
                           </div>
                           {m.pricingCliffK && (
@@ -1424,7 +1543,7 @@ export function ModelsCatalogTab({
 
                       {/* EXPANDED OPERATIONAL MODEL SHEET */}
                       {isExpanded && (
-                        <tr className="bg-[#0b0e0c]">
+                        <tr id={sheetId(m.id)} className="bg-[#0b0e0c]">
                           <td colSpan={11} className="border-b border-white/[0.1] px-5 py-4">
                             <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                               {/* Left: Recommended & Avoided Efforts + Compact Rule */}
@@ -1443,7 +1562,7 @@ export function ModelsCatalogTab({
                                         >
                                           <strong className="text-[#f5f5f5]">{r.shortHeader}</strong> :{' '}
                                           <code className="font-mono text-[#ffd236]">
-                                            {m.recommendedEfforts[r.id]}
+                                            {getRecommendedEffort(m, r.id)}
                                           </code>
                                         </span>
                                       ),
@@ -1540,7 +1659,7 @@ export function ModelsCatalogTab({
                                           </div>
                                           {p.issueRef && (
                                             <span className="rounded bg-black/45 px-1.5 py-0.5 font-mono text-[10px] text-[#ff8f91]">
-                                              {p.issueRef}
+                                              <IssueRefLinks issueRef={p.issueRef} />
                                             </span>
                                           )}
                                         </div>
@@ -1573,7 +1692,7 @@ export function ModelsCatalogTab({
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] bg-[#0b0e0c] px-4 py-2.5 text-[11px] text-[#a0a7a2]">
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-1.5">
-              <Eye className="h-3.5 w-3.5 text-[#717873]" />
+              <Eye className="h-3.5 w-3.5 text-[#8d948f]" />
               Barème factuel (Rapport 02) :
             </span>
             <span className="inline-flex items-center gap-1">
@@ -1589,7 +1708,7 @@ export function ModelsCatalogTab({
               <ScoreCell value={2} /> Déconseillé
             </span>
           </div>
-          <span className="font-mono text-[10px] text-[#717873]">
+          <span className="font-mono text-[10px] text-[#8d948f]">
             Cliquer sur une ligne pour la fiche · « Comparer » pour un duel (2–3 modèles)
           </span>
         </div>
@@ -1597,10 +1716,19 @@ export function ModelsCatalogTab({
 
       {/* FLOATING COMPARISON DOCK (when >= 1 model selected) */}
       {comparedModels.length > 0 && (
-        <div className="fixed bottom-4 left-1/2 z-30 w-[min(94vw,860px)] -translate-x-1/2 rounded-2xl border border-[#00c37b]/45 bg-[#121513]/95 px-4 py-3 shadow-2xl shadow-black/80 backdrop-blur-md">
+        <div
+          role="region"
+          aria-label="Modèles sélectionnés pour la comparaison"
+          data-compare-dock=""
+          tabIndex={-1}
+          className="fixed bottom-4 left-1/2 z-30 w-[min(94vw,860px)] -translate-x-1/2 rounded-2xl border border-[#00c37b]/45 bg-[#121513]/95 px-4 py-3 shadow-2xl shadow-black/80 backdrop-blur-md"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#5ee9b5]">
+              <span
+                role="status"
+                className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#5ee9b5]"
+              >
                 <GitCompareArrows className="h-4 w-4 text-[#00c37b]" />
                 Duel ({comparedModels.length}/{MAX_COMPARE})
               </span>
@@ -1640,7 +1768,7 @@ export function ModelsCatalogTab({
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
                   comparedModels.length >= 2
                     ? 'bg-[#00c37b] text-[#010f07] hover:bg-[#00d294]'
-                    : 'cursor-not-allowed border border-white/10 bg-white/5 text-[#717873]'
+                    : 'cursor-not-allowed border border-white/10 bg-white/5 text-[#8d948f]'
                 }`}
               >
                 <GitCompareArrows className="h-3.5 w-3.5" />

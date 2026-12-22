@@ -34,6 +34,29 @@
   .font-mono {
     font-family: var(--font-mono);
   }
+
+  /* Focus clavier visible partout (3:1 minimum : #5ee9b5 fait 9,4:1 à 13,2:1 sur les fonds de l'app).
+     :where() garde une spécificité nulle : une classe utilitaire `outline-*` peut toujours surcharger. */
+  :where(a, button, select, input, textarea, summary, [role='tab'], [tabindex]):focus-visible {
+    outline: 2px solid #5ee9b5;
+    outline-offset: 2px;
+  }
+}
+
+/* Respect de prefers-reduced-motion : plus d'animation ni de défilement animé. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Custom thin dark scrollbars (balanceapp.fr obsidian emerald palette) */
