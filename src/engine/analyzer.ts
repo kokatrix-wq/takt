@@ -1,4 +1,4 @@
-import { governanceData } from '../data/ssot';
+import { MODELS, governanceData } from '../data/ssot';
 import type {
   DensityMode,
   GeneratorConfig,
@@ -6,7 +6,7 @@ import type {
   ModelSpec,
   Orchestrator,
 } from '../types/schema';
-import { getEffectiveHarness, getRecommendedEffort, rankModelsForRole } from './ranking';
+import { getEffectiveHarness, getRecommendedEffort, rankLeadCandidates } from './ranking';
 
 export type HealthLevel = 'green' | 'amber' | 'red';
 
@@ -212,7 +212,7 @@ function extractIssueNumbers(ref: string | undefined): Set<string> {
 
 /**
  * Remédiation d'un Lead interdit, dérivée des métadonnées : modèles actifs routables hors harnais
- * interdits en Lead (classés par `rankModelsForRole('lead')`), harnais autorisés, et contournement
+ * interdits en Lead (`rankLeadCandidates` : bloqués exclus, déconseillés rétrogradés), harnais autorisés, et contournement
  * des `knownPitfalls` partageant la même issue.
  */
 function buildForbiddenLeadRemediation(
@@ -222,13 +222,13 @@ function buildForbiddenLeadRemediation(
   leadModel: ModelSpec,
 ): string {
   const forbiddenHarnesses = new Set(orchestrator.forbiddenLeadHarnesses.map((f) => f.harness));
-  const alternatives = rankModelsForRole(
-    'lead',
-    routableModels.filter((m) => {
-      if (m.id === leadModel.id) return false;
-      const h = getEffectiveHarness(m, orchestrator);
-      return h !== null && !forbiddenHarnesses.has(h);
-    }),
+  // Même règle que les replis Lead : harnais bloqués exclus, déconseillés rétrogradés ;
+  // le harnais fautif du Lead courant est en plus exclu.
+  const alternatives = rankLeadCandidates(
+    routableModels.filter(
+      (m) => m.id !== leadModel.id && getEffectiveHarness(m, orchestrator) !== forbidden.harness,
+    ),
+    orchestrator,
   ).slice(0, 2);
   const allowedHarnesses = orchestrator.supportedHarnesses.filter((h) => !forbiddenHarnesses.has(h));
 
@@ -253,6 +253,31 @@ function buildForbiddenLeadRemediation(
     parts.push(`Contournement documenté : ${pitfall.workaround}`);
   }
   return parts.join(' ');
+}
+
+/**
+ * Remédiation d'un Lead sous-dimensionné : meilleurs Leads plus forts parmi les modèles actifs
+ * routables, sinon parmi le catalogue routable sur l'orchestrateur (`rankLeadCandidates` :
+ * harnais bloqués exclus, déconseillés rétrogradés).
+ */
+function buildWeakLeadRemediation(
+  orchestrator: Orchestrator,
+  routableModels: readonly ModelSpec[],
+  leadModel: ModelSpec,
+): string {
+  const stronger = (models: readonly ModelSpec[]) =>
+    rankLeadCandidates(
+      models.filter((m) => m.id !== leadModel.id && m.scores.lead > leadModel.scores.lead),
+      orchestrator,
+    ).slice(0, 3);
+  const active = stronger(routableModels);
+  const picks = active.length > 0 ? active : stronger(MODELS);
+  if (picks.length === 0) {
+    return `Choisissez un Lead mieux noté en orchestration parmi les harnais supportés par ${orchestrator.shortName}.`;
+  }
+  const names = picks.map((m) => `${m.id} (${getRecommendedEffort(m, 'lead')})`);
+  const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} ou ${names[names.length - 1]}` : names[0];
+  return `Privilégiez ${list}${active.length > 0 ? '' : ' (à activer)'}.`;
 }
 
 /**
@@ -391,7 +416,7 @@ export function analyzeBlindSpots(
         code: 'LEAD_WEAK_ROLE',
         title: `Modèle Lead sous-dimensionné (${leadModel.id} : ${leadModel.scores.lead}/5 en Lead)`,
         detail: `${leadModel.id} est spécialisé sur d'autres rôles et risque une érosion rapide des Non-Goals en orchestration.`,
-        remediation: 'Privilégiez claude-opus-5-5 (medium), claude-fable-5-2 ou gpt-6.3-astra.',
+        remediation: buildWeakLeadRemediation(orchestrator, routableModels, leadModel),
       });
     }
   }

@@ -167,9 +167,36 @@ export function getBlockedLeadHarnesses(orchestrator: Orchestrator): Set<Harness
   );
 }
 
+/** Harnais déconseillés en Lead (`severity: 'warning'`) sur l'orchestrateur. */
+export function getDiscouragedLeadHarnesses(orchestrator: Orchestrator): Set<HarnessId> {
+  return new Set(
+    orchestrator.forbiddenLeadHarnesses.filter((f) => f.severity === 'warning').map((f) => f.harness),
+  );
+}
+
 /**
- * Replis Lead : modèles routables sur l'orchestrateur, hors Lead courant et hors harnais
- * bloqués en Lead, classés par `rankModelsForRole('lead')`.
+ * Candidats Lead sur l'orchestrateur : modèles routables hors harnais effectif bloqué,
+ * classés par `rankModelsForRole('lead')`, puis harnais effectif déconseillé rétrogradé
+ * après tous les autres (ordre inchangé à l'intérieur de chaque groupe). Rétrogradés, pas exclus.
+ */
+export function rankLeadCandidates(models: readonly ModelSpec[], orchestrator: Orchestrator): ModelSpec[] {
+  const blocked = getBlockedLeadHarnesses(orchestrator);
+  const discouraged = getDiscouragedLeadHarnesses(orchestrator);
+  const preferred: ModelSpec[] = [];
+  const demoted: ModelSpec[] = [];
+  const candidates = models.filter((m) => {
+    const effective = getEffectiveHarness(m, orchestrator);
+    return effective !== null && !blocked.has(effective);
+  });
+  for (const m of rankModelsForRole('lead', candidates)) {
+    (discouraged.has(getEffectiveHarness(m, orchestrator)!) ? demoted : preferred).push(m);
+  }
+  return [...preferred, ...demoted];
+}
+
+/**
+ * Replis Lead : `rankLeadCandidates` hors Lead courant (harnais bloqués exclus,
+ * harnais déconseillés rétrogradés en fin de liste).
  */
 export function selectLeadFallbacks(
   models: readonly ModelSpec[],
@@ -177,11 +204,8 @@ export function selectLeadFallbacks(
   orchestrator: Orchestrator,
   limit = 2,
 ): ModelSpec[] {
-  const blocked = getBlockedLeadHarnesses(orchestrator);
-  const candidates = models.filter((m) => {
-    if (m.id === leadModel?.id) return false;
-    const effective = getEffectiveHarness(m, orchestrator);
-    return effective !== null && !blocked.has(effective);
-  });
-  return rankModelsForRole('lead', candidates).slice(0, limit);
+  return rankLeadCandidates(
+    models.filter((m) => m.id !== leadModel?.id),
+    orchestrator,
+  ).slice(0, limit);
 }

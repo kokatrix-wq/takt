@@ -21,7 +21,7 @@ import {
   type DocumentMetrics,
 } from './analyzer';
 import {
-  getBlockedLeadHarnesses,
+  rankLeadCandidates,
   getEffectiveHarness,
   getRecommendedEffort,
   partitionRoutableModels,
@@ -790,14 +790,12 @@ function quote(raw: string): string {
   return `« ${sanitizeInlineLabel(raw) || '(vide)'} »`;
 }
 
-/** Lead par défaut explicite : meilleur Lead routable et non bloqué parmi les modèles cochés. */
+/**
+ * Lead par défaut explicite : premier `rankLeadCandidates` parmi les modèles cochés
+ * (routable, harnais bloqués exclus, harnais déconseillés rétrogradés).
+ */
 function pickDefaultLead(enabled: readonly ModelSpec[], orchestrator: Orchestrator): ModelSpec {
-  const blocked = getBlockedLeadHarnesses(orchestrator);
-  const candidates = enabled.filter((m) => {
-    const h = getEffectiveHarness(m, orchestrator);
-    return h !== null && !blocked.has(h);
-  });
-  const best = rankModelsForRole('lead', candidates)[0];
+  const best = rankLeadCandidates(enabled, orchestrator)[0];
   if (best) return best;
   const preferred = governanceData.rolePreferences.lead
     .map((id) => getModelById(id))

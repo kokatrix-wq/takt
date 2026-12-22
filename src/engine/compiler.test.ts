@@ -22,6 +22,7 @@ import {
   getEffectiveHarness,
   getRecommendedEffort,
   rankModelsForRole,
+  rankLeadCandidates,
   selectLeadFallbacks,
 } from './ranking';
 import {
@@ -37,6 +38,7 @@ import {
   type GeneratorConfig,
   type HarnessId,
   type ModelSpec,
+  type Orchestrator,
   type ProjectContext,
 } from '../types/schema';
 
@@ -823,5 +825,107 @@ describe('C3 — état URL (M-11)', () => {
     const badSchema = decodeConfigFromHash(`#config=${btoa('{"version":"9.9"}')}`);
     expect(badSchema.error).toContain('schéma');
     expect(decodeConfigFromHash('#other=1')).toEqual({ config: null, error: null });
+  });
+});
+
+describe('C3 — harnais déconseillés en Lead : rétrogradés, pas exclus', () => {
+  const paseo = getOrchestratorById('paseo')!;
+  const opus = getModelById('claude-opus-5-5')!;
+  const pick = (ids: readonly string[]) => MODELS.filter((m) => ids.includes(m.id));
+  const discouragedOn = (orch: Orchestrator) =>
+    new Set(orch.forbiddenLeadHarnesses.filter((f) => f.severity === 'warning').map((f) => f.harness));
+  /** Ancienne règle (avant rétrogradation) : seuls les harnais bloqués sont exclus. */
+  const legacyFallbacks = (models: readonly ModelSpec[], orch: Orchestrator) => {
+    const blocked = new Set(orch.forbiddenLeadHarnesses.filter((f) => f.severity === 'block').map((f) => f.harness));
+    return rankModelsForRole(
+      'lead',
+      models.filter((m) => {
+        const h = getEffectiveHarness(m, orch);
+        return m.id !== opus.id && h !== null && !blocked.has(h);
+      }),
+    ).slice(0, 2);
+  };
+
+  it('la règle est portée par les données (Codex en warning sur Paseo)', () => {
+    expect(Array.from(discouragedOn(paseo))).toEqual(['codex']);
+  });
+
+  it('Paseo, Claude + Codex + Antigravity : Codex passe après les autres, ordre interne inchangé', () => {
+    const models = pick(CONFIG_PRESETS.find((p) => p.id === 'paseo-team-documented')!.config.enabledModelIds);
+    expect(legacyFallbacks(models, paseo).map((m) => m.id)).toEqual(['gpt-6.3-astra', 'gemini-4-neon']);
+    expect(selectLeadFallbacks(models, opus, paseo).map((m) => m.id)).toEqual(['gemini-4-neon', 'claude-sonnet-5-5']);
+
+    const ranked = rankLeadCandidates(models, paseo);
+    const isCodex = (m: ModelSpec) => getEffectiveHarness(m, paseo) === 'codex';
+    const firstCodex = ranked.findIndex(isCodex);
+    expect(firstCodex).toBeGreaterThan(0);
+    expect(ranked.slice(firstCodex).every(isCodex)).toBe(true);
+    const byLead = rankModelsForRole('lead', models);
+    expect(ranked.filter((m) => !isCodex(m))).toEqual(byLead.filter((m) => !isCodex(m)));
+    expect(ranked.filter(isCodex)).toEqual(byLead.filter(isCodex));
+  });
+
+  it('Paseo, Claude + Codex seulement : Codex reste proposé faute d’autres candidats', () => {
+    expect(selectLeadFallbacks(pick(['claude-opus-5-5', 'claude-sonnet-5-5', 'gpt-6.3-astra', 'gpt-6.2-sol']), opus, paseo).map((m) => m.id)).toEqual([
+      'claude-sonnet-5-5',
+      'gpt-6.3-astra',
+    ]);
+    expect(selectLeadFallbacks(pick(['claude-opus-5-5', 'gpt-6.3-astra', 'gpt-6.2-sol']), opus, paseo).map((m) => m.id)).toEqual([
+      'gpt-6.3-astra',
+      'gpt-6.2-sol',
+    ]);
+    const guide = compileGuide({
+      ...DEFAULT_CONFIG,
+      orchestratorId: 'paseo',
+      singleLeadStrict: false,
+      enabledHarnesses: ['claude', 'codex'],
+      enabledModelIds: ['claude-opus-5-5', 'gpt-6.3-astra', 'gpt-6.2-sol'],
+    });
+    expect(guide.markdown).toContain('Repli : gpt-6.3-astra (med–high) -> gpt-6.2-sol (high).');
+  });
+
+  it('ne change rien sur les orchestrateurs sans harnais déconseillé', () => {
+    const stacks = [MODELS, ...CONFIG_PRESETS.map((p) => pick(p.config.enabledModelIds))];
+    const unaffected = ORCHESTRATORS.filter((o) => discouragedOn(o).size === 0);
+    expect(unaffected.map((o) => o.id)).not.toContain('paseo');
+    expect(unaffected.length).toBe(ORCHESTRATORS.length - 1);
+    for (const orch of unaffected) {
+      for (const models of stacks) {
+        expect(selectLeadFallbacks(models, opus, orch).map((m) => m.id), orch.id).toEqual(
+          legacyFallbacks(models, orch).map((m) => m.id),
+        );
+      }
+    }
+  });
+
+  it('applique la même règle au Lead par défaut de normalizeConfig', () => {
+    const { config } = normalizeConfig({
+      ...DEFAULT_CONFIG,
+      orchestratorId: 'paseo',
+      leadModelId: 'ghost-lead',
+      enabledModelIds: ['gpt-6.3-astra', 'gemini-4-neon'],
+    });
+    expect(config.leadModelId).toBe('gemini-4-neon');
+    const codexOnly = normalizeConfig({
+      ...DEFAULT_CONFIG,
+      orchestratorId: 'paseo',
+      leadModelId: 'ghost-lead',
+      enabledModelIds: ['gpt-6.3-astra'],
+    });
+    expect(codexOnly.config.leadModelId).toBe('gpt-6.3-astra');
+  });
+
+  it('applique la même règle à la remédiation LEAD_WEAK_ROLE', () => {
+    const base = CONFIG_PRESETS.find((p) => p.id === 'paseo-team-documented')!.config;
+    const onPaseo = compileGuide({ ...base, leadModelId: 'claude-haiku-5-5' }).alerts.find((a) => a.code === 'LEAD_WEAK_ROLE')!;
+    expect(onPaseo.remediation).toBe(
+      'Privilégiez claude-opus-5-5 (medium (high archi/sécu/ambigu)), gemini-4-neon (high) ou claude-sonnet-5-5 (high).',
+    );
+    const onTraycer = compileGuide({ ...DEFAULT_CONFIG, leadModelId: 'gpt-6-luna', leadEffort: 'high' }).alerts.find(
+      (a) => a.code === 'LEAD_WEAK_ROLE',
+    )!;
+    expect(onTraycer.remediation).toBe(
+      'Privilégiez claude-opus-5-5 (medium (high archi/sécu/ambigu)), gpt-6.3-astra (medium–high) ou claude-sonnet-5-5 (high).',
+    );
   });
 });
