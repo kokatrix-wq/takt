@@ -302,15 +302,15 @@ function CriticalConfirmDialog({
         aria-labelledby={titleId}
         aria-describedby={descId}
         onKeyDown={handleKeyDown}
-        className="w-full max-w-lg rounded-xl border border-[#ff6568]/40 bg-[#121513] p-5 shadow-2xl shadow-black/75"
+        className="w-full max-w-lg rounded-xl border border-danger/40 bg-surface p-5 shadow-2xl shadow-black/75"
       >
         <div className="flex items-start gap-2.5">
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#ff6568]" aria-hidden="true" />
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
           <div className="min-w-0">
-            <h2 id={titleId} className="text-lg font-semibold text-[#f5f5f5]">
+            <h2 id={titleId} className="text-lg font-semibold text-ink">
               {alerts.length} alerte{alerts.length > 1 ? 's' : ''} critique{alerts.length > 1 ? 's' : ''} active{alerts.length > 1 ? 's' : ''}
             </h2>
-            <p id={descId} className="mt-1 text-sm text-[#d6dbd7]">
+            <p id={descId} className="mt-1 text-sm text-ink-secondary">
               Le fichier généré risque d’être inutilisable ou trompeur en l’état. Voulez-vous vraiment{' '}
               {actionLabel} ?
             </p>
@@ -321,7 +321,7 @@ function CriticalConfirmDialog({
           {alerts.map((alert) => (
             <li
               key={alert.id}
-              className="rounded-lg border border-[#ff6568]/35 bg-[#ff6568]/[0.08] px-3 py-2 text-[13px] text-[#ff8f91]"
+              className="rounded-lg border border-danger/35 bg-danger/[0.08] px-3 py-2 text-[13px] text-danger-text"
             >
               <div className="font-semibold">{alert.title}</div>
               <div className="mt-0.5 opacity-90">→ {alert.remediation}</div>
@@ -334,14 +334,14 @@ function CriticalConfirmDialog({
             ref={cancelRef}
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-white/[0.14] bg-[#1d201e] px-3 py-1.5 text-sm font-medium text-[#f5f5f5] transition hover:border-white/30"
+            className="rounded-lg border border-border bg-surface-active px-3 py-1.5 text-sm font-medium text-ink transition hover:border-border-strong"
           >
             Annuler et corriger
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="rounded-lg border border-[#ff6568]/50 bg-[#ff6568]/15 px-3 py-1.5 text-sm font-semibold text-[#ff8f91] transition hover:border-[#ff6568] hover:bg-[#ff6568]/25"
+            className="rounded-lg border border-danger/50 bg-danger/15 px-3 py-1.5 text-sm font-semibold text-danger-text transition hover:border-danger hover:bg-danger/25"
           >
             {confirmLabel}
           </button>
@@ -707,7 +707,7 @@ export function ConfiguratorTab({
       onClick={handleZipClick}
       aria-disabled={zipLoading}
       aria-busy={zipLoading}
-      className={`${visibilityClass} items-center gap-1.5 rounded-lg bg-[#00c37b] font-bold text-[#010f07] shadow-md shadow-[#00c37b]/20 transition hover:bg-[#00d294] aria-disabled:cursor-wait aria-disabled:opacity-75`}
+      className={`${visibilityClass} items-center gap-1.5 rounded-lg bg-action font-bold text-action-ink shadow-md shadow-action/20 transition hover:bg-action-hover aria-disabled:cursor-wait aria-disabled:opacity-75`}
       title="Guide du Lead, SOP, HANDOFF.md, snippets natifs et INSTALL.md dans une seule archive"
     >
       {zipLoading ? (
@@ -726,10 +726,17 @@ export function ConfiguratorTab({
     <div
       role={notice.type === 'err' ? 'alert' : 'status'}
       className={`${visibilityClass} items-start justify-between gap-2 px-4 py-2 text-sm ${extraClass} ${
-        notice.type === 'ok' ? 'bg-[#0f301f]/80 text-[#a4f4cf]' : 'bg-[#ff6568]/15 text-[#ff8f91]'
+        notice.type === 'ok' ? 'bg-surface-active text-ink-strong' : 'bg-danger/15 text-danger-text'
       }`}
     >
-      <span className="min-w-0 break-words">{notice.text}</span>
+      <span className="inline-flex min-w-0 items-start gap-2">
+        {notice.type === 'ok' ? (
+          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-secondary" aria-hidden="true" />
+        ) : (
+          <AlertOctagon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        )}
+        <span className="min-w-0 break-words">{notice.text}</span>
+      </span>
       <button
         type="button"
         onClick={() => setIoNotice(null)}
@@ -855,16 +862,16 @@ export function ConfiguratorTab({
 
   const healthColors = {
     green: {
-      badge: 'border-[#00c37b]/40 bg-[#0f301f] text-[#5ee9b5]',
-      bar: 'bg-[#00c37b]',
+      badge: 'border-border-strong bg-surface-active text-ink-strong',
+      bar: 'bg-ink-secondary',
     },
     amber: {
-      badge: 'border-[#fcbb00]/40 bg-[#fcbb00]/12 text-[#ffd236]',
-      bar: 'bg-[#fcbb00]',
+      badge: 'border-warning/40 bg-warning/12 text-warning-text',
+      bar: 'bg-warning',
     },
     red: {
-      badge: 'border-[#ff6568]/45 bg-[#ff6568]/15 text-[#ff8f91]',
-      bar: 'bg-[#ff6568]',
+      badge: 'border-danger/45 bg-danger/15 text-danger-text',
+      bar: 'bg-danger',
     },
   }[activeDoc.metrics.healthLevel];
 
@@ -922,20 +929,20 @@ export function ConfiguratorTab({
       {/* Démarrage rapide : les presets en 1 clic */}
       <section
         aria-labelledby={ids.presetsTitle}
-        className="mb-5 rounded-xl border border-white/[0.1] bg-[#121513] px-4 py-3"
+        className="mb-5 rounded-xl border border-border bg-surface px-4 py-3"
       >
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h2
             id={ids.presetsTitle}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wider text-[#f5f5f5]"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wider text-ink"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#00c37b]" aria-hidden="true" />
+            <Sparkles className="h-3.5 w-3.5 text-ink-secondary" aria-hidden="true" />
             Démarrage rapide
           </h2>
-          <span className="text-[13px] text-[#a0a7a2]">
+          <span className="text-[13px] text-ink-muted">
             {activePreset ? (
               <>
-                Profil actif : <strong className="text-[#f5f5f5]">{activePreset.shortLabel}</strong>
+                Profil actif : <strong className="text-ink">{activePreset.shortLabel}</strong>
               </>
             ) : (
               'Configuration personnalisée'
@@ -945,14 +952,15 @@ export function ConfiguratorTab({
         </div>
         <div role="status">
           {onUndoPreset && activePreset && (
-            <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-[#00c37b]/35 bg-[#0f301f]/60 px-3 py-1.5 text-sm text-[#a4f4cf]">
-              <span>
+            <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-border-strong bg-surface-active px-3 py-1.5 text-sm text-ink-strong">
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 shrink-0 text-ink-secondary" aria-hidden="true" />
                 Profil « {activePreset.shortLabel} » appliqué. Vos réglages précédents ont été remplacés.
               </span>
               <button
                 type="button"
                 onClick={onUndoPreset}
-                className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-[#00c37b]/50 bg-[#121513] px-3 py-1 font-semibold text-[#f5f5f5] transition hover:border-[#00c37b]"
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-action/50 bg-action-surface px-3 py-1 font-semibold text-action-text-strong transition hover:border-action"
               >
                 <Undo2 className="h-4 w-4" aria-hidden="true" />
                 Annuler
@@ -971,22 +979,22 @@ export function ConfiguratorTab({
                 onClick={() => onApplyPreset(preset)}
                 className={`flex flex-col justify-start rounded-lg border px-3 py-2 text-left transition ${
                   isActive
-                    ? 'border-[#00c37b]/60 bg-[#0f301f] shadow-xs'
-                    : 'border-white/[0.08] bg-[#0b0e0c] hover:border-white/[0.18]'
+                    ? 'border-action/60 bg-action-surface shadow-xs'
+                    : 'border-border-subtle bg-bg hover:border-border-strong'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-[#f5f5f5]">{preset.name}</span>
+                  <span className="text-sm font-semibold text-ink">{preset.name}</span>
                   <span className="flex shrink-0 items-center gap-1">
                     {preset.id === 'traycer-reference' && (
-                      <span className="rounded bg-[#00c37b]/20 px-1.5 py-0.5 font-mono text-xs text-[#5ee9b5]">
+                      <span className="rounded bg-surface-active px-1.5 py-0.5 text-xs font-medium text-ink-secondary">
                         Réf.
                       </span>
                     )}
-                    {isActive && <Check className="h-3.5 w-3.5 text-[#00c37b]" aria-hidden="true" />}
+                    {isActive && <Check className="h-3.5 w-3.5 text-action" aria-hidden="true" />}
                   </span>
                 </div>
-                <p className="mt-0.5 text-[13px] leading-snug text-[#a0a7a2]">
+                <p className="mt-0.5 text-[13px] leading-snug text-ink-muted">
                   {preset.description}
                 </p>
               </button>
@@ -999,7 +1007,7 @@ export function ConfiguratorTab({
       <div className="mb-5 space-y-2 lg:hidden">
         {renderZipButton('flex w-full min-h-11 justify-center px-4 py-2.5 text-base')}
         {criticalCount > 0 && (
-          <p className="inline-flex items-start gap-1.5 text-[13px] text-[#ff8f91]">
+          <p className="inline-flex items-start gap-1.5 text-[13px] text-danger-text">
             <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>
               {criticalCount} alerte{criticalCount > 1 ? 's' : ''} critique{criticalCount > 1 ? 's' : ''} : une
@@ -1014,15 +1022,15 @@ export function ConfiguratorTab({
         {/* LEFT COLUMN — Structured Configurator */}
         <div className="space-y-5 lg:col-span-6 xl:col-span-6">
           {/* 1. Target Orchestrator */}
-          <section className="rounded-xl border border-white/[0.1] bg-[#121513] p-5">
+          <section className="rounded-xl border border-border bg-surface p-5">
             <div className="mb-3.5 flex items-center justify-between gap-2">
               <div>
-                <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#00c37b]">
+                <span className="text-xs font-semibold uppercase tracking-widest text-ink-muted">
                   01 · Outil d’orchestration
                 </span>
-                <h2 className="text-lg font-semibold text-[#f5f5f5]">Orchestrateur cible</h2>
+                <h2 className="text-lg font-semibold text-ink">Orchestrateur cible</h2>
               </div>
-              <span className="rounded-md border border-white/[0.1] bg-[#0b0e0c] px-2 py-1 font-mono text-[13px] text-[#5ee9b5]">
+              <span className="rounded-md border border-border bg-bg px-2 py-1 font-mono text-[13px] text-ink-strong">
                 {orchestrator.targetFile.fileName}
               </span>
             </div>
@@ -1038,14 +1046,14 @@ export function ConfiguratorTab({
                     onClick={() => update({ orchestratorId: orch.id })}
                     className={`flex flex-col justify-start rounded-lg border px-3 py-2.5 text-left transition ${
                       selected
-                        ? 'border-[#00c37b]/60 bg-[#0f301f] text-[#f5f5f5] shadow-xs'
-                        : 'border-white/[0.08] bg-[#0b0e0c] text-[#d6dbd7] hover:border-white/[0.18] hover:text-[#f5f5f5]'
+                        ? 'border-action/60 bg-action-surface text-ink shadow-xs'
+                        : 'border-border-subtle bg-bg text-ink-secondary hover:border-border-strong hover:text-ink'
                     }`}
                   >
                     <div className="text-sm font-semibold">{orch.shortName}</div>
                     <div
                       className={`mt-0.5 font-mono text-xs [overflow-wrap:anywhere] ${
-                        selected ? 'text-[#5ee9b5]' : 'text-[#a0a7a2]'
+                        selected ? 'text-action-text' : 'text-ink-muted'
                       }`}
                     >
                       {orch.targetFile.fileName}
@@ -1056,33 +1064,33 @@ export function ConfiguratorTab({
             </div>
 
             {/* Selected Orchestrator Technical Strip */}
-            <div className="mt-3.5 rounded-lg border border-white/[0.08] bg-[#0b0e0c] p-3 text-sm">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-[#d6dbd7]">
+            <div className="mt-3.5 rounded-lg border border-border-subtle bg-bg p-3 text-sm">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-ink-secondary">
                 <span className="inline-flex items-center gap-1.5">
-                  <FileText className="h-3.5 w-3.5 text-[#00c37b]" aria-hidden="true" />
-                  <span className="font-mono text-[#f5f5f5]">{orchestrator.targetFile.pathHint}</span>
+                  <FileText className="h-3.5 w-3.5 text-ink-secondary" aria-hidden="true" />
+                  <span className="font-mono text-ink">{orchestrator.targetFile.pathHint}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <GitBranch className="h-3.5 w-3.5 text-[#5ee9b5]" aria-hidden="true" />
+                  <GitBranch className="h-3.5 w-3.5 text-ink-secondary" aria-hidden="true" />
                   <span>
-                    Revue : <code className="text-[#ffd236]">{orchestrator.nativeReview.command}</code>
+                    Revue : <code className="font-mono text-ink-strong">{orchestrator.nativeReview.command}</code>
                   </span>
                 </span>
               </div>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-[#a0a7a2]">
+              <p className="mt-1.5 text-[13px] leading-relaxed text-ink-muted">
                 {orchestrator.targetFile.channelNote}
               </p>
             </div>
           </section>
 
           {/* 2. Active Harnesses & Models */}
-          <section className="rounded-xl border border-white/[0.1] bg-[#121513] p-5">
+          <section className="rounded-xl border border-border bg-surface p-5">
             <div className="mb-3.5 flex items-center justify-between gap-2">
               <div>
-                <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#00c37b]">
+                <span className="text-xs font-semibold uppercase tracking-widest text-ink-muted">
                   02 · Abonnements &amp; Pile Active
                 </span>
-                <h2 className="text-lg font-semibold text-[#f5f5f5]">
+                <h2 className="text-lg font-semibold text-ink">
                   Harnais &amp; Modèles actifs ({activeModels.length})
                 </h2>
               </div>
@@ -1091,7 +1099,7 @@ export function ConfiguratorTab({
                 onClick={() => setShowSecondaryHarnesses((v) => !v)}
                 aria-expanded={showSecondaryHarnesses}
                 aria-controls={ids.harnessList}
-                className="inline-flex items-center gap-1 rounded-md border border-white/[0.12] bg-[#1d201e] px-2.5 py-1 text-[13px] text-[#d6dbd7] transition hover:border-white/25 hover:text-[#f5f5f5]"
+                className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-active px-2.5 py-1 text-[13px] text-ink-secondary transition hover:border-border-strong hover:text-ink"
               >
                 <span>
                   {showSecondaryHarnesses
@@ -1124,21 +1132,21 @@ export function ConfiguratorTab({
                       className={`flex items-start justify-between gap-2 rounded-lg border p-2.5 text-left transition ${
                         enabled
                           ? style.activeCard
-                          : 'border-white/[0.08] bg-[#0b0e0c] opacity-70 hover:opacity-100'
+                          : 'border-border-subtle bg-bg opacity-70 hover:opacity-100'
                       }`}
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
                           <span className={`h-2 w-2 shrink-0 rounded-full ${style.dot}`} />
-                          <span className="text-sm font-semibold text-[#f5f5f5]">
+                          <span className="text-sm font-semibold text-ink">
                             {harness.name}
                           </span>
                         </div>
-                        <div className="mt-0.5 text-xs text-[#a0a7a2]">
+                        <div className="mt-0.5 text-xs text-ink-muted">
                           {harness.subscriptionLabel}
                         </div>
                       </div>
-                      <span className="shrink-0 rounded bg-black/40 px-1.5 py-0.5 font-mono text-xs text-[#d6dbd7]">
+                      <span className="shrink-0 rounded bg-black/40 px-1.5 py-0.5 text-xs tabular-nums text-ink-secondary">
                         {harnessModelCount}/{totalForHarness}
                       </span>
                     </button>
@@ -1147,7 +1155,7 @@ export function ConfiguratorTab({
               </div>
 
               {/* Individual Model Checkboxes grouped by visible harnesses */}
-              <div className="mt-4 space-y-3">
+              <div className="mt-4 divide-y divide-border-subtle">
                 {visibleHarnesses.map((harness) => {
                   const modelsForHarness = MODELS.filter((m) => m.harness === harness.id);
                   if (modelsForHarness.length === 0) return null;
@@ -1156,7 +1164,7 @@ export function ConfiguratorTab({
                   return (
                     <fieldset
                       key={harness.id}
-                      className="rounded-lg border border-white/[0.07] bg-[#0b0e0c] p-3"
+                      className="py-3 first:pt-0 last:pb-0"
                     >
                       <legend className="sr-only">Modèles du harnais {harness.name}</legend>
                       <div className="mb-2 flex items-center justify-between">
@@ -1166,7 +1174,7 @@ export function ConfiguratorTab({
                           <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
                           {harness.id}
                         </span>
-                        <span className="text-xs text-[#8d948f]">{harness.provider}</span>
+                        <span className="text-xs text-ink-muted">{harness.provider}</span>
                       </div>
 
                       <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
@@ -1177,15 +1185,15 @@ export function ConfiguratorTab({
                               key={model.id}
                               className={`flex cursor-pointer items-start gap-2.5 rounded-md border px-2.5 py-2 transition ${
                                 checked
-                                  ? 'border-[#00c37b]/35 bg-[#121513] text-[#f5f5f5]'
-                                  : 'border-transparent bg-white/[0.02] text-[#a0a7a2] hover:bg-white/[0.04]'
+                                  ? 'border-action/45 bg-action-surface/65 text-ink'
+                                  : 'border-border-subtle bg-bg text-ink-muted hover:border-border hover:text-ink-secondary'
                               }`}
                             >
                               <input
                                 type="checkbox"
                                 checked={checked}
                                 onChange={() => toggleModel(model.id, model.harness)}
-                                className="mt-0.5 h-3.5 w-3.5 rounded border-white/20 bg-[#0b0e0c] accent-[#00c37b]"
+                                className="mt-0.5 h-3.5 w-3.5 rounded border-border-strong bg-bg accent-action"
                               />
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center justify-between gap-1">
@@ -1194,14 +1202,14 @@ export function ConfiguratorTab({
                                   </span>
                                   {model.pricingCliffK && (
                                     <span
-                                      className="shrink-0 rounded bg-[#ff6568]/15 px-1 py-0.5 font-mono text-xs text-[#ff8f91]"
+                                      className="shrink-0 rounded bg-danger/15 px-1 py-0.5 text-xs tabular-nums text-danger-text"
                                       title={`Falaise tarifaire au-delà de ${model.pricingCliffK}K tokens`}
                                     >
                                       &lt;{model.pricingCliffK}K
                                     </span>
                                   )}
                                 </div>
-                                <div className="mt-0.5 truncate text-xs text-[#a0a7a2]">
+                                <div className="mt-0.5 truncate text-xs tabular-nums text-ink-muted">
                                   Fiable : {model.reliableContextK ? `${model.reliableContextK}K` : 'N/D'} ·{' '}
                                   {model.status === 'recommended'
                                     ? 'Recommandé'
@@ -1222,17 +1230,17 @@ export function ConfiguratorTab({
           </section>
 
           {/* 3. Lead & Upstream Flow */}
-          <section className="rounded-xl border border-white/[0.1] bg-[#121513] p-5">
+          <section className="rounded-xl border border-border bg-surface p-5">
             <div className="mb-3.5">
-              <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#00c37b]">
+              <span className="text-xs font-semibold uppercase tracking-widest text-ink-muted">
                 03 · Souveraineté Lead &amp; Amont
               </span>
-              <h2 className="text-lg font-semibold text-[#f5f5f5]">Lead &amp; Flux amont</h2>
+              <h2 className="text-lg font-semibold text-ink">Lead &amp; Flux amont</h2>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="sm:col-span-2">
-                <label htmlFor={ids.lead} className="mb-1 block text-[13px] font-medium text-[#d6dbd7]">
+                <label htmlFor={ids.lead} className="mb-1 block text-[13px] font-medium text-ink-secondary">
                   Modèle Lead / Orchestrateur
                 </label>
                 <select
@@ -1246,7 +1254,7 @@ export function ConfiguratorTab({
                         : config.leadEffort;
                     update({ leadModelId: e.target.value, leadEffort: nextEffort });
                   }}
-                  className="w-full rounded-lg border border-white/[0.14] bg-[#0b0e0c] px-3 py-2 font-mono text-sm text-[#f5f5f5] outline-none focus:border-[#00c37b]"
+                  className="w-full rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm text-ink focus:border-action"
                 >
                   {MODELS.map((m) => {
                     const isActive = config.enabledModelIds.includes(m.id);
@@ -1265,14 +1273,14 @@ export function ConfiguratorTab({
               </div>
 
               <div>
-                <label htmlFor={ids.effort} className="mb-1 block text-[13px] font-medium text-[#d6dbd7]">
+                <label htmlFor={ids.effort} className="mb-1 block text-[13px] font-medium text-ink-secondary">
                   Effort du Lead
                 </label>
                 <select
                   id={ids.effort}
                   value={config.leadEffort}
                   onChange={(e) => update({ leadEffort: e.target.value as EffortLevel })}
-                  className="w-full rounded-lg border border-white/[0.14] bg-[#0b0e0c] px-3 py-2 font-mono text-sm text-[#f5f5f5] outline-none focus:border-[#00c37b]"
+                  className="w-full rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm text-ink focus:border-action"
                 >
                   {ALL_EFFORTS.map((eff) => {
                     const supported = leadModel ? leadModel.supportedEfforts.includes(eff) : true;
@@ -1295,25 +1303,25 @@ export function ConfiguratorTab({
                 onClick={() => update({ singleLeadStrict: !config.singleLeadStrict })}
                 className={`rounded-lg border p-3 text-left transition ${
                   config.singleLeadStrict
-                    ? 'border-[#00c37b]/50 bg-[#0f301f]/75'
-                    : 'border-white/[0.1] bg-[#0b0e0c] hover:border-white/20'
+                    ? 'border-action/50 bg-action-surface/75'
+                    : 'border-border-subtle bg-bg hover:border-border-strong'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-[#f5f5f5]">
+                  <span className="text-sm font-semibold text-ink">
                     {config.singleLeadStrict ? 'Lead unique (jamais délégué)' : 'Repli Lead autorisé'}
                   </span>
                   <span
-                    className={`rounded px-1.5 py-0.5 font-mono text-xs ${
+                    className={`rounded px-1.5 py-0.5 text-xs font-semibold ${
                       config.singleLeadStrict
-                        ? 'bg-[#00c37b]/20 text-[#5ee9b5]'
-                        : 'bg-[#00bcfe]/15 text-[#7dd3fc]'
+                        ? 'bg-action/20 text-action-text'
+                        : 'bg-info/15 text-info-text'
                     }`}
                   >
                     {config.singleLeadStrict ? 'STRICT' : 'FALLBACK'}
                   </span>
                 </div>
-                <p className="mt-1 text-[13px] text-[#a0a7a2]">
+                <p className="mt-1 text-[13px] text-ink-muted">
                   {config.singleLeadStrict
                     ? '0 second orchestrateur A2A : fige un HANDOFF.md et demande bascule humaine si bloqué.'
                     : 'Autorise la bascule propre vers un Lead de repli actif après écriture de HANDOFF.md.'}
@@ -1326,23 +1334,23 @@ export function ConfiguratorTab({
                 onClick={() => update({ includeUpstreamFlow: !config.includeUpstreamFlow })}
                 className={`rounded-lg border p-3 text-left transition ${
                   config.includeUpstreamFlow
-                    ? 'border-[#00c37b]/50 bg-[#0f301f]/75'
-                    : 'border-white/[0.1] bg-[#0b0e0c] hover:border-white/20'
+                    ? 'border-action/50 bg-action-surface/75'
+                    : 'border-border-subtle bg-bg hover:border-border-strong'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-[#f5f5f5]">Section Flux amont</span>
+                  <span className="text-sm font-semibold text-ink">Section Flux amont</span>
                   <span
-                    className={`rounded px-1.5 py-0.5 font-mono text-xs ${
+                    className={`rounded px-1.5 py-0.5 text-xs font-semibold ${
                       config.includeUpstreamFlow
-                        ? 'bg-[#00c37b]/20 text-[#5ee9b5]'
-                        : 'bg-white/10 text-[#a0a7a2]'
+                        ? 'bg-action/20 text-action-text'
+                        : 'bg-surface-active text-ink-muted'
                     }`}
                   >
                     {config.includeUpstreamFlow ? 'INCLUS' : 'OMIS'}
                   </span>
                 </div>
-                <p className="mt-1 text-[13px] text-[#a0a7a2]">
+                <p className="mt-1 text-[13px] text-ink-muted">
                   Brainstorming parallèle lecture seule, Prompt Building et découpage atomique avant écriture.
                 </p>
               </button>
@@ -1350,12 +1358,12 @@ export function ConfiguratorTab({
           </section>
 
           {/* 4. Governance & Contract */}
-          <section className="rounded-xl border border-white/[0.1] bg-[#121513] p-5">
+          <section className="rounded-xl border border-border bg-surface p-5">
             <div className="mb-3.5">
-              <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#00c37b]">
+              <span className="text-xs font-semibold uppercase tracking-widest text-ink-muted">
                 04 · Gouvernance &amp; Contrat
               </span>
-              <h2 className="text-lg font-semibold text-[#f5f5f5]">Densité, Isolation &amp; Garde-fous</h2>
+              <h2 className="text-lg font-semibold text-ink">Densité, Isolation &amp; Garde-fous</h2>
             </div>
 
             {/* Density Selector */}
@@ -1366,15 +1374,18 @@ export function ConfiguratorTab({
                 onClick={() => update({ density: 'token-golf' })}
                 className={`rounded-lg border p-3 text-left transition ${
                   config.density === 'token-golf'
-                    ? 'border-[#00c37b]/60 bg-[#0f301f]/80'
-                    : 'border-white/[0.1] bg-[#0b0e0c] hover:border-white/20'
+                    ? 'border-action/60 bg-action-surface/80'
+                    : 'border-border-subtle bg-bg hover:border-border-strong'
                 }`}
               >
-                <div className="flex items-center gap-1.5 text-sm font-semibold text-[#f5f5f5]">
-                  <Zap className="h-3.5 w-3.5 text-[#00c37b]" aria-hidden="true" />
+                <div className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                  <Zap
+                    className={`h-3.5 w-3.5 ${config.density === 'token-golf' ? 'text-action' : 'text-ink-muted'}`}
+                    aria-hidden="true"
+                  />
                   Token-Golf (Ultra-compact)
                 </div>
-                <p className="mt-1 text-[13px] text-[#a0a7a2]">
+                <p className="mt-1 text-[13px] text-ink-muted">
                   ~30–55 lignes, fidèle au guide de référence, préserve le budget attentionnel du Lead.
                 </p>
               </button>
@@ -1385,15 +1396,18 @@ export function ConfiguratorTab({
                 onClick={() => update({ density: 'documented' })}
                 className={`rounded-lg border p-3 text-left transition ${
                   config.density === 'documented'
-                    ? 'border-[#00c37b]/60 bg-[#0f301f]/80'
-                    : 'border-white/[0.1] bg-[#0b0e0c] hover:border-white/20'
+                    ? 'border-action/60 bg-action-surface/80'
+                    : 'border-border-subtle bg-bg hover:border-border-strong'
                 }`}
               >
-                <div className="flex items-center gap-1.5 text-sm font-semibold text-[#f5f5f5]">
-                  <FileText className="h-3.5 w-3.5 text-[#5ee9b5]" aria-hidden="true" />
+                <div className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                  <FileText
+                    className={`h-3.5 w-3.5 ${config.density === 'documented' ? 'text-action' : 'text-ink-muted'}`}
+                    aria-hidden="true"
+                  />
                   Documenté (Équipe / Lisible)
                 </div>
-                <p className="mt-1 text-[13px] text-[#a0a7a2]">
+                <p className="mt-1 text-[13px] text-ink-muted">
                   Prose structurée, rationales explicites et section dédiée d’adaptation {orchestrator.shortName}.
                 </p>
               </button>
@@ -1405,17 +1419,17 @@ export function ConfiguratorTab({
               onClick={() => setAdvancedOpen((v) => !v)}
               aria-expanded={advancedOpen}
               aria-controls={ids.advanced}
-              className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.12] bg-[#1d201e] px-3 py-2.5 text-left transition hover:border-white/25"
+              className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface-active px-3 py-2.5 text-left transition hover:border-border-strong"
             >
               <span>
-                <span className="block text-sm font-semibold text-[#f5f5f5]">Options avancées</span>
-                <span className="block text-[13px] text-[#a0a7a2]">
+                <span className="block text-sm font-semibold text-ink">Options avancées</span>
+                <span className="block text-[13px] text-ink-muted">
                   Isolation, retry, revue croisée, commande de preuves
                 </span>
               </span>
-              <span className="flex items-center gap-2 text-[13px] text-[#d6dbd7]">
+              <span className="flex items-center gap-2 text-[13px] tabular-nums text-ink-secondary">
                 {doneCmdCheck.warnings.length > 0 && (
-                  <span className="inline-flex items-center gap-1 text-[#ffd236]">
+                  <span className="inline-flex items-center gap-1 text-warning-text">
                     <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                     Commande à vérifier
                   </span>
@@ -1460,33 +1474,33 @@ export function ConfiguratorTab({
               ].map((item) => (
                 <Fragment key={item.key}>
                 <label
-                  className="flex cursor-pointer items-start gap-3 rounded-lg border border-white/[0.07] bg-[#0b0e0c] px-3 py-2.5 transition hover:border-white/[0.16]"
+                  className="flex cursor-pointer items-start gap-3 rounded-lg border border-border-subtle bg-bg px-3 py-2.5 transition hover:border-border-strong"
                 >
                   <input
                     type="checkbox"
                     checked={config[item.key]}
                     onChange={(e) => update({ [item.key]: e.target.checked })}
-                    className="mt-0.5 h-4 w-4 rounded border-white/20 bg-[#0b0e0c] accent-[#00c37b]"
+                    className="mt-0.5 h-4 w-4 rounded border-border-strong bg-bg accent-action"
                   />
                   <div>
-                    <div className="text-sm font-medium text-[#f5f5f5]">{item.title}</div>
-                    <div className="text-[13px] text-[#a0a7a2]">{item.desc}</div>
+                    <div className="text-sm font-medium text-ink">{item.title}</div>
+                    <div className="text-[13px] text-ink-muted">{item.desc}</div>
                   </div>
                 </label>
                 {/* Sous-option de la revue croisée, affichée juste sous son parent. */}
               {item.key === 'includeCrossReview' && config.includeCrossReview && (
-                <label className="ml-6 flex cursor-pointer items-start gap-3 rounded-lg border border-[#fcbb00]/30 bg-[#fcbb00]/[0.07] px-3 py-2">
+                <label className="ml-6 flex cursor-pointer items-start gap-3 rounded-lg border border-warning/30 bg-warning/[0.07] px-3 py-2">
                   <input
                     type="checkbox"
                     checked={config.requireExplicitReviewApproval}
                     onChange={(e) => update({ requireExplicitReviewApproval: e.target.checked })}
-                    className="mt-0.5 h-4 w-4 rounded border-white/20 bg-[#0b0e0c] accent-[#fcbb00]"
+                    className="mt-0.5 h-4 w-4 rounded border-border-strong bg-bg accent-warning"
                   />
                   <div>
-                    <div className="text-sm font-semibold text-[#ffd236]">
+                    <div className="text-sm font-semibold text-warning-text">
                       Accord explicite utilisateur obligatoire avant tout lancement
                     </div>
-                    <div className="text-[13px] text-[#ffd236]/75">
+                    <div className="text-[13px] text-warning-text/80">
                       Interdit tout lancement automatique d’agent auditeur coûteux sans validation humaine.
                     </div>
                   </div>
@@ -1499,7 +1513,7 @@ export function ConfiguratorTab({
 
             {/* Done Checks Command */}
             <div className="mt-4">
-              <label htmlFor={ids.doneCmd} className="mb-1 block text-[13px] font-medium text-[#d6dbd7]">
+              <label htmlFor={ids.doneCmd} className="mb-1 block text-[13px] font-medium text-ink-secondary">
                 Commande de preuves déterministes (Done Checks)
               </label>
               <input
@@ -1511,15 +1525,15 @@ export function ConfiguratorTab({
                 aria-invalid={doneCmdCheck.warnings.length > 0 && config.customDoneChecksCmd.trim() !== ''}
                 spellCheck={false}
                 autoComplete="off"
-                className={`w-full rounded-lg border bg-[#0b0e0c] px-3 py-2 font-mono text-sm text-[#5ee9b5] outline-none focus:border-[#00c37b] ${
-                  doneCmdCheck.warnings.length > 0 ? 'border-[#fcbb00]/50' : 'border-white/[0.14]'
+                className={`w-full rounded-lg border bg-bg px-3 py-2 font-mono text-sm text-ink-strong focus:border-action ${
+                  doneCmdCheck.warnings.length > 0 ? 'border-warning/50' : 'border-border'
                 }`}
                 placeholder={doneCmdCheck.warnings.length > 0 ? doneCmdCheck.value : undefined}
               />
               <p
                 id={ids.doneCmdHint}
                 className={`mt-1 text-[13px] ${
-                  doneCmdCheck.warnings.length > 0 ? 'text-[#ffd236]' : 'text-[#8d948f]'
+                  doneCmdCheck.warnings.length > 0 ? 'text-warning-text' : 'text-ink-muted'
                 }`}
               >
                 {doneCmdCheck.warnings.length > 0
@@ -1532,35 +1546,36 @@ export function ConfiguratorTab({
         </div>
 
         {/* RIGHT COLUMN — Viewport-Bounded Sticky Output Studio & Blind-Spot Detector */}
-        <div className="space-y-3 lg:sticky lg:top-[70px] lg:col-span-6 lg:flex lg:h-[calc(100vh-88px)] lg:flex-col lg:space-y-0 lg:gap-3 lg:overflow-hidden xl:col-span-6">
+        <div className="space-y-3 lg:sticky lg:top-[calc(var(--takt-header-h)+6px)] lg:col-span-6 lg:flex lg:h-[calc(100vh-var(--takt-header-h)-24px)] lg:flex-col lg:space-y-0 lg:gap-3 lg:overflow-hidden xl:col-span-6">
           {/* Blind-Spot Alerts Panel */}
-          <div className="shrink-0 rounded-xl border border-white/[0.1] bg-[#121513] px-4 py-3">
+          <div className="shrink-0 rounded-xl border border-border bg-surface px-4 py-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 {criticalCount > 0 ? (
-                  <ShieldAlert className="h-4 w-4 text-[#ff6568]" aria-hidden="true" />
+                  <ShieldAlert className="h-4 w-4 text-danger" aria-hidden="true" />
                 ) : warningCount > 0 ? (
-                  <AlertTriangle className="h-4 w-4 text-[#fcbb00]" aria-hidden="true" />
+                  <AlertTriangle className="h-4 w-4 text-warning" aria-hidden="true" />
                 ) : (
-                  <ShieldCheck className="h-4 w-4 text-[#00c37b]" aria-hidden="true" />
+                  <ShieldCheck className="h-4 w-4 text-ink-secondary" aria-hidden="true" />
                 )}
-                <h2 className="text-sm font-semibold uppercase tracking-wider text-[#f5f5f5]">
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-ink">
                   Détecteur d’angles morts
                 </h2>
               </div>
-              <div className="flex items-center gap-1.5 font-mono text-xs">
+              <div className="flex items-center gap-1.5 text-xs tabular-nums">
                 {criticalCount > 0 && (
-                  <span className="rounded-full border border-[#ff6568]/45 bg-[#ff6568]/15 px-2 py-0.5 text-[#ff8f91]">
+                  <span className="rounded-full border border-danger/45 bg-danger/15 px-2 py-0.5 text-danger-text">
                     {criticalCount} critique{criticalCount > 1 ? 's' : ''}
                   </span>
                 )}
                 {warningCount > 0 && (
-                  <span className="rounded-full border border-[#fcbb00]/40 bg-[#fcbb00]/15 px-2 py-0.5 text-[#ffd236]">
+                  <span className="rounded-full border border-warning/40 bg-warning/15 px-2 py-0.5 text-warning-text">
                     {warningCount} alerte{warningCount > 1 ? 's' : ''}
                   </span>
                 )}
                 {criticalCount === 0 && warningCount === 0 && (
-                  <span className="rounded-full border border-[#00c37b]/40 bg-[#0f301f] px-2 py-0.5 text-[#5ee9b5]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border-strong bg-surface-active px-2 py-0.5 text-ink-strong">
+                    <Check className="h-3 w-3 text-ink-secondary" aria-hidden="true" />
                     0 angle mort critique
                   </span>
                 )}
@@ -1570,7 +1585,7 @@ export function ConfiguratorTab({
                     onClick={() => setAlertsExpanded((v) => !v)}
                     aria-expanded={alertsExpanded}
                     aria-controls={ids.alertsList}
-                    className="ml-1 inline-flex items-center gap-0.5 rounded border border-white/[0.12] bg-[#1d201e] px-1.5 py-0.5 font-sans text-xs text-[#d6dbd7] hover:border-white/25 hover:text-[#f5f5f5]"
+                    className="ml-1 inline-flex items-center gap-0.5 rounded border border-border bg-surface-active px-1.5 py-0.5 text-xs text-ink-secondary hover:border-border-strong hover:text-ink"
                     aria-label={alertsExpanded ? 'Réduire les alertes' : 'Afficher les alertes'}
                   >
                     {alertsExpanded ? (
@@ -1584,12 +1599,15 @@ export function ConfiguratorTab({
             </div>
 
             {alerts.length === 0 ? (
-              <p className="mt-2 rounded-lg border border-[#00c37b]/25 bg-[#0f301f]/55 px-3 py-1.5 text-[13px] text-[#a4f4cf]">
+              <p className="mt-2 flex items-start gap-2 rounded-lg border border-border bg-bg px-3 py-1.5 text-[13px] text-ink-strong">
+                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-secondary" aria-hidden="true" />
+                <span>
                 Configuration équilibrée : Lead compatible avec {orchestrator.shortName}
                 {config.includeCrossReview && crossReview.possible
                   ? ', revue croisée inter-harnais active'
                   : ''}
                 , couverture UI/Visuel et Joker &gt;250K assurée.
+                </span>
               </p>
             ) : (
               alertsExpanded && (
@@ -1597,10 +1615,10 @@ export function ConfiguratorTab({
                   {alerts.map((alert) => {
                     const tone =
                       alert.severity === 'critical'
-                        ? 'border-[#ff6568]/40 bg-[#ff6568]/[0.1] text-[#ff8f91]'
+                        ? 'border-danger/40 bg-danger/[0.1] text-danger-text'
                         : alert.severity === 'warning'
-                          ? 'border-[#fcbb00]/35 bg-[#fcbb00]/[0.08] text-[#ffd236]'
-                          : 'border-[#00bcfe]/30 bg-[#00bcfe]/[0.08] text-[#7dd3fc]';
+                          ? 'border-warning/35 bg-warning/[0.08] text-warning-text'
+                          : 'border-info/30 bg-info/[0.08] text-info-text';
                     const Icon =
                       alert.severity === 'critical'
                         ? AlertOctagon
@@ -1637,10 +1655,10 @@ export function ConfiguratorTab({
           </div>
 
           {/* Output Studio Card — Fills remaining viewport height with independent internal scroll */}
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-white/[0.1] bg-[#121513] shadow-xl">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xl">
             {/* Export Bar — pack ZIP (action principale), partage, JSON */}
             <div
-              className="shrink-0 border-b border-white/[0.08] bg-[#121513] px-3 py-2"
+              className="shrink-0 border-b border-border-subtle bg-surface px-3 py-2"
               onKeyDown={(e) => {
                 if (e.key === 'Escape' && shareOpen) {
                   e.stopPropagation();
@@ -1661,8 +1679,8 @@ export function ConfiguratorTab({
                     aria-controls={ids.sharePanel}
                     className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[13px] font-semibold transition ${
                       sharedLink
-                        ? 'border-[#00c37b] bg-[#00c37b] text-[#010f07]'
-                        : 'border-[#00c37b]/40 bg-[#0f301f]/75 text-[#a4f4cf] hover:border-[#00c37b] hover:bg-[#0f301f]'
+                        ? 'border-action bg-action text-action-ink'
+                        : 'border-action/40 bg-action-surface/75 text-action-text-strong hover:border-action hover:bg-action-surface'
                     }`}
                     title="Partager cette configuration par un lien (#config=..., zéro stockage local)"
                   >
@@ -1681,23 +1699,23 @@ export function ConfiguratorTab({
                   <button
                     type="button"
                     onClick={handleExportJson}
-                    className="inline-flex items-center gap-1 rounded-lg border border-white/[0.1] bg-[#1d201e] px-2.5 py-1.5 text-[13px] font-medium text-[#d6dbd7] transition hover:border-white/25 hover:text-[#f5f5f5]"
+                    className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface-active px-2.5 py-1.5 text-[13px] font-medium text-ink-secondary transition hover:border-border-strong hover:text-ink"
                     title="Exporter la configuration Takt et le contexte projet en JSON"
                   >
                     {downloadedKey === 'json' ? (
-                      <Check className="h-3.5 w-3.5 text-[#5ee9b5]" aria-hidden="true" />
+                      <Check className="h-3.5 w-3.5 text-ink-secondary" aria-hidden="true" />
                     ) : (
-                      <FileJson className="h-3.5 w-3.5 text-[#5ee9b5]" aria-hidden="true" />
+                      <FileJson className="h-3.5 w-3.5 text-ink-secondary" aria-hidden="true" />
                     )}
                     .json
                   </button>
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1 rounded-lg border border-white/[0.1] bg-[#1d201e] px-2.5 py-1.5 text-[13px] font-medium text-[#d6dbd7] transition hover:border-white/25 hover:text-[#f5f5f5]"
+                    className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface-active px-2.5 py-1.5 text-[13px] font-medium text-ink-secondary transition hover:border-border-strong hover:text-ink"
                     title="Importer une configuration Takt (.json)"
                   >
-                    <Upload className="h-3.5 w-3.5 text-[#00c37b]" aria-hidden="true" />
+                    <Upload className="h-3.5 w-3.5 text-ink-secondary" aria-hidden="true" />
                     Importer
                   </button>
                   <input
@@ -1714,7 +1732,7 @@ export function ConfiguratorTab({
               {shareOpen && (
                 <div
                   id={ids.sharePanel}
-                  className="mt-2 rounded-lg border border-white/[0.1] bg-[#0b0e0c] p-3"
+                  className="mt-2.5 border-t border-border-subtle pt-2.5"
                 >
                   <label htmlFor={ids.shareCheckbox} className="flex cursor-pointer items-start gap-2.5">
                     <input
@@ -1723,13 +1741,13 @@ export function ConfiguratorTab({
                       checked={includeContextInLink}
                       onChange={(e) => setIncludeContextInLink(e.target.checked)}
                       aria-describedby={ids.shareHint}
-                      className="mt-0.5 h-3.5 w-3.5 rounded border-white/20 bg-[#0b0e0c] accent-[#00c37b]"
+                      className="mt-0.5 h-3.5 w-3.5 rounded border-border-strong bg-bg accent-action"
                     />
-                    <span className="text-sm font-medium text-[#f5f5f5]">
+                    <span className="text-sm font-medium text-ink">
                       Inclure le contexte projet dans le lien partagé
                     </span>
                   </label>
-                  <p id={ids.shareHint} className="mt-1 pl-6 text-[13px] text-[#a0a7a2]">
+                  <p id={ids.shareHint} className="mt-1 pl-6 text-[13px] text-ink-muted">
                     Le nom du projet, la stack, les répertoires clés et les Non-Goals deviennent lisibles par
                     toute personne qui reçoit le lien.
                   </p>
@@ -1737,7 +1755,7 @@ export function ConfiguratorTab({
                     <button
                       type="button"
                       onClick={() => void handleCopyShareLink()}
-                      className="inline-flex items-center gap-1 rounded-md border border-[#00c37b]/50 bg-[#0f301f] px-2.5 py-1 text-[13px] font-semibold text-[#a4f4cf] transition hover:border-[#00c37b]"
+                      className="inline-flex items-center gap-1 rounded-md border border-action/50 bg-action-surface px-2.5 py-1 text-[13px] font-semibold text-action-text-strong transition hover:border-action"
                     >
                       <Copy className="h-3 w-3" aria-hidden="true" />
                       Copier le lien
@@ -1745,7 +1763,7 @@ export function ConfiguratorTab({
                     <button
                       type="button"
                       onClick={closeSharePanel}
-                      className="rounded-md px-2 py-1 text-[13px] text-[#a0a7a2] hover:text-[#f5f5f5]"
+                      className="rounded-md px-2 py-1 text-[13px] text-ink-muted hover:text-ink"
                     >
                       Fermer
                     </button>
@@ -1754,7 +1772,7 @@ export function ConfiguratorTab({
                     <div className="mt-2 pl-6">
                       <label
                         htmlFor={ids.shareFallback}
-                        className="mb-0.5 block text-xs font-medium text-[#ffd236]"
+                        className="mb-0.5 block text-xs font-medium text-warning-text"
                       >
                         Lien à copier manuellement (Ctrl+C)
                       </label>
@@ -1765,7 +1783,7 @@ export function ConfiguratorTab({
                         readOnly
                         value={shareFallback.url}
                         onFocus={(e) => e.currentTarget.select()}
-                        className="w-full rounded-md border border-[#fcbb00]/40 bg-[#121513] px-2.5 py-1.5 font-mono text-[13px] text-[#f5f5f5] outline-none focus:border-[#fcbb00]"
+                        className="w-full rounded-md border border-warning/40 bg-bg px-2.5 py-1.5 font-mono text-[13px] text-ink focus:border-warning"
                       />
                     </div>
                   )}
@@ -1774,7 +1792,7 @@ export function ConfiguratorTab({
             </div>
 
             {/* 5-Tab Output Switcher */}
-            <div className="shrink-0 border-b border-white/[0.08] bg-[#1d201e] px-3 py-2">
+            <div className="shrink-0 border-b border-border-subtle bg-surface-active px-3 py-2">
               <div
                 className="flex flex-wrap items-center gap-1"
                 role="tablist"
@@ -1799,21 +1817,21 @@ export function ConfiguratorTab({
                       onClick={() => setOutputTab(tab.id)}
                       className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] font-semibold transition ${
                         active
-                          ? 'bg-[#0f301f] text-[#f5f5f5] ring-1 ring-[#00c37b]/50'
-                          : 'text-[#a0a7a2] hover:bg-white/[0.05] hover:text-[#f5f5f5]'
+                          ? 'bg-action-surface text-ink ring-1 ring-action/50'
+                          : 'text-ink-muted hover:bg-white/[0.05] hover:text-ink'
                       }`}
                     >
                       <Icon
-                        className={`h-3.5 w-3.5 ${active ? 'text-[#00c37b]' : 'text-[#a0a7a2]'}`}
+                        className={`h-3.5 w-3.5 ${active ? 'text-action' : 'text-ink-muted'}`}
                         aria-hidden="true"
                       />
                       <span>{tab.label}</span>
                       {tab.id === 'snippets' && (
                         <span
-                          className={`rounded-full px-1.5 py-0.5 font-mono text-xs ${
+                          className={`rounded-full px-1.5 py-0.5 text-xs tabular-nums ${
                             active
-                              ? 'bg-[#00c37b]/25 text-[#a4f4cf]'
-                              : 'bg-white/10 text-[#d6dbd7]'
+                              ? 'bg-action/25 text-action-text-strong'
+                              : 'bg-white/10 text-ink-secondary'
                           }`}
                         >
                           {harnessSnippets.length}
@@ -1830,20 +1848,20 @@ export function ConfiguratorTab({
                 ioNotice,
                 // Notice ZIP : ici seulement à partir de `lg` (sous `lg`, elle s'affiche en haut de page).
                 ioNotice.origin === 'zip' ? 'hidden lg:flex' : 'flex',
-                'shrink-0 border-b border-white/[0.07]',
+                'shrink-0 border-b border-border-subtle',
               )}
 
             {ioWarnings && (
               <div
                 role="status"
-                className="flex shrink-0 items-start justify-between gap-2 border-b border-[#fcbb00]/25 bg-[#fcbb00]/[0.08] px-4 py-2 text-sm text-[#ffd236]"
+                className="flex shrink-0 items-start justify-between gap-2 border-b border-warning/25 bg-warning/[0.08] px-4 py-2 text-sm text-warning-text"
               >
                 <div className="min-w-0">
                   <p className="inline-flex items-center gap-1.5 font-semibold">
                     <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     {ioWarnings.title}
                   </p>
-                  <ul className="mt-0.5 list-disc space-y-0.5 pl-5 text-[13px] text-[#ffd236]/90">
+                  <ul className="mt-0.5 list-disc space-y-0.5 pl-5 text-[13px] text-warning-text/90">
                     {ioWarnings.items.map((w, i) => (
                       <li key={`${i}-${w}`} className="break-words">
                         {w}
@@ -1871,7 +1889,7 @@ export function ConfiguratorTab({
               {/* Collapsible Project Context Bar (SOP, HANDOFF.md et Snippets) */}
               {outputTab !== 'guide' && outputTab !== 'summary' && (
                 <div
-                  className="shrink-0 border-b border-white/[0.08] bg-[#0b0e0c] px-4 py-2"
+                  className="shrink-0 border-b border-border-subtle bg-bg px-4 py-2"
                   onKeyDown={(e) => {
                     if (e.key === 'Escape' && projectDrawerOpen) {
                       e.stopPropagation();
@@ -1882,9 +1900,9 @@ export function ConfiguratorTab({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2 text-[13px]">
-                      <span className="text-[#a0a7a2]">
+                      <span className="text-ink-muted">
                         Projet :{' '}
-                        <strong className="text-[#f5f5f5]">
+                        <strong className="text-ink">
                           {projectContext.projectName.trim() || '(nom par défaut)'}
                         </strong>
                       </span>
@@ -1892,7 +1910,7 @@ export function ConfiguratorTab({
                         <div
                           role="group"
                           aria-label="Fichier SOP cible"
-                          className="inline-flex items-center rounded-md border border-white/[0.12] bg-[#121513] p-0.5 font-mono text-xs"
+                          className="inline-flex items-center rounded-md border border-border bg-surface p-0.5 font-mono text-xs"
                         >
                           {(['AGENTS.md', 'CLAUDE.md'] as SopTargetFile[]).map((target) => (
                             <button
@@ -1902,8 +1920,8 @@ export function ConfiguratorTab({
                               onClick={() => updateProject({ sopTarget: target })}
                               className={`rounded px-2 py-0.5 transition ${
                                 projectContext.sopTarget === target
-                                  ? 'bg-[#00c37b] font-semibold text-[#010f07]'
-                                  : 'text-[#a0a7a2] hover:text-[#f5f5f5]'
+                                  ? 'bg-action font-semibold text-action-ink'
+                                  : 'text-ink-muted hover:text-ink'
                               }`}
                             >
                               {target}
@@ -1919,9 +1937,9 @@ export function ConfiguratorTab({
                       onClick={() => setProjectDrawerOpen((v) => !v)}
                       aria-expanded={projectDrawerOpen}
                       aria-controls={ids.projectDrawer}
-                      className="inline-flex items-center gap-1 rounded-md border border-white/[0.12] bg-[#121513] px-2 py-1 text-[13px] font-medium text-[#d6dbd7] transition hover:border-[#00c37b]/50 hover:text-[#f5f5f5]"
+                      className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-1 text-[13px] font-medium text-ink-secondary transition hover:border-border-strong hover:text-ink"
                     >
-                      <SlidersHorizontal className="h-3 w-3 text-[#00c37b]" aria-hidden="true" />
+                      <SlidersHorizontal className="h-3 w-3 text-ink-secondary" aria-hidden="true" />
                       <span>{projectDrawerOpen ? 'Masquer le contexte' : 'Personnaliser le contexte projet'}</span>
                       {projectDrawerOpen ? (
                         <ChevronUp className="h-3 w-3" aria-hidden="true" />
@@ -1934,7 +1952,7 @@ export function ConfiguratorTab({
                   {projectDrawerOpen && (
                     <div
                       id={ids.projectDrawer}
-                      className="mt-2.5 grid grid-cols-1 gap-2 border-t border-white/[0.07] pt-2.5 sm:grid-cols-2"
+                      className="mt-2.5 grid grid-cols-1 gap-2 border-t border-border-subtle pt-2.5 sm:grid-cols-2"
                     >
                       {(
                         [
@@ -1947,7 +1965,7 @@ export function ConfiguratorTab({
                         <div key={field.key}>
                           <label
                             htmlFor={`${idBase}-ctx-${field.key}`}
-                            className="mb-0.5 block text-xs font-medium text-[#a0a7a2]"
+                            className="mb-0.5 block text-xs font-medium text-ink-muted"
                           >
                             {field.label}
                           </label>
@@ -1957,11 +1975,11 @@ export function ConfiguratorTab({
                             value={projectContext[field.key]}
                             maxLength={PROJECT_CONTEXT_LIMITS[field.key]}
                             onChange={(e) => updateProject({ [field.key]: e.target.value })}
-                            className="w-full rounded-md border border-white/[0.12] bg-[#121513] px-2.5 py-1.5 text-sm text-[#f5f5f5] outline-none focus:border-[#00c37b]"
+                            className="w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm text-ink focus:border-action"
                           />
                         </div>
                       ))}
-                      <p className="text-xs text-[#8d948f] sm:col-span-2">
+                      <p className="text-xs text-ink-muted sm:col-span-2">
                         Utilisé par la SOP, HANDOFF.md, les snippets et le pack ZIP ; inclus dans l’export
                         JSON, et dans le lien partagé seulement si vous le cochez.
                       </p>
@@ -1980,15 +1998,15 @@ export function ConfiguratorTab({
               ) : outputTab !== 'snippets' ? (
                 <>
                   {/* Barre unique : fichier, mode d'aperçu, copie, téléchargement */}
-                  <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#121513] px-4 py-2">
-                    <span className="min-w-0 font-mono text-sm font-semibold text-[#f5f5f5] [overflow-wrap:anywhere]">
+                  <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-surface px-4 py-2">
+                    <span className="min-w-0 font-mono text-sm font-semibold text-ink [overflow-wrap:anywhere]">
                       {activeDoc.fileName}
                     </span>
                     <div className="flex flex-wrap items-center gap-2">
                     <div
                       role="group"
                       aria-label="Mode d’aperçu"
-                      className="flex items-center rounded-lg border border-white/[0.1] bg-[#0b0e0c] p-0.5"
+                      className="flex items-center rounded-lg border border-border bg-bg p-0.5"
                     >
                       <button
                         type="button"
@@ -1996,8 +2014,8 @@ export function ConfiguratorTab({
                         onClick={() => setPreviewMode('raw')}
                         className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[13px] font-medium transition ${
                           previewMode === 'raw'
-                            ? 'bg-[#1d201e] text-[#f5f5f5]'
-                            : 'text-[#a0a7a2] hover:text-[#f5f5f5]'
+                            ? 'bg-surface-active text-ink'
+                            : 'text-ink-muted hover:text-ink'
                         }`}
                       >
                         <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2009,8 +2027,8 @@ export function ConfiguratorTab({
                         onClick={() => setPreviewMode('rendered')}
                         className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[13px] font-medium transition ${
                           previewMode === 'rendered'
-                            ? 'bg-[#1d201e] text-[#f5f5f5]'
-                            : 'text-[#a0a7a2] hover:text-[#f5f5f5]'
+                            ? 'bg-surface-active text-ink'
+                            : 'text-ink-muted hover:text-ink'
                         }`}
                       >
                         <Eye className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2026,7 +2044,7 @@ export function ConfiguratorTab({
                           void copyText(markdown, docKey, fileName);
                         });
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#00c37b]/40 bg-[#0f301f]/70 px-3 py-1.5 text-sm font-semibold text-[#a4f4cf] transition hover:border-[#00c37b] hover:bg-[#0f301f]"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-action/40 bg-action-surface/70 px-3 py-1.5 text-sm font-semibold text-action-text-strong transition hover:border-action hover:bg-action-surface"
                     >
                       {copiedKey === docKey ? (
                         <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2046,10 +2064,10 @@ export function ConfiguratorTab({
                         });
                       }}
                       title={`Télécharger ${activeDoc.fileName}`}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#1d201e] px-3 py-1.5 text-sm font-medium text-[#d6dbd7] transition hover:border-white/25 hover:text-[#f5f5f5]"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-active px-3 py-1.5 text-sm font-medium text-ink-secondary transition hover:border-border-strong hover:text-ink"
                     >
                       {downloadedKey === docKey ? (
-                        <Check className="h-3.5 w-3.5 text-[#5ee9b5]" aria-hidden="true" />
+                        <Check className="h-3.5 w-3.5 text-ink-secondary" aria-hidden="true" />
                       ) : (
                         <Download className="h-3.5 w-3.5" aria-hidden="true" />
                       )}
@@ -2059,17 +2077,24 @@ export function ConfiguratorTab({
                   </div>
 
                   {/* Santé du fichier : verdict visible, détail des compteurs dépliable */}
-                  <details className="group shrink-0 border-b border-white/[0.07] bg-[#0b0e0c] px-4 py-2 text-[13px]">
-                    <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 text-[#d6dbd7] [&::-webkit-details-marker]:hidden">
+                  <details className="group shrink-0 border-b border-border-subtle bg-bg px-4 py-2 text-[13px]">
+                    <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 text-ink-secondary [&::-webkit-details-marker]:hidden">
                       <span
-                        className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${healthColors.badge}`}
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${healthColors.badge}`}
                       >
+                        {activeDoc.metrics.healthLevel === 'green' ? (
+                          <Check className="h-3 w-3 text-ink-secondary" aria-hidden="true" />
+                        ) : activeDoc.metrics.healthLevel === 'amber' ? (
+                          <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                        ) : (
+                          <AlertOctagon className="h-3 w-3" aria-hidden="true" />
+                        )}
                         {activeDoc.metrics.healthLabel}
                       </span>
-                      <span>
+                      <span className="tabular-nums">
                         {activeDoc.metrics.lineCount} lignes · ~{activeDoc.metrics.estimatedTokensO200k} tokens
                       </span>
-                      <span className="ml-auto inline-flex items-center gap-1 text-[#a0a7a2]">
+                      <span className="ml-auto inline-flex items-center gap-1 text-ink-muted">
                         Détail
                         <ChevronDown
                           className="h-3.5 w-3.5 transition group-open:rotate-180"
@@ -2083,23 +2108,23 @@ export function ConfiguratorTab({
                         style={{ width: `${Math.max(8, activeDoc.metrics.healthPercent)}%` }}
                       />
                     </div>
-                    <p className="mt-1.5 text-[#d6dbd7]">
+                    <p className="mt-1.5 tabular-nums text-ink-secondary">
                       {activeDoc.badge} · ~{activeDoc.metrics.estimatedTokensO200k} tokens (o200k) · ~
                       {activeDoc.metrics.estimatedTokensClaude} tokens (Claude +35%) ·{' '}
                       {(activeDoc.metrics.byteSize / 1024).toFixed(2)} Ko
                     </p>
-                    <p className="mt-0.5 text-[#a0a7a2]">{activeDoc.metrics.healthReason}</p>
-                    <p className="mt-0.5 text-[#a0a7a2]">Emplacement : {activeDoc.pathHint}</p>
+                    <p className="mt-0.5 text-ink-muted">{activeDoc.metrics.healthReason}</p>
+                    <p className="mt-0.5 text-ink-muted">Emplacement : <span className="font-mono">{activeDoc.pathHint}</span></p>
                   </details>
 
                   {/* Preview Content Body — Independent scrollable area */}
-                  <div className="min-h-[360px] max-h-[65vh] overflow-y-auto bg-[#0b0e0c] p-4 lg:max-h-none lg:min-h-0 lg:flex-1">
+                  <div className={`min-h-[360px] max-h-[65vh] overflow-y-auto p-4 lg:max-h-none lg:min-h-0 lg:flex-1 ${previewMode === 'raw' ? 'bg-bg' : 'bg-surface'}`}>
                     {previewMode === 'raw' ? (
-                      <pre className="whitespace-pre-wrap break-words font-mono text-[13px] leading-relaxed text-[#e8ece9]">
+                      <pre className="whitespace-pre-wrap break-words font-mono text-[13px] leading-relaxed text-ink-strong">
                         {activeDoc.markdown}
                       </pre>
                     ) : (
-                      <div className="rounded-lg border border-white/[0.06] bg-[#121513] p-4">
+                      <div>
                         <ChunkErrorBoundary
                           resetKey={outputTab}
                           title="L’aperçu rendu n’a pas pu être chargé."
@@ -2107,7 +2132,7 @@ export function ConfiguratorTab({
                         >
                           <Suspense
                             fallback={
-                              <p role="status" className="text-sm text-[#a0a7a2]">
+                              <p role="status" className="text-sm text-ink-muted">
                                 Chargement de l’aperçu rendu…
                               </p>
                             }
@@ -2122,20 +2147,20 @@ export function ConfiguratorTab({
               ) : (
                 /* SNIPPETS HARNAIS MODE */
                 <>
-                  <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#0b0e0c] px-4 py-2.5">
-                    <div className="text-[13px] text-[#a0a7a2]">
+                  <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-bg px-4 py-2.5">
+                    <div className="text-[13px] text-ink-muted">
                       Blocs natifs prêts à copier, filtrés pour vos harnais actifs et{' '}
-                      <strong className="text-[#f5f5f5]">{orchestrator.shortName}</strong> (identiques à
+                      <strong className="text-ink">{orchestrator.shortName}</strong> (identiques à
                       ceux du pack ZIP).
                     </div>
-                    <span className="rounded-full border border-[#00c37b]/35 bg-[#0f301f] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#5ee9b5]">
+                    <span className="rounded-full border border-border bg-surface-active px-2.5 py-0.5 text-xs font-semibold tabular-nums text-ink-secondary">
                       {harnessSnippets.length} snippet{harnessSnippets.length > 1 ? 's' : ''}
                     </span>
                   </div>
 
-                  <div className="min-h-[360px] max-h-[65vh] space-y-3 overflow-y-auto bg-[#0b0e0c] p-4 lg:max-h-none lg:min-h-0 lg:flex-1">
+                  <div className="min-h-[360px] max-h-[65vh] divide-y divide-border overflow-y-auto bg-surface lg:max-h-none lg:min-h-0 lg:flex-1">
                     {harnessSnippets.length === 0 ? (
-                      <div className="rounded-xl border border-white/[0.08] bg-[#121513] p-6 text-center text-sm text-[#a0a7a2]">
+                      <div className="p-6 text-center text-sm text-ink-muted">
                         Activez au moins un harnais (Claude, Codex, Antigravity, OpenCode) ou l’isolation worktree pour générer vos fichiers natifs.
                       </div>
                     ) : (
@@ -2148,13 +2173,13 @@ export function ConfiguratorTab({
                         return (
                           <article
                             key={snippet.id}
-                            className="overflow-hidden rounded-xl border border-white/[0.1] bg-[#121513]"
+                            className="bg-surface"
                           >
-                            <div className="border-b border-white/[0.08] bg-[#1d201e]/70 px-3.5 py-2.5">
+                            <div className="border-b border-border-subtle bg-surface-active/60 px-4 py-3">
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div className="min-w-0">
                                   <div className="flex flex-wrap items-center gap-1.5">
-                                    <h3 className="text-sm font-semibold text-[#f5f5f5]">
+                                    <h3 className="text-sm font-semibold text-ink">
                                       {snippet.title}
                                     </h3>
                                     {hStyle ? (
@@ -2165,15 +2190,15 @@ export function ConfiguratorTab({
                                         {snippet.harness}
                                       </span>
                                     ) : (
-                                      <span className="rounded-full border border-[#00c37b]/40 bg-[#0f301f] px-2 py-0.5 font-mono text-xs text-[#5ee9b5]">
+                                      <span className="rounded-full border border-border-strong bg-surface px-2 py-0.5 text-xs font-medium text-ink-strong">
                                         {orchestrator.shortName}
                                       </span>
                                     )}
-                                    <span className="rounded bg-white/[0.07] px-1.5 py-0.5 text-xs font-medium text-[#d6dbd7]">
+                                    <span className="rounded bg-white/[0.07] px-1.5 py-0.5 text-xs font-medium text-ink-secondary">
                                       {snippet.badge}
                                     </span>
                                   </div>
-                                  <div className="mt-0.5 font-mono text-xs text-[#a0a7a2]">
+                                  <div className="mt-0.5 font-mono text-xs text-ink-muted">
                                     {snippet.pathHint}
                                   </div>
                                 </div>
@@ -2186,7 +2211,7 @@ export function ConfiguratorTab({
                                         void copyText(snippet.content, snippet.id, snippet.fileName);
                                       })
                                     }
-                                    className="inline-flex items-center gap-1 rounded-md border border-[#00c37b]/40 bg-[#0f301f]/70 px-2.5 py-1 text-[13px] font-semibold text-[#a4f4cf] transition hover:border-[#00c37b] hover:bg-[#0f301f]"
+                                    className="inline-flex items-center gap-1 rounded-md border border-action/40 bg-action-surface/70 px-2.5 py-1 text-[13px] font-semibold text-action-text-strong transition hover:border-action hover:bg-action-surface"
                                   >
                                     {isCopied ? (
                                       <Check className="h-3 w-3" aria-hidden="true" />
@@ -2212,12 +2237,12 @@ export function ConfiguratorTab({
                                         },
                                       )
                                     }
-                                    className="inline-flex items-center gap-1 rounded-md border border-white/[0.12] bg-[#121513] px-2 py-1 text-[13px] font-medium text-[#d6dbd7] transition hover:border-[#00c37b]/50 hover:text-[#f5f5f5]"
+                                    className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-1 text-[13px] font-medium text-ink-secondary transition hover:border-border-strong hover:text-ink"
                                     title={`Télécharger ${snippet.fileName}`}
                                     aria-label={`Télécharger ${snippet.fileName}`}
                                   >
                                     {isDownloaded ? (
-                                      <Check className="h-3 w-3 text-[#00c37b]" aria-hidden="true" />
+                                      <Check className="h-3 w-3 text-ink-secondary" aria-hidden="true" />
                                     ) : (
                                       <Download className="h-3 w-3" aria-hidden="true" />
                                     )}
@@ -2225,7 +2250,7 @@ export function ConfiguratorTab({
                                 </div>
                               </div>
 
-                              <p className="mt-1.5 text-[13px] leading-snug text-[#a0a7a2]">
+                              <p className="mt-1.5 text-[13px] leading-snug text-ink-muted">
                                 {snippet.reason}
                               </p>
 
@@ -2235,14 +2260,14 @@ export function ConfiguratorTab({
                                     <IssueRefLinks
                                       key={ref}
                                       issueRef={ref}
-                                      className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-xs text-[#ff8f91]"
+                                      className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-xs text-danger-text"
                                     />
                                   ))}
                                 </div>
                               )}
                             </div>
 
-                            <pre className="max-h-56 overflow-auto bg-[#060807] p-3 font-mono text-[13px] leading-relaxed text-[#e8ece9]">
+                            <pre className="max-h-56 overflow-auto bg-bg p-4 font-mono text-[13px] leading-relaxed text-ink-strong">
                               {snippet.content}
                             </pre>
                           </article>
