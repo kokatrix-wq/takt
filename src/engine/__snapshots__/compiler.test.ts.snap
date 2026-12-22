@@ -2306,9 +2306,9 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 > **Cible :** \`~/.paseo/config.json (agentProfiles[].notes & systemPrompt) + <repo>/AGENTS.md\` · **SOP Workers :** \`AGENTS.md\`
 
 ## 1. Souveraineté Lead & Règles d’Orchestration
-- **Lead principal :** \`claude-opus-5-5\` (effort \`medium\`) — repli autorisé vers gpt-6.3-astra (medium–high) -> gemini-4-neon (high).
+- **Lead principal :** \`claude-opus-5-5\` (effort \`medium\`) — repli autorisé vers gemini-4-neon (high) -> claude-sonnet-5-5 (high).
 - **Restriction Paseo :** codex déconseillé en Lead (paseo#2231 / #9604).
-- **Handoff & Repli Lead autorisé (gpt-6.3-astra (medium–high) -> gemini-4-neon (high)) :** avant d'atteindre le seuil de contexte fiable ou 80 % de la fenêtre de quota, figer l'état vérifiable dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, tests exécutés/manquants, prochaine tâche atomique) puis basculer sur le Lead de repli dans une session neuve (ne jamais \`/compact\` une session contaminée).
+- **Handoff & Repli Lead autorisé (gemini-4-neon (high) -> claude-sonnet-5-5 (high)) :** avant d'atteindre le seuil de contexte fiable ou 80 % de la fenêtre de quota, figer l'état vérifiable dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, tests exécutés/manquants, prochaine tâche atomique) puis basculer sur le Lead de repli dans une session neuve (ne jamais \`/compact\` une session contaminée).
 - **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
 
 ## 2. Flux amont (Brainstorming & Prompt Building)
@@ -2376,8 +2376,8 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 > Destiné aux Agent Profiles Lead / Planner Paseo (ne pas dupliquer dans appendSystemPrompt global si Codex Plan mode est actif).
 
 ## Lead & règles
-- **Lead (#1) :** \`claude-opus-5-5\` (med). Repli : gpt-6.3-astra (med–high) -> gemini-4-neon (high). codex déconseillé en Lead (paseo#2231 / #9604).
-- **Handoff (repli autorisé : gpt-6.3-astra (med–high) -> gemini-4-neon (high)) :** avant seuil contexte ou 80 % quota, figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests, prochaine étape) puis basculer proprement sans /compact sur session corrompue.
+- **Lead (#1) :** \`claude-opus-5-5\` (med). Repli : gemini-4-neon (high) -> claude-sonnet-5-5 (high). codex déconseillé en Lead (paseo#2231 / #9604).
+- **Handoff (repli autorisé : gemini-4-neon (high) -> claude-sonnet-5-5 (high)) :** avant seuil contexte ou 80 % quota, figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests, prochaine étape) puis basculer proprement sans /compact sur session corrompue.
 - **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
 - **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
 

@@ -167,9 +167,45 @@ export function getBlockedLeadHarnesses(orchestrator: Orchestrator): Set<Harness
   );
 }
 
+/** Harnais déconseillés en Lead (`severity: 'warning'`) sur l'orchestrateur. */
+export function getDiscouragedLeadHarnesses(orchestrator: Orchestrator): Set<HarnessId> {
+  return new Set(
+    orchestrator.forbiddenLeadHarnesses.filter((f) => f.severity === 'warning').map((f) => f.harness),
+  );
+}
+
+/** Score Lead au-delà duquel un modèle est sous-dimensionné en orchestration (alerte LEAD_WEAK_ROLE). */
+export const WEAK_LEAD_MAX_SCORE = 2;
+
+/** Seule source du seuil « Lead sous-dimensionné » : score Lead ≤ `WEAK_LEAD_MAX_SCORE`. */
+export function isWeakLead(model: ModelSpec): boolean {
+  return model.scores.lead <= WEAK_LEAD_MAX_SCORE;
+}
+
 /**
- * Replis Lead : modèles routables sur l'orchestrateur, hors Lead courant et hors harnais
- * bloqués en Lead, classés par `rankModelsForRole('lead')`.
+ * Candidats Lead sur l'orchestrateur : modèles routables hors harnais effectif bloqué, en 4 groupes :
+ * (a) non faibles sur harnais autorisé, (b) non faibles sur harnais déconseillé,
+ * (c) faibles (`isWeakLead`) sur harnais autorisé, (d) faibles sur harnais déconseillé.
+ * Ordre `rankModelsForRole('lead')` inchangé dans chaque groupe. Rétrogradés, jamais exclus.
+ */
+export function rankLeadCandidates(models: readonly ModelSpec[], orchestrator: Orchestrator): ModelSpec[] {
+  const blocked = getBlockedLeadHarnesses(orchestrator);
+  const discouraged = getDiscouragedLeadHarnesses(orchestrator);
+  const groups: [ModelSpec[], ModelSpec[], ModelSpec[], ModelSpec[]] = [[], [], [], []];
+  const candidates = models.filter((m) => {
+    const effective = getEffectiveHarness(m, orchestrator);
+    return effective !== null && !blocked.has(effective);
+  });
+  for (const m of rankModelsForRole('lead', candidates)) {
+    const demoted = discouraged.has(getEffectiveHarness(m, orchestrator)!);
+    groups[(isWeakLead(m) ? 2 : 0) + (demoted ? 1 : 0)]!.push(m);
+  }
+  return groups.flat();
+}
+
+/**
+ * Replis Lead : `rankLeadCandidates` hors Lead courant (harnais bloqués exclus,
+ * harnais déconseillés rétrogradés en fin de liste).
  */
 export function selectLeadFallbacks(
   models: readonly ModelSpec[],
@@ -177,11 +213,8 @@ export function selectLeadFallbacks(
   orchestrator: Orchestrator,
   limit = 2,
 ): ModelSpec[] {
-  const blocked = getBlockedLeadHarnesses(orchestrator);
-  const candidates = models.filter((m) => {
-    if (m.id === leadModel?.id) return false;
-    const effective = getEffectiveHarness(m, orchestrator);
-    return effective !== null && !blocked.has(effective);
-  });
-  return rankModelsForRole('lead', candidates).slice(0, limit);
+  return rankLeadCandidates(
+    models.filter((m) => m.id !== leadModel?.id),
+    orchestrator,
+  ).slice(0, limit);
 }
