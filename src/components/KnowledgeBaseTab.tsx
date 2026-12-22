@@ -415,8 +415,8 @@ export function KnowledgeBaseTab() {
                   />
                 </div>
 
-                <div className="flex items-center gap-1.5">
-                  <Filter className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+                <div className="flex max-w-full flex-wrap items-center gap-1.5">
+                  <Filter className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
                   <select
                     aria-label="Filtrer par criticité"
                     value={pitfallSeverity}
