@@ -429,6 +429,12 @@ function cleanGoogleDocsHtml(html, reportId, extractedImageMeta) {
   return bodyHtml;
 }
 
+function escapeTableCellPipes(content) {
+  return content.replace(/(\\*)\|/g, (match, slashes) =>
+    slashes.length % 2 === 1 ? match : `${slashes}\\|`,
+  );
+}
+
 function createTurndown() {
   const td = new TurndownService({
     headingStyle: 'atx',
@@ -440,6 +446,15 @@ function createTurndown() {
   });
 
   td.use(gfm);
+
+  td.addRule('tableCell', {
+    filter: ['th', 'td'],
+    replacement(content, node) {
+      const index = Array.prototype.indexOf.call(node.parentNode.childNodes, node);
+      const prefix = index === 0 ? '| ' : ' ';
+      return `${prefix}${escapeTableCellPipes(content)} |`;
+    },
+  });
 
   td.addRule('cleanImage', {
     filter: 'img',
@@ -687,9 +702,31 @@ function stageSource(source, turndown, stageDirs, updatedAt) {
   };
 }
 
+function carryOverForeignEntries(existingDir, stagedDir, generatedNames) {
+  if (!fs.existsSync(existingDir) || !fs.statSync(existingDir).isDirectory()) {
+    return;
+  }
+  for (const entry of fs.readdirSync(existingDir, { withFileTypes: true })) {
+    if (generatedNames.has(entry.name)) {
+      continue;
+    }
+    const srcPath = path.join(existingDir, entry.name);
+    const destPath = path.join(stagedDir, entry.name);
+    if (fs.existsSync(destPath)) {
+      continue;
+    }
+    fs.cpSync(srcPath, destPath, {
+      recursive: true,
+      preserveTimestamps: true,
+      verbatimSymlinks: true,
+    });
+  }
+}
+
 function replaceDestinationsAtomically(replacements, backupDir) {
   ensureDir(backupDir);
   const completed = [];
+  const rollbackErrors = [];
 
   try {
     for (const item of replacements) {
@@ -703,27 +740,48 @@ function replaceDestinationsAtomically(replacements, backupDir) {
         fs.renameSync(item.staged, item.dest);
       } catch (err) {
         if (hadOld && fs.existsSync(item.backup) && !fs.existsSync(item.dest)) {
-          fs.renameSync(item.backup, item.dest);
+          try {
+            fs.renameSync(item.backup, item.dest);
+          } catch (restoreErr) {
+            rollbackErrors.push(
+              `restore ${item.dest} from ${item.backup}: ${
+                restoreErr instanceof Error ? restoreErr.message : String(restoreErr)
+              }`,
+            );
+          }
         }
         throw err;
       }
       completed.push({ ...item, hadOld });
     }
+    return { allRestorationsSucceeded: true };
   } catch (err) {
     for (let i = completed.length - 1; i >= 0; i -= 1) {
-      const item = completed[i];
+      const prev = completed[i];
       try {
-        if (fs.existsSync(item.dest)) {
-          fs.renameSync(item.dest, item.staged);
+        if (fs.existsSync(prev.dest)) {
+          fs.renameSync(prev.dest, prev.staged);
         }
-        if (item.hadOld && fs.existsSync(item.backup)) {
-          fs.renameSync(item.backup, item.dest);
+        if (prev.hadOld && fs.existsSync(prev.backup)) {
+          fs.renameSync(prev.backup, prev.dest);
         }
       } catch (rollbackErr) {
-        console.error(
-          `[ERROR] Rollback failed for ${item.dest}: ${rollbackErr.message}`,
+        rollbackErrors.push(
+          `rollback ${prev.dest} from ${prev.backup}: ${
+            rollbackErr instanceof Error ? rollbackErr.message : String(rollbackErr)
+          }`,
         );
       }
+    }
+
+    const origMsg = err instanceof Error ? err.message : String(err);
+    if (rollbackErrors.length > 0) {
+      const absBackupDir = path.resolve(backupDir);
+      const failure = new Error(
+        `${origMsg}; rollback also failed (${rollbackErrors.join('; ')}). Backup preserved at: ${absBackupDir}`,
+      );
+      failure.backupPreserved = true;
+      throw failure;
     }
     throw err;
   }
@@ -748,6 +806,7 @@ function main() {
   const runId = `${process.pid}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
   const stageDir = path.join(rootDir, `.ingest-tmp-${runId}`);
   const backupDir = path.join(rootDir, `.ingest-bak-${runId}`);
+  let canDeleteBackup = true;
 
   const stageDirs = {
     cleanDir: path.join(stageDir, 'clean'),
@@ -778,27 +837,44 @@ function main() {
     const stagedManifestPath = path.join(stageDirs.dataReportsDir, 'manifest.json');
     fs.writeFileSync(stagedManifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
 
-    replaceDestinationsAtomically(
-      [
-        { staged: stageDirs.cleanDir, dest: cleanDirPath, backup: path.join(backupDir, 'clean') },
-        {
-          staged: stageDirs.dataReportsDir,
-          dest: dataReportsDir,
-          backup: path.join(backupDir, 'data-reports'),
-        },
-        {
-          staged: stageDirs.publicReportsDir,
-          dest: publicReportsDir,
-          backup: path.join(backupDir, 'public-reports'),
-        },
-      ],
-      backupDir,
-    );
+    const generatedCleanNames = new Set(sources.map((s) => `${s.id}.md`));
+    const generatedDataNames = new Set([...sources.map((s) => `${s.id}.md`), 'manifest.json']);
+    const generatedPublicNames = new Set(sources.map((s) => s.id));
+
+    carryOverForeignEntries(cleanDirPath, stageDirs.cleanDir, generatedCleanNames);
+    carryOverForeignEntries(dataReportsDir, stageDirs.dataReportsDir, generatedDataNames);
+    carryOverForeignEntries(publicReportsDir, stageDirs.publicReportsDir, generatedPublicNames);
+
+    canDeleteBackup = false;
+    try {
+      replaceDestinationsAtomically(
+        [
+          { staged: stageDirs.cleanDir, dest: cleanDirPath, backup: path.join(backupDir, 'clean') },
+          {
+            staged: stageDirs.dataReportsDir,
+            dest: dataReportsDir,
+            backup: path.join(backupDir, 'data-reports'),
+          },
+          {
+            staged: stageDirs.publicReportsDir,
+            dest: publicReportsDir,
+            backup: path.join(backupDir, 'public-reports'),
+          },
+        ],
+        backupDir,
+      );
+      canDeleteBackup = true;
+    } catch (err) {
+      canDeleteBackup = !(err && typeof err === 'object' && 'backupPreserved' in err && err.backupPreserved);
+      throw err;
+    }
 
     console.log(`Manifest written to ${path.relative(rootDir, existingManifestPath)}`);
   } finally {
     fs.rmSync(stageDir, { recursive: true, force: true });
-    fs.rmSync(backupDir, { recursive: true, force: true });
+    if (canDeleteBackup) {
+      fs.rmSync(backupDir, { recursive: true, force: true });
+    }
   }
 }
 
