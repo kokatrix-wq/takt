@@ -7,6 +7,9 @@
  *   3. `governance.rolePreferences` (Rapport 02 §2 et §3) ;
  *   4. statut (recommended > specialized > preview), puis preset de référence, puis id.
  *
+ * Exception Bâtisseurs : `rolePreferences.families.builders` (matrice §2 du Rapport 02) passe
+ * avant le contexte fiable ; le contexte fiable départage ensuite les modèles non listés.
+ *
  * Module pur : aucune dépendance à React ni à la configuration utilisateur.
  */
 import { governanceData } from '../data/ssot';
@@ -53,11 +56,14 @@ function compareBoolDesc(a: boolean, b: boolean): number {
   return a ? -1 : 1;
 }
 
-/** Critères de capacité propres à chaque famille (inchangés depuis la v1.0 du compilateur). */
+/** Familles où `rolePreferences` passe avant les critères de capacité (décision 2026-12-22). */
+const PREFERENCE_BEFORE_CAPABILITIES: ReadonlySet<TaskFamilyId> = new Set(['builders']);
+
+/** Critères de capacité propres à chaque famille. */
 function compareFamilyCapabilities(familyId: TaskFamilyId, a: ModelSpec, b: ModelSpec): number {
   switch (familyId) {
     case 'builders':
-      // Contexte fiable élevé d'abord (Neon -> Astra -> Sonnet…).
+      // Après rolePreferences.builders : contexte fiable élevé d'abord pour les modèles non listés.
       return (b.reliableContextK ?? 0) - (a.reliableContextK ?? 0);
     case 'ui_systems':
       return compareBoolDesc(a.capabilities.uiGreenfield, b.capabilities.uiGreenfield);
@@ -76,10 +82,15 @@ function compareFamilyCapabilities(familyId: TaskFamilyId, a: ModelSpec, b: Mode
 export function compareModelsForFamily(familyId: TaskFamilyId, a: ModelSpec, b: ModelSpec): number {
   const scoreDiff = b.scores[familyId] - a.scores[familyId];
   if (scoreDiff !== 0) return scoreDiff;
-  const capDiff = compareFamilyCapabilities(familyId, a, b);
-  if (capDiff !== 0) return capDiff;
-  const prefDiff = compareByPreference(governanceData.rolePreferences.families[familyId], a, b);
-  if (prefDiff !== 0) return prefDiff;
+  const byPreference = () => compareByPreference(governanceData.rolePreferences.families[familyId], a, b);
+  const byCapabilities = () => compareFamilyCapabilities(familyId, a, b);
+  const [first, second] = PREFERENCE_BEFORE_CAPABILITIES.has(familyId)
+    ? [byPreference, byCapabilities]
+    : [byCapabilities, byPreference];
+  const firstDiff = first();
+  if (firstDiff !== 0) return firstDiff;
+  const secondDiff = second();
+  if (secondDiff !== 0) return secondDiff;
   return compareStatusPresetId(a, b);
 }
 
