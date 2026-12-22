@@ -18,7 +18,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > agent-orc
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -81,7 +81,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > agent-orc
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -119,7 +119,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > agent-orc
 ## 2. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gpt-6.3-astra\` (high (med std)) | gpt-6.2-sol (high) / claude-opus-5-5 (med–high) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gpt-6.3-astra\` (high (med std)) | claude-sonnet-5-5 (high) / gpt-6.2-sol (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | claude-opus-5-5 (med–high) / gpt-6.2-sol (high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gpt-6.2-sol (high (scan sécu/tests cadrés)) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-haiku-5-5\` (medium (≤100K)) | gpt-6-luna (high (100K–272K extraction/lint)) / gpt-6.2-sol (med) |
@@ -179,7 +179,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > agent-orc
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gpt-6.3-astra\` (high (med std)) | gpt-6.2-sol (high) / claude-opus-5-5 (med–high) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gpt-6.3-astra\` (high (med std)) | claude-sonnet-5-5 (high) / gpt-6.2-sol (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | claude-opus-5-5 (med–high) / gpt-6.2-sol (high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gpt-6.2-sol (high (scan sécu/tests cadrés)) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-haiku-5-5\` (med (≤100K)) | gpt-6-luna (high (100K–272K extraction/lint)) / gpt-6.2-sol (med) |
@@ -208,8 +208,8 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > agent-orc
 > **Cible :** \`--orchestrator-rules (Lead) · --agent-rules-file docs/ao-worker-rules.md (Workers) · <repo>/AGENTS.md\` · **SOP Workers :** \`AGENTS.md\`
 
 ## 1. Souveraineté Lead & Règles d’Orchestration
-- **Lead principal :** \`claude-opus-5-5\` (effort \`medium\`) — repli autorisé vers gpt-6.3-astra (medium–high) -> gemini-4-neon (high).
-- **Handoff & Repli Lead autorisé (gpt-6.3-astra (medium–high) -> gemini-4-neon (high)) :** avant d'atteindre le seuil de contexte fiable ou 80 % de la fenêtre de quota, figer l'état vérifiable dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, tests exécutés/manquants, prochaine tâche atomique) puis basculer sur le Lead de repli dans une session neuve (ne jamais \`/compact\` une session contaminée).
+- **Lead principal :** \`claude-opus-5-5\` (effort \`medium\`) — repli autorisé vers gemini-4-neon (high) -> gpt-6.3-astra (medium–high).
+- **Handoff & Repli Lead autorisé (gemini-4-neon (high) -> gpt-6.3-astra (medium–high)) :** avant d'atteindre le seuil de contexte fiable ou 80 % de la fenêtre de quota, figer l'état vérifiable dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, tests exécutés/manquants, prochaine tâche atomique) puis basculer sur le Lead de repli dans une session neuve (ne jamais \`/compact\` une session contaminée).
 - **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
 
 ## 2. Flux amont (Brainstorming & Prompt Building)
@@ -220,7 +220,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > agent-orc
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -277,15 +277,15 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > agent-orc
 > Plan de contrôle Lead seul (--orchestrator-rules). Les workers reçoivent --agent-rules-file et AGENTS.md.
 
 ## Lead & règles
-- **Lead (#1) :** \`claude-opus-5-5\` (med). Repli : gpt-6.3-astra (med–high) -> gemini-4-neon (high).
-- **Handoff (repli autorisé : gpt-6.3-astra (med–high) -> gemini-4-neon (high)) :** avant seuil contexte ou 80 % quota, figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests, prochaine étape) puis basculer proprement sans /compact sur session corrompue.
+- **Lead (#1) :** \`claude-opus-5-5\` (med). Repli : gemini-4-neon (high) -> gpt-6.3-astra (med–high).
+- **Handoff (repli autorisé : gemini-4-neon (high) -> gpt-6.3-astra (med–high)) :** avant seuil contexte ou 80 % quota, figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests, prochaine étape) puis basculer proprement sans /compact sur session corrompue.
 - **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
 - **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
 
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -329,10 +329,10 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > agent-orc
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
-| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | gemini-4-hydrogen (med–high (≠xhigh)) / claude-haiku-5-5 (med (≤100K)) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
 | **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (1 prompt ; high impasse)) | gemini-4-neon (xhigh (>250K / AppSec)) / gpt-6.3-astra (xhigh (<250K)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(high) · codex->\`claude-opus-5-5\`(med (high sécu/critique)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-5 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-5\`(med (high sécu/critique)) + \`gemini-4-neon\`(high) |
@@ -396,10 +396,10 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > agent-orc
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
-| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | gemini-4-hydrogen (med–high (≠xhigh)) / claude-haiku-5-5 (med (≤100K)) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
 | **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (1 prompt ; high impasse)) | gemini-4-neon (xhigh (>250K / AppSec)) / gpt-6.3-astra (xhigh (<250K)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(high) · codex->\`claude-opus-5-5\`(med (high sécu/critique)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-5 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-5\`(med (high sécu/critique)) + \`gemini-4-neon\`(high) |
@@ -438,7 +438,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > conductor
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -501,7 +501,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > conductor
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -539,7 +539,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > conductor
 ## 2. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gpt-6.3-astra\` (high (med std)) | gpt-6.2-sol (high) / claude-opus-5-5 (med–high) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gpt-6.3-astra\` (high (med std)) | claude-sonnet-5-5 (high) / gpt-6.2-sol (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | claude-opus-5-5 (med–high) / gpt-6.2-sol (high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gpt-6.2-sol (high (scan sécu/tests cadrés)) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-haiku-5-5\` (medium (≤100K)) | gpt-6-luna (high (100K–272K extraction/lint)) / gpt-6.2-sol (med) |
@@ -599,7 +599,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > conductor
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gpt-6.3-astra\` (high (med std)) | gpt-6.2-sol (high) / claude-opus-5-5 (med–high) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gpt-6.3-astra\` (high (med std)) | claude-sonnet-5-5 (high) / gpt-6.2-sol (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | claude-opus-5-5 (med–high) / gpt-6.2-sol (high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gpt-6.2-sol (high (scan sécu/tests cadrés)) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-haiku-5-5\` (med (≤100K)) | gpt-6-luna (high (100K–272K extraction/lint)) / gpt-6.2-sol (med) |
@@ -628,8 +628,8 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > conductor
 > **Cible :** \`<repo>/docs/LEAD-GUIDE.md (+ <repo>/CLAUDE.md & <workspace>/.context/* pour handoffs ; SOP workers : <repo>/AGENTS.md)\` · **SOP Workers :** \`AGENTS.md\`
 
 ## 1. Souveraineté Lead & Règles d’Orchestration
-- **Lead principal :** \`claude-opus-5-5\` (effort \`medium\`) — repli autorisé vers gpt-6.3-astra (medium–high) -> gemini-4-neon (high).
-- **Handoff & Repli Lead autorisé (gpt-6.3-astra (medium–high) -> gemini-4-neon (high)) :** avant d'atteindre le seuil de contexte fiable ou 80 % de la fenêtre de quota, figer l'état vérifiable dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, tests exécutés/manquants, prochaine tâche atomique) puis basculer sur le Lead de repli dans une session neuve (ne jamais \`/compact\` une session contaminée).
+- **Lead principal :** \`claude-opus-5-5\` (effort \`medium\`) — repli autorisé vers gemini-4-neon (high) -> gpt-6.3-astra (medium–high).
+- **Handoff & Repli Lead autorisé (gemini-4-neon (high) -> gpt-6.3-astra (medium–high)) :** avant d'atteindre le seuil de contexte fiable ou 80 % de la fenêtre de quota, figer l'état vérifiable dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, tests exécutés/manquants, prochaine tâche atomique) puis basculer sur le Lead de repli dans une session neuve (ne jamais \`/compact\` une session contaminée).
 - **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
 
 ## 2. Flux amont (Brainstorming & Prompt Building)
@@ -640,7 +640,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > conductor
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -696,15 +696,15 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > conductor
 > Guide d'orchestration Conductor (durable dans AGENTS.md / handoffs éphémères dans <workspace>/.context/).
 
 ## Lead & règles
-- **Lead (#1) :** \`claude-opus-5-5\` (med). Repli : gpt-6.3-astra (med–high) -> gemini-4-neon (high).
-- **Handoff (repli autorisé : gpt-6.3-astra (med–high) -> gemini-4-neon (high)) :** avant seuil contexte ou 80 % quota, figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests, prochaine étape) puis basculer proprement sans /compact sur session corrompue.
+- **Lead (#1) :** \`claude-opus-5-5\` (med). Repli : gemini-4-neon (high) -> gpt-6.3-astra (med–high).
+- **Handoff (repli autorisé : gemini-4-neon (high) -> gpt-6.3-astra (med–high)) :** avant seuil contexte ou 80 % quota, figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests, prochaine étape) puis basculer proprement sans /compact sur session corrompue.
 - **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
 - **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
 
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -747,10 +747,10 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > conductor
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
-| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | gemini-4-hydrogen (med–high (≠xhigh)) / claude-haiku-5-5 (med (≤100K)) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
 | **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (1 prompt ; high impasse)) | gemini-4-neon (xhigh (>250K / AppSec)) / gpt-6.3-astra (xhigh (<250K)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(high) · codex->\`claude-opus-5-5\`(med (high sécu/critique)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-5 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-5\`(med (high sécu/critique)) + \`gemini-4-neon\`(high) |
@@ -814,10 +814,10 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > conductor
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
-| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | gemini-4-hydrogen (med–high (≠xhigh)) / claude-haiku-5-5 (med (≤100K)) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
 | **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (1 prompt ; high impasse)) | gemini-4-neon (xhigh (>250K / AppSec)) / gpt-6.3-astra (xhigh (<250K)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(high) · codex->\`claude-opus-5-5\`(med (high sécu/critique)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-5 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-5\`(med (high sécu/critique)) + \`gemini-4-neon\`(high) |
@@ -856,7 +856,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > gastown �
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -919,7 +919,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > gastown �
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -957,7 +957,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > gastown �
 ## 2. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gpt-6.3-astra\` (high (med std)) | gpt-6.2-sol (high) / claude-opus-5-5 (med–high) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gpt-6.3-astra\` (high (med std)) | claude-sonnet-5-5 (high) / gpt-6.2-sol (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | claude-opus-5-5 (med–high) / gpt-6.2-sol (high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gpt-6.2-sol (high (scan sécu/tests cadrés)) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-haiku-5-5\` (medium (≤100K)) | gpt-6-luna (high (100K–272K extraction/lint)) / gpt-6.2-sol (med) |
@@ -1017,7 +1017,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > gastown �
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gpt-6.3-astra\` (high (med std)) | gpt-6.2-sol (high) / claude-opus-5-5 (med–high) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gpt-6.3-astra\` (high (med std)) | claude-sonnet-5-5 (high) / gpt-6.2-sol (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | claude-opus-5-5 (med–high) / gpt-6.2-sol (high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gpt-6.2-sol (high (scan sécu/tests cadrés)) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-haiku-5-5\` (med (≤100K)) | gpt-6-luna (high (100K–272K extraction/lint)) / gpt-6.2-sol (med) |
@@ -1046,8 +1046,8 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > gastown �
 > **Cible :** \`~/gt/directives/mayor.md (Gas Town) ou agents/mayor/prompt.template.md (Gas City)\` · **SOP Workers :** \`AGENTS.md\`
 
 ## 1. Souveraineté Lead & Règles d’Orchestration
-- **Lead principal :** \`claude-opus-5-5\` (effort \`medium\`) — repli autorisé vers gpt-6.3-astra (medium–high) -> gemini-4-neon (high).
-- **Handoff & Repli Lead autorisé (gpt-6.3-astra (medium–high) -> gemini-4-neon (high)) :** avant d'atteindre le seuil de contexte fiable ou 80 % de la fenêtre de quota, figer l'état vérifiable dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, tests exécutés/manquants, prochaine tâche atomique) puis basculer sur le Lead de repli dans une session neuve (ne jamais \`/compact\` une session contaminée).
+- **Lead principal :** \`claude-opus-5-5\` (effort \`medium\`) — repli autorisé vers gemini-4-neon (high) -> gpt-6.3-astra (medium–high).
+- **Handoff & Repli Lead autorisé (gemini-4-neon (high) -> gpt-6.3-astra (medium–high)) :** avant d'atteindre le seuil de contexte fiable ou 80 % de la fenêtre de quota, figer l'état vérifiable dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, tests exécutés/manquants, prochaine tâche atomique) puis basculer sur le Lead de repli dans une session neuve (ne jamais \`/compact\` une session contaminée).
 - **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
 
 ## 2. Flux amont (Brainstorming & Prompt Building)
@@ -1058,7 +1058,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > gastown �
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -1114,15 +1114,15 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > gastown �
 > Directives Mayor / Orchestrateur seul (ne pas injecter aux Polecats).
 
 ## Lead & règles
-- **Lead (#1) :** \`claude-opus-5-5\` (med). Repli : gpt-6.3-astra (med–high) -> gemini-4-neon (high).
-- **Handoff (repli autorisé : gpt-6.3-astra (med–high) -> gemini-4-neon (high)) :** avant seuil contexte ou 80 % quota, figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests, prochaine étape) puis basculer proprement sans /compact sur session corrompue.
+- **Lead (#1) :** \`claude-opus-5-5\` (med). Repli : gemini-4-neon (high) -> gpt-6.3-astra (med–high).
+- **Handoff (repli autorisé : gemini-4-neon (high) -> gpt-6.3-astra (med–high)) :** avant seuil contexte ou 80 % quota, figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests, prochaine étape) puis basculer proprement sans /compact sur session corrompue.
 - **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
 - **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
 
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -1165,10 +1165,10 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > gastown �
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
-| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | gemini-4-hydrogen (med–high (≠xhigh)) / claude-haiku-5-5 (med (≤100K)) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
 | **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (1 prompt ; high impasse)) | gemini-4-neon (xhigh (>250K / AppSec)) / gpt-6.3-astra (xhigh (<250K)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(high) · codex->\`claude-opus-5-5\`(med (high sécu/critique)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-5 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-5\`(med (high sécu/critique)) + \`gemini-4-neon\`(high) |
@@ -1232,10 +1232,10 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > gastown �
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
-| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | gemini-4-hydrogen (med–high (≠xhigh)) / claude-haiku-5-5 (med (≤100K)) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
 | **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (1 prompt ; high impasse)) | gemini-4-neon (xhigh (>250K / AppSec)) / gpt-6.3-astra (xhigh (<250K)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(high) · codex->\`claude-opus-5-5\`(med (high sécu/critique)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-5 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-5\`(med (high sécu/critique)) + \`gemini-4-neon\`(high) |
@@ -1274,7 +1274,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > orca · a
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -1337,7 +1337,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > orca · a
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -1375,7 +1375,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > orca · d
 ## 2. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gpt-6.3-astra\` (high (med std)) | gpt-6.2-sol (high) / claude-opus-5-5 (med–high) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gpt-6.3-astra\` (high (med std)) | claude-sonnet-5-5 (high) / gpt-6.2-sol (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | claude-opus-5-5 (med–high) / gpt-6.2-sol (high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gpt-6.2-sol (high (scan sécu/tests cadrés)) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-haiku-5-5\` (medium (≤100K)) | gpt-6-luna (high (100K–272K extraction/lint)) / gpt-6.2-sol (med) |
@@ -1435,7 +1435,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > orca · d
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gpt-6.3-astra\` (high (med std)) | gpt-6.2-sol (high) / claude-opus-5-5 (med–high) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gpt-6.3-astra\` (high (med std)) | claude-sonnet-5-5 (high) / gpt-6.2-sol (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | claude-opus-5-5 (med–high) / gpt-6.2-sol (high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gpt-6.2-sol (high (scan sécu/tests cadrés)) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-haiku-5-5\` (med (≤100K)) | gpt-6-luna (high (100K–272K extraction/lint)) / gpt-6.2-sol (med) |
@@ -1464,8 +1464,8 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > orca · p
 > **Cible :** \`<repo>/docs/LEAD-GUIDE.md (+ <repo>/orca.yaml & Bots: SOUL.md / MEMORY.md ; SOP workers : <repo>/AGENTS.md)\` · **SOP Workers :** \`AGENTS.md\`
 
 ## 1. Souveraineté Lead & Règles d’Orchestration
-- **Lead principal :** \`claude-opus-5-5\` (effort \`medium\`) — repli autorisé vers gpt-6.3-astra (medium–high) -> gemini-4-neon (high).
-- **Handoff & Repli Lead autorisé (gpt-6.3-astra (medium–high) -> gemini-4-neon (high)) :** avant d'atteindre le seuil de contexte fiable ou 80 % de la fenêtre de quota, figer l'état vérifiable dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, tests exécutés/manquants, prochaine tâche atomique) puis basculer sur le Lead de repli dans une session neuve (ne jamais \`/compact\` une session contaminée).
+- **Lead principal :** \`claude-opus-5-5\` (effort \`medium\`) — repli autorisé vers gemini-4-neon (high) -> gpt-6.3-astra (medium–high).
+- **Handoff & Repli Lead autorisé (gemini-4-neon (high) -> gpt-6.3-astra (medium–high)) :** avant d'atteindre le seuil de contexte fiable ou 80 % de la fenêtre de quota, figer l'état vérifiable dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, tests exécutés/manquants, prochaine tâche atomique) puis basculer sur le Lead de repli dans une session neuve (ne jamais \`/compact\` une session contaminée).
 - **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
 
 ## 2. Flux amont (Brainstorming & Prompt Building)
@@ -1476,7 +1476,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > orca · p
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -1533,15 +1533,15 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > orca · p
 > Guide Coordinateur Orca (Run / Dispatches / prompt fan-out). Garder le SOP worker séparé si besoin.
 
 ## Lead & règles
-- **Lead (#1) :** \`claude-opus-5-5\` (med). Repli : gpt-6.3-astra (med–high) -> gemini-4-neon (high).
-- **Handoff (repli autorisé : gpt-6.3-astra (med–high) -> gemini-4-neon (high)) :** avant seuil contexte ou 80 % quota, figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests, prochaine étape) puis basculer proprement sans /compact sur session corrompue.
+- **Lead (#1) :** \`claude-opus-5-5\` (med). Repli : gemini-4-neon (high) -> gpt-6.3-astra (med–high).
+- **Handoff (repli autorisé : gemini-4-neon (high) -> gpt-6.3-astra (med–high)) :** avant seuil contexte ou 80 % quota, figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests, prochaine étape) puis basculer proprement sans /compact sur session corrompue.
 - **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
 - **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
 
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -1585,10 +1585,10 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > orca · t
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
-| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | gemini-4-hydrogen (med–high (≠xhigh)) / claude-haiku-5-5 (med (≤100K)) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
 | **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (1 prompt ; high impasse)) | gemini-4-neon (xhigh (>250K / AppSec)) / gpt-6.3-astra (xhigh (<250K)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(high) · codex->\`claude-opus-5-5\`(med (high sécu/critique)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-5 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-5\`(med (high sécu/critique)) + \`gemini-4-neon\`(high) |
@@ -1652,10 +1652,10 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > orca · t
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
-| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | gemini-4-hydrogen (med–high (≠xhigh)) / claude-haiku-5-5 (med (≤100K)) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
 | **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (1 prompt ; high impasse)) | gemini-4-neon (xhigh (>250K / AppSec)) / gpt-6.3-astra (xhigh (<250K)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(high) · codex->\`claude-opus-5-5\`(med (high sécu/critique)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-5 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-5\`(med (high sécu/critique)) + \`gemini-4-neon\`(high) |
@@ -1694,7 +1694,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paradev �
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -1757,7 +1757,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paradev �
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -1795,7 +1795,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paradev �
 ## 2. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gpt-6.3-astra\` (high (med std)) | gpt-6.2-sol (high) / claude-opus-5-5 (med–high) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gpt-6.3-astra\` (high (med std)) | claude-sonnet-5-5 (high) / gpt-6.2-sol (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | claude-opus-5-5 (med–high) / gpt-6.2-sol (high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gpt-6.2-sol (high (scan sécu/tests cadrés)) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-haiku-5-5\` (medium (≤100K)) | gpt-6-luna (high (100K–272K extraction/lint)) / gpt-6.2-sol (med) |
@@ -1855,7 +1855,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paradev �
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gpt-6.3-astra\` (high (med std)) | gpt-6.2-sol (high) / claude-opus-5-5 (med–high) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gpt-6.3-astra\` (high (med std)) | claude-sonnet-5-5 (high) / gpt-6.2-sol (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | claude-opus-5-5 (med–high) / gpt-6.2-sol (high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gpt-6.2-sol (high (scan sécu/tests cadrés)) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-haiku-5-5\` (med (≤100K)) | gpt-6-luna (high (100K–272K extraction/lint)) / gpt-6.2-sol (med) |
@@ -1884,8 +1884,8 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paradev �
 > **Cible :** \`<repo>/docs/LEAD-GUIDE.md (+ skills ~/.agents/skills/ & config <repo>/.paradev/config.json ; SOP workers : <repo>/AGENTS.md)\` · **SOP Workers :** \`AGENTS.md\`
 
 ## 1. Souveraineté Lead & Règles d’Orchestration
-- **Lead principal :** \`claude-opus-5-5\` (effort \`medium\`) — repli autorisé vers gpt-6.3-astra (medium–high) -> gemini-4-neon (high).
-- **Handoff & Repli Lead autorisé (gpt-6.3-astra (medium–high) -> gemini-4-neon (high)) :** avant d'atteindre le seuil de contexte fiable ou 80 % de la fenêtre de quota, figer l'état vérifiable dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, tests exécutés/manquants, prochaine tâche atomique) puis basculer sur le Lead de repli dans une session neuve (ne jamais \`/compact\` une session contaminée).
+- **Lead principal :** \`claude-opus-5-5\` (effort \`medium\`) — repli autorisé vers gemini-4-neon (high) -> gpt-6.3-astra (medium–high).
+- **Handoff & Repli Lead autorisé (gemini-4-neon (high) -> gpt-6.3-astra (medium–high)) :** avant d'atteindre le seuil de contexte fiable ou 80 % de la fenêtre de quota, figer l'état vérifiable dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, tests exécutés/manquants, prochaine tâche atomique) puis basculer sur le Lead de repli dans une session neuve (ne jamais \`/compact\` une session contaminée).
 - **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
 
 ## 2. Flux amont (Brainstorming & Prompt Building)
@@ -1896,7 +1896,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paradev �
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -1953,15 +1953,15 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paradev �
 > Guide d'orchestration Paradev (à placer en skill dédié ~/.agents/skills/ pour le Lead ou en référence projet).
 
 ## Lead & règles
-- **Lead (#1) :** \`claude-opus-5-5\` (med). Repli : gpt-6.3-astra (med–high) -> gemini-4-neon (high).
-- **Handoff (repli autorisé : gpt-6.3-astra (med–high) -> gemini-4-neon (high)) :** avant seuil contexte ou 80 % quota, figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests, prochaine étape) puis basculer proprement sans /compact sur session corrompue.
+- **Lead (#1) :** \`claude-opus-5-5\` (med). Repli : gemini-4-neon (high) -> gpt-6.3-astra (med–high).
+- **Handoff (repli autorisé : gemini-4-neon (high) -> gpt-6.3-astra (med–high)) :** avant seuil contexte ou 80 % quota, figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests, prochaine étape) puis basculer proprement sans /compact sur session corrompue.
 - **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
 - **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
 
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -2005,10 +2005,10 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paradev �
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
-| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | gemini-4-hydrogen (med–high (≠xhigh)) / claude-haiku-5-5 (med (≤100K)) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
 | **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (1 prompt ; high impasse)) | gemini-4-neon (xhigh (>250K / AppSec)) / gpt-6.3-astra (xhigh (<250K)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(high) · codex->\`claude-opus-5-5\`(med (high sécu/critique)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-5 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-5\`(med (high sécu/critique)) + \`gemini-4-neon\`(high) |
@@ -2072,10 +2072,10 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paradev �
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
-| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | gemini-4-hydrogen (med–high (≠xhigh)) / claude-haiku-5-5 (med (≤100K)) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
 | **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (1 prompt ; high impasse)) | gemini-4-neon (xhigh (>250K / AppSec)) / gpt-6.3-astra (xhigh (<250K)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(high) · codex->\`claude-opus-5-5\`(med (high sécu/critique)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-5 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-5\`(med (high sécu/critique)) + \`gemini-4-neon\`(high) |
@@ -2115,7 +2115,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -2178,7 +2178,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -2217,7 +2217,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 ## 2. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gpt-6.3-astra\` (high (med std)) | gpt-6.2-sol (high) / claude-opus-5-5 (med–high) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gpt-6.3-astra\` (high (med std)) | claude-sonnet-5-5 (high) / gpt-6.2-sol (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | claude-opus-5-5 (med–high) / gpt-6.2-sol (high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gpt-6.2-sol (high (scan sécu/tests cadrés)) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-haiku-5-5\` (medium (≤100K)) | gpt-6-luna (high (100K–272K extraction/lint)) / gpt-6.2-sol (med) |
@@ -2277,7 +2277,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gpt-6.3-astra\` (high (med std)) | gpt-6.2-sol (high) / claude-opus-5-5 (med–high) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gpt-6.3-astra\` (high (med std)) | claude-sonnet-5-5 (high) / gpt-6.2-sol (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | claude-opus-5-5 (med–high) / gpt-6.2-sol (high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gpt-6.2-sol (high (scan sécu/tests cadrés)) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-haiku-5-5\` (med (≤100K)) | gpt-6-luna (high (100K–272K extraction/lint)) / gpt-6.2-sol (med) |
@@ -2319,7 +2319,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -2384,7 +2384,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -2429,10 +2429,10 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
-| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | gemini-4-hydrogen (med–high (≠xhigh)) / claude-haiku-5-5 (med (≤100K)) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
 | **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (1 prompt ; high impasse)) | gemini-4-neon (xhigh (>250K / AppSec)) / gpt-6.3-astra (xhigh (<250K)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(high) · codex->\`claude-opus-5-5\`(med (high sécu/critique)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-5 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-5\`(med (high sécu/critique)) + \`gemini-4-neon\`(high) |
@@ -2496,10 +2496,10 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
-| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | gemini-4-hydrogen (med–high (≠xhigh)) / claude-haiku-5-5 (med (≤100K)) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
 | **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (1 prompt ; high impasse)) | gemini-4-neon (xhigh (>250K / AppSec)) / gpt-6.3-astra (xhigh (<250K)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(high) · codex->\`claude-opus-5-5\`(med (high sécu/critique)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-5 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-5\`(med (high sécu/critique)) + \`gemini-4-neon\`(high) |
@@ -2538,7 +2538,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > t3code ·
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -2601,7 +2601,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > t3code ·
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -2639,7 +2639,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > t3code ·
 ## 2. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gpt-6.3-astra\` (high (med std)) | gpt-6.2-sol (high) / claude-opus-5-5 (med–high) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gpt-6.3-astra\` (high (med std)) | claude-sonnet-5-5 (high) / gpt-6.2-sol (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | claude-opus-5-5 (med–high) / gpt-6.2-sol (high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gpt-6.2-sol (high (scan sécu/tests cadrés)) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-haiku-5-5\` (medium (≤100K)) | gpt-6-luna (high (100K–272K extraction/lint)) / gpt-6.2-sol (med) |
@@ -2699,7 +2699,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > t3code ·
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gpt-6.3-astra\` (high (med std)) | gpt-6.2-sol (high) / claude-opus-5-5 (med–high) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gpt-6.3-astra\` (high (med std)) | claude-sonnet-5-5 (high) / gpt-6.2-sol (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | claude-opus-5-5 (med–high) / gpt-6.2-sol (high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gpt-6.2-sol (high (scan sécu/tests cadrés)) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-haiku-5-5\` (med (≤100K)) | gpt-6-luna (high (100K–272K extraction/lint)) / gpt-6.2-sol (med) |
@@ -2728,8 +2728,8 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > t3code ·
 > **Cible :** \`<repo>/docs/LEAD-GUIDE.md (config native : <repo>/t3.json ; SOP workers : <repo>/AGENTS.md + <repo>/CLAUDE.md pont @AGENTS.md)\` · **SOP Workers :** \`AGENTS.md\`
 
 ## 1. Souveraineté Lead & Règles d’Orchestration
-- **Lead principal :** \`claude-opus-5-5\` (effort \`medium\`) — repli autorisé vers gpt-6.3-astra (medium–high) -> gemini-4-neon (high).
-- **Handoff & Repli Lead autorisé (gpt-6.3-astra (medium–high) -> gemini-4-neon (high)) :** avant d'atteindre le seuil de contexte fiable ou 80 % de la fenêtre de quota, figer l'état vérifiable dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, tests exécutés/manquants, prochaine tâche atomique) puis basculer sur le Lead de repli dans une session neuve (ne jamais \`/compact\` une session contaminée).
+- **Lead principal :** \`claude-opus-5-5\` (effort \`medium\`) — repli autorisé vers gemini-4-neon (high) -> gpt-6.3-astra (medium–high).
+- **Handoff & Repli Lead autorisé (gemini-4-neon (high) -> gpt-6.3-astra (medium–high)) :** avant d'atteindre le seuil de contexte fiable ou 80 % de la fenêtre de quota, figer l'état vérifiable dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, tests exécutés/manquants, prochaine tâche atomique) puis basculer sur le Lead de repli dans une session neuve (ne jamais \`/compact\` une session contaminée).
 - **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
 
 ## 2. Flux amont (Brainstorming & Prompt Building)
@@ -2740,7 +2740,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > t3code ·
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -2796,15 +2796,15 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > t3code ·
 > Guide Lead compilé pour orchestration T3 Code (ne pas confondre avec le SOP projet minimal).
 
 ## Lead & règles
-- **Lead (#1) :** \`claude-opus-5-5\` (med). Repli : gpt-6.3-astra (med–high) -> gemini-4-neon (high).
-- **Handoff (repli autorisé : gpt-6.3-astra (med–high) -> gemini-4-neon (high)) :** avant seuil contexte ou 80 % quota, figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests, prochaine étape) puis basculer proprement sans /compact sur session corrompue.
+- **Lead (#1) :** \`claude-opus-5-5\` (med). Repli : gemini-4-neon (high) -> gpt-6.3-astra (med–high).
+- **Handoff (repli autorisé : gemini-4-neon (high) -> gpt-6.3-astra (med–high)) :** avant seuil contexte ou 80 % quota, figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests, prochaine étape) puis basculer proprement sans /compact sur session corrompue.
 - **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
 - **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
 
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -2847,10 +2847,10 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > t3code ·
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
-| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | gemini-4-hydrogen (med–high (≠xhigh)) / claude-haiku-5-5 (med (≤100K)) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
 | **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (1 prompt ; high impasse)) | gemini-4-neon (xhigh (>250K / AppSec)) / gpt-6.3-astra (xhigh (<250K)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(high) · codex->\`claude-opus-5-5\`(med (high sécu/critique)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-5 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-5\`(med (high sécu/critique)) + \`gemini-4-neon\`(high) |
@@ -2914,10 +2914,10 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > t3code ·
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
-| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | gemini-4-hydrogen (med–high (≠xhigh)) / claude-haiku-5-5 (med (≤100K)) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
 | **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (1 prompt ; high impasse)) | gemini-4-neon (xhigh (>250K / AppSec)) / gpt-6.3-astra (xhigh (<250K)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(high) · codex->\`claude-opus-5-5\`(med (high sécu/critique)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-5 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-5\`(med (high sécu/critique)) + \`gemini-4-neon\`(high) |
@@ -2957,7 +2957,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -3020,7 +3020,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-neon (high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -3059,7 +3059,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 ## 2. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gpt-6.3-astra\` (high (med std)) | gpt-6.2-sol (high) / claude-opus-5-5 (med–high) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gpt-6.3-astra\` (high (med std)) | claude-sonnet-5-5 (high) / gpt-6.2-sol (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | claude-opus-5-5 (med–high) / gpt-6.2-sol (high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gpt-6.2-sol (high (scan sécu/tests cadrés)) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-haiku-5-5\` (medium (≤100K)) | gpt-6-luna (high (100K–272K extraction/lint)) / gpt-6.2-sol (med) |
@@ -3119,7 +3119,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gpt-6.3-astra\` (high (med std)) | gpt-6.2-sol (high) / claude-opus-5-5 (med–high) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gpt-6.3-astra\` (high (med std)) | claude-sonnet-5-5 (high) / gpt-6.2-sol (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | claude-opus-5-5 (med–high) / gpt-6.2-sol (high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gpt-6.2-sol (high (scan sécu/tests cadrés)) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-haiku-5-5\` (med (≤100K)) | gpt-6-luna (high (100K–272K extraction/lint)) / gpt-6.2-sol (med) |
@@ -3161,7 +3161,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -3226,7 +3226,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-neon (high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
@@ -3271,10 +3271,10 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-4-carbon (med) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-4-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-4-neon (high) |
-| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | gemini-4-hydrogen (med–high (≠xhigh)) / claude-haiku-5-5 (med (≤100K)) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
 | **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (1 prompt ; high impasse)) | gemini-4-neon (xhigh (>250K / AppSec)) / gpt-6.3-astra (xhigh (<250K)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(high) · codex->\`claude-opus-5-5\`(med (high sécu/critique)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-5 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-5\`(med (high sécu/critique)) + \`gemini-4-neon\`(high) |
@@ -3338,10 +3338,10 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / gemini-carbon (med) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-neon\` (high (med <3 fich.)) | gpt-6.3-astra (high (med std)) / claude-sonnet-5-5 (high) |
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (SRE/mig.)) | gemini-neon (high) / claude-opus-5-5 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-5\` (high (≤high)) | claude-opus-5-5 (med (high captures UI/sécu)) / gemini-neon (high) |
-| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | gemini-hydrogen (med–high (≠xhigh)) / claude-haiku-5-5 (med (≤100K)) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med scripts courts)) | claude-haiku-5-5 (med (≤100K)) / gpt-6-luna (high (100K–272K extraction/lint)) |
 | **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-carbon\` (med (1 prompt ; high impasse)) | gemini-neon (xhigh (>250K / AppSec)) / gpt-6.3-astra (xhigh (<250K)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-neon\`(high) · codex->\`claude-opus-5-5\`(med (high sécu/critique)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-neon / claude-opus-5-5 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-5\`(med (high sécu/critique)) + \`gemini-neon\`(high) |
