@@ -93,9 +93,7 @@ export const OrchestratorSchema = z.object({
   worktreeSupport: z.object({
     native: z.boolean(),
     pathPattern: z.string().min(1),
-    // TODO(C3) : 'native' n'apparaît plus dans les données, mais companion.ts et
-    // KnowledgeBaseTab.tsx le comparent encore (TS2367 si retiré). À retirer avec eux.
-    worktreeInclude: z.enum(['native', 'literal-only', 'script-required']),
+    worktreeInclude: z.enum(['literal-only', 'script-required']),
     setupFile: z
       .object({
         path: z.string().min(1),
