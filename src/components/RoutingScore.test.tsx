@@ -22,7 +22,7 @@ function makeConfig(patch: Partial<GeneratorConfig>): GeneratorConfig {
 }
 
 describe('RoutingScore — partition par harnais', () => {
-  it('rend un vrai tableau accessible (h3, caption, scope, région défilante clavier, colonne harnais collante)', () => {
+  it('rend un vrai tableau fixe accessible (h3, caption, scope, région défilante clavier, colonne harnais collante, blocs pleine largeur)', () => {
     const compiled = compileGuide(DEFAULT_CONFIG);
     const { html, $ } = renderScore(compiled);
 
@@ -37,6 +37,9 @@ describe('RoutingScore — partition par harnais', () => {
     expect(scrollRegion.attr('aria-labelledby')).toBe(headingId);
     expect(scrollRegion.attr('class')).toContain('overflow-x-auto');
 
+    const table = $('table');
+    expect(table.attr('class')).toContain('table-fixed');
+    expect($('table colgroup col').length).toBe(1 + compiled.routing.length);
     expect($('table caption').text()).toContain(compiled.orchestrator.shortName);
 
     const colHeaders = $('thead th[scope="col"]');
@@ -57,7 +60,7 @@ describe('RoutingScore — partition par harnais', () => {
       expect(cls).toContain('left-0');
     });
 
-    // Vérifie le placement de chaque modèle principal sur son harnais effectif
+    // Vérifie le placement de chaque modèle principal sur son harnais effectif et la pleine largeur du bloc
     const rowsByHarness = new Map<string, ReturnType<typeof $>>();
     $('tbody tr').each((_, tr) => {
       const name = $(tr).find('th[scope="row"]').text().trim();
@@ -76,6 +79,7 @@ describe('RoutingScore — partition par harnais', () => {
       expect(cell.text()).toContain(primary.id);
       expect(cell.html()).toContain('font-mono');
       expect(cell.html()).toContain(HARNESS_STYLES[primary.harness].dot);
+      expect(cell.find('> div').attr('class')).toContain('w-full');
     });
 
     // Pas de vert, pas d'animation ni de transition
@@ -122,10 +126,11 @@ describe('RoutingScore — partition par harnais', () => {
   });
 
   it('place un modèle sur son harnais effectif différent du harnais natif et garde son point fournisseur et son identifiant long entier', () => {
-    // Sur Traycer, deepseek n'est pas supporté en natif : deepseek-v4.1-flash-1214 s'exécute via claude.
+    // Sur Conductor (comme sur Traycer), deepseek n'est pas supporté en natif :
+    // deepseek-v4.1-flash-1214 s'exécute via claude.
     const compiled = compileGuide(
       makeConfig({
-        orchestratorId: 'traycer',
+        orchestratorId: 'conductor',
         enabledHarnesses: ['deepseek'],
         enabledModelIds: ['deepseek-v4.1-flash-1214'],
         leadModelId: 'deepseek-v4.1-flash-1214',
@@ -143,12 +148,14 @@ describe('RoutingScore — partition par harnais', () => {
     expect(rowHeaders.eq(0).text().trim()).toBe('Claude Code');
     expect(rowHeaders.text()).not.toContain('DeepSeek Harness');
 
-    // Le bloc est dans la ligne Claude Code avec le point couleur deepseek et une mention textuelle native
+    // Le bloc est dans la ligne Claude Code avec le point couleur deepseek, une mention textuelle
+    // native et des points de césure <wbr> après tiret sans altérer le texte copié
     const firstCell = $('tbody tr').eq(0).find('td').eq(0);
-    expect(firstCell.text()).toContain('deepseek-v4.1-flash-1214');
+    const idNode = firstCell.find('.font-mono');
+    expect(idNode.text()).toBe('deepseek-v4.1-flash-1214');
+    expect(idNode.find('wbr').length).toBeGreaterThanOrEqual(3);
     expect(firstCell.text()).toContain('Natif : DeepSeek Harness');
     expect(firstCell.html()).toContain(HARNESS_STYLES.deepseek.dot);
-    expect(firstCell.html()).toContain('whitespace-nowrap');
 
     // Aucune troncature sur l'identifiant long
     expect(html).not.toMatch(/\btruncate\b|\btext-ellipsis\b|\bline-clamp-/);
