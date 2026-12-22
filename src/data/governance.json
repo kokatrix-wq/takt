@@ -157,6 +157,42 @@
     "claudeTokenizerFactor": 1.35,
     "sourceNote": "Seuils issus du Rapport 04 : Guide Orchestrateur cible 30–80 lignes (~800–1 500 tok), SOP <60–200 lignes, plafonds durs 12 Ko (règle Antigravity) / 24 Ko (Antigravity) / 32 KiB (Codex CLI), facteur +35 % tokenizer Claude 5.5."
   },
+  "rolePreferences": {
+    "families": {
+      "builders": ["gemini-4-neon", "gpt-6.3-astra", "claude-sonnet-5-5", "gpt-6.2-sol", "deepseek-v4.1-flash-1214"],
+      "ui_systems": ["gpt-6.3-astra", "claude-fable-5-2", "gemini-4-neon", "claude-opus-5-5"],
+      "surgeons": ["claude-sonnet-5-5", "claude-opus-5-5", "gemini-4-neon", "gpt-6.2-sol"],
+      "data_scouts": ["gemini-helium", "gemini-4-hydrogen", "claude-haiku-5-5", "gpt-6-luna"],
+      "joker": ["gemini-4-carbon", "claude-fable-5-2", "gpt-6.3-astra", "gemini-4-neon"]
+    },
+    "auditor": [
+      "gpt-6.3-astra",
+      "gemini-4-neon",
+      "claude-opus-5-5",
+      "kimi-k3.1-pro",
+      "claude-sonnet-5-5",
+      "gemini-4-carbon",
+      "gpt-6.1-terra"
+    ],
+    "lead": ["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2", "gpt-6.3-astra", "gpt-6.2-sol"],
+    "minAuditorScore": 3,
+    "auditorByProducer": {
+      "claude": ["gemini-4-neon", "gpt-6.3-astra", "kimi-k3.1-pro"],
+      "codex": ["claude-opus-5-5", "gemini-4-neon", "claude-sonnet-5-5"],
+      "antigravity": ["gpt-6.3-astra", "claude-opus-5-5", "gpt-6.1-terra"],
+      "muse": ["gpt-6.3-astra", "claude-opus-5-5", "gemini-4-neon"],
+      "kimi": ["gpt-6.3-astra", "claude-opus-5-5", "gemini-4-neon"],
+      "deepseek": ["gpt-6.3-astra", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"],
+      "grok": ["gpt-6.3-astra", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"],
+      "mistral": ["gpt-6.3-astra", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"],
+      "opencode": ["gpt-6.3-astra", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"],
+      "copilot": ["gpt-6.3-astra", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"]
+    },
+    "criticalPr": {
+      "primary": "gpt-6.3-astra",
+      "fallbackDoubleReview": ["claude-opus-5-5", "gemini-4-neon"]
+    }
+  },
   "contractTemplates": {
     "upstreamFlow": {
       "compact": "Flux amont : cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.",
@@ -422,6 +458,85 @@
       "workaround": "Isolation 3 couches : 1 worktree + 1 plage de ports/conteneur + 1 DB éphémère par worker, puis merge séquentiel."
     }
   ],
+  "issueUrls": {
+    "#5466 / #5174": [
+      { "label": "traycer #5466", "url": "https://github.com/traycerai/traycer/issues/5466" },
+      { "label": "traycer #5174", "url": "https://github.com/traycerai/traycer/issues/5174" }
+    ],
+    "traycer#5466": [{ "label": "traycer #5466", "url": "https://github.com/traycerai/traycer/issues/5466" }],
+    "traycer#5174": [{ "label": "traycer #5174", "url": "https://github.com/traycerai/traycer/issues/5174" }],
+    "traycer#5466 / #5174": [
+      { "label": "traycer #5466", "url": "https://github.com/traycerai/traycer/issues/5466" },
+      { "label": "traycer #5174", "url": "https://github.com/traycerai/traycer/issues/5174" }
+    ],
+    "traycer#5261": [{ "label": "traycer #5261", "url": "https://github.com/traycerai/traycer/issues/5261" }],
+    "traycer#4781": [{ "label": "traycer #4781", "url": "https://github.com/traycerai/traycer/issues/4781" }],
+    "paseo#2231 / #9604": [
+      { "label": "paseo #2231", "url": "https://github.com/getpaseo/paseo/issues/2231" },
+      { "label": "paseo #9604", "url": "https://github.com/getpaseo/paseo/issues/9604" }
+    ],
+    "paseo#2231": [{ "label": "paseo #2231", "url": "https://github.com/getpaseo/paseo/issues/2231" }],
+    "paseo#9604": [{ "label": "paseo #9604", "url": "https://github.com/getpaseo/paseo/issues/9604" }],
+    "paseo#4112 / #4000": [
+      { "label": "paseo #4112", "url": "https://github.com/getpaseo/paseo/issues/4112" },
+      { "label": "paseo #4000", "url": "https://github.com/getpaseo/paseo/issues/4000" }
+    ],
+    "paseo#4112": [{ "label": "paseo #4112", "url": "https://github.com/getpaseo/paseo/issues/4112" }],
+    "paseo#4000": [{ "label": "paseo #4000", "url": "https://github.com/getpaseo/paseo/issues/4000" }],
+    "CVE-2026-150803": [{ "label": "CVE-2026-150803", "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-150803" }],
+    "t3code#6905": [{ "label": "t3code #6905", "url": "https://github.com/pingdotgg/t3code/discussions/6905" }],
+    "t3code#40502": [{ "label": "t3code #40502", "url": "https://github.com/pingdotgg/t3code/issues/40502" }],
+    "orca#12728 / #53209": [
+      { "label": "orca #12728", "url": "https://github.com/stablyai/orca/issues/12728" },
+      { "label": "orca #53209", "url": "https://github.com/stablyai/orca/issues/53209" }
+    ],
+    "orca#12728": [{ "label": "orca #12728", "url": "https://github.com/stablyai/orca/issues/12728" }],
+    "orca#53209": [{ "label": "orca #53209", "url": "https://github.com/stablyai/orca/issues/53209" }],
+    "vscode#341514 / #346260": [
+      { "label": "vscode #341514", "url": "https://github.com/microsoft/vscode/issues/341514" },
+      { "label": "vscode #346260", "url": "https://github.com/microsoft/vscode/issues/346260" }
+    ],
+    "vscode#341514": [{ "label": "vscode #341514", "url": "https://github.com/microsoft/vscode/issues/341514" }],
+    "vscode#346260": [{ "label": "vscode #346260", "url": "https://github.com/microsoft/vscode/issues/346260" }],
+    "claude-code#97117": [{ "label": "claude-code #97117", "url": "https://github.com/anthropics/claude-code/issues/97117" }],
+    "claude-code#117597": [{ "label": "claude-code #117597", "url": "https://github.com/anthropics/claude-code/issues/117597" }],
+    "codex#32486": [{ "label": "codex #32486", "url": "https://github.com/openai/codex/issues/32486" }],
+    "codex#63466": [{ "label": "codex #63466", "url": "https://github.com/openai/codex/issues/63466" }],
+    "antigravity-cli#1665 / #2713": [
+      { "label": "antigravity-cli #1665", "url": "https://github.com/google-antigravity/antigravity-cli/issues/1665" },
+      { "label": "antigravity-cli #2713", "url": "https://github.com/google-antigravity/antigravity-cli/issues/2713" }
+    ],
+    "antigravity-cli#1665": [{ "label": "antigravity-cli #1665", "url": "https://github.com/google-antigravity/antigravity-cli/issues/1665" }],
+    "antigravity-cli#2713": [{ "label": "antigravity-cli #2713", "url": "https://github.com/google-antigravity/antigravity-cli/issues/2713" }],
+    "antigravity-cli#2709 / traycer#5261": [
+      { "label": "antigravity-cli #2709", "url": "https://github.com/google-antigravity/antigravity-cli/issues/2709" },
+      { "label": "traycer #5261", "url": "https://github.com/traycerai/traycer/issues/5261" }
+    ],
+    "antigravity-cli#2709": [{ "label": "antigravity-cli #2709", "url": "https://github.com/google-antigravity/antigravity-cli/issues/2709" }],
+    "antigravity-cli#1613": [{ "label": "antigravity-cli #1613", "url": "https://github.com/google-antigravity/antigravity-cli/issues/1613" }],
+    "antigravity-cli#2712": [{ "label": "antigravity-cli #2712", "url": "https://github.com/google-antigravity/antigravity-cli/issues/2712" }],
+    "claude-code#59309 / #24460": [
+      { "label": "claude-code #59309", "url": "https://github.com/anthropics/claude-code/issues/59309" },
+      { "label": "claude-code #24460", "url": "https://github.com/anthropics/claude-code/issues/24460" }
+    ],
+    "claude-code#59309": [{ "label": "claude-code #59309", "url": "https://github.com/anthropics/claude-code/issues/59309" }],
+    "claude-code#24460": [{ "label": "claude-code #24460", "url": "https://github.com/anthropics/claude-code/issues/24460" }],
+    "CVE-2026-45786 / CVE-2026-86063": [
+      { "label": "CVE-2026-45786", "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-45786" },
+      { "label": "CVE-2026-86063", "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-86063" }
+    ],
+    "CVE-2026-45786": [{ "label": "CVE-2026-45786", "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-45786" }],
+    "CVE-2026-86063": [{ "label": "CVE-2026-86063", "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-86063" }],
+    "codex#13491 / #28316": [
+      { "label": "codex #13491", "url": "https://github.com/openai/codex/issues/13491" },
+      { "label": "codex #28316", "url": "https://github.com/openai/codex/issues/28316" }
+    ],
+    "codex#13491": [{ "label": "codex #13491", "url": "https://github.com/openai/codex/issues/13491" }],
+    "codex#28316": [{ "label": "codex #28316", "url": "https://github.com/openai/codex/issues/28316" }],
+    "antigravity-cli#1641": [{ "label": "antigravity-cli #1641", "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641" }],
+    "GHSA-wpqr-6v78-jr5g": [{ "label": "GHSA-wpqr-6v78-jr5g", "url": "https://github.com/advisories/GHSA-wpqr-6v78-jr5g" }],
+    "CVE-2026-140097": [{ "label": "CVE-2026-140097", "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-140097" }]
+  },
   "reportMeta": [
     {
       "id": "01-orchestrateurs-a2a",

@@ -31,17 +31,23 @@
       "targetFile": {
         "fileName": "agent-selection-guide.md",
         "pathHint": "~/.traycer/agent-selection-guide.md ou <repo>/.traycer/agent-selection-guide.md",
+        "bundlePath": ".traycer/agent-selection-guide.md",
         "channelNote": "Guides additifs (Workspace lu avant Global). Gouverne uniquement les agents créés par Traycer, pas les subagents natifs des CLIs.",
         "maxBytes": null,
         "maxLines": null,
         "limitNote": "Plafond officiel non documenté (cible recommandée : 30–80 lignes, ≤ 6 Ko ; crédit Traycer Inference ×2 >200K tokens)."
       },
       "sopFile": "AGENTS.md",
+      "guideSopStrategy": "separate-files",
       "worktreeSupport": {
         "native": true,
         "pathPattern": "~/.traycer/worktrees/",
-        "worktreeInclude": "native",
-        "summary": "Natif par dossier (Local, New worktree avec --carry-uncommitted, Existing worktree), Sweep et scripts .traycer/environment.json."
+        "worktreeInclude": "script-required",
+        "setupFile": {
+          "path": ".traycer/environment.json",
+          "note": "Scripts setup et teardown ventilés par OS (clés default, macos, linux, windows exigées, + updatedAt ; branchPrefix en option), lus depuis la branche du worktree créé ; setup annulé après 5 min sans sortie, teardown plafonné à 60 s."
+        },
+        "summary": "Natif par dossier (Local, New worktree avec --carry-uncommitted, Existing worktree), Sweep et scripts .traycer/environment.json. Aucun .worktreeinclude documenté : copier les fichiers gitignorés via le script setup."
       },
       "nativeReview": {
         "supported": true,
@@ -130,17 +136,21 @@
       "targetFile": {
         "fileName": "paseo-orchestration-guide.md",
         "pathHint": "~/.paseo/config.json (agentProfiles[].notes & systemPrompt) + <repo>/AGENTS.md",
+        "bundlePath": "docs/paseo-orchestration-guide.md",
         "channelNote": "Paseo n'a pas de fichier .md de routage natif : porter les règles dans agentProfiles[].notes / systemPrompt (laisser appendSystemPrompt global vide si Codex est utilisé).",
-        "maxBytes": 262144,
+        "maxBytes": null,
+        "configMaxBytes": 262144,
         "maxLines": null,
-        "limitNote": "paseo.json ≤ 256 KiB strict (clés inconnues rejetées) ; portScript ≤ 1 KiB / 10 s ; plafond appendSystemPrompt non documenté."
+        "limitNote": "Plafond du guide (appendSystemPrompt / agentProfiles[].notes) non documenté (maxBytes: null). 262 144 octets (256 KiB) est le plafond de paseo.json (configMaxBytes), pas celui du guide ; paseo.json rejette les clés inconnues ; portScript ≤ 1 KiB / 10 s."
       },
       "sopFile": "AGENTS.md",
+      "guideSopStrategy": "separate-files",
       "worktreeSupport": {
         "native": true,
         "pathPattern": "~/.paseo/worktrees/<hash>/<slug>",
-        "worktreeInclude": "native",
-        "summary": "Natif (Branch off / Check out PR), .worktreeinclude (sans symlinks), allocation dynamique de ports $PASEO_PORT."
+        "worktreeInclude": "literal-only",
+        "setupFile": null,
+        "summary": "Natif (Branch off / Check out PR), .worktreeinclude (chemins littéraux, sans symlinks), allocation dynamique de ports $PASEO_PORT."
       },
       "nativeReview": {
         "supported": true,
@@ -210,17 +220,20 @@
       "targetFile": {
         "fileName": "ao-orchestrator-rules.md",
         "pathHint": "--orchestrator-rules (Lead) · --agent-rules-file docs/ao-worker-rules.md (Workers) · <repo>/AGENTS.md",
+        "bundlePath": "docs/ao-orchestrator-rules.md",
         "channelNote": "Séparation tripartite native stricte (Orchestrator vs Worker vs Reviewer) stockée dans SQLite ~/.ao.",
         "maxBytes": null,
         "maxLines": null,
         "limitNote": "Plafond .md non documenté. Piège CLI : --config-json / ao project set-config remplace toute la config projet (toujours réinjecter l'objet complet)."
       },
       "sopFile": "AGENTS.md",
+      "guideSopStrategy": "separate-files",
       "worktreeSupport": {
         "native": true,
         "pathPattern": "~/.ao/worktrees/",
-        "worktreeInclude": "native",
-        "summary": "Natif (~/.ao), symlinks, scripts post-create et support .worktreeinclude."
+        "worktreeInclude": "literal-only",
+        "setupFile": null,
+        "summary": "Natif (~/.ao), symlinks, scripts post-create et support .worktreeinclude (chemins littéraux)."
       },
       "nativeReview": {
         "supported": true,
@@ -286,18 +299,24 @@
       ],
       "forbiddenLeadHarnesses": [],
       "targetFile": {
-        "fileName": "AGENTS.md",
-        "pathHint": "<repo>/AGENTS.md (+ <repo>/CLAUDE.md pont @AGENTS.md) & <repo>/t3.json",
-        "channelNote": "T3 Code ne définit pas de .md propriétaire et délègue CLAUDE.md/AGENTS.md aux CLIs natifs ; config projet dans t3.json (≤ 50 scripts).",
-        "maxBytes": 32768,
-        "maxLines": 200,
-        "limitNote": "Soumis aux plafonds des harnais (32 KiB Codex, <200 l. Claude) ; composer plafonné à 120K car. (pièce jointe auto >32 KiB) et t3.json ≤ 50 scripts."
+        "fileName": "LEAD-GUIDE.md",
+        "pathHint": "<repo>/docs/LEAD-GUIDE.md (config native : <repo>/t3.json ; SOP workers : <repo>/AGENTS.md + <repo>/CLAUDE.md pont @AGENTS.md)",
+        "bundlePath": "docs/LEAD-GUIDE.md",
+        "channelNote": "T3 Code n'a pas de canal Lead dédié : il ne définit pas de .md propriétaire et délègue CLAUDE.md/AGENTS.md aux CLIs natifs, qui les lisent pour tous les workers. Le Lead charge donc le guide explicitement (ex. @docs/LEAD-GUIDE.md dans son premier prompt) ; AGENTS.md reste réservé au SOP workers. Config projet dans t3.json (≤ 50 scripts).",
+        "maxBytes": null,
+        "maxLines": null,
+        "limitNote": "Plafond du guide non documenté : LEAD-GUIDE.md est chargé explicitement par le Lead, pas comme AGENTS.md/CLAUDE.md, donc les plafonds harnais (32 KiB Codex project_doc_max_bytes, <200 l. Claude) ne s'appliquent qu'au SOP AGENTS.md. Limites T3 : composer ≤ 120K car. (collage ≥ 32 KiB converti en pièce jointe) et t3.json ≤ 50 scripts."
       },
       "sopFile": "AGENTS.md",
+      "guideSopStrategy": "separate-files",
       "worktreeSupport": {
         "native": true,
         "pathPattern": "Worktree par thread (t3.json) + checkpoints Git cachés par tour",
         "worktreeInclude": "script-required",
+        "setupFile": {
+          "path": "t3.json",
+          "note": "Clé runOnWorktreeCreate (parmi les ≤ 50 scripts/actions : runOnWorktreeCreate, runOnSettle, stopOnSettle, previewUrl) ; seul le t3.json de la racine projet est lu en multi-dépôts."
+        },
         "summary": "Worktrees natifs + rollback par tour ('Revert files too'). .worktreeinclude absent en v0.1.7 (#6905) : utiliser runOnWorktreeCreate dans t3.json."
       },
       "nativeReview": {
@@ -368,18 +387,22 @@
       ],
       "forbiddenLeadHarnesses": [],
       "targetFile": {
-        "fileName": "AGENTS.md",
-        "pathHint": "<repo>/AGENTS.md (+ <repo>/orca.yaml & Bots: SOUL.md / MEMORY.md)",
-        "channelNote": "Orca laisse CLAUDE.md et AGENTS.md intacts pour les harnais natifs ; en mode orca orchestration, un préambule protocolaire (worker_done) est injecté aux workers.",
-        "maxBytes": 262144,
+        "fileName": "LEAD-GUIDE.md",
+        "pathHint": "<repo>/docs/LEAD-GUIDE.md (+ <repo>/orca.yaml & Bots: SOUL.md / MEMORY.md ; SOP workers : <repo>/AGENTS.md)",
+        "bundlePath": "docs/LEAD-GUIDE.md",
+        "channelNote": "Orca n'a pas de canal Lead dédié : il laisse CLAUDE.md et AGENTS.md intacts pour les harnais natifs, qui les lisent pour tous les workers (en mode orca orchestration, un préambule protocolaire worker_done s'y ajoute). Le Lead charge donc le guide explicitement (ex. @docs/LEAD-GUIDE.md dans son premier prompt) ; AGENTS.md reste réservé au SOP workers.",
+        "maxBytes": null,
+        "configMaxBytes": 262144,
         "maxLines": null,
-        "limitNote": "orca.yaml ≤ 256 KiB et 0 clé YAML dupliquée (rejet intégral sinon) ; .worktreeinclude littéral uniquement (sans globs ni négations)."
+        "limitNote": "Plafond du guide non documenté (maxBytes: null). 262 144 octets (256 KiB) est le plafond de orca.yaml (configMaxBytes), pas celui du guide ; orca.yaml est rejeté intégralement en cas de clé YAML dupliquée ; .worktreeinclude littéral uniquement (sans globs ni négations)."
       },
       "sopFile": "AGENTS.md",
+      "guideSopStrategy": "separate-files",
       "worktreeSupport": {
         "native": true,
         "pathPattern": "Worktrees gérés + clonage copy-on-write APFS (macOS)",
         "worktreeInclude": "literal-only",
+        "setupFile": null,
         "summary": "Natif avec clonage APFS copy-on-write (sharedDirectories dans orca.yaml) + .worktreeinclude en chemins littéraux uniquement."
       },
       "nativeReview": {
@@ -438,19 +461,25 @@
       ],
       "forbiddenLeadHarnesses": [],
       "targetFile": {
-        "fileName": "AGENTS.md",
-        "pathHint": "<repo>/AGENTS.md + ~/.agents/skills/ & <repo>/.paradev/config.json",
-        "channelNote": "Pas de .md de routage propriétaire ; skills gérés en Markdown dans ~/.claude/skills/paradev/ et ~/.agents/skills/, scripts dans .paradev/config.json.",
+        "fileName": "LEAD-GUIDE.md",
+        "pathHint": "<repo>/docs/LEAD-GUIDE.md (+ skills ~/.agents/skills/ & config <repo>/.paradev/config.json ; SOP workers : <repo>/AGENTS.md)",
+        "bundlePath": "docs/LEAD-GUIDE.md",
+        "channelNote": "Pas de .md de routage propriétaire ni de canal Lead dédié : AGENTS.md est lu par tous les workers (skills gérés en Markdown dans ~/.claude/skills/paradev/ et ~/.agents/skills/, scripts dans .paradev/config.json). Le Lead charge donc le guide explicitement (ex. @docs/LEAD-GUIDE.md dans son premier prompt) ; AGENTS.md reste réservé au SOP workers.",
         "maxBytes": null,
         "maxLines": null,
         "limitNote": "Plafonds .md et config.json non documentés. Attention : les CLIs sont lancés en mode permissif par défaut."
       },
       "sopFile": "AGENTS.md",
+      "guideSopStrategy": "separate-files",
       "worktreeSupport": {
         "native": true,
         "pathPattern": "~/.paradev/worktrees/",
-        "worktreeInclude": "native",
-        "summary": "Natif (~/.paradev/worktrees/) avec scripts .paradev/config.json (ex-.superset/) ; pas de plage de ports auto."
+        "worktreeInclude": "script-required",
+        "setupFile": {
+          "path": ".paradev/config.json",
+          "note": "Clés setup, teardown et run (repli automatique sur .paradev/setup.sh, teardown.sh, run.sh) ; .superset/config.json encore lu sur les dépôts antérieurs au renommage ; la doc des skills évoque .paradev/config.toml (incohérence documentaire à vérifier)."
+        },
+        "summary": "Natif (~/.paradev/worktrees/) avec scripts .paradev/config.json (ex-.superset/) ; pas de plage de ports auto. Aucun .worktreeinclude documenté : copier les fichiers gitignorés via le script setup."
       },
       "nativeReview": {
         "supported": true,
@@ -504,19 +533,22 @@
       ],
       "forbiddenLeadHarnesses": [],
       "targetFile": {
-        "fileName": "AGENTS.md",
-        "pathHint": "<repo>/AGENTS.md (+ <repo>/CLAUDE.md & <workspace>/.context/* pour handoffs)",
-        "channelNote": "Ne plus générer conductor.json ni .conductor/settings.toml (obsolètes et ignorés) ; 6 préférences de prompts gérées dans l'app Mac.",
+        "fileName": "LEAD-GUIDE.md",
+        "pathHint": "<repo>/docs/LEAD-GUIDE.md (+ <repo>/CLAUDE.md & <workspace>/.context/* pour handoffs ; SOP workers : <repo>/AGENTS.md)",
+        "bundlePath": "docs/LEAD-GUIDE.md",
+        "channelNote": "Conductor n'a pas de canal Lead dédié : AGENTS.md et CLAUDE.md sont lus par tous les workers. Le Lead charge donc le guide explicitement (ex. @docs/LEAD-GUIDE.md dans son premier prompt) ; AGENTS.md reste réservé au SOP workers. Ne plus générer conductor.json ni .conductor/settings.toml (obsolètes et ignorés) ; 6 préférences de prompts gérées dans l'app Mac.",
         "maxBytes": null,
         "maxLines": null,
         "limitNote": "Plafond .md non documenté ; chargement du profil shell zsh limité à 5 s."
       },
       "sopFile": "AGENTS.md",
+      "guideSopStrategy": "separate-files",
       "worktreeSupport": {
         "native": true,
         "pathPattern": "~/conductor/workspaces/",
-        "worktreeInclude": "native",
-        "summary": "Natif avec allocation auto de 10 ports ($CONDUCTOR_PORT) et support .worktreeinclude local."
+        "worktreeInclude": "literal-only",
+        "setupFile": null,
+        "summary": "Natif avec allocation auto de 10 ports ($CONDUCTOR_PORT) et support .worktreeinclude local (chemins littéraux)."
       },
       "nativeReview": {
         "supported": true,
@@ -572,17 +604,20 @@
       "targetFile": {
         "fileName": "mayor.md",
         "pathHint": "~/gt/directives/mayor.md (Gas Town) ou agents/mayor/prompt.template.md (Gas City)",
+        "bundlePath": "home/gt/directives/mayor.md",
         "channelNote": "Concaténation additive des directives .md (Town puis Rig avec marqueur Rig Policy) + amorce éphémère gt prime (~300–500 l./rôle).",
         "maxBytes": null,
         "maxLines": null,
         "limitNote": "Plafond directives/<role>.md non documenté (gt prime injecte déjà ~300–500 l./rôle ; garder les directives compactes)."
       },
       "sopFile": "AGENTS.md",
+      "guideSopStrategy": "separate-files",
       "worktreeSupport": {
         "native": true,
         "pathPattern": "Worktrees par Polecat/Crew + état Git/Dolt via Beads",
-        "worktreeInclude": "native",
-        "summary": "Worktrees natifs par Polecat/Crew, persistance Git/Dolt via Beads, fusion bisectante automatisée via Refinery."
+        "worktreeInclude": "script-required",
+        "setupFile": null,
+        "summary": "Worktrees natifs par Polecat/Crew, persistance Git/Dolt via Beads, fusion bisectante automatisée via Refinery. Aucun .worktreeinclude ni fichier de setup worktree documenté (Rapport 01) : prévoir un script externe."
       },
       "nativeReview": {
         "supported": true,

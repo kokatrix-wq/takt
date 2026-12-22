@@ -88,7 +88,7 @@ describe('Companion generators (Project SOP, HANDOFF.md, Native Harness Snippets
     expect(ids).toContain('claude-settings');
     expect(ids).toContain('codex-config');
     expect(ids).toContain('antigravity-rules');
-    expect(ids).toContain('worktree-include-native');
+    expect(ids).toContain('worktree-setup-script');
 
     // Codex config must include 270000 auto-compact guard against #32486
     const codexSnippet = fullSnippets.find((s) => s.id === 'codex-config')!;
