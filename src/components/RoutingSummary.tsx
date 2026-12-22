@@ -1,6 +1,7 @@
 import type { CompiledGuideResult } from '../engine/compiler';
 import type { EffortLevel, ModelSpec } from '../types/schema';
 import { HARNESS_STYLES } from './harnessStyles';
+import { RoutingScore } from './RoutingScore';
 
 interface RoutingSummaryProps {
   compiled: CompiledGuideResult;
@@ -105,6 +106,8 @@ export function RoutingSummary({ compiled, leadEffort, includeCrossReview }: Rou
           </ul>
         )}
       </section>
+
+      <RoutingScore compiled={compiled} />
     </div>
   );
 }
