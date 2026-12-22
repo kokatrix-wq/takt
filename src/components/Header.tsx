@@ -17,10 +17,10 @@ interface HeaderProps {
   onTabChange: (tab: AppTab) => void;
 }
 
-const TABS: readonly { id: AppTab; label: string; icon: LucideIcon; iconClass: string }[] = [
-  { id: 'configurator', label: 'Configurateur .md', icon: SlidersHorizontal, iconClass: 'text-[#00c37b]' },
-  { id: 'models', label: 'Modèles & Capacités', icon: Cpu, iconClass: 'text-[#5ee9b5]' },
-  { id: 'knowledge', label: 'Base de Connaissance', icon: BookOpen, iconClass: 'text-[#00bcfe]' },
+const TABS: readonly { id: AppTab; label: string; icon: LucideIcon }[] = [
+  { id: 'configurator', label: 'Configurateur .md', icon: SlidersHorizontal },
+  { id: 'models', label: 'Modèles & Capacités', icon: Cpu },
+  { id: 'knowledge', label: 'Base de Connaissance', icon: BookOpen },
 ];
 
 export function Header({ activeTab, onTabChange }: HeaderProps) {
@@ -43,22 +43,22 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.1] bg-[#060807]/92 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-border bg-bg/92 backdrop-blur-md">
       <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6 lg:flex-nowrap">
         {/* Brand */}
         <div className="flex shrink-0 items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#00c37b]/40 bg-[#0f301f] shadow-inner">
-            <span className="font-mono text-base font-bold tracking-tight text-[#5ee9b5]">T</span>
-            <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#00c37b]" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-strong bg-surface-active shadow-inner">
+            <span className="font-mono text-base font-bold tracking-tight text-ink">T</span>
+            <span className="mt-2 h-1.5 w-1.5 rounded-full bg-ink-muted" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-base font-semibold tracking-tight text-[#f5f5f5]">Takt</h1>
-              <span className="hidden rounded-full border border-[#00c37b]/25 bg-[#0f301f]/70 px-2 py-0.5 font-mono text-xs uppercase tracking-wider text-[#5ee9b5] 2xl:inline-block">
+              <h1 className="text-base font-semibold tracking-tight text-ink">Takt</h1>
+              <span className="hidden rounded-full border border-border bg-surface px-2 py-0.5 text-xs uppercase tracking-wider text-ink-secondary 2xl:inline-block">
                 100% Local · Sans compte
               </span>
             </div>
-            <p className="hidden text-[13px] text-[#a0a7a2] sm:block">
+            <p className="hidden text-[13px] leading-5 text-ink-muted sm:block">
               Guides &amp; réglages pour vos agents IA
             </p>
           </div>
@@ -70,7 +70,7 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
             role="tablist"
             aria-label="Sections de Takt"
             onKeyDown={handleTabKeyDown}
-            className="flex flex-wrap items-center rounded-lg border border-white/[0.1] bg-[#121513] p-1"
+            className="flex flex-wrap items-center rounded-lg border border-border bg-surface p-1"
           >
             {TABS.map((tab) => {
               const Icon = tab.icon;
@@ -90,11 +90,14 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
                   onClick={() => onTabChange(tab.id)}
                   className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap transition ${
                     selected
-                      ? 'bg-[#0f301f] text-[#f5f5f5] shadow-xs ring-1 ring-[#00c37b]/40'
-                      : 'text-[#a0a7a2] hover:text-[#f5f5f5]'
+                      ? 'bg-action-surface text-ink shadow-xs ring-1 ring-action/45'
+                      : 'text-ink-muted hover:text-ink'
                   }`}
                 >
-                  <Icon className={`h-3.5 w-3.5 ${tab.iconClass}`} aria-hidden="true" />
+                  <Icon
+                    className={`h-3.5 w-3.5 ${selected ? 'text-action-text' : 'text-ink-muted'}`}
+                    aria-hidden="true"
+                  />
                   <span>{tab.label}</span>
                 </button>
               );
@@ -106,11 +109,11 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
         <div className="flex shrink-0 items-center gap-2">
           {/* Data Freshness */}
           <div
-            className="hidden items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#121513] px-2.5 py-1.5 text-[13px] text-[#d6dbd7] xl:inline-flex"
+            className="hidden items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-[13px] text-ink-secondary xl:inline-flex"
             title={`Date de fraîcheur des ${reportCount} rapports Deep Research et des JSON SSOT`}
           >
-            <CalendarClock className="h-3.5 w-3.5 text-[#00c37b]" aria-hidden="true" />
-            <span className="font-mono">{governanceData.updatedAt}</span>
+            <CalendarClock className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+            <span className="tabular-nums">{governanceData.updatedAt}</span>
           </div>
 
           {/* Prominent GitHub Link */}
@@ -118,7 +121,7 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
             href="https://github.com/kokatrix-wq/takt"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#00c37b]/45 bg-[#0f301f]/80 px-3 py-1.5 text-sm font-semibold text-[#a4f4cf] transition hover:border-[#00d294] hover:bg-[#00c37b] hover:text-[#010f07]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-action/45 bg-action-surface/80 px-3 py-1.5 text-sm font-semibold text-action-text-strong transition hover:border-action-hover hover:bg-action hover:text-action-ink"
             title="Voir le code source et contribuer sur GitHub (kokatrix-wq/takt)"
             aria-label="Code source sur GitHub (kokatrix-wq/takt, nouvel onglet)"
           >

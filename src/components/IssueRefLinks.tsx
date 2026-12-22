@@ -19,7 +19,7 @@ export function IssueRefLinks({ issueRef }: { issueRef: string }) {
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="underline decoration-dotted underline-offset-2 hover:text-[#f5f5f5]"
+            className="underline decoration-dotted underline-offset-2 hover:text-ink"
           >
             {entry.label}
             <span className="sr-only"> (s’ouvre dans un nouvel onglet)</span>
