@@ -1,46 +1,46 @@
-import { useState, useRef, useEffect } from 'react';
+import { useRef, type KeyboardEvent } from 'react';
 import {
   BookOpen,
   CalendarClock,
-  ChevronDown,
   Cpu,
   ExternalLink,
   Github,
   SlidersHorizontal,
-  Sparkles,
+  type LucideIcon,
 } from 'lucide-react';
 import { governanceData } from '../data/ssot';
-import { CONFIG_PRESETS, type ConfigPreset } from '../engine/presets';
 
 export type AppTab = 'configurator' | 'models' | 'knowledge';
 
 interface HeaderProps {
   activeTab: AppTab;
   onTabChange: (tab: AppTab) => void;
-  activePresetId: string | null;
-  onApplyPreset: (preset: ConfigPreset) => void;
 }
 
-export function Header({
-  activeTab,
-  onTabChange,
-  activePresetId,
-  onApplyPreset,
-}: HeaderProps) {
-  const [presetOpen, setPresetOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+const TABS: readonly { id: AppTab; label: string; icon: LucideIcon; iconClass: string }[] = [
+  { id: 'configurator', label: 'Configurateur .md', icon: SlidersHorizontal, iconClass: 'text-[#00c37b]' },
+  { id: 'models', label: 'Modèles & Capacités', icon: Cpu, iconClass: 'text-[#5ee9b5]' },
+  { id: 'knowledge', label: 'Base de Connaissance', icon: BookOpen, iconClass: 'text-[#00bcfe]' },
+];
 
-  useEffect(() => {
-    function handleOutside(e: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setPresetOpen(false);
-      }
-    }
-    document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
-  }, []);
+export function Header({ activeTab, onTabChange }: HeaderProps) {
+  const tabRefs = useRef<Partial<Record<AppTab, HTMLButtonElement | null>>>({});
+  const reportCount = governanceData.reportMeta.length;
 
-  const currentPreset = CONFIG_PRESETS.find((p) => p.id === activePresetId);
+  // Navigation clavier des onglets (motif ARIA « tabs », activation automatique).
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const index = TABS.findIndex((t) => t.id === activeTab);
+    let nextIndex: number | null = null;
+    if (event.key === 'ArrowRight') nextIndex = (index + 1) % TABS.length;
+    else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + TABS.length) % TABS.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = TABS.length - 1;
+    if (nextIndex === null) return;
+    event.preventDefault();
+    const next = TABS[nextIndex]!.id;
+    onTabChange(next);
+    tabRefs.current[next]?.focus();
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.1] bg-[#060807]/92 backdrop-blur-md">
@@ -65,110 +65,51 @@ export function Header({
         </div>
 
         {/* Navigation Tabs */}
-        <nav
-          aria-label="Navigation principale"
-          className="flex shrink-0 flex-wrap items-center rounded-lg border border-white/[0.1] bg-[#121513] p-1"
-        >
-          <button
-            type="button"
-            onClick={() => onTabChange('configurator')}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition ${
-              activeTab === 'configurator'
-                ? 'bg-[#0f301f] text-[#f5f5f5] shadow-xs ring-1 ring-[#00c37b]/40'
-                : 'text-[#a0a7a2] hover:text-[#f5f5f5]'
-            }`}
+        <nav aria-label="Navigation principale" className="min-w-0 max-w-full lg:shrink-0">
+          <div
+            role="tablist"
+            aria-label="Sections de Takt"
+            onKeyDown={handleTabKeyDown}
+            className="flex flex-wrap items-center rounded-lg border border-white/[0.1] bg-[#121513] p-1"
           >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[#00c37b]" />
-            <span>Configurateur .md</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onTabChange('models')}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition ${
-              activeTab === 'models'
-                ? 'bg-[#0f301f] text-[#f5f5f5] shadow-xs ring-1 ring-[#00c37b]/40'
-                : 'text-[#a0a7a2] hover:text-[#f5f5f5]'
-            }`}
-          >
-            <Cpu className="h-3.5 w-3.5 text-[#5ee9b5]" />
-            <span>Modèles &amp; Capacités</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onTabChange('knowledge')}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition ${
-              activeTab === 'knowledge'
-                ? 'bg-[#0f301f] text-[#f5f5f5] shadow-xs ring-1 ring-[#00c37b]/40'
-                : 'text-[#a0a7a2] hover:text-[#f5f5f5]'
-            }`}
-          >
-            <BookOpen className="h-3.5 w-3.5 text-[#00bcfe]" />
-            <span>Base de Connaissance</span>
-          </button>
+            {TABS.map((tab) => {
+              const Icon = tab.icon;
+              const selected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  ref={(el) => {
+                    tabRefs.current[tab.id] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  id={`takt-tab-${tab.id}`}
+                  aria-selected={selected}
+                  aria-controls={selected ? `takt-panel-${tab.id}` : undefined}
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => onTabChange(tab.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition ${
+                    selected
+                      ? 'bg-[#0f301f] text-[#f5f5f5] shadow-xs ring-1 ring-[#00c37b]/40'
+                      : 'text-[#a0a7a2] hover:text-[#f5f5f5]'
+                  }`}
+                >
+                  <Icon className={`h-3.5 w-3.5 ${tab.iconClass}`} aria-hidden="true" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </nav>
 
-        {/* Right Controls: Preset, Freshness, Prominent GitHub */}
+        {/* Right Controls: Freshness, Prominent GitHub */}
         <div className="flex shrink-0 items-center gap-2">
-          {/* Quick Preset Dropdown */}
-          <div className="relative" ref={dropdownRef}>
-            <button
-              type="button"
-              onClick={() => setPresetOpen((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#121513] px-2.5 py-1.5 text-xs font-medium text-[#f5f5f5] transition hover:border-[#00c37b]/50 hover:bg-[#1d201e]"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-[#00c37b]" />
-              <span className="max-w-[130px] truncate">
-                {currentPreset ? currentPreset.shortLabel : 'Presets rapides'}
-              </span>
-              <ChevronDown className="h-3.5 w-3.5 text-[#a0a7a2]" />
-            </button>
-
-            {presetOpen && (
-              <div className="absolute right-0 mt-2 w-80 rounded-xl border border-white/[0.14] bg-[#121513] p-1.5 shadow-2xl shadow-black/75">
-                <div className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#a0a7a2]">
-                  Appliquer un profil préconfiguré
-                </div>
-                {CONFIG_PRESETS.map((preset) => {
-                  const isActive = preset.id === activePresetId;
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() => {
-                        onApplyPreset(preset);
-                        setPresetOpen(false);
-                        onTabChange('configurator');
-                      }}
-                      className={`w-full rounded-lg px-2.5 py-2 text-left transition ${
-                        isActive
-                          ? 'bg-[#0f301f] ring-1 ring-[#00c37b]/45'
-                          : 'hover:bg-[#1d201e]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-[#f5f5f5]">{preset.name}</span>
-                        {preset.id === 'traycer-reference' && (
-                          <span className="rounded bg-[#00c37b]/20 px-1.5 py-0.5 font-mono text-[10px] text-[#5ee9b5]">
-                            Réf.
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-0.5 text-[11px] leading-snug text-[#a0a7a2]">
-                        {preset.description}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
           {/* Data Freshness */}
           <div
             className="hidden items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#121513] px-2.5 py-1.5 text-[11px] text-[#d6dbd7] xl:inline-flex"
-            title="Date de fraîcheur des 4 rapports Deep Research et des JSON SSOT"
+            title={`Date de fraîcheur des ${reportCount} rapports Deep Research et des JSON SSOT`}
           >
-            <CalendarClock className="h-3.5 w-3.5 text-[#00c37b]" />
+            <CalendarClock className="h-3.5 w-3.5 text-[#00c37b]" aria-hidden="true" />
             <span className="font-mono">{governanceData.updatedAt}</span>
           </div>
 
@@ -179,11 +120,12 @@ export function Header({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#00c37b]/45 bg-[#0f301f]/80 px-3 py-1.5 text-xs font-semibold text-[#a4f4cf] transition hover:border-[#00d294] hover:bg-[#00c37b] hover:text-[#010f07]"
             title="Voir le code source et contribuer sur GitHub (kokatrix-wq/takt)"
+            aria-label="Code source sur GitHub (kokatrix-wq/takt, nouvel onglet)"
           >
-            <Github className="h-3.5 w-3.5 shrink-0" />
+            <Github className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline 2xl:hidden">GitHub</span>
             <span className="hidden font-mono text-[11px] 2xl:inline">kokatrix-wq/takt</span>
-            <ExternalLink className="h-3 w-3 shrink-0 opacity-75" />
+            <ExternalLink className="h-3 w-3 shrink-0 opacity-75" aria-hidden="true" />
           </a>
         </div>
       </div>
