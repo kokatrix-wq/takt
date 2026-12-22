@@ -1,11 +1,14 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
-import { MODELS } from '../data/ssot';
+import { afterEach, describe, expect, it } from 'vitest';
+import { App, parseHashChange, readInitialHashState } from '../App';
+import { MODELS, ORCHESTRATORS } from '../data/ssot';
 import { DEFAULT_PROJECT_CONTEXT } from '../engine/companion';
 import { compileGuide } from '../engine/compiler';
 import { DEFAULT_CONFIG } from '../engine/presets';
+import { encodeConfigToHash } from '../engine/urlState';
 import type { GeneratorConfig } from '../types/schema';
 import { ConfiguratorTab } from './ConfiguratorTab';
+import { Header, TABS } from './Header';
 import { ModelsCatalogTab } from './ModelsCatalogTab';
 import { RoutingSummary } from './RoutingSummary';
 
@@ -26,7 +29,127 @@ function renderConfigurator(config: GeneratorConfig, onUndoPreset: (() => void) 
   );
 }
 
+/** Exécute `fn` avec un `window.location.hash` minimal en environnement Node. */
+function withWindowHash<T>(hash: string, fn: () => T): T {
+  const prevWindow = globalThis.window;
+  Object.defineProperty(globalThis, 'window', {
+    value: { location: { hash } },
+    configurable: true,
+    writable: true,
+  });
+  try {
+    return fn();
+  } finally {
+    if (prevWindow === undefined) {
+      delete (globalThis as { window?: unknown }).window;
+    } else {
+      Object.defineProperty(globalThis, 'window', {
+        value: prevWindow,
+        configurable: true,
+        writable: true,
+      });
+    }
+  }
+}
+
+afterEach(() => {
+  if ('window' in globalThis && globalThis.window !== undefined) {
+    delete (globalThis as { window?: unknown }).window;
+  }
+});
+
+describe('Navigation, page d’accueil et liens partagés', () => {
+  it('place Modèles & Capacités en premier dans le menu, suivi de Configurateur .md puis Base de Connaissance', () => {
+    expect(TABS.map((t) => ({ id: t.id, label: t.label }))).toEqual([
+      { id: 'models', label: 'Modèles & Capacités' },
+      { id: 'configurator', label: 'Configurateur .md' },
+      { id: 'knowledge', label: 'Base de Connaissance' },
+    ]);
+
+    const html = renderToStaticMarkup(<Header activeTab="models" onTabChange={noop} />);
+    const modelsPos = html.indexOf('id="takt-tab-models"');
+    const configPos = html.indexOf('id="takt-tab-configurator"');
+    const knowledgePos = html.indexOf('id="takt-tab-knowledge"');
+    expect(modelsPos).toBeGreaterThan(-1);
+    expect(configPos).toBeGreaterThan(modelsPos);
+    expect(knowledgePos).toBeGreaterThan(configPos);
+  });
+
+  it('ouvre Modèles & Capacités au chargement par défaut et sur une ancre non-config (#source-N)', () => {
+    expect(readInitialHashState('').initialTab).toBe('models');
+    expect(readInitialHashState('#source-12').initialTab).toBe('models');
+
+    const defaultHtml = withWindowHash('', () => renderToStaticMarkup(<App />));
+    expect(defaultHtml).toContain('id="takt-panel-models"');
+    expect(defaultHtml).toContain('id="takt-tab-models" aria-selected="true"');
+    expect(defaultHtml).toContain('class="takt-bg-halos" aria-hidden="true"');
+
+    const anchorHtml = withWindowHash('#source-4', () => renderToStaticMarkup(<App />));
+    expect(anchorHtml).toContain('id="takt-panel-models"');
+    expect(anchorHtml).toContain('id="takt-tab-models" aria-selected="true"');
+  });
+
+  it('ouvre le Configurateur au chargement sur un lien #config=… valide ou en erreur', () => {
+    const validHash = encodeConfigToHash(DEFAULT_CONFIG);
+    const okState = readInitialHashState(validHash);
+    expect(okState.initialTab).toBe('configurator');
+    expect(okState.banner?.type).toBe('ok');
+
+    const okHtml = withWindowHash(validHash, () => renderToStaticMarkup(<App />));
+    expect(okHtml).toContain('id="takt-panel-configurator"');
+    expect(okHtml).toContain('id="takt-tab-configurator" aria-selected="true"');
+
+    const errState = readInitialHashState('#config=invalide!!!');
+    expect(errState.initialTab).toBe('configurator');
+    expect(errState.banner?.type).toBe('err');
+
+    const errHtml = withWindowHash('#config=invalide!!!', () => renderToStaticMarkup(<App />));
+    expect(errHtml).toContain('id="takt-panel-configurator"');
+    expect(errHtml).toContain('role="alert"');
+  });
+
+  it('bascule sur le Configurateur sur hashchange pour #config=… (valide ou erreur) et ignore #source-N', () => {
+    const validHash = encodeConfigToHash(DEFAULT_CONFIG);
+    const ok = parseHashChange(validHash);
+    expect(ok.kind).toBe('ok');
+    if (ok.kind === 'ok') expect(ok.nextTab).toBe('configurator');
+
+    const err = parseHashChange('#config=corrompu');
+    expect(err.kind).toBe('err');
+    if (err.kind === 'err') expect(err.nextTab).toBe('configurator');
+
+    expect(parseHashChange('#source-7')).toEqual({ kind: 'ignore' });
+    expect(parseHashChange('')).toEqual({ kind: 'ignore' });
+  });
+});
+
+describe('Identité 4 couleurs (logo et nom Takt)', () => {
+  it('colore les 4 temps du logo et les 4 lettres de Takt dans le même ordre, accessible et copiable en un mot', () => {
+    const html = renderToStaticMarkup(<Header activeTab="models" onTabChange={noop} />);
+    expect(html).toContain('fill="var(--takt-brand-1)"');
+    expect(html).toContain('fill="var(--takt-brand-2)"');
+    expect(html).toContain('fill="var(--takt-brand-3)"');
+    expect(html).toContain('fill="var(--takt-brand-4)"');
+
+    expect(html).toContain(
+      '<h1 aria-label="Takt" class="text-base font-semibold tracking-tight text-ink"><span aria-hidden="true"><span class="text-brand-1">T</span><span class="text-brand-2">a</span><span class="text-brand-3">k</span><span class="text-brand-4">t</span></span></h1>',
+    );
+  });
+});
+
 describe('Configurateur', () => {
+  it('donne une hauteur uniforme aux 8 cadres « Orchestrateur cible » via auto-rows-fr et h-full', () => {
+    const html = renderConfigurator(DEFAULT_CONFIG);
+    expect(ORCHESTRATORS).toHaveLength(8);
+    expect(html).toContain('grid grid-cols-2 auto-rows-fr gap-2 sm:grid-cols-4');
+    const orchestratorSection = html.slice(
+      html.indexOf('Orchestrateur cible'),
+      html.indexOf('02 ·'),
+    );
+    const cardButtons = orchestratorSection.match(/class="flex h-full flex-col justify-start/g) ?? [];
+    expect(cardButtons).toHaveLength(ORCHESTRATORS.length);
+  });
+
   it('place « Accord explicite » juste après la revue croisée, avant l’option suivante', () => {
     const html = renderConfigurator(DEFAULT_CONFIG);
     const parent = html.indexOf('Revue croisée multi-harnais');

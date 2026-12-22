@@ -11,16 +11,16 @@ import {
 import { governanceData } from '../data/ssot';
 import { Logo } from './Logo';
 
-export type AppTab = 'configurator' | 'models' | 'knowledge';
+export type AppTab = 'models' | 'configurator' | 'knowledge';
 
 interface HeaderProps {
   activeTab: AppTab;
   onTabChange: (tab: AppTab) => void;
 }
 
-const TABS: readonly { id: AppTab; label: string; icon: LucideIcon }[] = [
-  { id: 'configurator', label: 'Configurateur .md', icon: SlidersHorizontal },
+export const TABS: readonly { id: AppTab; label: string; icon: LucideIcon }[] = [
   { id: 'models', label: 'Modèles & Capacités', icon: Cpu },
+  { id: 'configurator', label: 'Configurateur .md', icon: SlidersHorizontal },
   { id: 'knowledge', label: 'Base de Connaissance', icon: BookOpen },
 ];
 
@@ -44,14 +44,18 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-bg/92 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-border bg-bg/70 lg:bg-bg/55 backdrop-blur-xl">
       <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6 lg:flex-nowrap">
         {/* Brand */}
         <div className="flex shrink-0 items-center gap-2.5">
-          <Logo size={32} className="h-8 w-8 shrink-0 text-ink" />
+          <Logo size={32} className="h-8 w-8 shrink-0" />
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-base font-semibold tracking-tight text-ink">Takt</h1>
+              <h1 aria-label="Takt" className="text-base font-semibold tracking-tight text-ink">
+                <span aria-hidden="true">
+                  <span className="text-brand-1">T</span><span className="text-brand-2">a</span><span className="text-brand-3">k</span><span className="text-brand-4">t</span>
+                </span>
+              </h1>
               <span className="hidden rounded-full border border-border bg-surface px-2 py-0.5 text-xs uppercase tracking-wider text-ink-secondary 2xl:inline-block">
                 100% Local · Sans compte
               </span>

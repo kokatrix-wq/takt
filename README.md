@@ -10,14 +10,20 @@
 2. **Générer en un clic vos fichiers de règles prêts à coller** dans votre projet et votre orchestrateur (Traycer, Paseo, Conductor, T3 Code, Agent Orchestrator, Orca, Paradev, Gas Town) : guide principal du Lead, fichier `AGENTS.md` / `CLAUDE.md`, modèle de passation `HANDOFF.md` et blocs de configuration natifs.
 3. **Éviter les pièges terrain connus** (limites de contexte réel, réglages d’effort qui cassent ou surconsomment, revue biaisée sur le même modèle) sans avoir à tout retenir.
 
-**Zéro inscription, zéro backend, zéro clé API, zéro télémétrie et zéro stockage local** : tout s’exécute directement dans votre navigateur, et vous pouvez partager une configuration complète par simple lien (`#config=...`).
+**Zéro inscription, zéro backend, zéro clé API, zéro télémétrie et zéro stockage local** : tout s’exécute directement dans votre navigateur, et vous pouvez partager une configuration complète par simple lien (`#config=...`), qui ouvre directement le Configurateur.
 
 ---
 
 ## Ce que vous pouvez faire avec Takt
 
-### 1. Configurateur `.md` & Studio de sorties
-Cochez votre orchestrateur, vos abonnements actifs et vos préférences à gauche ; vos fichiers se mettent à jour instantanément à droite dans un studio à 5 onglets :
+### 1. Modèles & Capacités (Page d’accueil — Aide au choix & Duel côte à côte)
+Onglet ouvert au chargement (premier du menu), conçu pour choisir immédiatement le bon agent ou comparer les modèles :
+- **Assistant « Quelle tâche souhaitez-vous confier ? »** : cliquez sur un type de tâche pour voir le #1 recommandé, l’alternative, l’effort conseillé et l’auditeur de revue croisée idéal (sur un autre harnais).
+- **Tableau comparatif à en-têtes figés**, en vue Essentiel ou Complet, avec la définition de chaque catégorie, recherche, filtres par capacité et fiches complètes dépliables (efforts recommandés, efforts à éviter, pièges sourcés).
+- **Comparateur côte à côte (2 à 3 modèles)** : sélectionnez 2 ou 3 modèles (ou lancez un duel en un clic) pour comparer leurs scores par rôle (avec mise en évidence des meilleurs axes), leur contexte fiable réel, leurs capacités et leur compatibilité en revue croisée.
+
+### 2. Configurateur `.md` & Studio de sorties
+Cochez votre orchestrateur, vos abonnements actifs et vos préférences à gauche ; vos fichiers se mettent à jour instantanément à droite dans un studio à 5 onglets (ouvert automatiquement lors de la visite d’un lien partagé `#config=...`) :
 - **Résumé** : qui coordonne, quelle tâche va à quel modèle et qui relit, avant même d’ouvrir un fichier. Une partition par harnais montre en un coup d’œil quel harnais tient quel rôle.
 - **Guide Lead** : le fichier de routage adapté au nom et aux commandes natives de votre orchestrateur (`agent-selection-guide.md`, `AGENTS.md`, etc.), en mode **Token-Golf** (ultra-compact) ou **Documenté** (lisible en équipe), avec jauge de santé anti-*Context Rot*.
 - **SOP Projet (`AGENTS.md` / `CLAUDE.md`)** : un fichier compagnon concis (≤ 60 lignes) pour vos agents de code, personnalisable avec votre stack, vos répertoires clés et vos interdits.
@@ -26,12 +32,6 @@ Cochez votre orchestrateur, vos abonnements actifs et vos préférences à gauch
 - **Détecteur d’angles morts en temps réel** : signale immédiatement un réglage incompatible, une revue croisée impossible (un seul fournisseur actif) ou l’absence de modèle adapté aux captures UI / très grands contextes.
 - **Options avancées repliées et profils réversibles** : l’essentiel reste visible, et un profil appliqué par erreur s’annule en un clic.
 - **Partage sans compte** : bouton **Partager le lien** qui encode votre configuration dans le fragment d’URL (`#config=...`), ainsi que l’export/import `.json` validé par Zod.
-
-### 2. Modèles & Capacités (Aide au choix & Duel côte à côte)
-Conçu pour ceux qui souhaitent aussi piloter leurs agents manuellement :
-- **Assistant « Quelle tâche souhaitez-vous confier ? »** : cliquez sur un type de tâche pour voir le #1 recommandé, l’alternative, l’effort conseillé et l’auditeur de revue croisée idéal (sur un autre harnais).
-- **Tableau comparatif à en-têtes figés**, en vue Essentiel ou Complet, avec la définition de chaque catégorie, recherche, filtres par capacité et fiches complètes dépliables (efforts recommandés, efforts à éviter, pièges sourcés).
-- **Comparateur côte à côte (2 à 3 modèles)** : sélectionnez 2 ou 3 modèles (ou lancez un duel en un clic) pour comparer leurs scores par rôle (avec mise en évidence des meilleurs axes), leur contexte fiable réel, leurs capacités et leur compatibilité en revue croisée.
 
 ### 3. Base de Connaissance
 - **Matrices interactives** : comparatif des 8 orchestrateurs A2A et registre filtrable des pièges & contournements terrain.

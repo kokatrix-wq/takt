@@ -929,7 +929,7 @@ export function ConfiguratorTab({
       {/* Démarrage rapide : les presets en 1 clic */}
       <section
         aria-labelledby={ids.presetsTitle}
-        className="mb-5 rounded-xl border border-border bg-surface px-4 py-3"
+        className="mb-5 rounded-xl border border-border bg-surface/60 px-4 py-3"
       >
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h2
@@ -1022,7 +1022,7 @@ export function ConfiguratorTab({
         {/* LEFT COLUMN — Structured Configurator */}
         <div className="space-y-5 lg:col-span-6 xl:col-span-6">
           {/* 1. Target Orchestrator */}
-          <section className="rounded-xl border border-border bg-surface p-5">
+          <section className="rounded-xl border border-border bg-surface/60 p-5">
             <div className="mb-3.5 flex items-center justify-between gap-2">
               <div>
                 <span className="text-xs font-semibold uppercase tracking-widest text-ink-muted">
@@ -1035,7 +1035,7 @@ export function ConfiguratorTab({
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-2 auto-rows-fr gap-2 sm:grid-cols-4">
               {ORCHESTRATORS.map((orch) => {
                 const selected = orch.id === orchestrator.id;
                 return (
@@ -1044,7 +1044,7 @@ export function ConfiguratorTab({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => update({ orchestratorId: orch.id })}
-                    className={`flex flex-col justify-start rounded-lg border px-3 py-2.5 text-left transition ${
+                    className={`flex h-full flex-col justify-start rounded-lg border px-3 py-2.5 text-left transition ${
                       selected
                         ? 'border-action/60 bg-action-surface text-ink shadow-xs'
                         : 'border-border-subtle bg-bg text-ink-secondary hover:border-border-strong hover:text-ink'
@@ -1084,7 +1084,7 @@ export function ConfiguratorTab({
           </section>
 
           {/* 2. Active Harnesses & Models */}
-          <section className="rounded-xl border border-border bg-surface p-5">
+          <section className="rounded-xl border border-border bg-surface/60 p-5">
             <div className="mb-3.5 flex items-center justify-between gap-2">
               <div>
                 <span className="text-xs font-semibold uppercase tracking-widest text-ink-muted">
@@ -1230,7 +1230,7 @@ export function ConfiguratorTab({
           </section>
 
           {/* 3. Lead & Upstream Flow */}
-          <section className="rounded-xl border border-border bg-surface p-5">
+          <section className="rounded-xl border border-border bg-surface/60 p-5">
             <div className="mb-3.5">
               <span className="text-xs font-semibold uppercase tracking-widest text-ink-muted">
                 03 · Souveraineté Lead &amp; Amont
@@ -1358,7 +1358,7 @@ export function ConfiguratorTab({
           </section>
 
           {/* 4. Governance & Contract */}
-          <section className="rounded-xl border border-border bg-surface p-5">
+          <section className="rounded-xl border border-border bg-surface/60 p-5">
             <div className="mb-3.5">
               <span className="text-xs font-semibold uppercase tracking-widest text-ink-muted">
                 04 · Gouvernance &amp; Contrat
@@ -1548,7 +1548,7 @@ export function ConfiguratorTab({
         {/* RIGHT COLUMN — Viewport-Bounded Sticky Output Studio & Blind-Spot Detector */}
         <div className="space-y-3 lg:sticky lg:top-[calc(var(--takt-header-h)+6px)] lg:col-span-6 lg:flex lg:h-[calc(100vh-var(--takt-header-h)-24px)] lg:flex-col lg:space-y-0 lg:gap-3 lg:overflow-hidden xl:col-span-6">
           {/* Blind-Spot Alerts Panel */}
-          <div className="shrink-0 rounded-xl border border-border bg-surface px-4 py-3">
+          <div className="shrink-0 rounded-xl border border-border bg-surface/60 px-4 py-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 {criticalCount > 0 ? (
@@ -1655,10 +1655,10 @@ export function ConfiguratorTab({
           </div>
 
           {/* Output Studio Card — Fills remaining viewport height with independent internal scroll */}
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xl">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-surface/60 shadow-xl">
             {/* Export Bar — pack ZIP (action principale), partage, JSON */}
             <div
-              className="shrink-0 border-b border-border-subtle bg-surface px-3 py-2"
+              className="shrink-0 border-b border-border-subtle px-3 py-2"
               onKeyDown={(e) => {
                 if (e.key === 'Escape' && shareOpen) {
                   e.stopPropagation();
@@ -1998,7 +1998,7 @@ export function ConfiguratorTab({
               ) : outputTab !== 'snippets' ? (
                 <>
                   {/* Barre unique : fichier, mode d'aperçu, copie, téléchargement */}
-                  <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-surface px-4 py-2">
+                  <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle px-4 py-2">
                     <span className="min-w-0 font-mono text-sm font-semibold text-ink [overflow-wrap:anywhere]">
                       {activeDoc.fileName}
                     </span>

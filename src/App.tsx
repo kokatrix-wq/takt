@@ -49,7 +49,8 @@ function clearObsoleteConfigHash() {
   window.history.replaceState(window.history.state, '', `${pathname}${search}${nextHash}`);
 }
 
-interface InitialState {
+export interface InitialState {
+  initialTab: AppTab;
   config: GeneratorConfig;
   projectContext: ProjectContextInput;
   presetId: string | null;
@@ -57,20 +58,23 @@ interface InitialState {
   warnings: string[];
 }
 
-function readInitialHashState(): InitialState {
+export function readInitialHashState(hash?: string): InitialState {
   const fallback: InitialState = {
+    initialTab: 'models',
     config: DEFAULT_CONFIG,
     projectContext: DEFAULT_PROJECT_CONTEXT,
     presetId: CONFIG_PRESETS[0]?.id ?? null,
     banner: null,
     warnings: [],
   };
-  if (typeof window === 'undefined') return fallback;
+  const effectiveHash = hash ?? (typeof window !== 'undefined' ? window.location.hash : '');
+  if (!effectiveHash) return fallback;
 
-  const decoded = decodeConfigFromHash(window.location.hash);
+  const decoded = decodeConfigFromHash(effectiveHash);
   if (decoded.config) {
     const parts = splitLoadedConfig(decoded.config);
     return {
+      initialTab: 'configurator',
       config: parts.config,
       projectContext: parts.projectContext ?? DEFAULT_PROJECT_CONTEXT,
       presetId: null,
@@ -86,10 +90,36 @@ function readInitialHashState(): InitialState {
   if (decoded.error) {
     return {
       ...fallback,
+      initialTab: 'configurator',
       banner: { type: 'err', text: `${decoded.error} Profil par défaut restauré.` },
     };
   }
   return fallback;
+}
+
+export type HashChangeOutcome =
+  | { kind: 'ok'; nextTab: 'configurator'; parts: LoadedConfigParts; warnings: string[] }
+  | { kind: 'err'; nextTab: 'configurator'; error: string }
+  | { kind: 'ignore' };
+
+export function parseHashChange(hash: string): HashChangeOutcome {
+  const decoded = decodeConfigFromHash(hash);
+  if (decoded.config) {
+    return {
+      kind: 'ok',
+      nextTab: 'configurator',
+      parts: splitLoadedConfig(decoded.config),
+      warnings: decoded.warnings ?? [],
+    };
+  }
+  if (decoded.error) {
+    return {
+      kind: 'err',
+      nextTab: 'configurator',
+      error: decoded.error,
+    };
+  }
+  return { kind: 'ignore' };
 }
 
 function pluralize(count: number, singular: string, plural: string): string {
@@ -98,7 +128,7 @@ function pluralize(count: number, singular: string, plural: string): string {
 
 export function App() {
   const [initial] = useState(() => readInitialHashState());
-  const [activeTab, setActiveTab] = useState<AppTab>('configurator');
+  const [activeTab, setActiveTab] = useState<AppTab>(initial.initialTab);
   const [config, setConfig] = useState<GeneratorConfig>(initial.config);
   const [projectContext, setProjectContext] = useState<ProjectContextInput>(initial.projectContext);
   const [activePresetId, setActivePresetId] = useState<string | null>(initial.presetId);
@@ -111,25 +141,28 @@ export function App() {
   const [urlWarnings, setUrlWarnings] = useState<string[]>(initial.warnings);
 
   // Réagit à un autre lien `#config=...` collé ou suivi (sans stockage local).
+  // Les autres ancres (`#source-N`, titres) ne changent pas d'onglet.
   useEffect(() => {
     const handleHashChange = () => {
-      const decoded = decodeConfigFromHash(window.location.hash);
-      if (decoded.config) {
-        const parts = splitLoadedConfig(decoded.config);
+      const outcome = parseHashChange(window.location.hash);
+      if (outcome.kind === 'ok') {
+        const { parts, warnings } = outcome;
         setConfig(parts.config);
         // Lien sans contexte projet : le contexte courant est conservé.
         if (parts.projectContext) setProjectContext(parts.projectContext);
         setActivePresetId(null);
         setPresetUndo(null);
+        setActiveTab(outcome.nextTab);
         setUrlBanner({
           type: 'ok',
           text: parts.projectContext
             ? 'Configuration et contexte projet mis à jour depuis le lien partagé.'
             : 'Configuration mise à jour depuis le lien partagé (contexte projet courant conservé).',
         });
-        setUrlWarnings(decoded.warnings ?? []);
-      } else if (decoded.error) {
-        setUrlBanner({ type: 'err', text: `${decoded.error} Configuration courante conservée.` });
+        setUrlWarnings(warnings);
+      } else if (outcome.kind === 'err') {
+        setActiveTab(outcome.nextTab);
+        setUrlBanner({ type: 'err', text: `${outcome.error} Configuration courante conservée.` });
         setUrlWarnings([]);
       }
     };
@@ -208,7 +241,13 @@ export function App() {
   const orchestratorCount = ORCHESTRATORS.length;
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg text-ink">
+    <div className="relative isolate flex min-h-screen flex-col text-ink">
+      <div className="takt-bg-halos" aria-hidden="true">
+        <div className="takt-bg-halo takt-bg-halo-violet" />
+        <div className="takt-bg-halo takt-bg-halo-cyan" />
+        <div className="takt-bg-halo takt-bg-halo-emerald" />
+      </div>
+
       <Header activeTab={activeTab} onTabChange={setActiveTab} />
 
       {urlBanner && (
@@ -318,7 +357,7 @@ export function App() {
         )}
       </main>
 
-      <footer className="mt-10 border-t border-border-subtle bg-surface py-4">
+      <footer className="mt-10 border-t border-border-subtle bg-surface/60 py-4">
         <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-3 px-4 text-[13px] text-ink-muted sm:px-6">
           <span>
             <strong className="text-ink">Takt</strong> — Choisissez vos agents IA et générez

@@ -15,6 +15,12 @@
   --color-surface: var(--takt-surface);
   --color-surface-active: var(--takt-surface-active);
 
+  /* Identité Takt (4 temps du logo et 4 lettres du nom ; vert réservé à l'action) */
+  --color-brand-1: var(--takt-brand-1);
+  --color-brand-2: var(--takt-brand-2);
+  --color-brand-3: var(--takt-brand-3);
+  --color-brand-4: var(--takt-brand-4);
+
   /* Hiérarchie de texte */
   --color-ink: var(--takt-ink);
   --color-ink-strong: var(--takt-ink-strong);
@@ -84,6 +90,12 @@
     --takt-bg: #060807;
     --takt-surface: #121513;
     --takt-surface-active: #1d201e;
+
+    /* Identité Takt (4 temps / 4 lettres) — seule définition de la palette */
+    --takt-brand-1: #a78bfa;
+    --takt-brand-2: #38bdf8;
+    --takt-brand-3: #fbbf24;
+    --takt-brand-4: #fb7185;
 
     /* Texte (contraste >= 4,5:1 sur chaque surface) */
     --takt-ink: #f5f5f5;
@@ -165,6 +177,47 @@
     outline: 2px solid var(--takt-focus);
     outline-offset: 2px;
   }
+}
+
+/* Couche décorative de fond à halos (fixe au défilement, identique à balanceapp.fr). */
+.takt-bg-halos {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.takt-bg-halo {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.takt-bg-halo-violet {
+  width: clamp(462px, 71.5vw, 1012px);
+  height: 572px;
+  top: -180px;
+  left: -8%;
+  filter: blur(104.5px);
+  background: radial-gradient(circle, #7c3aed54 0%, #6366f127 42%, #0000 72%);
+}
+
+.takt-bg-halo-cyan {
+  width: clamp(462px, 71.5vw, 1012px);
+  height: 572px;
+  top: -140px;
+  right: -8%;
+  filter: blur(110px);
+  background: radial-gradient(circle, #0ea5e93e 0%, #38bdf81c 45%, #0000 72%);
+}
+
+.takt-bg-halo-emerald {
+  width: min(60vw, 850px);
+  height: 460px;
+  bottom: -200px;
+  left: 22%;
+  filter: blur(110px);
+  background: radial-gradient(circle, #10b9811a 0%, #6366f114 45%, #0000 72%);
 }
 
 /* Respect de prefers-reduced-motion : plus d'animation ni de défilement animé. */
