@@ -15,3 +15,10 @@ dist/
 .DS_Store
 Thumbs.db
 *.local
+
+# Ingestion script temporary directories
+.ingest-tmp-*/
+.ingest-bak-*/
+
+# Local deepsearch HTML reports
+deepsearch/*.html

@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,12 +9,7 @@ import { gfm } from 'turndown-plugin-gfm';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const ROOT_DIR = path.resolve(__dirname, '..');
-
-const RAW_DIR = path.join(ROOT_DIR, 'sources', 'raw');
-const CLEAN_DIR = path.join(ROOT_DIR, 'sources', 'clean');
-const DATA_REPORTS_DIR = path.join(ROOT_DIR, 'src', 'data', 'reports');
-const PUBLIC_REPORTS_DIR = path.join(ROOT_DIR, 'public', 'reports');
+const DEFAULT_ROOT_DIR = path.resolve(__dirname, '..');
 
 const SUPERSCRIPT_MAP = {
   '0': '⁰',
@@ -42,11 +38,125 @@ function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true });
 }
 
-function cleanDir(dir) {
-  if (fs.existsSync(dir)) {
-    fs.rmSync(dir, { recursive: true, force: true });
+function isValidIsoDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
   }
-  fs.mkdirSync(dir, { recursive: true });
+  const [y, m, d] = value.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+function isSafeImageName(fileName) {
+  if (!fileName || fileName === '.' || fileName === '..' || fileName.startsWith('.')) {
+    return false;
+  }
+  // Reject path separators, control chars, whitespace, and Windows-forbidden filename chars
+  // eslint-disable-next-line no-control-regex
+  if (/[<>:"/\\|?*\x00-\x1f\s]/.test(fileName)) {
+    return false;
+  }
+  return /\.(png|jpe?g|gif|webp|svg)$/i.test(fileName);
+}
+
+function isSafeSourceId(id) {
+  return Boolean(id && id !== '.' && id !== '..' && /^[a-zA-Z0-9._-]+$/.test(id));
+}
+
+function parseCliArgs(argv) {
+  let date = null;
+  let root = DEFAULT_ROOT_DIR;
+
+  for (const arg of argv) {
+    if (arg.startsWith('--date=')) {
+      const value = arg.slice('--date='.length);
+      if (!isValidIsoDate(value)) {
+        throw new Error(`Invalid --date value "${value}". Expected valid YYYY-MM-DD.`);
+      }
+      date = value;
+    } else if (arg.startsWith('--root=')) {
+      const rawRoot = arg.slice('--root='.length);
+      if (!rawRoot) {
+        throw new Error('Invalid --root value: path must be non-empty.');
+      }
+      root = path.resolve(process.cwd(), rawRoot);
+    } else {
+      throw new Error(
+        `Unknown argument "${arg}". Usage: node scripts/ingest-gdocs-zip.mjs [--date=YYYY-MM-DD] [--root=<dir>]`,
+      );
+    }
+  }
+
+  if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) {
+    throw new Error(`Root directory does not exist or is not a directory: ${root}`);
+  }
+
+  return { date, root };
+}
+
+function loadExistingManifestDates(manifestPath) {
+  if (!fs.existsSync(manifestPath)) {
+    return { exists: false, generatedAt: null, reportDates: new Map(), error: 'manifest.json does not exist' };
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  } catch (err) {
+    return {
+      exists: true,
+      generatedAt: null,
+      reportDates: new Map(),
+      error: `manifest.json is invalid JSON (${err.message})`,
+    };
+  }
+  if (!parsed || typeof parsed !== 'object') {
+    return { exists: true, generatedAt: null, reportDates: new Map(), error: 'manifest.json is not an object' };
+  }
+  const reportDates = new Map();
+  if (Array.isArray(parsed.reports)) {
+    for (const report of parsed.reports) {
+      if (report && typeof report.id === 'string' && isValidIsoDate(report.updatedAt)) {
+        reportDates.set(report.id, report.updatedAt);
+      }
+    }
+  }
+  const generatedAt = isValidIsoDate(parsed.generatedAt) ? parsed.generatedAt : null;
+  return { exists: true, generatedAt, reportDates, error: null };
+}
+
+function resolveDates(sources, cliDate, manifestPath) {
+  if (cliDate) {
+    const reportDates = new Map();
+    for (const source of sources) {
+      reportDates.set(source.id, cliDate);
+    }
+    return { generatedAt: cliDate, reportDates };
+  }
+
+  const existing = loadExistingManifestDates(manifestPath);
+  if (!existing.exists || existing.error) {
+    throw new Error(
+      `Cannot determine deterministic dates (${existing.error}). Please pass --date=YYYY-MM-DD.`,
+    );
+  }
+  if (!existing.generatedAt) {
+    throw new Error(
+      `Missing or invalid generatedAt in ${manifestPath}. Please pass --date=YYYY-MM-DD.`,
+    );
+  }
+
+  const reportDates = new Map();
+  for (const source of sources) {
+    const existingDate = existing.reportDates.get(source.id);
+    if (!existingDate) {
+      throw new Error(
+        `Missing or invalid updatedAt for report "${source.id}" in ${manifestPath}. Please pass --date=YYYY-MM-DD.`,
+      );
+    }
+    reportDates.set(source.id, existingDate);
+  }
+
+  return { generatedAt: existing.generatedAt, reportDates };
 }
 
 function decodeGoogleRedirectUrl(rawHref) {
@@ -319,6 +429,12 @@ function cleanGoogleDocsHtml(html, reportId, extractedImageMeta) {
   return bodyHtml;
 }
 
+function escapeTableCellPipes(content) {
+  return content.replace(/(\\*)\|/g, (match, slashes) =>
+    slashes.length % 2 === 1 ? match : `${slashes}\\|`,
+  );
+}
+
 function createTurndown() {
   const td = new TurndownService({
     headingStyle: 'atx',
@@ -330,6 +446,15 @@ function createTurndown() {
   });
 
   td.use(gfm);
+
+  td.addRule('tableCell', {
+    filter: ['th', 'td'],
+    replacement(content, node) {
+      const index = Array.prototype.indexOf.call(node.parentNode.childNodes, node);
+      const prefix = index === 0 ? '| ' : ' ';
+      return `${prefix}${escapeTableCellPipes(content)} |`;
+    },
+  });
 
   td.addRule('cleanImage', {
     filter: 'img',
@@ -380,20 +505,29 @@ function extractTitle(markdown, fallbackId) {
   return fallbackId;
 }
 
-function discoverSources() {
-  if (!fs.existsSync(RAW_DIR)) {
-    throw new Error(`Missing sources directory: ${RAW_DIR}`);
+function discoverSources(rawDir) {
+  if (!fs.existsSync(rawDir) || !fs.statSync(rawDir).isDirectory()) {
+    throw new Error(`Missing sources directory: ${rawDir}`);
   }
-  const files = fs.readdirSync(RAW_DIR).sort();
+  const files = fs.readdirSync(rawDir).sort();
   const entries = new Map();
 
   for (const file of files) {
+    const fullPath = path.join(rawDir, file);
+    if (!fs.statSync(fullPath).isFile()) {
+      continue;
+    }
     const ext = path.extname(file).toLowerCase();
     const id = path.basename(file, ext);
-    const fullPath = path.join(RAW_DIR, file);
     if (ext === '.zip') {
+      if (!isSafeSourceId(id)) {
+        throw new Error(`Unsafe source identifier "${id}" from file "${file}"`);
+      }
       entries.set(id, { id, type: 'zip', filePath: fullPath, fileName: file });
     } else if ((ext === '.html' || ext === '.htm') && !entries.has(id)) {
+      if (!isSafeSourceId(id)) {
+        throw new Error(`Unsafe source identifier "${id}" from file "${file}"`);
+      }
       entries.set(id, { id, type: 'html', filePath: fullPath, fileName: file });
     }
   }
@@ -401,74 +535,155 @@ function discoverSources() {
   return Array.from(entries.values()).sort((a, b) => a.id.localeCompare(b.id));
 }
 
-function ingestSource(source, turndown) {
-  const { id, type, filePath, fileName } = source;
-  const imgOutDir = path.join(PUBLIC_REPORTS_DIR, id);
-  cleanDir(imgOutDir);
+function validateAndReadZipSource(source) {
+  const { filePath, fileName } = source;
+  const zip = new AdmZip(filePath);
+  const zipEntries = zip.getEntries();
 
-  let htmlContent = '';
+  if (zipEntries.length === 0) {
+    throw new Error(`Empty ZIP archive: ${fileName}`);
+  }
+
+  const htmlEntries = [];
+  const imagePayloads = [];
+  const seenImageKeys = new Set();
+
+  for (const entry of zipEntries) {
+    const rawName = entry.entryName;
+    // eslint-disable-next-line no-control-regex
+    if (!rawName || /[\x00-\x1f]/.test(rawName)) {
+      throw new Error(`Invalid ZIP entry name "${rawName}" in ${fileName}`);
+    }
+    const normalized = rawName.replace(/\\/g, '/');
+    if (normalized.startsWith('/')) {
+      throw new Error(`Absolute path entry "${rawName}" is not allowed in ${fileName}`);
+    }
+
+    const segments = normalized.split('/');
+    // Directory entries may end with a single trailing '/'
+    const trimmedSegments = entry.isDirectory && normalized.endsWith('/') ? segments.slice(0, -1) : segments;
+    if (trimmedSegments.some((seg) => seg === '' || seg === '.' || seg === '..')) {
+      throw new Error(`Unsafe path segment in ZIP entry "${rawName}" (${fileName})`);
+    }
+
+    if (entry.isDirectory) {
+      if (trimmedSegments.length !== 1 || trimmedSegments[0].toLowerCase() !== 'images') {
+        throw new Error(`Unexpected directory entry "${rawName}" in ${fileName}`);
+      }
+      continue;
+    }
+
+    if (trimmedSegments.length === 1 && /\.html?$/i.test(trimmedSegments[0])) {
+      const htmlName = trimmedSegments[0];
+      if (htmlName.startsWith('.')) {
+        throw new Error(`Hidden HTML entry "${rawName}" is not allowed in ${fileName}`);
+      }
+      htmlEntries.push(entry);
+      continue;
+    }
+
+    if (trimmedSegments.length === 2 && trimmedSegments[0].toLowerCase() === 'images') {
+      const baseName = trimmedSegments[1];
+      if (!isSafeImageName(baseName)) {
+        throw new Error(`Unsafe or unsupported image filename "${rawName}" in ${fileName}`);
+      }
+      const key = baseName.toLowerCase();
+      if (seenImageKeys.has(key)) {
+        throw new Error(`Duplicate image filename "${baseName}" in ${fileName}`);
+      }
+      seenImageKeys.add(key);
+      const buf = entry.getData();
+      imagePayloads.push({ baseName, buf });
+      continue;
+    }
+
+    throw new Error(`Unexpected ZIP entry "${rawName}" in ${fileName}`);
+  }
+
+  if (htmlEntries.length === 0) {
+    throw new Error(`No .html file found inside archive: ${fileName}`);
+  }
+  if (htmlEntries.length > 1) {
+    throw new Error(
+      `Expected exactly 1 .html file inside archive ${fileName}, found ${htmlEntries.length}`,
+    );
+  }
+
+  const htmlContent = htmlEntries[0].getData().toString('utf8');
+  if (!htmlContent.trim()) {
+    throw new Error(`Empty HTML content inside archive: ${fileName}`);
+  }
+
+  return { htmlContent, imagePayloads };
+}
+
+function validateAndReadHtmlSource(source) {
+  const { filePath, fileName } = source;
+  const htmlContent = fs.readFileSync(filePath, 'utf8');
+  if (!htmlContent.trim()) {
+    throw new Error(`Empty HTML file: ${fileName}`);
+  }
+
+  const imagePayloads = [];
+  const seenImageKeys = new Set();
+  const siblingImages = path.join(path.dirname(filePath), 'images');
+
+  if (fs.existsSync(siblingImages)) {
+    if (!fs.statSync(siblingImages).isDirectory()) {
+      throw new Error(`Expected images directory at ${siblingImages}`);
+    }
+    for (const imgFile of fs.readdirSync(siblingImages).sort()) {
+      const srcImg = path.join(siblingImages, imgFile);
+      if (!fs.statSync(srcImg).isFile()) {
+        throw new Error(`Unexpected non-file entry in images directory: ${imgFile}`);
+      }
+      if (!isSafeImageName(imgFile)) {
+        throw new Error(`Unsafe or unsupported image filename "${imgFile}" in ${siblingImages}`);
+      }
+      const key = imgFile.toLowerCase();
+      if (seenImageKeys.has(key)) {
+        throw new Error(`Duplicate image filename "${imgFile}" in ${siblingImages}`);
+      }
+      seenImageKeys.add(key);
+      imagePayloads.push({ baseName: imgFile, buf: fs.readFileSync(srcImg) });
+    }
+  }
+
+  return { htmlContent, imagePayloads };
+}
+
+function stageSource(source, turndown, stageDirs, updatedAt) {
+  const { id, type, fileName } = source;
+  const { htmlContent, imagePayloads } =
+    type === 'zip' ? validateAndReadZipSource(source) : validateAndReadHtmlSource(source);
+
+  const imgOutDir = path.join(stageDirs.publicReportsDir, id);
+  ensureDir(imgOutDir);
+
   const extractedImages = [];
   const extractedImageMeta = new Map();
 
-  if (type === 'zip') {
-    const zip = new AdmZip(filePath);
-    const zipEntries = zip.getEntries();
-
-    const htmlEntry = zipEntries.find(
-      (entry) => !entry.isDirectory && /\.html?$/i.test(entry.entryName),
-    );
-    if (!htmlEntry) {
-      throw new Error(`No .html file found inside archive: ${fileName}`);
-    }
-    htmlContent = htmlEntry.getData().toString('utf8');
-
-    for (const entry of zipEntries) {
-      if (entry.isDirectory) continue;
-      const normalized = entry.entryName.replace(/\\/g, '/');
-      if (/^images\/.+/i.test(normalized)) {
-        const baseName = path.basename(normalized);
-        const destPath = path.join(imgOutDir, baseName);
-        const buf = entry.getData();
-        fs.writeFileSync(destPath, buf);
-        const meta = {
-          fileName: baseName,
-          publicPath: `/reports/${id}/${baseName}`,
-          bytes: buf.length,
-        };
-        extractedImages.push(meta);
-        extractedImageMeta.set(baseName, meta);
-      }
-    }
-  } else {
-    htmlContent = fs.readFileSync(filePath, 'utf8');
-    const siblingImages = path.join(path.dirname(filePath), 'images');
-    if (fs.existsSync(siblingImages)) {
-      for (const imgFile of fs.readdirSync(siblingImages)) {
-        const srcImg = path.join(siblingImages, imgFile);
-        if (fs.statSync(srcImg).isFile()) {
-          fs.copyFileSync(srcImg, path.join(imgOutDir, imgFile));
-          const meta = {
-            fileName: imgFile,
-            publicPath: `/reports/${id}/${imgFile}`,
-            bytes: fs.statSync(srcImg).size,
-          };
-          extractedImages.push(meta);
-          extractedImageMeta.set(imgFile, meta);
-        }
-      }
-    }
+  for (const { baseName, buf } of imagePayloads) {
+    const destPath = path.join(imgOutDir, baseName);
+    fs.writeFileSync(destPath, buf);
+    const meta = {
+      fileName: baseName,
+      publicPath: `/reports/${id}/${baseName}`,
+      bytes: buf.length,
+    };
+    extractedImages.push(meta);
+    extractedImageMeta.set(baseName, meta);
   }
 
   const cleanedHtml = cleanGoogleDocsHtml(htmlContent, id, extractedImageMeta);
   const rawMarkdown = turndown.turndown(cleanedHtml);
   const markdown = postProcessMarkdown(rawMarkdown);
 
-  const cleanMdPath = path.join(CLEAN_DIR, `${id}.md`);
-  const dataMdPath = path.join(DATA_REPORTS_DIR, `${id}.md`);
+  const cleanMdPath = path.join(stageDirs.cleanDir, `${id}.md`);
+  const dataMdPath = path.join(stageDirs.dataReportsDir, `${id}.md`);
   fs.writeFileSync(cleanMdPath, markdown, 'utf8');
   fs.writeFileSync(dataMdPath, markdown, 'utf8');
 
-  const stats = fs.statSync(filePath);
   const title = extractTitle(markdown, id);
   const lineCount = markdown.split('\n').length;
   const wordCount = markdown.split(/\s+/).filter(Boolean).length;
@@ -478,7 +693,7 @@ function ingestSource(source, turndown) {
     id,
     title,
     sourceFile: fileName,
-    updatedAt: stats.mtime.toISOString().slice(0, 10),
+    updatedAt,
     lineCount,
     wordCount,
     tableCount,
@@ -487,35 +702,185 @@ function ingestSource(source, turndown) {
   };
 }
 
-function main() {
-  ensureDir(CLEAN_DIR);
-  ensureDir(DATA_REPORTS_DIR);
-  ensureDir(PUBLIC_REPORTS_DIR);
-
-  const sources = discoverSources();
-  if (sources.length === 0) {
-    console.error(`No .zip or .html files found in ${RAW_DIR}`);
-    process.exit(1);
+function carryOverForeignEntries(existingDir, stagedDir, generatedNames) {
+  if (!fs.existsSync(existingDir) || !fs.statSync(existingDir).isDirectory()) {
+    return;
   }
-
-  const turndown = createTurndown();
-  const manifest = {
-    generatedAt: new Date().toISOString().slice(0, 10),
-    reports: [],
-  };
-
-  console.log(`Ingesting ${sources.length} source archive(s) from sources/raw/...`);
-  for (const source of sources) {
-    const info = ingestSource(source, turndown);
-    manifest.reports.push(info);
-    console.log(
-      `  [OK] ${info.id} -> ${info.lineCount} lines, ${info.wordCount} words, ${info.tableCount} GFM tables, ${info.imageCount} images`,
-    );
+  for (const entry of fs.readdirSync(existingDir, { withFileTypes: true })) {
+    if (generatedNames.has(entry.name)) {
+      continue;
+    }
+    const srcPath = path.join(existingDir, entry.name);
+    const destPath = path.join(stagedDir, entry.name);
+    if (fs.existsSync(destPath)) {
+      continue;
+    }
+    fs.cpSync(srcPath, destPath, {
+      recursive: true,
+      preserveTimestamps: true,
+      verbatimSymlinks: true,
+    });
   }
-
-  const manifestPath = path.join(DATA_REPORTS_DIR, 'manifest.json');
-  fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
-  console.log(`Manifest written to ${path.relative(ROOT_DIR, manifestPath)}`);
 }
 
-main();
+function replaceDestinationsAtomically(replacements, backupDir) {
+  ensureDir(backupDir);
+  const completed = [];
+  const rollbackErrors = [];
+
+  try {
+    for (const item of replacements) {
+      ensureDir(path.dirname(item.dest));
+      let hadOld = false;
+      if (fs.existsSync(item.dest)) {
+        fs.renameSync(item.dest, item.backup);
+        hadOld = true;
+      }
+      try {
+        fs.renameSync(item.staged, item.dest);
+      } catch (err) {
+        if (hadOld && fs.existsSync(item.backup) && !fs.existsSync(item.dest)) {
+          try {
+            fs.renameSync(item.backup, item.dest);
+          } catch (restoreErr) {
+            rollbackErrors.push(
+              `restore ${item.dest} from ${item.backup}: ${
+                restoreErr instanceof Error ? restoreErr.message : String(restoreErr)
+              }`,
+            );
+          }
+        }
+        throw err;
+      }
+      completed.push({ ...item, hadOld });
+    }
+    return { allRestorationsSucceeded: true };
+  } catch (err) {
+    for (let i = completed.length - 1; i >= 0; i -= 1) {
+      const prev = completed[i];
+      try {
+        if (fs.existsSync(prev.dest)) {
+          fs.renameSync(prev.dest, prev.staged);
+        }
+        if (prev.hadOld && fs.existsSync(prev.backup)) {
+          fs.renameSync(prev.backup, prev.dest);
+        }
+      } catch (rollbackErr) {
+        rollbackErrors.push(
+          `rollback ${prev.dest} from ${prev.backup}: ${
+            rollbackErr instanceof Error ? rollbackErr.message : String(rollbackErr)
+          }`,
+        );
+      }
+    }
+
+    const origMsg = err instanceof Error ? err.message : String(err);
+    if (rollbackErrors.length > 0) {
+      const absBackupDir = path.resolve(backupDir);
+      const failure = new Error(
+        `${origMsg}; rollback also failed (${rollbackErrors.join('; ')}). Backup preserved at: ${absBackupDir}`,
+      );
+      failure.backupPreserved = true;
+      throw failure;
+    }
+    throw err;
+  }
+}
+
+function main() {
+  const { date: cliDate, root: rootDir } = parseCliArgs(process.argv.slice(2));
+
+  const rawDir = path.join(rootDir, 'sources', 'raw');
+  const cleanDirPath = path.join(rootDir, 'sources', 'clean');
+  const dataReportsDir = path.join(rootDir, 'src', 'data', 'reports');
+  const publicReportsDir = path.join(rootDir, 'public', 'reports');
+  const existingManifestPath = path.join(dataReportsDir, 'manifest.json');
+
+  const sources = discoverSources(rawDir);
+  if (sources.length === 0) {
+    throw new Error(`No .zip or .html files found in ${rawDir}`);
+  }
+
+  const { generatedAt, reportDates } = resolveDates(sources, cliDate, existingManifestPath);
+
+  const runId = `${process.pid}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
+  const stageDir = path.join(rootDir, `.ingest-tmp-${runId}`);
+  const backupDir = path.join(rootDir, `.ingest-bak-${runId}`);
+  let canDeleteBackup = true;
+
+  const stageDirs = {
+    cleanDir: path.join(stageDir, 'clean'),
+    dataReportsDir: path.join(stageDir, 'data-reports'),
+    publicReportsDir: path.join(stageDir, 'public-reports'),
+  };
+
+  try {
+    ensureDir(stageDirs.cleanDir);
+    ensureDir(stageDirs.dataReportsDir);
+    ensureDir(stageDirs.publicReportsDir);
+
+    const turndown = createTurndown();
+    const manifest = {
+      generatedAt,
+      reports: [],
+    };
+
+    console.log(`Ingesting ${sources.length} source archive(s) from ${path.relative(rootDir, rawDir) || 'sources/raw'}...`);
+    for (const source of sources) {
+      const info = stageSource(source, turndown, stageDirs, reportDates.get(source.id));
+      manifest.reports.push(info);
+      console.log(
+        `  [OK] ${info.id} -> ${info.lineCount} lines, ${info.wordCount} words, ${info.tableCount} GFM tables, ${info.imageCount} images`,
+      );
+    }
+
+    const stagedManifestPath = path.join(stageDirs.dataReportsDir, 'manifest.json');
+    fs.writeFileSync(stagedManifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+
+    const generatedCleanNames = new Set(sources.map((s) => `${s.id}.md`));
+    const generatedDataNames = new Set([...sources.map((s) => `${s.id}.md`), 'manifest.json']);
+    const generatedPublicNames = new Set(sources.map((s) => s.id));
+
+    carryOverForeignEntries(cleanDirPath, stageDirs.cleanDir, generatedCleanNames);
+    carryOverForeignEntries(dataReportsDir, stageDirs.dataReportsDir, generatedDataNames);
+    carryOverForeignEntries(publicReportsDir, stageDirs.publicReportsDir, generatedPublicNames);
+
+    canDeleteBackup = false;
+    try {
+      replaceDestinationsAtomically(
+        [
+          { staged: stageDirs.cleanDir, dest: cleanDirPath, backup: path.join(backupDir, 'clean') },
+          {
+            staged: stageDirs.dataReportsDir,
+            dest: dataReportsDir,
+            backup: path.join(backupDir, 'data-reports'),
+          },
+          {
+            staged: stageDirs.publicReportsDir,
+            dest: publicReportsDir,
+            backup: path.join(backupDir, 'public-reports'),
+          },
+        ],
+        backupDir,
+      );
+      canDeleteBackup = true;
+    } catch (err) {
+      canDeleteBackup = !(err && typeof err === 'object' && 'backupPreserved' in err && err.backupPreserved);
+      throw err;
+    }
+
+    console.log(`Manifest written to ${path.relative(rootDir, existingManifestPath)}`);
+  } finally {
+    fs.rmSync(stageDir, { recursive: true, force: true });
+    if (canDeleteBackup) {
+      fs.rmSync(backupDir, { recursive: true, force: true });
+    }
+  }
+}
+
+try {
+  main();
+} catch (err) {
+  console.error(`[ERROR] ${err instanceof Error ? err.message : String(err)}`);
+  process.exitCode = 1;
+}
