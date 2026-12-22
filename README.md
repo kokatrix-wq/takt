@@ -17,18 +17,20 @@
 ## Ce que vous pouvez faire avec Takt
 
 ### 1. Configurateur `.md` & Studio de sorties
-Cochez votre orchestrateur, vos abonnements actifs et vos préférences à gauche ; vos fichiers se mettent à jour instantanément à droite dans un studio à 4 onglets :
+Cochez votre orchestrateur, vos abonnements actifs et vos préférences à gauche ; vos fichiers se mettent à jour instantanément à droite dans un studio à 5 onglets :
+- **Résumé** : qui coordonne, quelle tâche va à quel modèle et qui relit, avant même d’ouvrir un fichier.
 - **Guide Lead** : le fichier de routage adapté au nom et aux commandes natives de votre orchestrateur (`agent-selection-guide.md`, `AGENTS.md`, etc.), en mode **Token-Golf** (ultra-compact) ou **Documenté** (lisible en équipe), avec jauge de santé anti-*Context Rot*.
 - **SOP Projet (`AGENTS.md` / `CLAUDE.md`)** : un fichier compagnon concis (≤ 60 lignes) pour vos agents de code, personnalisable avec votre stack, vos répertoires clés et vos interdits.
 - **`HANDOFF.md`** : un modèle de passation propre pour relayer une session sans perdre le fil ni contaminer le contexte.
 - **Snippets natifs par harnais** : blocs prêts à copier (`.claude/settings.json`, `config.toml` Codex, règles Antigravity, `.worktreeinclude` / `t3.json` / script worktree, garde-fou Paseo, `opencode.json`), filtrés uniquement sur les outils que vous avez cochés.
 - **Détecteur d’angles morts en temps réel** : signale immédiatement un réglage incompatible, une revue croisée impossible (un seul fournisseur actif) ou l’absence de modèle adapté aux captures UI / très grands contextes.
+- **Options avancées repliées et profils réversibles** : l’essentiel reste visible, et un profil appliqué par erreur s’annule en un clic.
 - **Partage sans compte** : bouton **Partager le lien** qui encode votre configuration dans le fragment d’URL (`#config=...`), ainsi que l’export/import `.json` validé par Zod.
 
 ### 2. Modèles & Capacités (Aide au choix & Duel côte à côte)
 Conçu pour ceux qui souhaitent aussi piloter leurs agents manuellement :
 - **Assistant « Quelle tâche souhaitez-vous confier ? »** : cliquez sur un type de tâche pour voir le #1 recommandé, l’alternative, l’effort conseillé et l’auditeur de revue croisée idéal (sur un autre harnais).
-- **Tableau comparatif à en-têtes figés** avec infobulles détaillées sur chaque catégorie, recherche, filtres par capacité et fiches complètes dépliables (efforts recommandés, efforts à éviter, pièges sourcés).
+- **Tableau comparatif à en-têtes figés**, en vue Essentiel ou Complet, avec la définition de chaque catégorie, recherche, filtres par capacité et fiches complètes dépliables (efforts recommandés, efforts à éviter, pièges sourcés).
 - **Comparateur côte à côte (2 à 3 modèles)** : sélectionnez 2 ou 3 modèles (ou lancez un duel en un clic) pour comparer leurs scores par rôle (avec mise en évidence des meilleurs axes), leur contexte fiable réel, leurs capacités et leur compatibilité en revue croisée.
 
 ### 3. Base de Connaissance

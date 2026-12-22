@@ -48,17 +48,17 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
         {/* Brand */}
         <div className="flex shrink-0 items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#00c37b]/40 bg-[#0f301f] shadow-inner">
-            <span className="font-mono text-sm font-bold tracking-tight text-[#5ee9b5]">T</span>
+            <span className="font-mono text-base font-bold tracking-tight text-[#5ee9b5]">T</span>
             <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#00c37b]" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-sm font-semibold tracking-tight text-[#f5f5f5]">Takt</h1>
-              <span className="hidden rounded-full border border-[#00c37b]/25 bg-[#0f301f]/70 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#5ee9b5] 2xl:inline-block">
+              <h1 className="text-base font-semibold tracking-tight text-[#f5f5f5]">Takt</h1>
+              <span className="hidden rounded-full border border-[#00c37b]/25 bg-[#0f301f]/70 px-2 py-0.5 font-mono text-xs uppercase tracking-wider text-[#5ee9b5] 2xl:inline-block">
                 100% Local · Sans compte
               </span>
             </div>
-            <p className="hidden text-[11px] text-[#a0a7a2] sm:block">
+            <p className="hidden text-[13px] text-[#a0a7a2] sm:block">
               Guides &amp; réglages pour vos agents IA
             </p>
           </div>
@@ -88,7 +88,7 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
                   aria-controls={selected ? `takt-panel-${tab.id}` : undefined}
                   tabIndex={selected ? 0 : -1}
                   onClick={() => onTabChange(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap transition ${
                     selected
                       ? 'bg-[#0f301f] text-[#f5f5f5] shadow-xs ring-1 ring-[#00c37b]/40'
                       : 'text-[#a0a7a2] hover:text-[#f5f5f5]'
@@ -106,7 +106,7 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
         <div className="flex shrink-0 items-center gap-2">
           {/* Data Freshness */}
           <div
-            className="hidden items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#121513] px-2.5 py-1.5 text-[11px] text-[#d6dbd7] xl:inline-flex"
+            className="hidden items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#121513] px-2.5 py-1.5 text-[13px] text-[#d6dbd7] xl:inline-flex"
             title={`Date de fraîcheur des ${reportCount} rapports Deep Research et des JSON SSOT`}
           >
             <CalendarClock className="h-3.5 w-3.5 text-[#00c37b]" aria-hidden="true" />
@@ -118,13 +118,13 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
             href="https://github.com/kokatrix-wq/takt"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#00c37b]/45 bg-[#0f301f]/80 px-3 py-1.5 text-xs font-semibold text-[#a4f4cf] transition hover:border-[#00d294] hover:bg-[#00c37b] hover:text-[#010f07]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#00c37b]/45 bg-[#0f301f]/80 px-3 py-1.5 text-sm font-semibold text-[#a4f4cf] transition hover:border-[#00d294] hover:bg-[#00c37b] hover:text-[#010f07]"
             title="Voir le code source et contribuer sur GitHub (kokatrix-wq/takt)"
             aria-label="Code source sur GitHub (kokatrix-wq/takt, nouvel onglet)"
           >
             <Github className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline 2xl:hidden">GitHub</span>
-            <span className="hidden font-mono text-[11px] 2xl:inline">kokatrix-wq/takt</span>
+            <span className="hidden font-mono text-[13px] 2xl:inline">kokatrix-wq/takt</span>
             <ExternalLink className="h-3 w-3 shrink-0 opacity-75" aria-hidden="true" />
           </a>
         </div>

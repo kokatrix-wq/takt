@@ -52,13 +52,13 @@ export class ChunkErrorBoundary extends Component<ChunkErrorBoundaryProps, Chunk
       <div className={this.props.wrapperClassName}>
         <div
           role="alert"
-          className="rounded-lg border border-[#ff6568]/40 bg-[#ff6568]/[0.1] px-4 py-3 text-xs text-[#ff8f91]"
+          className="rounded-lg border border-[#ff6568]/40 bg-[#ff6568]/[0.1] px-4 py-3 text-sm text-[#ff8f91]"
         >
           <p className="inline-flex items-center gap-1.5 font-semibold">
             <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             {this.props.title}
           </p>
-          <p className="mt-1 text-[11px] text-[#ff8f91]/90">{this.props.advice}</p>
+          <p className="mt-1 text-[13px] text-[#ff8f91]/90">{this.props.advice}</p>
         </div>
       </div>
     );

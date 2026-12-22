@@ -102,6 +102,11 @@ export function App() {
   const [config, setConfig] = useState<GeneratorConfig>(initial.config);
   const [projectContext, setProjectContext] = useState<ProjectContextInput>(initial.projectContext);
   const [activePresetId, setActivePresetId] = useState<string | null>(initial.presetId);
+  // Configuration d'avant l'application d'un profil, pour « Annuler ». Vidée à la modification suivante.
+  const [presetUndo, setPresetUndo] = useState<{
+    config: GeneratorConfig;
+    presetId: string | null;
+  } | null>(null);
   const [urlBanner, setUrlBanner] = useState<UrlBanner | null>(initial.banner);
   const [urlWarnings, setUrlWarnings] = useState<string[]>(initial.warnings);
 
@@ -115,6 +120,7 @@ export function App() {
         // Lien sans contexte projet : le contexte courant est conservé.
         if (parts.projectContext) setProjectContext(parts.projectContext);
         setActivePresetId(null);
+        setPresetUndo(null);
         setUrlBanner({
           type: 'ok',
           text: parts.projectContext
@@ -133,6 +139,7 @@ export function App() {
 
   const handleConfigChange = (next: GeneratorConfig, markCustom = true) => {
     setConfig(next);
+    setPresetUndo(null);
     if (markCustom) {
       setActivePresetId(null);
     }
@@ -145,10 +152,21 @@ export function App() {
   };
 
   const handleApplyPreset = (preset: ConfigPreset) => {
+    if (preset.id === activePresetId) return;
+    // Plusieurs profils essayés de suite : l'annulation revient à la configuration de départ.
+    setPresetUndo((prev) => prev ?? { config, presetId: activePresetId });
     setConfig(structuredClone(preset.config));
     setActivePresetId(preset.id);
     setUrlBanner(null);
     setUrlWarnings([]);
+    clearObsoleteConfigHash();
+  };
+
+  const handleUndoPreset = () => {
+    if (!presetUndo) return;
+    setConfig(presetUndo.config);
+    setActivePresetId(presetUndo.presetId);
+    setPresetUndo(null);
     clearObsoleteConfigHash();
   };
 
@@ -196,7 +214,7 @@ export function App() {
       {urlBanner && (
         <div
           role={urlBanner.type === 'err' ? 'alert' : 'status'}
-          className={`border-b px-4 py-2 text-xs ${
+          className={`border-b px-4 py-2 text-sm ${
             urlBanner.type === 'ok'
               ? 'border-[#00c37b]/30 bg-[#0f301f]/75 text-[#a4f4cf]'
               : 'border-[#ff6568]/35 bg-[#ff6568]/15 text-[#ff8f91]'
@@ -222,7 +240,7 @@ export function App() {
       {urlWarnings.length > 0 && (
         <div
           role="status"
-          className="border-b border-[#fcbb00]/35 bg-[#fcbb00]/[0.1] px-4 py-2 text-xs text-[#ffd236]"
+          className="border-b border-[#fcbb00]/35 bg-[#fcbb00]/[0.1] px-4 py-2 text-sm text-[#ffd236]"
         >
           <div className="mx-auto flex max-w-[1520px] items-start justify-between gap-3 sm:px-2">
             <div className="flex min-w-0 items-start gap-2">
@@ -231,7 +249,7 @@ export function App() {
                 <p className="font-semibold">
                   Lien partagé corrigé à l’ouverture ({pluralize(urlWarnings.length, 'avertissement', 'avertissements')}) :
                 </p>
-                <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-[11px] text-[#ffd236]/90">
+                <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-[13px] text-[#ffd236]/90">
                   {urlWarnings.map((w, i) => (
                     <li key={`${i}-${w}`} className="break-words">
                       {w}
@@ -266,6 +284,7 @@ export function App() {
             onProjectContextChange={handleProjectContextChange}
             activePresetId={activePresetId}
             onApplyPreset={handleApplyPreset}
+            onUndoPreset={presetUndo ? handleUndoPreset : null}
             onImportConfig={handleImportConfig}
           />
         )}
@@ -286,7 +305,7 @@ export function App() {
                 fallback={
                   <div
                     role="status"
-                    className="mx-auto flex max-w-[1520px] items-center gap-2 px-4 py-10 text-xs text-[#a0a7a2] sm:px-6"
+                    className="mx-auto flex max-w-[1520px] items-center gap-2 px-4 py-10 text-sm text-[#a0a7a2] sm:px-6"
                   >
                     <span className="h-3 w-3 animate-spin rounded-full border-2 border-[#00c37b]/30 border-t-[#00c37b]" />
                     Chargement de la Base de Connaissance…
@@ -300,7 +319,7 @@ export function App() {
       </main>
 
       <footer className="mt-10 border-t border-white/[0.08] bg-[#0b0e0c] py-4">
-        <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-3 px-4 text-[11px] text-[#a0a7a2] sm:px-6">
+        <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-3 px-4 text-[13px] text-[#a0a7a2] sm:px-6">
           <span>
             <strong className="text-[#f5f5f5]">Takt</strong> — Choisissez vos agents IA et générez
             vos fichiers guides prêts à coller · 100 % navigateur, zéro compte, zéro stockage local.
@@ -314,7 +333,7 @@ export function App() {
               href="https://github.com/kokatrix-wq/takt"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#00c37b]/35 bg-[#0f301f]/60 px-2.5 py-1 font-mono text-[11px] font-medium text-[#5ee9b5] transition hover:border-[#00c37b] hover:bg-[#00c37b] hover:text-[#010f07]"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#00c37b]/35 bg-[#0f301f]/60 px-2.5 py-1 font-mono text-[13px] font-medium text-[#5ee9b5] transition hover:border-[#00c37b] hover:bg-[#00c37b] hover:text-[#010f07]"
             >
               <Github className="h-3 w-3" aria-hidden="true" />
               kokatrix-wq/takt
