@@ -18,7 +18,7 @@
 
 ### 1. Configurateur `.md` & Studio de sorties
 Cochez votre orchestrateur, vos abonnements actifs et vos préférences à gauche ; vos fichiers se mettent à jour instantanément à droite dans un studio à 5 onglets :
-- **Résumé** : qui coordonne, quelle tâche va à quel modèle et qui relit, avant même d’ouvrir un fichier.
+- **Résumé** : qui coordonne, quelle tâche va à quel modèle et qui relit, avant même d’ouvrir un fichier. Une partition par harnais montre en un coup d’œil quel harnais tient quel rôle.
 - **Guide Lead** : le fichier de routage adapté au nom et aux commandes natives de votre orchestrateur (`agent-selection-guide.md`, `AGENTS.md`, etc.), en mode **Token-Golf** (ultra-compact) ou **Documenté** (lisible en équipe), avec jauge de santé anti-*Context Rot*.
 - **SOP Projet (`AGENTS.md` / `CLAUDE.md`)** : un fichier compagnon concis (≤ 60 lignes) pour vos agents de code, personnalisable avec votre stack, vos répertoires clés et vos interdits.
 - **`HANDOFF.md`** : un modèle de passation propre pour relayer une session sans perdre le fil ni contaminer le contexte.
@@ -35,7 +35,7 @@ Conçu pour ceux qui souhaitent aussi piloter leurs agents manuellement :
 
 ### 3. Base de Connaissance
 - **Matrices interactives** : comparatif des 8 orchestrateurs A2A et registre filtrable des pièges & contournements terrain.
-- **4 rapports Deep Research complets** : consultables directement dans l’application avec sommaire automatique, recherche rapide et graphiques agrandissables.
+- **4 rapports Deep Research complets** : consultables directement dans l’application avec sommaire qui suit la lecture, recherche rapide et graphiques agrandissables. Les appels de note mènent aux sources, affichées en marge sur grand écran et en fin de rapport partout.
 
 ---
 

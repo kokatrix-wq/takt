@@ -1,31 +1,153 @@
 @import "tailwindcss";
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-400-italic.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-sans/latin-700.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+@import "@fontsource/ibm-plex-mono/latin-600.css";
+@import "@fontsource/ibm-plex-mono/latin-700.css";
+
+@theme inline {
+  /* Trois niveaux de surface neutres : fond, plan de travail, élément actif */
+  --color-bg: var(--takt-bg);
+  --color-surface: var(--takt-surface);
+  --color-surface-active: var(--takt-surface-active);
+
+  /* Hiérarchie de texte */
+  --color-ink: var(--takt-ink);
+  --color-ink-strong: var(--takt-ink-strong);
+  --color-ink-secondary: var(--takt-ink-secondary);
+  --color-ink-muted: var(--takt-ink-muted);
+
+  /* Filets et bordures */
+  --color-border-subtle: var(--takt-border-subtle);
+  --color-border: var(--takt-border);
+  --color-border-strong: var(--takt-border-strong);
+
+  /* Action, sélection et focus (seuls usages du vert hors pastille note 5) */
+  --color-action: var(--takt-action);
+  --color-action-hover: var(--takt-action-hover);
+  --color-action-ink: var(--takt-action-ink);
+  --color-action-surface: var(--takt-action-surface);
+  --color-action-text: var(--takt-action-text);
+  --color-action-text-strong: var(--takt-action-text-strong);
+  --color-focus: var(--takt-focus);
+
+  /* Alertes */
+  --color-danger: var(--takt-danger);
+  --color-danger-text: var(--takt-danger-text);
+  --color-warning: var(--takt-warning);
+  --color-warning-text: var(--takt-warning-text);
+  --color-info: var(--takt-info);
+  --color-info-text: var(--takt-info-text);
+
+  /* Pastilles de note 1–5 (couleurs exactes conservées) */
+  --color-score-5-bg: var(--takt-score-5-bg);
+  --color-score-5-text: var(--takt-score-5-text);
+  --color-score-5-border: var(--takt-score-5-border);
+  --color-score-4-bg: var(--takt-score-4-bg);
+  --color-score-4-text: var(--takt-score-4-text);
+  --color-score-4-border: var(--takt-score-4-border);
+  --color-score-3-bg: var(--takt-score-3-bg);
+  --color-score-3-text: var(--takt-score-3-text);
+  --color-score-3-border: var(--takt-score-3-border);
+  --color-score-low-bg: var(--takt-score-low-bg);
+  --color-score-low-text: var(--takt-score-low-text);
+  --color-score-low-border: var(--takt-score-low-border);
+
+  /* Repères de harnais (10 teintes distinctes, antigravity et kimi hors vert/ambre/rouge) */
+  --color-harness-claude: var(--takt-harness-claude);
+  --color-harness-antigravity: var(--takt-harness-antigravity);
+  --color-harness-codex: var(--takt-harness-codex);
+  --color-harness-muse: var(--takt-harness-muse);
+  --color-harness-kimi: var(--takt-harness-kimi);
+  --color-harness-deepseek: var(--takt-harness-deepseek);
+  --color-harness-grok: var(--takt-harness-grok);
+  --color-harness-mistral: var(--takt-harness-mistral);
+  --color-harness-opencode: var(--takt-harness-opencode);
+  --color-harness-copilot: var(--takt-harness-copilot);
+
+  /* Polices auto-hébergées */
+  --font-sans: var(--takt-font-sans);
+  --font-mono: var(--takt-font-mono);
+}
 
 @layer base {
   :root {
     color-scheme: dark;
     /* Hauteur du bandeau collant (App > Header) : décalage de l'en-tête de tableau. */
-    --takt-header-h: 64px;
-    --background: #060807;
-    --foreground: #f5f5f5;
-    --card: #121513;
-    --card-inset: #0b0e0c;
-    --muted: #1d201e;
-    --muted-foreground: #a0a7a2;
-    --primary: #00c37b;
-    --primary-hover: #00d294;
-    --primary-foreground: #010f07;
-    --accent: #0f301f;
-    --accent-foreground: #5ee9b5;
-    --destructive: #ff6568;
-    --border: rgba(255, 255, 255, 0.1);
-    --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --takt-header-h: 65px;
+
+    /* Surfaces neutres : fond, plan de travail, élément actif */
+    --takt-bg: #060807;
+    --takt-surface: #121513;
+    --takt-surface-active: #1d201e;
+
+    /* Texte (contraste >= 4,5:1 sur chaque surface) */
+    --takt-ink: #f5f5f5;
+    --takt-ink-strong: #e8ece9;
+    --takt-ink-secondary: #d6dbd7;
+    --takt-ink-muted: #a0a7a2;
+
+    /* Filets */
+    --takt-border-subtle: rgba(255, 255, 255, 0.08);
+    --takt-border: rgba(255, 255, 255, 0.12);
+    --takt-border-strong: rgba(255, 255, 255, 0.22);
+
+    /* Action, sélection, focus */
+    --takt-action: #00c37b;
+    --takt-action-hover: #00d294;
+    --takt-action-ink: #010f07;
+    --takt-action-surface: #0f301f;
+    --takt-action-text: #5ee9b5;
+    --takt-action-text-strong: #a4f4cf;
+    --takt-focus: #5ee9b5;
+
+    /* Alertes */
+    --takt-danger: #ff6568;
+    --takt-danger-text: #ff8f91;
+    --takt-warning: #fcbb00;
+    --takt-warning-text: #ffd236;
+    --takt-info: #00bcfe;
+    --takt-info-text: #7dd3fc;
+
+    /* Pastilles de note 1–5 (exactes) */
+    --takt-score-5-bg: #0f301f;
+    --takt-score-5-text: #5ee9b5;
+    --takt-score-5-border: rgba(0, 195, 123, 0.5);
+    --takt-score-4-bg: rgba(0, 188, 254, 0.14);
+    --takt-score-4-text: #7dd3fc;
+    --takt-score-4-border: rgba(0, 188, 254, 0.3);
+    --takt-score-3-bg: rgba(255, 255, 255, 0.06);
+    --takt-score-3-text: #d6dbd7;
+    --takt-score-3-border: rgba(255, 255, 255, 0.12);
+    --takt-score-low-bg: rgba(255, 101, 104, 0.12);
+    --takt-score-low-text: #ff8f91;
+    --takt-score-low-border: rgba(255, 101, 104, 0.25);
+
+    /* Repères de harnais */
+    --takt-harness-claude: #fcbb00;
+    --takt-harness-antigravity: #d946ef;
+    --takt-harness-codex: #7d87ff;
+    --takt-harness-muse: #a685ff;
+    --takt-harness-kimi: #f472b6;
+    --takt-harness-deepseek: #00bcfe;
+    --takt-harness-grok: #ff6568;
+    --takt-harness-mistral: #fb923c;
+    --takt-harness-opencode: #a0a7a2;
+    --takt-harness-copilot: #38bdf8;
+
+    /* Typographie */
+    --takt-font-sans: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --takt-font-mono: 'IBM Plex Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
 
   html {
-    font-family: var(--font-sans);
-    background-color: var(--background);
-    color: var(--foreground);
+    font-family: var(--takt-font-sans);
+    background-color: var(--takt-bg);
+    color: var(--takt-ink);
     scroll-behavior: smooth;
   }
 
@@ -34,13 +156,13 @@
   kbd,
   samp,
   .font-mono {
-    font-family: var(--font-mono);
+    font-family: var(--takt-font-mono);
   }
 
   /* Focus clavier visible partout (3:1 minimum : #5ee9b5 fait 9,4:1 à 13,2:1 sur les fonds de l'app).
      :where() garde une spécificité nulle : une classe utilitaire `outline-*` peut toujours surcharger. */
   :where(a, button, select, input, textarea, summary, [role='tab'], [tabindex]):focus-visible {
-    outline: 2px solid #5ee9b5;
+    outline: 2px solid var(--takt-focus);
     outline-offset: 2px;
   }
 }
@@ -61,31 +183,32 @@
   }
 }
 
-/* Custom thin dark scrollbars (balanceapp.fr obsidian emerald palette) */
+/* Custom thin dark scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #060807;
+  background: var(--takt-bg);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(160, 167, 162, 0.22);
+  background: rgba(160, 167, 162, 0.24);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 195, 123, 0.45);
+  background: rgba(160, 167, 162, 0.45);
 }
 
 /* Editorial dark-mode Markdown prose styling */
 .takt-prose {
-  color: #d6dbd7;
+  color: var(--takt-ink-secondary);
   font-size: 1rem;
   line-height: 1.7;
   overflow-wrap: break-word;
+  min-width: 0;
 }
 
 .takt-prose.takt-prose-compact {
@@ -94,7 +217,7 @@
 }
 
 .takt-prose h1 {
-  color: #f5f5f5;
+  color: var(--takt-ink);
   font-size: 1.55rem;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -102,7 +225,7 @@
   margin-top: 0.25rem;
   margin-bottom: 1rem;
   padding-bottom: 0.65rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid var(--takt-border);
 }
 
 .takt-prose.takt-prose-compact h1 {
@@ -112,13 +235,13 @@
 }
 
 .takt-prose h2 {
-  color: #f5f5f5;
+  color: var(--takt-ink);
   font-size: 1.22rem;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.015em;
   margin-top: 2rem;
   margin-bottom: 0.75rem;
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: 12rem;
 }
 
 .takt-prose.takt-prose-compact h2 {
@@ -128,12 +251,12 @@
 }
 
 .takt-prose h3 {
-  color: #e8ece9;
+  color: var(--takt-ink-strong);
   font-size: 1.04rem;
   font-weight: 600;
   margin-top: 1.5rem;
   margin-bottom: 0.55rem;
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: 12rem;
 }
 
 .takt-prose.takt-prose-compact h3 {
@@ -143,7 +266,7 @@
 }
 
 .takt-prose h4 {
-  color: #d6dbd7;
+  color: var(--takt-ink-secondary);
   font-size: 0.94rem;
   font-weight: 600;
   margin-top: 1.15rem;
@@ -156,27 +279,28 @@
 }
 
 .takt-prose strong {
-  color: #f5f5f5;
+  color: var(--takt-ink);
   font-weight: 600;
 }
 
 .takt-prose a {
-  color: #5ee9b5;
+  color: var(--takt-action-text);
   text-decoration: underline;
-  text-decoration-color: rgba(0, 195, 123, 0.45);
+  text-decoration-color: color-mix(in srgb, var(--takt-action) 45%, transparent);
   text-underline-offset: 3px;
   word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .takt-prose a:hover {
-  color: #a4f4cf;
-  text-decoration-color: rgba(164, 244, 207, 0.85);
+  color: var(--takt-action-text-strong);
+  text-decoration-color: color-mix(in srgb, var(--takt-action-text-strong) 85%, transparent);
 }
 
 .takt-prose blockquote {
-  border-left: 2px solid #00c37b;
-  background: rgba(15, 48, 31, 0.45);
-  color: #e8ece9;
+  border-left: 2px solid var(--takt-border-strong);
+  background: var(--takt-surface-active);
+  color: var(--takt-ink-strong);
   padding: 0.6rem 0.95rem;
   margin: 0.85rem 0;
   border-radius: 0 0.5rem 0.5rem 0;
@@ -205,18 +329,18 @@
 }
 
 .takt-prose code {
-  background: rgba(255, 255, 255, 0.07);
-  color: #5ee9b5;
+  background: var(--takt-surface-active);
+  color: var(--takt-ink-strong);
   padding: 0.12rem 0.35rem;
   border-radius: 0.3rem;
-  font-size: 0.85em;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: max(0.85em, 0.75rem);
+  border: 1px solid var(--takt-border);
   overflow-wrap: anywhere;
 }
 
 .takt-prose pre {
-  background: #0b0e0c;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--takt-bg);
+  border: 1px solid var(--takt-border);
   border-radius: 0.6rem;
   padding: 0.9rem 1rem;
   overflow-x: auto;
@@ -227,7 +351,7 @@
   background: transparent;
   border: none;
   padding: 0;
-  color: #e8ece9;
+  color: var(--takt-ink-strong);
   font-size: 0.82rem;
   overflow-wrap: normal;
 }
@@ -236,9 +360,9 @@
   width: 100%;
   overflow-x: auto;
   margin: 1rem 0;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--takt-border);
   border-radius: 0.6rem;
-  background: #0b0e0c;
+  background: var(--takt-bg);
 }
 
 .takt-prose table {
@@ -249,23 +373,23 @@
 }
 
 .takt-prose thead {
-  background: #1d201e;
+  background: var(--takt-surface-active);
 }
 
 .takt-prose th {
-  color: #f5f5f5;
+  color: var(--takt-ink);
   font-weight: 600;
   text-align: left;
   padding: 0.6rem 0.75rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid var(--takt-border);
   white-space: nowrap;
 }
 
 .takt-prose td {
   padding: 0.55rem 0.75rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--takt-border-subtle);
   vertical-align: top;
-  color: #d6dbd7;
+  color: var(--takt-ink-secondary);
 }
 
 .takt-prose tbody tr:last-child td {
@@ -273,11 +397,271 @@
 }
 
 .takt-prose tbody tr:hover {
-  background: rgba(0, 195, 123, 0.04);
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .takt-prose hr {
   border: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid var(--takt-border);
   margin: 1.5rem 0;
+}
+
+/* Mise en page éditoriale des rapports (mesure 70–75 caractères, marge >= 1280 px, appels de note) */
+.takt-prose-editorial {
+  --takt-prose-measure: 34.5rem;
+  --takt-margin-gap: 1.75rem;
+}
+
+.takt-prose-editorial table {
+  line-height: 1.65;
+}
+
+.takt-prose-editorial > h1,
+.takt-prose-editorial > h2,
+.takt-prose-editorial > h3,
+.takt-prose-editorial > h4,
+.takt-prose-editorial > p,
+.takt-prose-editorial > blockquote,
+.takt-prose-editorial > hr,
+.takt-prose-editorial > pre,
+.takt-prose-editorial > ul:not([data-body-list]),
+.takt-prose-editorial > ol:not([data-body-list]) {
+  max-width: var(--takt-prose-measure);
+}
+
+.takt-prose-editorial > .table-wrap,
+.takt-prose-editorial > .takt-prose-wide {
+  max-width: none;
+  width: 100%;
+}
+
+.takt-prose-editorial .takt-prose-row,
+.takt-prose-editorial .takt-prose-li-row {
+  display: block;
+}
+
+.takt-prose-editorial .takt-prose-row > p {
+  max-width: var(--takt-prose-measure);
+}
+
+.takt-prose-editorial .takt-prose-li-main,
+.takt-prose-editorial .takt-body-li-plain {
+  max-width: calc(var(--takt-prose-measure) - 1.35rem);
+}
+
+.takt-prose-editorial .takt-margin-notes {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .takt-prose-editorial .takt-prose-row {
+    display: grid;
+    grid-template-columns: minmax(0, var(--takt-prose-measure)) minmax(0, 1fr);
+    column-gap: var(--takt-margin-gap);
+    align-items: start;
+    margin-top: 0.65rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .takt-prose-editorial .takt-prose-row > p {
+    margin-top: 0;
+    margin-bottom: 0;
+    max-width: none;
+  }
+
+  .takt-prose-editorial .takt-prose-li-row {
+    display: grid;
+    grid-template-columns: minmax(0, calc(var(--takt-prose-measure) - 1.35rem)) minmax(0, 1fr);
+    column-gap: var(--takt-margin-gap);
+    align-items: start;
+  }
+
+  .takt-prose-editorial .takt-prose-li-main {
+    max-width: none;
+    min-width: 0;
+  }
+
+  .takt-prose-editorial .takt-margin-notes {
+    display: block;
+    min-width: 0;
+    max-width: 22rem;
+    border-left: 1px solid var(--takt-border-subtle);
+    padding-left: 0.85rem;
+    padding-top: 0.1rem;
+  }
+}
+
+.takt-prose .takt-margin-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.takt-prose .takt-margin-note {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.45rem;
+  align-items: baseline;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--takt-ink-muted);
+}
+
+.takt-prose .takt-margin-num {
+  font-family: var(--takt-font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--takt-ink-secondary);
+  min-width: 1.5rem;
+  text-align: right;
+}
+
+.takt-prose .takt-margin-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  overflow-wrap: anywhere;
+}
+
+.takt-prose .takt-margin-link {
+  color: var(--takt-action-text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.takt-prose .takt-margin-link:hover {
+  color: var(--takt-action-text-strong);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--takt-action-text-strong) 85%, transparent);
+}
+
+.takt-prose .takt-margin-text {
+  color: var(--takt-ink-secondary);
+  overflow-wrap: anywhere;
+}
+
+.takt-prose .takt-margin-host {
+  font-family: var(--takt-font-mono);
+  font-size: 0.75rem;
+  color: var(--takt-ink-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Appels de note en exposant (>= 12 px partout, appels voisins distincts).
+   Réinitialise `top: -0.5em` du preflight Tailwind pour éviter la double élévation
+   et conserver un interligne uniforme sans recouvrir les descendantes de la ligne au-dessus. */
+.takt-prose .takt-cite {
+  position: relative;
+  top: -0.32em;
+  font-size: 0.75rem;
+  line-height: 0;
+  vertical-align: baseline;
+  margin-left: 0.16rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.takt-prose table .takt-cite {
+  top: -0.25em;
+}
+
+.takt-prose .takt-cite + .takt-cite {
+  margin-left: 0.24rem;
+}
+
+.takt-prose .takt-cite-link {
+  display: inline-block;
+  line-height: 1.05;
+  padding: 0.03rem 0.25rem;
+  border-radius: 0.22rem;
+  background: var(--takt-surface-active);
+  color: var(--takt-action-text);
+  font-weight: 500;
+  text-decoration: none;
+  scroll-margin-top: 12rem;
+}
+
+.takt-prose .takt-cite-link:hover {
+  background: var(--takt-action-surface);
+  color: var(--takt-action-text-strong);
+  text-decoration: none;
+}
+
+.takt-prose .takt-cite-link:target {
+  background: var(--takt-action-surface);
+  color: var(--takt-action-text-strong);
+  outline: 2px solid var(--takt-focus);
+  outline-offset: 1px;
+}
+
+/* Liste finale des sources + lien de retour vers le texte */
+.takt-prose [data-sources-heading] {
+  margin-top: 2.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--takt-border);
+  color: var(--takt-ink);
+  font-size: 1rem;
+}
+
+.takt-prose [data-sources-list] {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  padding-left: 2.35rem;
+}
+
+.takt-prose .takt-source-item {
+  padding: 0.25rem 0.5rem;
+  margin: 0.2rem 0;
+  border-radius: 0.35rem;
+  scroll-margin-top: 12rem;
+  overflow-wrap: anywhere;
+}
+
+.takt-prose .takt-source-item:target,
+.takt-prose .takt-source-item:focus {
+  background: var(--takt-surface-active);
+  box-shadow: inset 2px 0 0 var(--takt-action);
+}
+
+.takt-prose .takt-source-back {
+  display: inline-block;
+  margin-left: 0.45rem;
+  padding: 0.02rem 0.35rem;
+  border-radius: 0.25rem;
+  background: var(--takt-surface-active);
+  color: var(--takt-action-text);
+  font-size: 0.75rem;
+  line-height: 1.25;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.takt-prose .takt-source-back:hover {
+  background: var(--takt-action-surface);
+  color: var(--takt-action-text-strong);
+  text-decoration: none;
+}
+
+@media (min-width: 640px) {
+  .takt-prose h2,
+  .takt-prose h3,
+  .takt-prose .takt-source-item,
+  .takt-prose .takt-cite-link {
+    scroll-margin-top: 8.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .takt-prose h2,
+  .takt-prose h3,
+  .takt-prose .takt-source-item,
+  .takt-prose .takt-cite-link {
+    scroll-margin-top: calc(var(--takt-header-h) + 1.5rem);
+  }
 }

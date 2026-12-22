@@ -8,61 +8,61 @@ export interface HarnessBadgeStyle {
 
 export const HARNESS_STYLES: Record<HarnessId, HarnessBadgeStyle> = {
   claude: {
-    pill: 'text-[#e8ece9] bg-white/[0.06] border-white/[0.16]',
-    dot: 'bg-[#fcbb00]',
-    activeCard: 'border-[#fcbb00]/45 bg-[#fcbb00]/[0.07]',
+    pill: 'text-ink-strong bg-surface-active border-border',
+    dot: 'bg-harness-claude',
+    activeCard: 'border-harness-claude/45 bg-harness-claude/10',
   },
   antigravity: {
-    pill: 'text-[#e8ece9] bg-white/[0.06] border-white/[0.16]',
-    dot: 'bg-[#00c37b]',
-    activeCard: 'border-[#00c37b]/50 bg-[#0f301f]/65',
+    pill: 'text-ink-strong bg-surface-active border-border',
+    dot: 'bg-harness-antigravity',
+    activeCard: 'border-harness-antigravity/45 bg-harness-antigravity/10',
   },
   codex: {
-    pill: 'text-[#e8ece9] bg-white/[0.06] border-white/[0.16]',
-    dot: 'bg-[#7d87ff]',
-    activeCard: 'border-[#625fff]/50 bg-[#625fff]/[0.08]',
+    pill: 'text-ink-strong bg-surface-active border-border',
+    dot: 'bg-harness-codex',
+    activeCard: 'border-harness-codex/45 bg-harness-codex/10',
   },
   muse: {
-    pill: 'text-[#e8ece9] bg-white/[0.06] border-white/[0.16]',
-    dot: 'bg-[#a685ff]',
-    activeCard: 'border-[#a685ff]/45 bg-[#a685ff]/[0.08]',
+    pill: 'text-ink-strong bg-surface-active border-border',
+    dot: 'bg-harness-muse',
+    activeCard: 'border-harness-muse/45 bg-harness-muse/10',
   },
   kimi: {
-    pill: 'text-[#e8ece9] bg-white/[0.06] border-white/[0.16]',
-    dot: 'bg-[#00d294]',
-    activeCard: 'border-[#00d294]/45 bg-[#00d294]/[0.08]',
+    pill: 'text-ink-strong bg-surface-active border-border',
+    dot: 'bg-harness-kimi',
+    activeCard: 'border-harness-kimi/45 bg-harness-kimi/10',
   },
   deepseek: {
-    pill: 'text-[#e8ece9] bg-white/[0.06] border-white/[0.16]',
-    dot: 'bg-[#00bcfe]',
-    activeCard: 'border-[#00bcfe]/45 bg-[#00bcfe]/[0.08]',
+    pill: 'text-ink-strong bg-surface-active border-border',
+    dot: 'bg-harness-deepseek',
+    activeCard: 'border-harness-deepseek/45 bg-harness-deepseek/10',
   },
   grok: {
-    pill: 'text-[#e8ece9] bg-white/[0.06] border-white/[0.16]',
-    dot: 'bg-[#ff6568]',
-    activeCard: 'border-[#ff6568]/45 bg-[#ff6568]/[0.08]',
+    pill: 'text-ink-strong bg-surface-active border-border',
+    dot: 'bg-harness-grok',
+    activeCard: 'border-harness-grok/45 bg-harness-grok/10',
   },
   mistral: {
-    pill: 'text-[#e8ece9] bg-white/[0.06] border-white/[0.16]',
-    dot: 'bg-orange-400',
-    activeCard: 'border-orange-500/45 bg-orange-500/[0.08]',
+    pill: 'text-ink-strong bg-surface-active border-border',
+    dot: 'bg-harness-mistral',
+    activeCard: 'border-harness-mistral/45 bg-harness-mistral/10',
   },
   opencode: {
-    pill: 'text-[#e8ece9] bg-white/[0.06] border-white/[0.16]',
-    dot: 'bg-[#a0a7a2]',
-    activeCard: 'border-white/30 bg-white/[0.06]',
+    pill: 'text-ink-strong bg-surface-active border-border',
+    dot: 'bg-harness-opencode',
+    activeCard: 'border-border-strong bg-surface-active',
   },
   copilot: {
-    pill: 'text-[#e8ece9] bg-white/[0.06] border-white/[0.16]',
-    dot: 'bg-sky-400',
-    activeCard: 'border-sky-500/45 bg-sky-500/[0.08]',
+    pill: 'text-ink-strong bg-surface-active border-border',
+    dot: 'bg-harness-copilot',
+    activeCard: 'border-harness-copilot/45 bg-harness-copilot/10',
   },
 };
 
 export const SEVERITY_STYLES: Record<Severity, string> = {
-  critical: 'text-[#ff8f91] bg-[#ff6568]/15 border-[#ff6568]/35',
-  high: 'text-[#ffd236] bg-[#fcbb00]/15 border-[#fcbb00]/35',
-  medium: 'text-[#7dd3fc] bg-[#00bcfe]/15 border-[#00bcfe]/35',
+  critical: 'text-danger-text bg-danger/15 border-danger/35',
+  high: 'text-warning-text bg-warning/15 border-warning/35',
+  medium: 'text-info-text bg-info/15 border-info/35',
 };
 
 export const SEVERITY_LABELS: Record<Severity, string> = {
