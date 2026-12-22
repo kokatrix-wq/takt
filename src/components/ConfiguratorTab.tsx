@@ -57,6 +57,7 @@ import {
   type ModelSpec,
   type Orchestrator,
 } from '../types/schema';
+import { ChunkErrorBoundary } from './ChunkErrorBoundary';
 import { HARNESS_STYLES } from './harnessStyles';
 
 // Le rendu Markdown (react-markdown + remark-gfm) n'est chargé qu'à l'ouverture de l'aperçu rendu.
@@ -1035,7 +1036,7 @@ export function ConfiguratorTab({
                           <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
                           {harness.id}
                         </span>
-                        <span className="text-[10px] text-[#717873]">{harness.provider}</span>
+                        <span className="text-[10px] text-[#8d948f]">{harness.provider}</span>
                       </div>
 
                       <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
@@ -1357,7 +1358,7 @@ export function ConfiguratorTab({
               <p
                 id={ids.doneCmdHint}
                 className={`mt-1 text-[11px] ${
-                  doneCmdCheck.warnings.length > 0 ? 'text-[#ffd236]' : 'text-[#717873]'
+                  doneCmdCheck.warnings.length > 0 ? 'text-[#ffd236]' : 'text-[#8d948f]'
                 }`}
               >
                 {doneCmdCheck.warnings.length > 0
@@ -1889,7 +1890,7 @@ export function ConfiguratorTab({
                           />
                         </div>
                       ))}
-                      <p className="text-[10px] text-[#717873] sm:col-span-2">
+                      <p className="text-[10px] text-[#8d948f] sm:col-span-2">
                         Utilisé par la SOP, HANDOFF.md, les snippets et le pack ZIP ; inclus dans l’export
                         JSON, et dans le lien partagé seulement si vous le cochez.
                       </p>
@@ -1953,17 +1954,17 @@ export function ConfiguratorTab({
                         <span className="text-[#d6dbd7]">
                           <strong className="text-[#f5f5f5]">{activeDoc.metrics.lineCount}</strong> lignes
                         </span>
-                        <span className="text-[#717873]">·</span>
+                        <span className="text-[#8d948f]">·</span>
                         <span className="text-[#d6dbd7]">
                           ~<strong className="text-[#5ee9b5]">{activeDoc.metrics.estimatedTokensO200k}</strong> tok{' '}
-                          <span className="text-[#717873]">(o200k)</span>
+                          <span className="text-[#8d948f]">(o200k)</span>
                         </span>
-                        <span className="text-[#717873]">·</span>
+                        <span className="text-[#8d948f]">·</span>
                         <span className="text-[#d6dbd7]">
                           ~<strong className="text-[#ffd236]">{activeDoc.metrics.estimatedTokensClaude}</strong> tok{' '}
-                          <span className="text-[#717873]">(Claude +35%)</span>
+                          <span className="text-[#8d948f]">(Claude +35%)</span>
                         </span>
-                        <span className="text-[#717873]">·</span>
+                        <span className="text-[#8d948f]">·</span>
                         <span className="text-[#a0a7a2]">
                           {(activeDoc.metrics.byteSize / 1024).toFixed(2)} Ko
                         </span>
@@ -2034,15 +2035,21 @@ export function ConfiguratorTab({
                       </pre>
                     ) : (
                       <div className="rounded-lg border border-white/[0.06] bg-[#121513] p-4">
-                        <Suspense
-                          fallback={
-                            <p role="status" className="text-xs text-[#a0a7a2]">
-                              Chargement de l’aperçu rendu…
-                            </p>
-                          }
+                        <ChunkErrorBoundary
+                          resetKey={outputTab}
+                          title="L’aperçu rendu n’a pas pu être chargé."
+                          advice="Connexion perdue ou nouvelle version de Takt en ligne. Le Markdown brut, les copies et les téléchargements restent disponibles. Pour l’aperçu rendu : exportez votre configuration en .json, puis rechargez la page."
                         >
-                          <MarkdownView markdown={activeDoc.markdown} compact />
-                        </Suspense>
+                          <Suspense
+                            fallback={
+                              <p role="status" className="text-xs text-[#a0a7a2]">
+                                Chargement de l’aperçu rendu…
+                              </p>
+                            }
+                          >
+                            <MarkdownView markdown={activeDoc.markdown} compact />
+                          </Suspense>
+                        </ChunkErrorBoundary>
                       </div>
                     )}
                   </div>

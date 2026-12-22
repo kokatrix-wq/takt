@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { AlertTriangle, ExternalLink, Github, Link2, X } from 'lucide-react';
+import { ChunkErrorBoundary } from './components/ChunkErrorBoundary';
 import { ConfiguratorTab } from './components/ConfiguratorTab';
 import { Header, type AppTab } from './components/Header';
 import { ModelsCatalogTab } from './components/ModelsCatalogTab';
@@ -275,19 +276,26 @@ export function App() {
           />
         )}
         {activeTab === 'knowledge' && (
-          <Suspense
-            fallback={
-              <div
-                role="status"
-                className="mx-auto flex max-w-[1520px] items-center gap-2 px-4 py-10 text-xs text-[#a0a7a2] sm:px-6"
+          <ChunkErrorBoundary
+              resetKey={activeTab}
+              wrapperClassName="mx-auto max-w-[1520px] px-4 py-5 sm:px-6"
+              title="La Base de Connaissance n’a pas pu être chargée."
+              advice="Connexion perdue ou nouvelle version de Takt en ligne. Votre configuration est intacte : revenez au Configurateur, exportez-la en .json si besoin, puis rechargez la page."
+            >
+              <Suspense
+                fallback={
+                  <div
+                    role="status"
+                    className="mx-auto flex max-w-[1520px] items-center gap-2 px-4 py-10 text-xs text-[#a0a7a2] sm:px-6"
+                  >
+                    <span className="h-3 w-3 animate-spin rounded-full border-2 border-[#00c37b]/30 border-t-[#00c37b]" />
+                    Chargement de la Base de Connaissance…
+                  </div>
+                }
               >
-                <span className="h-3 w-3 animate-spin rounded-full border-2 border-[#00c37b]/30 border-t-[#00c37b]" />
-                Chargement de la Base de Connaissance…
-              </div>
-            }
-          >
-            <KnowledgeBaseTab />
-          </Suspense>
+                <KnowledgeBaseTab />
+              </Suspense>
+            </ChunkErrorBoundary>
         )}
       </main>
 
@@ -298,7 +306,7 @@ export function App() {
             vos fichiers guides prêts à coller · 100 % navigateur, zéro compte, zéro stockage local.
           </span>
           <div className="flex flex-wrap items-center gap-3">
-            <span className="font-mono text-[#717873]">
+            <span className="font-mono text-[#8d948f]">
               SSOT {governanceData.updatedAt} · {pluralize(reportCount, 'rapport', 'rapports')} ·{' '}
               {pluralize(orchestratorCount, 'orchestrateur', 'orchestrateurs')}
             </span>
