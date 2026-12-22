@@ -1,0 +1,82 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+/**
+ * Graphe de démarrage : `ModelsCatalogTab` est chargé statiquement par App. Il ne doit atteindre ni
+ * `reportsLoader` (≈ 384 Ko de rapports), ni `MarkdownView`, ni react-markdown par une chaîne
+ * d'imports STATIQUES (les `import()` dynamiques / React.lazy sont volontairement ignorés).
+ */
+const SRC = resolve(process.cwd(), 'src');
+const EXTENSIONS = ['', '.ts', '.tsx', '.json', '/index.ts', '/index.tsx'];
+
+/** `import … from 'x'`, `export … from 'x'` et `import 'x'` ; pas `import('x')`. */
+function staticSpecifiers(source: string): string[] {
+  const noComments = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+  const found: string[] = [];
+  for (const m of noComments.matchAll(/(?:^|[\s;])(?:import|export)\s+(?:type\s+)?(?:[^'";]*?\s+from\s+)?['"]([^'"]+)['"]/g)) {
+    found.push(m[1]!);
+  }
+  return found;
+}
+
+function resolveLocal(from: string, specifier: string): string | null {
+  if (!specifier.startsWith('.')) return null;
+  const base = resolve(dirname(from), specifier.replace(/\?.*$/, ''));
+  for (const ext of EXTENSIONS) {
+    const candidate = base + ext;
+    if (existsSync(candidate) && !candidate.endsWith('/') && /\.(tsx?|json)$/.test(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+/** Chemins d'imports statiques depuis `entry` jusqu'à chaque module atteint (clé = fichier ou paquet). */
+function reachableFrom(entry: string): Map<string, string[]> {
+  const paths = new Map<string, string[]>([[entry, [entry]]]);
+  const queue = [entry];
+  while (queue.length > 0) {
+    const file = queue.shift()!;
+    if (!/\.tsx?$/.test(file)) continue;
+    for (const spec of staticSpecifiers(readFileSync(file, 'utf8'))) {
+      const local = resolveLocal(file, spec);
+      const key = local ?? spec;
+      if (paths.has(key)) continue;
+      paths.set(key, [...paths.get(file)!, key]);
+      if (local) queue.push(local);
+    }
+  }
+  return paths;
+}
+
+const rel = (p: string) => p.replace(SRC, 'src').replace(/\\/g, '/');
+const show = (chain: string[] | undefined) => (chain ?? []).map(rel).join(' -> ');
+
+describe('graphe de démarrage (imports statiques)', () => {
+  const entry = resolve(SRC, 'components/ModelsCatalogTab.tsx');
+  const reached = reachableFrom(entry);
+
+  it('ModelsCatalogTab n’atteint pas reportsLoader', () => {
+    const hit = [...reached.keys()].find((k) => /data[\\/]reportsLoader\.ts$/.test(k));
+    expect(hit && show(reached.get(hit)), 'chaîne d’imports vers reportsLoader').toBeUndefined();
+  });
+
+  it('ModelsCatalogTab n’atteint ni MarkdownView, ni les rapports Markdown, ni react-markdown', () => {
+    const hits = [...reached.keys()].filter(
+      (k) => /MarkdownView\.tsx$/.test(k) || /reports[\\/].+\.md$/.test(k) || /^(react-markdown|remark-gfm)$/.test(k),
+    );
+    expect(hits.map((h) => show(reached.get(h)))).toEqual([]);
+  });
+
+  it('le parcours est bien exécuté (garde-fou contre un test vide)', () => {
+    expect(reached.size).toBeGreaterThan(5);
+    expect([...reached.keys()].some((k) => k.endsWith('useModalDialog.ts'))).toBe(true);
+    expect([...reached.keys()].some((k) => /data[\\/]ssot\.ts$/.test(k))).toBe(true);
+  });
+
+  it('détecte bien une chaîne vers reportsLoader (KnowledgeBaseTab, chargé en lazy)', () => {
+    const kb = reachableFrom(resolve(SRC, 'components/KnowledgeBaseTab.tsx'));
+    expect([...kb.keys()].some((k) => /data[\\/]reportsLoader\.ts$/.test(k))).toBe(true);
+  });
+});

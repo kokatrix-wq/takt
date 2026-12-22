@@ -16,7 +16,7 @@ import { LOADED_REPORTS, REPORTS_GENERATED_AT, extractTocHeadings } from '../dat
 import { ORCHESTRATORS, governanceData } from '../data/ssot';
 import type { HarnessId, Severity } from '../types/schema';
 import { HARNESS_STYLES, SEVERITY_LABELS, SEVERITY_STYLES } from './harnessStyles';
-import { IssueRefLinks } from './ModelsCatalogTab';
+import { IssueRefLinks } from './IssueRefLinks';
 import { MarkdownView } from './MarkdownView';
 
 type KnowledgeSubView = 'matrices' | 'reports';
