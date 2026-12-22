@@ -16,9 +16,19 @@ import {
 import {
   analyzeBlindSpots,
   computeDocumentMetrics,
+  sanitizeInlineLabel,
   type BlindSpotAlert,
   type DocumentMetrics,
 } from './analyzer';
+import {
+  rankLeadCandidates,
+  getEffectiveHarness,
+  getRecommendedEffort,
+  partitionRoutableModels,
+  rankAuditorsForProducer,
+  rankModelsForRole,
+  selectLeadFallbacks,
+} from './ranking';
 
 export interface FamilyRoutingAssignment {
   familyId: TaskFamilyId;
@@ -40,91 +50,167 @@ export interface CrossReviewPair {
   fallbackEffort: string | null;
 }
 
+/** Producteur sans auditeur IA éligible : revue humaine + CI. */
+export interface HumanReviewProducer {
+  producerHarness: HarnessId;
+  /** `weak-auditor` : seuls des candidats < `minAuditorScore` ; `no-candidate` : aucun autre harnais/famille. */
+  reason: 'weak-auditor' | 'no-candidate';
+  bestCandidate: ModelSpec | null;
+}
+
+export interface CriticalPrReviewer {
+  model: ModelSpec;
+  effort: string;
+}
+
+/**
+ * Surcharge PR critique (Rapport 02 §3.3) pour un producteur qui partage le harnais
+ * (ou la famille) de l'auditeur critique : double avis d'un autre harnais, sinon revue humaine.
+ */
+export interface CriticalPrOverride {
+  producerHarness: HarnessId;
+  reviewers: CriticalPrReviewer[];
+  humanReviewOnly: boolean;
+}
+
 export interface CrossReviewMatrixResult {
   possible: boolean;
   pairs: CrossReviewPair[];
   criticalPrAuditor: ModelSpec | null;
   criticalPrEffort: string | null;
   degradationReason?: string;
+  /** Harnais effectif de l'auditeur PR critique (null si aucun). */
+  criticalPrHarness: HarnessId | null;
+  /** Producteurs pour lesquels l'auditeur critique est interdit (même harnais ou même famille). */
+  criticalPrOverrides: CriticalPrOverride[];
+  /** Producteurs sans auditeur IA éligible (revue humaine + CI). */
+  humanReviewProducers: HumanReviewProducer[];
 }
 
 export interface CompiledGuideResult {
   markdown: string;
   fileName: string;
   orchestrator: Orchestrator;
+  /** Modèles cochés (connus), routables ou non. */
   activeModels: ModelSpec[];
+  /** Modèles cochés exécutables sur l'orchestrateur (seuls utilisés pour le routage). */
+  routableModels: ModelSpec[];
+  /** Modèles cochés écartés : aucun harnais compatible supporté par l'orchestrateur. */
+  incompatibleModels: ModelSpec[];
   leadModel: ModelSpec | undefined;
   leadFallbacks: ModelSpec[];
   routing: FamilyRoutingAssignment[];
   crossReview: CrossReviewMatrixResult;
   alerts: BlindSpotAlert[];
   metrics: DocumentMetrics;
+  /** Avertissements d'assainissement des chaînes libres de la config (français). */
+  configWarnings: string[];
 }
+
+// ---------------------------------------------------------------------------
+// Entrées non fiables : commande Done Checks, code inline, gabarits (M-08, m-02)
+// ---------------------------------------------------------------------------
+
+export const DEFAULT_DONE_CHECKS_CMD =
+  'npm run lint && npm run typecheck && npm run test && npm run build';
+export const MAX_DONE_CHECKS_CMD_LENGTH = 500;
+
+// eslint-disable-next-line no-control-regex
+const LINE_BREAK_RE = /[\r\n\u2028\u2029\u0085\u000B\u000C]/;
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHAR_RE = /[\u0000-\u001F\u007F-\u009F]/;
+/** Marques bidi (Trojan Source) et caractères invisibles de largeur nulle. */
+const BIDI_INVISIBLE_RE = /[\u061C\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/;
+
+/**
+ * Valide la commande Done Checks issue de la config (entrée non fiable via `#config=` ou import).
+ * Invalide ou vide -> `DEFAULT_DONE_CHECKS_CMD` + avertissement en français.
+ */
+export function sanitizeDoneChecksCmd(raw: unknown): { value: string; warnings: string[] } {
+  const fallback = (reason: string) => ({
+    value: DEFAULT_DONE_CHECKS_CMD,
+    warnings: [`Commande Done Checks ${reason} : commande par défaut utilisée (${DEFAULT_DONE_CHECKS_CMD}).`],
+  });
+  if (typeof raw !== 'string') return fallback('absente ou non textuelle');
+  const value = raw.trim();
+  if (!value) return fallback('vide');
+  if (value.length > MAX_DONE_CHECKS_CMD_LENGTH) {
+    return fallback(`trop longue (${value.length} caractères > ${MAX_DONE_CHECKS_CMD_LENGTH})`);
+  }
+  if (LINE_BREAK_RE.test(value)) return fallback('refusée (retour à la ligne interdit)');
+  if (CONTROL_CHAR_RE.test(value)) return fallback('refusée (caractère de contrôle interdit)');
+  if (BIDI_INVISIBLE_RE.test(value)) {
+    return fallback('refusée (caractère bidirectionnel ou invisible interdit)');
+  }
+  if (value.includes('```')) return fallback('refusée (triple backtick interdit)');
+  return { value, warnings: [] };
+}
+
+/**
+ * Code inline Markdown sûr : délimiteur plus long que toute suite de backticks du contenu,
+ * espaces de garde si le contenu commence/finit par un backtick (CommonMark §6.1).
+ */
+export function toInlineCode(text: string): string {
+  const flat = text.replace(/\r\n|[\r\n\u2028\u2029\u0085]/g, ' ');
+  if (flat === '') return '` `';
+  const longestRun = Math.max(0, ...(flat.match(/`+/g) ?? []).map((run) => run.length));
+  const fence = '`'.repeat(longestRun + 1);
+  const needsPad =
+    flat.startsWith('`') ||
+    flat.endsWith('`') ||
+    (flat.startsWith(' ') && flat.endsWith(' ') && flat.trim() !== '');
+  const pad = needsPad ? ' ' : '';
+  return `${fence}${pad}${flat}${pad}${fence}`;
+}
+
+/**
+ * Remplit `{clé}` dans un gabarit via une fonction de remplacement (`$&`, `$1` restent littéraux).
+ * Un placeholder entouré de backticks (`` `{clé}` ``) devient `toInlineCode(valeur)`.
+ */
+function fillTemplate(template: string, values: Readonly<Record<string, string>>): string {
+  return template.replace(/(`?)\{(\w+)\}(`?)/g, (match, open: string, key: string, close: string) => {
+    if (!Object.prototype.hasOwnProperty.call(values, key)) return match;
+    const value = values[key]!;
+    if (open && close) return toInlineCode(value);
+    return `${open}${value}${close}`;
+  });
+}
+
+/** Indice du premier ` : ` hors parenthèses (libellé d'une consigne), ou -1. */
+function findLabelSeparator(text: string): number {
+  let depth = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === '(') depth += 1;
+    else if (ch === ')') depth = Math.max(0, depth - 1);
+    else if (depth === 0 && text.startsWith(' : ', i)) return i;
+  }
+  return -1;
+}
+
+/** `Libellé : corps` -> `**Libellé :** corps` (gras construit, jamais par chaîne de `.replace`). */
+function boldLabel(template: string, values: Readonly<Record<string, string>> = {}): string {
+  const sep = findLabelSeparator(template);
+  if (sep === -1) return `**${fillTemplate(template, values)}**`;
+  const label = fillTemplate(template.slice(0, sep), values);
+  const body = fillTemplate(template.slice(sep + 3), values);
+  return `**${label} :** ${body}`;
+}
+
+/** Échappe les `|` d'une cellule de tableau GFM. */
+function cell(text: string): string {
+  return text.replace(/\|/g, '\\|');
+}
+
+// ---------------------------------------------------------------------------
+// Routage
+// ---------------------------------------------------------------------------
 
 function modelLabel(model: ModelSpec, orchestrator: Orchestrator, compact: boolean): string {
   if (orchestrator.id === 'traycer' && compact) {
     return model.shortId;
   }
   return model.id;
-}
-
-function getEffortForRole(model: ModelSpec, role: TaskFamilyId | 'auditor' | 'lead'): string {
-  const recommended = model.recommendedEfforts[role];
-  if (recommended) {
-    return recommended;
-  }
-  return model.defaultEffort;
-}
-
-function compareModelsForFamily(familyId: TaskFamilyId, a: ModelSpec, b: ModelSpec): number {
-  // 1. Primary score on the task family (highest first)
-  const scoreDiff = b.scores[familyId] - a.scores[familyId];
-  if (scoreDiff !== 0) return scoreDiff;
-
-  // 2. Domain-specific deterministic tie-breakers grounded in Report 02
-  if (familyId === 'builders') {
-    // Prefer Neon (high reliable context) -> Astra -> Sonnet -> others
-    const ctxDiff = (b.reliableContextK ?? 0) - (a.reliableContextK ?? 0);
-    if (ctxDiff !== 0) return ctxDiff;
-  } else if (familyId === 'ui_systems') {
-    if (a.capabilities.uiGreenfield !== b.capabilities.uiGreenfield) {
-      return a.capabilities.uiGreenfield ? -1 : 1;
-    }
-    // Prefer Astra #1 WebDev/ThreeJS/SRE over Fable when both score 5
-    if (a.id === 'gpt-6.3-astra') return -1;
-    if (b.id === 'gpt-6.3-astra') return 1;
-  } else if (familyId === 'surgeons') {
-    // Prefer Sonnet 5.5 for daily brownfield <150K surgery (reference guide) over Opus when both score 5
-    if (a.id === 'claude-sonnet-5-5') return -1;
-    if (b.id === 'claude-sonnet-5-5') return 1;
-  } else if (familyId === 'data_scouts') {
-    // Prefer Helium -> Hydrogen -> Haiku -> Luna (matches Report 02 Section 2.5)
-    const order = ['gemini-helium', 'gemini-4-hydrogen', 'claude-haiku-5-5', 'gpt-6-luna'];
-    const ia = order.indexOf(a.id);
-    const ib = order.indexOf(b.id);
-    if (ia !== -1 || ib !== -1) {
-      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-    }
-  } else if (familyId === 'joker') {
-    // Prefer Carbon (96.2% GraphWalks 1M) -> Fable -> Astra -> Neon
-    const ctxDiff = (b.reliableContextK ?? 0) - (a.reliableContextK ?? 0);
-    if (ctxDiff !== 0) return ctxDiff;
-    if (a.capabilities.cveSecurity !== b.capabilities.cveSecurity) {
-      return a.capabilities.cveSecurity ? -1 : 1;
-    }
-  }
-
-  // 3. Status preference: recommended > specialized > preview
-  const statusRank = { recommended: 0, specialized: 1, preview: 2 };
-  const statusDiff = statusRank[a.status] - statusRank[b.status];
-  if (statusDiff !== 0) return statusDiff;
-
-  // 4. Reference preset preference
-  if (a.inReferencePreset !== b.inReferencePreset) {
-    return a.inReferencePreset ? -1 : 1;
-  }
-
-  return a.id.localeCompare(b.id);
 }
 
 export function selectModelsForFamily(
@@ -146,7 +232,7 @@ export function selectModelsForFamily(
     };
   }
 
-  const ranked = [...activeModels].sort((a, b) => compareModelsForFamily(familyId, a, b));
+  const ranked = rankModelsForRole(familyId, activeModels);
   const primary = ranked[0]!;
   const fallbacks = ranked.slice(1, 3);
 
@@ -172,121 +258,142 @@ export function selectModelsForFamily(
     familyLabel: familyMeta.label,
     tasksText: familyMeta.compactTasks,
     primary,
-    primaryEffort: getEffortForRole(primary, familyId),
+    primaryEffort: getRecommendedEffort(primary, familyId),
     fallbacks,
     degraded,
     degradationNote,
   };
 }
 
-function compareAuditors(a: ModelSpec, b: ModelSpec): number {
-  const scoreDiff = b.scores.auditor - a.scores.auditor;
-  if (scoreDiff !== 0) return scoreDiff;
-  // Report 02 Section 2.7 order: gpt-6.3-astra (#1 Kodus) > gemini-4-neon (#1 Qodex) > claude-opus-5-5 > kimi-k3.1-pro > claude-sonnet-5-5
-  const pref = [
-    'gpt-6.3-astra',
-    'gemini-4-neon',
-    'claude-opus-5-5',
-    'kimi-k3.1-pro',
-    'claude-sonnet-5-5',
-    'gemini-4-carbon',
-    'gpt-6.1-terra',
-  ];
-  const ia = pref.indexOf(a.id);
-  const ib = pref.indexOf(b.id);
-  if (ia !== -1 || ib !== -1) {
-    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-  }
-  return a.id.localeCompare(b.id);
-}
-
+/**
+ * Matrice de revue croisée (Rapport 02 §3.2–3.3).
+ *
+ * Sans `orchestrator`, le harnais natif de chaque modèle fait foi (compatibilité v1.0).
+ * Avec `orchestrator`, seuls les modèles routables comptent, sur leur harnais effectif.
+ * Garanties : pour chaque producteur, auditeur standard et auditeur PR critique sont d'un
+ * autre harnais effectif et d'une autre famille (fournisseur), avec un score auditeur
+ * ≥ `rolePreferences.minAuditorScore` ; sinon revue humaine + CI.
+ */
 export function computeCrossReviewMatrix(
   activeModels: readonly ModelSpec[],
+  orchestrator?: Orchestrator,
 ): CrossReviewMatrixResult {
+  const prefs = governanceData.rolePreferences;
+  const minScore = prefs.minAuditorScore;
+  const harnessOf = (m: ModelSpec): HarnessId | null =>
+    orchestrator ? getEffectiveHarness(m, orchestrator) : m.harness;
+
+  const entries = activeModels
+    .map((model) => ({ model, harness: harnessOf(model) }))
+    .filter((e): e is { model: ModelSpec; harness: HarnessId } => e.harness !== null);
+  const models = entries.map((e) => e.model);
+  const harnessByModel = new Map(entries.map((e) => [e.model.id, e.harness]));
+  const effHarness = (m: ModelSpec): HarnessId => harnessByModel.get(m.id)!;
+
   const harnessOrder = governanceData.harnesses.map((h) => h.id);
-  const activeHarnessIds = Array.from(new Set(activeModels.map((m) => m.harness))).sort(
+  const producerHarnesses = Array.from(new Set(entries.map((e) => e.harness))).sort(
     (a, b) => harnessOrder.indexOf(a) - harnessOrder.indexOf(b),
   );
 
-  if (activeHarnessIds.length < 2) {
+  if (producerHarnesses.length < 2) {
     return {
       possible: false,
       pairs: [],
       criticalPrAuditor: null,
       criticalPrEffort: null,
+      criticalPrHarness: null,
+      criticalPrOverrides: [],
+      humanReviewProducers: [],
       degradationReason:
         'Impossible avec 1 seul harnais actif (harnais_auditeur ≠ harnais_worker non satisfait) : exiger revue humaine + SAST/CI.',
     };
   }
 
-  const pairs: CrossReviewPair[] = [];
-  for (const producerHarness of activeHarnessIds) {
-    const candidates = activeModels
-      .filter((m) => m.harness !== producerHarness)
-      .sort(compareAuditors);
-    const primaryAuditor = candidates[0];
-    if (!primaryAuditor) continue;
-    const fallbackAuditor = candidates[1] ?? null;
-    const harnessMeta = governanceData.harnesses.find((h) => h.id === producerHarness);
+  const providersOf = (producer: HarnessId) =>
+    new Set(entries.filter((e) => e.harness === producer).map((e) => e.model.provider));
+  /** Autre harnais effectif ET autre famille (fournisseur) que tous les modèles du producteur. */
+  const isIndependentOf = (producer: HarnessId, m: ModelSpec) =>
+    effHarness(m) !== producer && !providersOf(producer).has(m.provider);
 
+  const pairs: CrossReviewPair[] = [];
+  const humanReviewProducers: HumanReviewProducer[] = [];
+  for (const producerHarness of producerHarnesses) {
+    const candidates = models.filter((m) => isIndependentOf(producerHarness, m));
+    const eligible = rankAuditorsForProducer(
+      producerHarness,
+      candidates.filter((m) => m.scores.auditor >= minScore),
+    );
+    const primaryAuditor = eligible[0];
+    if (!primaryAuditor) {
+      humanReviewProducers.push({
+        producerHarness,
+        reason: candidates.length > 0 ? 'weak-auditor' : 'no-candidate',
+        bestCandidate: rankModelsForRole('auditor', candidates)[0] ?? null,
+      });
+      continue;
+    }
+    const fallbackAuditor = eligible[1] ?? null;
     pairs.push({
       producerHarness,
-      producerLabel: harnessMeta?.id ?? producerHarness,
+      producerLabel: producerHarness,
       auditor: primaryAuditor,
-      auditorEffort: getEffortForRole(primaryAuditor, 'auditor'),
+      auditorEffort: getRecommendedEffort(primaryAuditor, 'auditor'),
       fallbackAuditor,
-      fallbackEffort: fallbackAuditor ? getEffortForRole(fallbackAuditor, 'auditor') : null,
+      fallbackEffort: fallbackAuditor ? getRecommendedEffort(fallbackAuditor, 'auditor') : null,
     });
   }
 
-  const allAuditors = [...activeModels].sort(compareAuditors);
-  const criticalPrAuditor = allAuditors[0] ?? null;
+  // PR critique : `criticalPr.primary` s'il est éligible, sinon le meilleur auditeur.
+  const strong = models.filter((m) => m.scores.auditor >= minScore);
+  const criticalPrAuditor =
+    strong.find((m) => m.id === prefs.criticalPr.primary) ?? rankModelsForRole('auditor', strong)[0] ?? null;
+  const criticalPrHarness = criticalPrAuditor ? effHarness(criticalPrAuditor) : null;
+
+  const criticalPrOverrides: CriticalPrOverride[] = [];
+  if (criticalPrAuditor) {
+    for (const producerHarness of producerHarnesses) {
+      if (isIndependentOf(producerHarness, criticalPrAuditor)) continue;
+      const doubleReview = prefs.criticalPr.fallbackDoubleReview
+        .map((id) => strong.find((m) => m.id === id))
+        .filter((m): m is ModelSpec => m !== undefined && isIndependentOf(producerHarness, m));
+      const pair = pairs.find((p) => p.producerHarness === producerHarness);
+      const reviewers = doubleReview.length > 0 ? doubleReview : pair ? [pair.auditor] : [];
+      criticalPrOverrides.push({
+        producerHarness,
+        reviewers: reviewers.map((model) => ({ model, effort: getRecommendedEffort(model, 'auditor') })),
+        humanReviewOnly: reviewers.length === 0,
+      });
+    }
+  }
 
   return {
     possible: pairs.length > 0,
     pairs,
     criticalPrAuditor,
-    criticalPrEffort: criticalPrAuditor ? getEffortForRole(criticalPrAuditor, 'auditor') : null,
+    criticalPrEffort: criticalPrAuditor ? getRecommendedEffort(criticalPrAuditor, 'auditor') : null,
+    criticalPrHarness,
+    criticalPrOverrides,
+    humanReviewProducers,
+    ...(pairs.length === 0
+      ? {
+          degradationReason: `Aucun auditeur ≥ ${minScore}/5 sur un autre harnais : exiger revue humaine + SAST/CI.`,
+        }
+      : {}),
   };
 }
 
-function selectLeadFallbacks(
-  activeModels: readonly ModelSpec[],
-  leadModel: ModelSpec | undefined,
-  orchestrator: Orchestrator,
-): ModelSpec[] {
-  const blockedHarnesses = new Set(
-    orchestrator.forbiddenLeadHarnesses
-      .filter((f) => f.severity === 'block')
-      .map((f) => f.harness),
-  );
-
-  return activeModels
-    .filter((m) => m.id !== leadModel?.id && !blockedHarnesses.has(m.harness))
-    .sort((a, b) => {
-      const scoreDiff = b.scores.lead - a.scores.lead;
-      if (scoreDiff !== 0) return scoreDiff;
-      const pref = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-fable-5-2', 'gpt-6.3-astra', 'gpt-6.2-sol'];
-      const ia = pref.indexOf(a.id);
-      const ib = pref.indexOf(b.id);
-      if (ia !== -1 || ib !== -1) {
-        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-      }
-      return a.id.localeCompare(b.id);
-    })
-    .slice(0, 2);
-}
-
 function buildAutoModelsBlock(
-  activeModels: readonly ModelSpec[],
+  routableModels: readonly ModelSpec[],
   orchestrator: Orchestrator,
   compact: boolean,
 ): string {
   const byHarness = new Map<HarnessId, ModelSpec[]>();
-  for (const model of activeModels) {
-    const list = byHarness.get(model.harness) ?? [];
+  for (const model of routableModels) {
+    const harness = getEffectiveHarness(model, orchestrator);
+    if (!harness) continue;
+    const list = byHarness.get(harness) ?? [];
     list.push(model);
-    byHarness.set(model.harness, list);
+    byHarness.set(harness, list);
   }
 
   const harnessOrder = governanceData.harnesses.map((h) => h.id);
@@ -299,6 +406,9 @@ function buildAutoModelsBlock(
     `## Actifs (${governanceData.updatedAt})`,
   ];
 
+  if (sortedHarnesses.length === 0) {
+    lines.push(`- Aucun modèle routable sur ${orchestrator.shortName}`);
+  }
   for (const harness of sortedHarnesses) {
     const list = byHarness.get(harness) ?? [];
     const names = list.map((m) => modelLabel(m, orchestrator, compact)).join(', ');
@@ -309,32 +419,60 @@ function buildAutoModelsBlock(
   return lines.join('\n');
 }
 
+/** Abréviation Token-Golf : `medium` -> `med`, sans perdre les consignes (`(high sécu)`…). */
 function formatShortEffort(effort: string): string {
-  return effort
-    .replace(/\bmedium\b/g, 'med')
-    .replace(/\s*\(high[^)]*\)/g, '')
-    .trim();
+  return effort.replace(/\bmedium\b/g, 'med').trim();
 }
 
-export function compileGuide(config: GeneratorConfig): CompiledGuideResult {
+export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult {
+  // Toujours assainir, même sans passage par normalizeConfig (entrée non fiable).
+  const cmd = sanitizeDoneChecksCmd(inputConfig.customDoneChecksCmd);
+  const config: GeneratorConfig = { ...inputConfig, customDoneChecksCmd: cmd.value };
+  const configWarnings = [...cmd.warnings];
+
   const orchestrator = getOrchestratorById(config.orchestratorId) ?? ORCHESTRATORS[0]!;
   const enabledSet = new Set(config.enabledModelIds);
   const activeModels = MODELS.filter((m) => enabledSet.has(m.id));
-  const leadModel = getModelById(config.leadModelId);
-  const leadFallbacks = selectLeadFallbacks(activeModels, leadModel, orchestrator);
-
-  const routing: FamilyRoutingAssignment[] = governanceData.taskFamilies.map((family) =>
-    selectModelsForFamily(family.id, activeModels),
+  const { routable: routableModels, incompatible: incompatibleModels } = partitionRoutableModels(
+    activeModels,
+    orchestrator,
   );
-  const crossReview = computeCrossReviewMatrix(activeModels);
-  const alerts = analyzeBlindSpots(config, orchestrator, activeModels, leadModel);
+  const leadModel = getModelById(config.leadModelId);
+  const leadFallbacks = selectLeadFallbacks(routableModels, leadModel, orchestrator);
+
+  const routing: FamilyRoutingAssignment[] = governanceData.taskFamilies.map((family) => {
+    const row = selectModelsForFamily(family.id, routableModels);
+    if (!row.primary && activeModels.length > 0) {
+      return { ...row, degradationNote: `Aucun modèle routable sur ${orchestrator.shortName}` };
+    }
+    return row;
+  });
+  const crossReview = computeCrossReviewMatrix(routableModels, orchestrator);
+  const alerts = analyzeBlindSpots(config, orchestrator, activeModels, leadModel, {
+    routableModels,
+    incompatibleModels,
+    weakAuditorProducers: crossReview.humanReviewProducers
+      .filter((p) => p.reason === 'weak-auditor')
+      .map((p) => ({ producerHarness: p.producerHarness, bestCandidate: p.bestCandidate })),
+  });
+  if (cmd.warnings.length > 0) {
+    alerts.push({
+      id: 'done-cmd-invalid',
+      severity: 'warning',
+      code: 'DONE_CMD_INVALID',
+      title: 'Commande Done Checks remplacée par la commande par défaut',
+      detail: cmd.warnings.join(' '),
+      remediation: `Saisissez une commande sur une seule ligne, ≤ ${MAX_DONE_CHECKS_CMD_LENGTH} caractères, sans triple backtick ni caractère de contrôle.`,
+    });
+  }
 
   const compact = config.density === 'token-golf';
   const templates = governanceData.contractTemplates;
+  const fx = (effort: string) => (compact ? formatShortEffort(effort) : effort);
 
   const sections: string[] = [];
 
-  // Title & Lead-only directive
+  // Title & Lead-only directive (aucune date en tête : préserve le cache préfixe)
   if (compact) {
     sections.push(
       `# Agent Selection Guide — ${orchestrator.shortName}\n> ${orchestrator.injectionRules.leadOnlyNotice}`,
@@ -344,17 +482,22 @@ export function compileGuide(config: GeneratorConfig): CompiledGuideResult {
       [
         `# Guide d'Orchestration Multi-Agents — ${orchestrator.name}`,
         `> **Portée :** ${orchestrator.injectionRules.leadOnlyNotice}`,
-        `> **Cible :** \`${orchestrator.targetFile.pathHint}\` · **SOP Workers :** \`${orchestrator.sopFile}\` · **Données SSOT :** ${governanceData.updatedAt}`,
+        `> **Cible :** ${toInlineCode(orchestrator.targetFile.pathHint)} · **SOP Workers :** ${toInlineCode(orchestrator.sopFile)}`,
       ].join('\n'),
     );
   }
 
   // Bloc 1: Lead & Règles
-  const leadIdText = leadModel ? modelLabel(leadModel, orchestrator, compact) : config.leadModelId;
-  const leadEffortShort = compact ? formatShortEffort(config.leadEffort) : config.leadEffort;
+  const leadIdText = leadModel
+    ? modelLabel(leadModel, orchestrator, compact)
+    : sanitizeInlineLabel(config.leadModelId) || 'Lead inconnu';
+  const leadIdCode = toInlineCode(leadIdText);
+  const leadEffortShort = fx(config.leadEffort);
   const fallbackListText =
     leadFallbacks.length > 0
-      ? leadFallbacks.map((m) => `${modelLabel(m, orchestrator, compact)} (high)`).join(' -> ')
+      ? leadFallbacks
+          .map((m) => `${modelLabel(m, orchestrator, compact)} (${fx(getRecommendedEffort(m, 'lead'))})`)
+          .join(' -> ')
       : 'aucun repli actif';
 
   const forbiddenClause =
@@ -370,28 +513,31 @@ export function compileGuide(config: GeneratorConfig): CompiledGuideResult {
   if (compact) {
     const leadLines: string[] = ['## Lead & règles'];
     const leadHeader = config.singleLeadStrict
-      ? `- **Lead unique (#1) :** \`${leadIdText}\` (${leadEffortShort}) — jamais délégué (0 sous-orchestrateur A2A).`
-      : `- **Lead (#1) :** \`${leadIdText}\` (${leadEffortShort}). Repli : ${fallbackListText}.`;
+      ? `- **Lead unique (#1) :** ${leadIdCode} (${leadEffortShort}) — jamais délégué (0 sous-orchestrateur A2A).`
+      : `- **Lead (#1) :** ${leadIdCode} (${leadEffortShort}). Repli : ${fallbackListText}.`;
     leadLines.push(forbiddenClause ? `${leadHeader} ${forbiddenClause}.` : leadHeader);
 
-    const handoffLine = config.singleLeadStrict
-      ? templates.handoff.compactSingleLead
-      : templates.handoff.compactFallbackAllowed.replace('{fallbacks}', fallbackListText);
-    leadLines.push(`- **${handoffLine.replace(/^Handoff/, 'Handoff**').replace(' :', ' :**')}`);
+    leadLines.push(
+      `- ${
+        config.singleLeadStrict
+          ? boldLabel(templates.handoff.compactSingleLead)
+          : boldLabel(templates.handoff.compactFallbackAllowed, { fallbacks: fallbackListText })
+      }`,
+    );
     leadLines.push(
       '- **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.',
     );
     if (config.includeUpstreamFlow) {
-      leadLines.push(`- **${templates.upstreamFlow.compact.replace('Flux amont :', 'Flux amont :**')}`);
+      leadLines.push(`- ${boldLabel(templates.upstreamFlow.compact)}`);
     }
     if (config.includeCrossReview && config.requireExplicitReviewApproval) {
-      leadLines.push(`- **${templates.crossReview.approvalGateCompact}**`);
+      leadLines.push(`- ${boldLabel(templates.crossReview.approvalGateCompact)}`);
     }
     sections.push(leadLines.join('\n'));
   } else {
     const leadLines: string[] = ['## 1. Souveraineté Lead & Règles d’Orchestration'];
     leadLines.push(
-      `- **Lead principal :** \`${leadIdText}\` (effort \`${leadEffortShort}\`)${config.singleLeadStrict ? ' — **Lead unique**, rôle jamais délégué.' : ` — repli autorisé vers ${fallbackListText}.`}`,
+      `- **Lead principal :** ${leadIdCode} (effort ${toInlineCode(leadEffortShort)})${config.singleLeadStrict ? ' — **Lead unique**, rôle jamais délégué.' : ` — repli autorisé vers ${fallbackListText}.`}`,
     );
     if (forbiddenClause) {
       leadLines.push(`- **Restriction ${orchestrator.shortName} :** ${forbiddenClause}.`);
@@ -400,7 +546,7 @@ export function compileGuide(config: GeneratorConfig): CompiledGuideResult {
       `- ${
         config.singleLeadStrict
           ? templates.handoff.documentedSingleLead
-          : templates.handoff.documentedFallbackAllowed.replace('{fallbacks}', fallbackListText)
+          : fillTemplate(templates.handoff.documentedFallbackAllowed, { fallbacks: fallbackListText })
       }`,
     );
     leadLines.push(
@@ -425,81 +571,124 @@ export function compileGuide(config: GeneratorConfig): CompiledGuideResult {
     '| Famille & Tâches | Principal (effort) | Repli |',
     '|---|---|---|',
   ];
+  const row3 = (a: string, b: string, c: string) => `| ${cell(a)} | ${cell(b)} | ${cell(c)} |`;
+  const codeLabel = (m: ModelSpec) => toInlineCode(modelLabel(m, orchestrator, compact));
 
   for (const row of routing) {
     const primaryCell = row.primary
-      ? `\`${modelLabel(row.primary, orchestrator, compact)}\` (${compact ? formatShortEffort(row.primaryEffort) : row.primaryEffort})${row.degraded ? ` ⚠️ ${row.degradationNote}` : ''}`
-      : '⚠️ Aucun modèle actif';
+      ? `${codeLabel(row.primary)} (${fx(row.primaryEffort)})${row.degraded ? ` ⚠️ ${row.degradationNote}` : ''}`
+      : `⚠️ ${row.degradationNote ?? 'Aucun modèle actif'}`;
     const fallbackCell =
       row.fallbacks.length > 0
         ? row.fallbacks
-            .map((fb) => `${modelLabel(fb, orchestrator, compact)} (${formatShortEffort(getEffortForRole(fb, row.familyId))})`)
+            .map(
+              (fb) =>
+                `${modelLabel(fb, orchestrator, compact)} (${formatShortEffort(getRecommendedEffort(fb, row.familyId))})`,
+            )
             .join(' / ')
         : '—';
     const labelCell = compact
       ? `**${row.familyLabel}** · ${row.tasksText}`
       : `**${row.familyLabel}** — ${governanceData.taskFamilies.find((f) => f.id === row.familyId)?.typicalTasks ?? row.tasksText}`;
-    matrixRows.push(`| ${labelCell} | ${primaryCell} | ${fallbackCell} |`);
+    matrixRows.push(row3(labelCell, primaryCell, fallbackCell));
   }
 
   if (config.includeCrossReview) {
     const reviewTitle = config.requireExplicitReviewApproval
       ? '**Auditeurs** · Revue croisée (**accord utilisateur requis**)'
       : '**Auditeurs** · Revue croisée (harnais ≠ auteur)';
+    const humanReviewText = crossReview.humanReviewProducers
+      .map((p) => `${p.producerHarness}->revue humaine + CI`)
+      .join(' · ');
     if (crossReview.possible) {
-      const mappingText = crossReview.pairs
-        .map(
-          (p) =>
-            `${p.producerLabel}->\`${modelLabel(p.auditor, orchestrator, compact)}\`(${formatShortEffort(p.auditorEffort)})`,
-        )
-        .join(' · ');
+      const mappingText = [
+        ...crossReview.pairs.map(
+          (p) => `${p.producerLabel}->${codeLabel(p.auditor)}(${formatShortEffort(p.auditorEffort)})`,
+        ),
+        ...(humanReviewText ? [humanReviewText] : []),
+      ].join(' · ');
       const fallbackAuditors = Array.from(
         new Set(
           crossReview.pairs
             .map((p) => (p.fallbackAuditor ? modelLabel(p.fallbackAuditor, orchestrator, compact) : null))
-            .filter(Boolean),
+            .filter((s): s is string => s !== null),
         ),
       );
       matrixRows.push(
-        `| ${reviewTitle} | Harnais ≠ : ${mappingText} | ${fallbackAuditors.length > 0 ? fallbackAuditors.join(' / ') : 'Revue humaine + CI'} |`,
+        row3(
+          reviewTitle,
+          `Harnais ≠ : ${mappingText}`,
+          fallbackAuditors.length > 0 ? fallbackAuditors.join(' / ') : 'Revue humaine + CI',
+        ),
+      );
+    } else if (crossReview.humanReviewProducers.length > 0) {
+      matrixRows.push(
+        row3(
+          reviewTitle,
+          `⚠️ Aucun auditeur ≥ ${governanceData.rolePreferences.minAuditorScore}/5 d'un autre harnais`,
+          'Revue humaine + SAST/CI',
+        ),
       );
     } else {
       matrixRows.push(
-        `| ${reviewTitle} | ⚠️ Revue inter-harnais impossible (1 harnais actif) | Revue humaine + SAST/CI |`,
+        row3(reviewTitle, '⚠️ Revue inter-harnais impossible (1 harnais actif)', 'Revue humaine + SAST/CI'),
       );
+    }
+
+    // PR critique (Rapport 02 §3.3), explicite dans les deux densités
+    const criticalTitle = '**PR critique** · Sécu/Auth/Paiement/Concurrence';
+    if (crossReview.criticalPrAuditor) {
+      const overridesText = crossReview.criticalPrOverrides
+        .map((o) =>
+          o.humanReviewOnly
+            ? `${o.producerHarness}->revue humaine + SAST`
+            : `${o.producerHarness}->${o.reviewers.length > 1 ? 'double avis ' : ''}${o.reviewers
+                .map((r) => `${codeLabel(r.model)}(${formatShortEffort(r.effort)})`)
+                .join(' + ')}`,
+        )
+        .join(' · ');
+      matrixRows.push(
+        row3(
+          criticalTitle,
+          `${codeLabel(crossReview.criticalPrAuditor)} (${fx(crossReview.criticalPrEffort ?? crossReview.criticalPrAuditor.defaultEffort)}) + SAST`,
+          overridesText ? `Même harnais : ${overridesText}` : 'SAST + revue humaine si doute',
+        ),
+      );
+    } else {
+      matrixRows.push(row3(criticalTitle, '⚠️ Aucun auditeur IA éligible', 'Revue humaine + SAST/CI'));
     }
   }
 
   sections.push(matrixRows.join('\n'));
 
   // Bloc 4 (Documented) / Integrated in Contrat (Compact): Selective Model Limits
-  const limitModels = config.selectiveLimitsOnly ? activeModels : [...MODELS];
+  const limitModels = config.selectiveLimitsOnly ? routableModels : [...MODELS];
 
   if (!compact) {
     const secNum = config.includeUpstreamFlow ? 4 : 3;
     const limitLines: string[] = [
       `## ${secNum}. Contraintes sélectives des modèles actifs`,
       ...(limitModels.length > 0
-        ? limitModels.map((m) => `- **\`${m.id}\` :** ${m.compactLimit}.`)
-        : ['- Aucun modèle actif sélectionné.']),
+        ? limitModels.map((m) => `- **${toInlineCode(m.id)} :** ${m.compactLimit}.`)
+        : ['- Aucun modèle actif routable.']),
     ];
     sections.push(limitLines.join('\n'));
   }
 
   // Bloc 5: Contrat d'exécution
-  const doneCmd = config.customDoneChecksCmd.trim() || 'npm run lint && npm run typecheck && npm run test && npm run build';
+  const doneCmd = config.customDoneChecksCmd;
   const reviewCmd = orchestrator.nativeReview.command;
 
   if (compact) {
     const contractLines: string[] = ['## Contrat'];
     let idx = 1;
     contractLines.push(
-      `${idx++}. **Preuves :** ${templates.doneChecks.compact.replace('{cmd}', doneCmd).replace(/^Preuves :\s*/, '')}`,
+      `${idx++}. **Preuves :** ${fillTemplate(templates.doneChecks.compact, { cmd: doneCmd }).replace(/^Preuves :\s*/, '')}`,
     );
     if (config.includeCrossReview) {
       const gateTag = config.requireExplicitReviewApproval ? ' (accord requis)' : '';
       contractLines.push(
-        `${idx++}. **Revue${gateTag} :** ${templates.crossReview.compact.replace('{reviewCmd}', reviewCmd).replace(/^Revue croisée :\s*/, '')}`,
+        `${idx++}. **Revue${gateTag} :** ${fillTemplate(templates.crossReview.compact, { reviewCmd }).replace(/^Revue croisée :\s*/, '')}`,
       );
     }
     if (limitModels.length > 0) {
@@ -518,13 +707,18 @@ export function compileGuide(config: GeneratorConfig): CompiledGuideResult {
     }
     // Orchestrator native hint
     contractLines.push(
-      `${idx++}. **${orchestrator.shortName} :** cible \`${orchestrator.targetFile.fileName}\` · primitives \`${orchestrator.nativePrimitives.slice(0, 3).join('`, `')}\`.`,
+      `${idx}. **${orchestrator.shortName} :** cible ${toInlineCode(orchestrator.targetFile.fileName)} · primitives ${orchestrator.nativePrimitives
+        .slice(0, 3)
+        .map(toInlineCode)
+        .join(', ')}.`,
     );
     sections.push(contractLines.join('\n'));
   } else {
     const secNum = config.includeUpstreamFlow ? 5 : 4;
     const contractLines: string[] = [`## ${secNum}. Contrat d'exécution & Garde-fous (${orchestrator.shortName})`];
-    contractLines.push(`### Done Checks (zéro auto-certification)\n${templates.doneChecks.documented.replace('{cmd}', doneCmd)}`);
+    contractLines.push(
+      `### Done Checks (zéro auto-certification)\n${fillTemplate(templates.doneChecks.documented, { cmd: doneCmd })}`,
+    );
 
     if (config.includeWorktreeIsolation) {
       contractLines.push(
@@ -536,7 +730,7 @@ export function compileGuide(config: GeneratorConfig): CompiledGuideResult {
     }
     if (config.includeCrossReview) {
       contractLines.push(
-        `### Revue aveugle inter-harnais (${reviewCmd})\n${templates.crossReview.documented.replace('{reviewCmd}', reviewCmd)}${
+        `### Revue aveugle inter-harnais (${reviewCmd})\n${fillTemplate(templates.crossReview.documented, { reviewCmd })}${
           config.requireExplicitReviewApproval
             ? `\n- ${templates.crossReview.approvalGateDocumented}`
             : ''
@@ -547,16 +741,19 @@ export function compileGuide(config: GeneratorConfig): CompiledGuideResult {
       [
         `### Adaptation native ${orchestrator.shortName}`,
         `- **Injection :** ${orchestrator.injectionRules.mechanism}`,
-        `- **Primitives natives :** ${orchestrator.nativePrimitives.map((p) => `\`${p}\``).join(', ')}`,
+        `- **Primitives natives :** ${orchestrator.nativePrimitives.map(toInlineCode).join(', ')}`,
         `- **Points de vigilance :** ${orchestrator.peculiarities.slice(0, 2).join(' ')}`,
       ].join('\n'),
     );
     sections.push(contractLines.join('\n\n'));
   }
 
-  // Bloc 6: Registre auto-généré en queue (préserve 100% du cache préfixe)
+  // Bloc 6: Registre auto-généré en queue (préserve 100% du cache préfixe).
+  // La date SSOT y figure (titre « Actifs ») ; sans ce bloc, le mode documenté la place en pied.
   if (config.includeAutoModelsBlock) {
-    sections.push(buildAutoModelsBlock(activeModels, orchestrator, compact));
+    sections.push(buildAutoModelsBlock(routableModels, orchestrator, compact));
+  } else if (!compact) {
+    sections.push(`*Données SSOT : ${governanceData.updatedAt}*`);
   }
 
   const markdown = `${sections.join('\n\n')}\n`;
@@ -567,13 +764,127 @@ export function compileGuide(config: GeneratorConfig): CompiledGuideResult {
     fileName: orchestrator.targetFile.fileName,
     orchestrator,
     activeModels,
+    routableModels,
+    incompatibleModels,
     leadModel,
     leadFallbacks,
     routing,
     crossReview,
     alerts,
     metrics,
+    configWarnings,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Normalisation de config (M-10, M-11)
+// ---------------------------------------------------------------------------
+
+export interface NormalizedConfigResult {
+  config: GeneratorConfig;
+  /** Avertissements en français, lisibles par l'utilisateur. */
+  warnings: string[];
+}
+
+function quote(raw: string): string {
+  return `« ${sanitizeInlineLabel(raw) || '(vide)'} »`;
+}
+
+/**
+ * Lead par défaut explicite : premier `rankLeadCandidates` parmi les modèles cochés
+ * (routable, harnais bloqués exclus, harnais déconseillés rétrogradés).
+ */
+function pickDefaultLead(enabled: readonly ModelSpec[], orchestrator: Orchestrator): ModelSpec {
+  const best = rankLeadCandidates(enabled, orchestrator)[0];
+  if (best) return best;
+  const preferred = governanceData.rolePreferences.lead
+    .map((id) => getModelById(id))
+    .find((m): m is ModelSpec => m !== undefined);
+  return preferred ?? rankModelsForRole('lead', MODELS)[0]!;
+}
+
+/**
+ * Valide et normalise une config non fiable (`#config=`, import JSON).
+ * Lève une erreur (ZodError) si la structure est invalide ; sinon corrige et signale :
+ * modèles inconnus ou en double, orchestrateur / Lead inconnus, commande Done Checks.
+ * Version : `1.1` si `projectContext` est présent, `1.0` sinon.
+ */
+export function normalizeConfig(raw: unknown): NormalizedConfigResult {
+  const parsed = GeneratorConfigSchema.parse(raw);
+  const warnings: string[] = [];
+
+  // Harnais en double
+  const harnesses = Array.from(new Set(parsed.enabledHarnesses));
+  if (harnesses.length !== parsed.enabledHarnesses.length) {
+    warnings.push('Harnais en double retirés de la configuration.');
+  }
+
+  // Modèles inconnus / en double
+  const seen = new Set<string>();
+  const enabledModelIds: string[] = [];
+  const unknownIds: string[] = [];
+  const duplicateIds: string[] = [];
+  for (const id of parsed.enabledModelIds) {
+    if (!getModelById(id)) {
+      unknownIds.push(id);
+    } else if (seen.has(id)) {
+      duplicateIds.push(id);
+    } else {
+      seen.add(id);
+      enabledModelIds.push(id);
+    }
+  }
+  if (unknownIds.length > 0) {
+    warnings.push(
+      `Modèle(s) inconnu(s) retiré(s) : ${unknownIds.slice(0, 10).map(quote).join(', ')}${unknownIds.length > 10 ? ` (+${unknownIds.length - 10})` : ''}.`,
+    );
+  }
+  if (duplicateIds.length > 0) {
+    warnings.push(`Modèle(s) en double retiré(s) : ${Array.from(new Set(duplicateIds)).map(quote).join(', ')}.`);
+  }
+
+  // Orchestrateur
+  let orchestrator = getOrchestratorById(parsed.orchestratorId);
+  if (!orchestrator) {
+    orchestrator = ORCHESTRATORS[0]!;
+    warnings.push(
+      `Orchestrateur inconnu ${quote(parsed.orchestratorId)} : remplacé par « ${orchestrator.id} » (${orchestrator.name}).`,
+    );
+  }
+
+  // Lead
+  let leadModelId = parsed.leadModelId;
+  let leadEffort = parsed.leadEffort;
+  if (!getModelById(leadModelId)) {
+    const enabledModels = enabledModelIds.map((id) => getModelById(id)!);
+    const lead = pickDefaultLead(enabledModels, orchestrator);
+    warnings.push(`Modèle Lead inconnu ${quote(parsed.leadModelId)} : remplacé par « ${lead.id} ».`);
+    leadModelId = lead.id;
+    if (!lead.supportedEfforts.includes(leadEffort)) {
+      warnings.push(
+        `Effort Lead « ${leadEffort} » non supporté par ${lead.id} : remplacé par « ${lead.defaultEffort} ».`,
+      );
+      leadEffort = lead.defaultEffort;
+    }
+  }
+
+  // Commande Done Checks
+  const cmd = sanitizeDoneChecksCmd(parsed.customDoneChecksCmd);
+  warnings.push(...cmd.warnings);
+
+  const { projectContext, ...rest } = parsed;
+  const config: GeneratorConfig = {
+    ...rest,
+    version: projectContext ? '1.1' : '1.0',
+    orchestratorId: orchestrator.id,
+    enabledHarnesses: harnesses,
+    enabledModelIds,
+    leadModelId,
+    leadEffort,
+    customDoneChecksCmd: cmd.value,
+    ...(projectContext ? { projectContext } : {}),
+  };
+  return { config, warnings };
 }
 
 export function serializeConfig(config: GeneratorConfig): string {
@@ -581,7 +892,12 @@ export function serializeConfig(config: GeneratorConfig): string {
   return `${JSON.stringify(validated, null, 2)}\n`;
 }
 
-export function parseConfigJson(rawJson: string): GeneratorConfig {
+/** Import JSON : normalise et renvoie aussi les avertissements. Lève si JSON ou structure invalide. */
+export function parseConfigJsonWithWarnings(rawJson: string): NormalizedConfigResult {
   const parsed: unknown = JSON.parse(rawJson);
-  return GeneratorConfigSchema.parse(parsed);
+  return normalizeConfig(parsed);
+}
+
+export function parseConfigJson(rawJson: string): GeneratorConfig {
+  return parseConfigJsonWithWarnings(rawJson).config;
 }

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState, type KeyboardEvent } from 'react';
 import {
   AlertOctagon,
   BookMarked,
@@ -12,16 +12,74 @@ import {
   Table2,
   X,
 } from 'lucide-react';
-import { LOADED_REPORTS, REPORTS_GENERATED_AT } from '../data/reportsLoader';
+import { LOADED_REPORTS, REPORTS_GENERATED_AT, extractTocHeadings } from '../data/reportsLoader';
 import { ORCHESTRATORS, governanceData } from '../data/ssot';
 import type { HarnessId, Severity } from '../types/schema';
 import { HARNESS_STYLES, SEVERITY_LABELS, SEVERITY_STYLES } from './harnessStyles';
+import { IssueRefLinks } from './IssueRefLinks';
 import { MarkdownView } from './MarkdownView';
 
 type KnowledgeSubView = 'matrices' | 'reports';
 type MatrixTab = 'orchestrators' | 'pitfalls';
 
+const SUB_VIEWS: readonly KnowledgeSubView[] = ['matrices', 'reports'];
+const REPORT_IDS: readonly string[] = LOADED_REPORTS.map((r) => r.id);
+const MATRIX_TABS: readonly MatrixTab[] = ['orchestrators', 'pitfalls'];
+
+/**
+ * Motif ARIA « onglets » : flèches gauche/droite (avec bouclage), Début et Fin déplacent la
+ * sélection ET le focus ; seul l'onglet actif est dans l'ordre de tabulation (tabindex itinérant).
+ */
+function tabKeyDown<T extends string>(
+  event: KeyboardEvent<HTMLElement>,
+  ids: readonly T[],
+  current: T,
+  select: (id: T) => void,
+  domId: (id: T) => string,
+) {
+  const index = ids.indexOf(current);
+  let nextIndex: number;
+  switch (event.key) {
+    case 'ArrowRight':
+      nextIndex = (index + 1) % ids.length;
+      break;
+    case 'ArrowLeft':
+      nextIndex = (index - 1 + ids.length) % ids.length;
+      break;
+    case 'Home':
+      nextIndex = 0;
+      break;
+    case 'End':
+      nextIndex = ids.length - 1;
+      break;
+    default:
+      return;
+  }
+  event.preventDefault();
+  const next = ids[nextIndex];
+  if (next === undefined) return;
+  select(next);
+  document.getElementById(domId(next))?.focus();
+}
+
+/** Étiquette du support `.worktreeinclude` d'un orchestrateur (valeurs : `literal-only`, `script-required`). */
+export function worktreeIncludeLabel(wt: {
+  worktreeInclude: 'literal-only' | 'script-required';
+  setupFile: { path: string } | null;
+}): string {
+  if (wt.worktreeInclude === 'literal-only') return '.worktreeinclude (chemins littéraux)';
+  return wt.setupFile?.path ?? 'script requis';
+}
+
 export function KnowledgeBaseTab() {
+  const uid = useId();
+  const subTabId = (id: KnowledgeSubView) => `${uid}-sub-${id}`;
+  const subPanelId = (id: KnowledgeSubView) => `${uid}-subpanel-${id}`;
+  const matrixTabId = (id: MatrixTab) => `${uid}-matrix-${id}`;
+  const matrixPanelId = (id: MatrixTab) => `${uid}-matrixpanel-${id}`;
+  const reportTabId = (id: string) => `${uid}-report-${id}`;
+  const reportPanelId = `${uid}-reportpanel`;
+  const reportSearchId = `${uid}-report-search`;
   const [subView, setSubView] = useState<KnowledgeSubView>('matrices');
   const [matrixTab, setMatrixTab] = useState<MatrixTab>('orchestrators');
 
@@ -80,11 +138,17 @@ export function KnowledgeBaseTab() {
     [selectedReportId],
   );
 
+  // Fins de ligne normalisées : sur une copie de travail Windows (autocrlf), les `.md` importés en
+  // `?raw` contiennent des CRLF, et `extractTocHeadings` (regex ligne à ligne) ne trouverait aucun
+  // titre -> sommaire vide. Le sommaire est donc recalculé ici sur le texte normalisé.
+  const reportMarkdown = useMemo(() => activeReport.markdown.replace(/\r\n?/g, '\n'), [activeReport]);
+  const reportToc = useMemo(() => extractTocHeadings(reportMarkdown), [reportMarkdown]);
+
   // Quick search matches inside the active report
   const reportSearchResults = useMemo(() => {
     const q = reportSearch.trim().toLowerCase();
     if (!q || q.length < 2) return null;
-    const blocks = activeReport.markdown.split(/\n\n+/);
+    const blocks = reportMarkdown.split(/\n\n+/);
     const matchingBlocks: { index: number; preview: string; heading: string }[] = [];
     let currentHeading = activeReport.title;
 
@@ -114,15 +178,27 @@ export function KnowledgeBaseTab() {
               .join('\n\n---\n\n')
           : '',
     };
-  }, [activeReport, reportSearch]);
+  }, [activeReport, reportMarkdown, reportSearch]);
 
   return (
     <div className="mx-auto max-w-[1520px] px-4 py-6 sm:px-6">
       {/* Sub-view Bar + Freshness */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.1] bg-[#121513] px-4 py-3">
-        <div className="flex flex-wrap items-center gap-2">
+        <div
+          role="tablist"
+          aria-label="Base de connaissances"
+          className="flex flex-wrap items-center gap-2"
+        >
           <button
             type="button"
+            role="tab"
+            id={subTabId('matrices')}
+            aria-selected={subView === 'matrices'}
+            aria-controls={subPanelId('matrices')}
+            tabIndex={subView === 'matrices' ? 0 : -1}
+            onKeyDown={(e) =>
+              tabKeyDown(e, SUB_VIEWS, subView, setSubView, subTabId)
+            }
             onClick={() => setSubView('matrices')}
             className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
               subView === 'matrices'
@@ -135,6 +211,14 @@ export function KnowledgeBaseTab() {
           </button>
           <button
             type="button"
+            role="tab"
+            id={subTabId('reports')}
+            aria-selected={subView === 'reports'}
+            aria-controls={subPanelId('reports')}
+            tabIndex={subView === 'reports' ? 0 : -1}
+            onKeyDown={(e) =>
+              tabKeyDown(e, SUB_VIEWS, subView, setSubView, subTabId)
+            }
             onClick={() => setSubView('reports')}
             className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
               subView === 'reports'
@@ -152,7 +236,7 @@ export function KnowledgeBaseTab() {
             <CalendarClock className="h-3.5 w-3.5" />
             Fraîcheur SSOT : {governanceData.updatedAt}
           </span>
-          <span className="hidden font-mono text-[11px] text-[#717873] sm:inline">
+          <span className="hidden font-mono text-[11px] text-[#8d948f] sm:inline">
             Ingestion : {REPORTS_GENERATED_AT}
           </span>
         </div>
@@ -160,9 +244,18 @@ export function KnowledgeBaseTab() {
 
       {/* SUB-VIEW 1: INTERACTIVE MATRICES */}
       {subView === 'matrices' && (
-        <div className="space-y-5">
+        <div
+          role="tabpanel"
+          id={subPanelId('matrices')}
+          aria-labelledby={subTabId('matrices')}
+          className="space-y-5"
+        >
           {/* Matrix Selector Pills */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="tablist"
+            aria-label="Matrices interactives"
+            className="flex flex-wrap items-center gap-2"
+          >
             {[
               {
                 id: 'orchestrators' as const,
@@ -181,6 +274,12 @@ export function KnowledgeBaseTab() {
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  id={matrixTabId(tab.id)}
+                  aria-selected={active}
+                  aria-controls={matrixPanelId(tab.id)}
+                  tabIndex={active ? 0 : -1}
+                  onKeyDown={(e) => tabKeyDown(e, MATRIX_TABS, matrixTab, setMatrixTab, matrixTabId)}
                   onClick={() => setMatrixTab(tab.id)}
                   className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition ${
                     active
@@ -197,16 +296,22 @@ export function KnowledgeBaseTab() {
 
           {/* MATRIX 1: ORCHESTRATORS */}
           {matrixTab === 'orchestrators' && (
-            <div className="overflow-hidden rounded-xl border border-white/[0.1] bg-[#121513]">
+            <div
+              role="tabpanel"
+              id={matrixPanelId('orchestrators')}
+              aria-labelledby={matrixTabId('orchestrators')}
+              className="overflow-hidden rounded-xl border border-white/[0.1] bg-[#121513]"
+            >
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#1d201e] p-4">
                 <div className="relative min-w-[240px] max-w-md flex-1">
-                  <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#717873]" />
+                  <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#8d948f]" />
                   <input
                     type="text"
+                    aria-label="Filtrer les orchestrateurs"
                     value={orchSearch}
                     onChange={(e) => setOrchSearch(e.target.value)}
                     placeholder="Filtrer par outil, harnais, fichier, commande..."
-                    className="w-full rounded-lg border border-white/[0.12] bg-[#0b0e0c] py-2 pl-9 pr-3 text-xs text-[#f5f5f5] placeholder:text-[#717873] outline-none focus:border-[#00c37b]/60"
+                    className="w-full rounded-lg border border-white/[0.12] bg-[#0b0e0c] py-2 pl-9 pr-3 text-xs text-[#f5f5f5] placeholder:text-[#8d948f] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5ee9b5] focus:border-[#00c37b]/60"
                   />
                 </div>
                 <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#d6dbd7]">
@@ -221,15 +326,18 @@ export function KnowledgeBaseTab() {
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-left text-xs">
+                <table
+                  aria-label="Orchestrateurs A2A : harnais, worktrees, fichier attendu, revue native"
+                  className="w-full border-collapse text-left text-xs"
+                >
                   <thead className="bg-[#0b0e0c] text-[11px] uppercase tracking-wider text-[#a0a7a2]">
                     <tr>
-                      <th className="border-b border-white/[0.1] px-4 py-3">Orchestrateur</th>
-                      <th className="border-b border-white/[0.1] px-4 py-3">Harnais Login Web</th>
-                      <th className="border-b border-white/[0.1] px-4 py-3">Worktrees</th>
-                      <th className="border-b border-white/[0.1] px-4 py-3">Fichier attendu</th>
-                      <th className="border-b border-white/[0.1] px-4 py-3">Revue native</th>
-                      <th className="border-b border-white/[0.1] px-4 py-3">Maturité &amp; Licence</th>
+                      <th scope="col" className="border-b border-white/[0.1] px-4 py-3">Orchestrateur</th>
+                      <th scope="col" className="border-b border-white/[0.1] px-4 py-3">Harnais Login Web</th>
+                      <th scope="col" className="border-b border-white/[0.1] px-4 py-3">Worktrees</th>
+                      <th scope="col" className="border-b border-white/[0.1] px-4 py-3">Fichier attendu</th>
+                      <th scope="col" className="border-b border-white/[0.1] px-4 py-3">Revue native</th>
+                      <th scope="col" className="border-b border-white/[0.1] px-4 py-3">Maturité &amp; Licence</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/[0.06]">
@@ -249,11 +357,7 @@ export function KnowledgeBaseTab() {
                         </td>
                         <td className="max-w-[240px] px-4 py-3.5 align-top text-[11px] leading-relaxed text-[#d6dbd7]">
                           <span className="inline-block rounded bg-[#00c37b]/15 px-1.5 py-0.5 font-mono text-[10px] text-[#5ee9b5]">
-                            {orch.worktreeSupport.worktreeInclude === 'native'
-                              ? '.worktreeinclude natif'
-                              : orch.worktreeSupport.worktreeInclude === 'literal-only'
-                                ? '.worktreeinclude littéral'
-                                : 'script requis'}
+                            {worktreeIncludeLabel(orch.worktreeSupport)}
                           </span>
                           <p className="mt-1 text-[#a0a7a2]">{orch.worktreeSupport.summary}</p>
                         </td>
@@ -271,7 +375,7 @@ export function KnowledgeBaseTab() {
                         </td>
                         <td className="max-w-[210px] px-4 py-3.5 align-top text-[11px] text-[#d6dbd7]">
                           <div>{orch.maturity}</div>
-                          <div className="mt-1 text-[#717873]">{orch.license}</div>
+                          <div className="mt-1 text-[#8d948f]">{orch.license}</div>
                         </td>
                       </tr>
                     ))}
@@ -283,25 +387,32 @@ export function KnowledgeBaseTab() {
 
           {/* MATRIX 2: PITFALLS REGISTRY */}
           {matrixTab === 'pitfalls' && (
-            <div className="space-y-4">
+            <div
+              role="tabpanel"
+              id={matrixPanelId('pitfalls')}
+              aria-labelledby={matrixTabId('pitfalls')}
+              className="space-y-4"
+            >
               <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-white/[0.1] bg-[#1d201e] p-4">
                 <div className="relative min-w-[220px] max-w-md flex-1">
-                  <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#717873]" />
+                  <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#8d948f]" />
                   <input
                     type="text"
+                    aria-label="Rechercher dans les pièges"
                     value={pitfallSearch}
                     onChange={(e) => setPitfallSearch(e.target.value)}
                     placeholder="Rechercher modèle, issue (#5466), CVE, symptôme..."
-                    className="w-full rounded-lg border border-white/[0.12] bg-[#0b0e0c] py-2 pl-9 pr-3 text-xs text-[#f5f5f5] placeholder:text-[#717873] outline-none focus:border-[#ff6568]/60"
+                    className="w-full rounded-lg border border-white/[0.12] bg-[#0b0e0c] py-2 pl-9 pr-3 text-xs text-[#f5f5f5] placeholder:text-[#8d948f] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5ee9b5] focus:border-[#ff6568]/60"
                   />
                 </div>
 
                 <div className="flex items-center gap-1.5">
                   <Filter className="h-3.5 w-3.5 text-[#a0a7a2]" />
                   <select
+                    aria-label="Filtrer par criticité"
                     value={pitfallSeverity}
                     onChange={(e) => setPitfallSeverity(e.target.value as Severity | 'all')}
-                    className="rounded-lg border border-white/[0.12] bg-[#0b0e0c] px-2.5 py-2 text-xs text-[#f5f5f5] outline-none"
+                    className="rounded-lg border border-white/[0.12] bg-[#0b0e0c] px-2.5 py-2 text-xs text-[#f5f5f5] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5ee9b5]"
                   >
                     <option value="all">Toute criticité</option>
                     <option value="critical">Critique</option>
@@ -310,11 +421,12 @@ export function KnowledgeBaseTab() {
                   </select>
 
                   <select
+                    aria-label="Filtrer par harnais"
                     value={pitfallHarness}
                     onChange={(e) =>
                       setPitfallHarness(e.target.value as HarnessId | 'all' | 'transverse')
                     }
-                    className="rounded-lg border border-white/[0.12] bg-[#0b0e0c] px-2.5 py-2 text-xs text-[#f5f5f5] outline-none"
+                    className="rounded-lg border border-white/[0.12] bg-[#0b0e0c] px-2.5 py-2 text-xs text-[#f5f5f5] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5ee9b5]"
                   >
                     <option value="all">Tous harnais &amp; transverse</option>
                     <option value="transverse">Transverse (tous modèles)</option>
@@ -326,7 +438,7 @@ export function KnowledgeBaseTab() {
                   </select>
                 </div>
 
-                <span className="ml-auto font-mono text-[11px] text-[#a0a7a2]">
+                <span role="status" className="ml-auto font-mono text-[11px] text-[#a0a7a2]">
                   {filteredPitfalls.length}/{governanceData.pitfallsRegistry.length} entrées
                 </span>
               </div>
@@ -359,7 +471,7 @@ export function KnowledgeBaseTab() {
                         </div>
                         {entry.issueRef && (
                           <span className="rounded bg-black/45 px-2 py-0.5 font-mono text-[10px] text-[#ff8f91]">
-                            {entry.issueRef}
+                            <IssueRefLinks issueRef={entry.issueRef} />
                           </span>
                         )}
                       </div>
@@ -390,9 +502,18 @@ export function KnowledgeBaseTab() {
 
       {/* SUB-VIEW 2: DEEP RESEARCH SOURCE REPORTS */}
       {subView === 'reports' && (
-        <div className="space-y-5">
+        <div
+          className="space-y-5"
+          role="tabpanel"
+          id={subPanelId('reports')}
+          aria-labelledby={subTabId('reports')}
+        >
           {/* 4 Report Selector Cards */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div
+            role="tablist"
+            aria-label="Rapports sources"
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+          >
             {LOADED_REPORTS.map((report) => {
               const selected = report.id === activeReport.id;
               const chartCount = report.images.filter((img) => img.bytes >= 5000).length;
@@ -400,6 +521,23 @@ export function KnowledgeBaseTab() {
                 <button
                   key={report.id}
                   type="button"
+                  role="tab"
+                  id={reportTabId(report.id)}
+                  aria-selected={selected}
+                  aria-controls={reportPanelId}
+                  tabIndex={selected ? 0 : -1}
+                  onKeyDown={(e) =>
+                    tabKeyDown(
+                      e,
+                      REPORT_IDS,
+                      activeReport.id,
+                      (id) => {
+                        setSelectedReportId(id);
+                        setReportSearch('');
+                      },
+                      reportTabId,
+                    )
+                  }
                   onClick={() => {
                     setSelectedReportId(report.id);
                     setReportSearch('');
@@ -422,7 +560,7 @@ export function KnowledgeBaseTab() {
                   </p>
                   <div className="mt-3 flex flex-wrap items-center gap-2 font-mono text-[10px] text-[#a0a7a2]">
                     <span className="inline-flex items-center gap-1">
-                      <FileText className="h-3 w-3 text-[#717873]" />
+                      <FileText className="h-3 w-3 text-[#8d948f]" />
                       {report.wordCount.toLocaleString('fr-FR')} mots
                     </span>
                     <span>·</span>
@@ -439,22 +577,31 @@ export function KnowledgeBaseTab() {
           </div>
 
           {/* Report Reader Layout: Sticky TOC Left + Markdown Body Right */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+          <div
+            role="tabpanel"
+            id={reportPanelId}
+            aria-labelledby={reportTabId(activeReport.id)}
+            className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start"
+          >
             {/* Left Sidebar: Quick Search + TOC */}
             <aside className="space-y-4 lg:sticky lg:top-[76px] lg:col-span-3">
               {/* Quick In-Report Search */}
               <div className="rounded-xl border border-white/[0.1] bg-[#121513] p-3.5">
-                <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#a0a7a2]">
+                <label
+                  htmlFor={reportSearchId}
+                  className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#a0a7a2]"
+                >
                   Recherche dans {activeReport.code}
                 </label>
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#717873]" />
+                  <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#8d948f]" />
                   <input
+                    id={reportSearchId}
                     type="text"
                     value={reportSearch}
                     onChange={(e) => setReportSearch(e.target.value)}
                     placeholder="Mot-clé, issue, modèle..."
-                    className="w-full rounded-lg border border-white/[0.12] bg-[#0b0e0c] py-2 pl-8 pr-7 text-xs text-[#f5f5f5] placeholder:text-[#717873] outline-none focus:border-[#00c37b]/60"
+                    className="w-full rounded-lg border border-white/[0.12] bg-[#0b0e0c] py-2 pl-8 pr-7 text-xs text-[#f5f5f5] placeholder:text-[#8d948f] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5ee9b5] focus:border-[#00c37b]/60"
                   />
                   {reportSearch && (
                     <button
@@ -468,7 +615,7 @@ export function KnowledgeBaseTab() {
                   )}
                 </div>
                 {reportSearchResults && (
-                  <p className="mt-2 font-mono text-[11px] text-[#5ee9b5]">
+                  <p role="status" className="mt-2 font-mono text-[11px] text-[#5ee9b5]">
                     {reportSearchResults.count} bloc{reportSearchResults.count > 1 ? 's' : ''} trouvé
                     {reportSearchResults.count > 1 ? 's' : ''} pour « {reportSearchResults.query} »
                   </p>
@@ -479,10 +626,10 @@ export function KnowledgeBaseTab() {
               <div className="rounded-xl border border-white/[0.1] bg-[#121513] p-3.5">
                 <div className="mb-2.5 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#a0a7a2]">
                   <ListTree className="h-3.5 w-3.5 text-[#00c37b]" />
-                  Sommaire ({activeReport.toc.length})
+                  Sommaire ({reportToc.length})
                 </div>
-                <nav className="max-h-[calc(100vh-300px)] space-y-1 overflow-y-auto pr-1">
-                  {activeReport.toc.map((item) => (
+                <nav aria-label="Sommaire du rapport" className="max-h-[calc(100vh-300px)] space-y-1 overflow-y-auto pr-1">
+                  {reportToc.map((item) => (
                     <a
                       key={item.id}
                       href={`#${item.id}`}
@@ -537,7 +684,7 @@ export function KnowledgeBaseTab() {
                   </div>
                 )
               ) : (
-                <MarkdownView markdown={activeReport.markdown} />
+                <MarkdownView markdown={reportMarkdown} />
               )}
             </div>
           </div>

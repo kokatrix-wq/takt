@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   AlertOctagon,
   AlertTriangle,
@@ -8,7 +8,9 @@ import {
   ChevronUp,
   Code2,
   Copy,
+  Crown,
   Download,
+  ExternalLink,
   Eye,
   FileCode2,
   FileJson,
@@ -16,17 +18,27 @@ import {
   GitBranch,
   Info,
   Link2,
+  Loader2,
+  Package,
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
+  Sparkles,
   Terminal,
   Upload,
+  X,
   Zap,
 } from 'lucide-react';
 import { MODELS, ORCHESTRATORS, governanceData } from '../data/ssot';
-import { compileGuide, parseConfigJson, serializeConfig } from '../engine/compiler';
+import type { BlindSpotAlert } from '../engine/analyzer';
 import {
-  DEFAULT_PROJECT_CONTEXT,
+  MAX_DONE_CHECKS_CMD_LENGTH,
+  compileGuide,
+  parseConfigJsonWithWarnings,
+  sanitizeDoneChecksCmd,
+  serializeConfig,
+} from '../engine/compiler';
+import {
   compileHandoffTemplate,
   compileProjectSop,
   generateHarnessSnippets,
@@ -34,33 +46,386 @@ import {
   type ProjectContextInput,
   type SopTargetFile,
 } from '../engine/companion';
-import { buildShareableUrl, encodeConfigToHash } from '../engine/urlState';
-import type { EffortLevel, GeneratorConfig, HarnessId } from '../types/schema';
+import { CONFIG_PRESETS, type ConfigPreset } from '../engine/presets';
+import {
+  getBlockedLeadHarnesses,
+  getDiscouragedLeadHarnesses,
+  getEffectiveHarness,
+  rankLeadCandidates,
+} from '../engine/ranking';
+import { buildShareableUrl } from '../engine/urlState';
+import {
+  PROJECT_CONTEXT_LIMITS,
+  type EffortLevel,
+  type GeneratorConfig,
+  type HarnessId,
+  type ModelSpec,
+  type Orchestrator,
+} from '../types/schema';
+import { ChunkErrorBoundary } from './ChunkErrorBoundary';
 import { HARNESS_STYLES } from './harnessStyles';
-import { MarkdownView } from './MarkdownView';
+
+// Le rendu Markdown (react-markdown + remark-gfm) n'est chargé qu'à l'ouverture de l'aperçu rendu.
+// MarkdownView dépend aussi du chargeur de rapports : un import statique le remettrait au démarrage.
+const MarkdownView = lazy(() =>
+  import('./MarkdownView').then((m) => ({ default: m.MarkdownView })),
+);
 
 interface ConfiguratorTabProps {
   config: GeneratorConfig;
   onChange: (next: GeneratorConfig, markCustom?: boolean) => void;
+  projectContext: ProjectContextInput;
+  onProjectContextChange: (next: ProjectContextInput) => void;
+  activePresetId: string | null;
+  onApplyPreset: (preset: ConfigPreset) => void;
+  /** Applique une config importée ; renvoie `true` si elle contenait un contexte projet. */
+  onImportConfig: (imported: GeneratorConfig) => boolean;
 }
 
 type OutputTab = 'guide' | 'sop' | 'handoff' | 'snippets';
 
 const ALL_EFFORTS: EffortLevel[] = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'];
 
-export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
+const OUTPUT_TABS: readonly { id: OutputTab; label: string; icon: typeof FileText }[] = [
+  { id: 'guide', label: 'Guide Lead', icon: FileText },
+  { id: 'sop', label: 'SOP Projet', icon: FileCode2 },
+  { id: 'handoff', label: 'HANDOFF.md', icon: ArrowRightLeft },
+  { id: 'snippets', label: 'Snippets', icon: Terminal },
+];
+
+/** Taille maximale acceptée pour un fichier de configuration importé. */
+const MAX_IMPORT_BYTES = 1_000_000;
+
+// ---------------------------------------------------------------------------
+// Choix du meilleur Lead actif (M-07)
+// ---------------------------------------------------------------------------
+
+const LEAD_FIX_CODES = new Set(['LEAD_DISABLED', 'LEAD_INCOMPATIBLE', 'HARNESS_UNSUPPORTED']);
+const EFFORT_PREFIX_RE = /^(none|minimal|low|medium|high|xhigh|max)\b/;
+
+/** Effort Lead supporté (et non déconseillé si possible) : recommandé Lead, sinon défaut du modèle. */
+function pickLeadEffort(model: ModelSpec): EffortLevel {
+  const avoided = new Set(model.avoidEfforts.map((a) => a.effort));
+  const usable = (e: EffortLevel) => model.supportedEfforts.includes(e) && !avoided.has(e);
+  const recommended = model.recommendedEfforts.lead?.trim().match(EFFORT_PREFIX_RE)?.[1] as
+    | EffortLevel
+    | undefined;
+  if (recommended && usable(recommended)) return recommended;
+  if (usable(model.defaultEffort)) return model.defaultEffort;
+  return (
+    model.supportedEfforts.find(usable) ??
+    (model.supportedEfforts.includes(model.defaultEffort)
+      ? model.defaultEffort
+      : (model.supportedEfforts[0] ?? model.defaultEffort))
+  );
+}
+
+type LeadSuggestion =
+  | {
+      kind: 'ok';
+      model: ModelSpec;
+      effort: EffortLevel;
+      /** Le modèle retenu est sur un harnais effectif déconseillé en Lead. */
+      onDiscouragedHarness: boolean;
+      /** Premier candidat sur un harnais autorisé, s'il diffère du modèle retenu (forcément sous-dimensionné). */
+      firstAllowed: ModelSpec | null;
+    }
+  | { kind: 'none'; reason: string };
+
+/**
+ * Meilleur Lead parmi les modèles cochés : premier de `rankLeadCandidates` (moteur, seule source du
+ * classement : harnais bloqués exclus, Leads faibles et harnais déconseillés rétrogradés).
+ */
+function suggestBestActiveLead(
+  routableModels: readonly ModelSpec[],
+  orchestrator: Orchestrator,
+): LeadSuggestion {
+  const ranked = rankLeadCandidates(routableModels, orchestrator);
+  const best = ranked[0];
+  if (!best) {
+    return {
+      kind: 'none',
+      reason: `Aucun modèle coché n’est utilisable en Lead sur ${orchestrator.shortName} (exécutable et hors harnais bloqué) : cochez-en un dans la section 02.`,
+    };
+  }
+  const discouraged = getDiscouragedLeadHarnesses(orchestrator);
+  const isDiscouraged = (m: ModelSpec) => {
+    const h = getEffectiveHarness(m, orchestrator);
+    return h !== null && discouraged.has(h);
+  };
+  const onDiscouragedHarness = isDiscouraged(best);
+  return {
+    kind: 'ok',
+    model: best,
+    effort: pickLeadEffort(best),
+    onDiscouragedHarness,
+    firstAllowed: onDiscouragedHarness ? (ranked.find((m) => !isDiscouraged(m)) ?? null) : null,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Messages d'erreur lisibles (pas de dump Zod)
+// ---------------------------------------------------------------------------
+
+function isSchemaError(err: unknown): err is { issues: { path: PropertyKey[]; message: string }[] } {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    'issues' in err &&
+    Array.isArray((err as { issues: unknown }).issues)
+  );
+}
+
+function describeConfigError(err: unknown): string {
+  if (err instanceof SyntaxError) {
+    return 'le fichier n’est pas un JSON valide (vérifiez virgules, guillemets et accolades).';
+  }
+  if (isSchemaError(err)) {
+    const path = (err.issues[0]?.path ?? []).map(String).join('.').slice(0, 60);
+    return path
+      ? `ce n’est pas une configuration Takt valide (champ « ${path} » absent ou incorrect).`
+      : 'ce n’est pas une configuration Takt valide.';
+  }
+  return 'format de configuration non reconnu.';
+}
+
+function truncate(text: string, max: number): string {
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+}
+
+// ---------------------------------------------------------------------------
+// Petits composants
+// ---------------------------------------------------------------------------
+
+/** Référence d'issue cliquable via `governanceData.issueUrls` ; texte simple si elle est inconnue. */
+function IssueRefLinks({ issueRef, className }: { issueRef: string; className: string }) {
+  const links = Object.prototype.hasOwnProperty.call(governanceData.issueUrls, issueRef)
+    ? governanceData.issueUrls[issueRef]
+    : undefined;
+  if (!links || links.length === 0) {
+    return <span className={className}>{issueRef}</span>;
+  }
+  return (
+    <>
+      {links.map((link) => (
+        <a
+          key={link.url}
+          href={link.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${className} inline-flex items-center gap-0.5 underline-offset-2 hover:underline`}
+          title={`${link.label} (GitHub, nouvel onglet)`}
+        >
+          {link.label}
+          <ExternalLink className="h-2.5 w-2.5 opacity-75" aria-hidden="true" />
+          <span className="sr-only"> (nouvel onglet)</span>
+        </a>
+      ))}
+    </>
+  );
+}
+
+interface PendingConfirm {
+  actionLabel: string;
+  confirmLabel: string;
+  run: () => void;
+  returnFocus: HTMLElement | null;
+}
+
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Dialogue modal accessible : focus piégé, Échap annule, focus rendu par l'appelant. */
+function CriticalConfirmDialog({
+  alerts,
+  actionLabel,
+  confirmLabel,
+  onCancel,
+  onConfirm,
+}: {
+  alerts: readonly BlindSpotAlert[];
+  actionLabel: string;
+  confirmLabel: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
+  const descId = useId();
+
+  useEffect(() => {
+    cancelRef.current?.focus();
+  }, []);
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      onCancel();
+      return;
+    }
+    if (event.key !== 'Tab' || !dialogRef.current) return;
+    const focusables = Array.from(
+      dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+    );
+    if (focusables.length === 0) return;
+    const first = focusables[0]!;
+    const last = focusables[focusables.length - 1]!;
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || !dialogRef.current.contains(active))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (active === last || !dialogRef.current.contains(active))) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onCancel();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={descId}
+        onKeyDown={handleKeyDown}
+        className="w-full max-w-lg rounded-xl border border-[#ff6568]/40 bg-[#121513] p-5 shadow-2xl shadow-black/75"
+      >
+        <div className="flex items-start gap-2.5">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#ff6568]" aria-hidden="true" />
+          <div className="min-w-0">
+            <h2 id={titleId} className="text-sm font-semibold text-[#f5f5f5]">
+              {alerts.length} alerte{alerts.length > 1 ? 's' : ''} critique{alerts.length > 1 ? 's' : ''} active{alerts.length > 1 ? 's' : ''}
+            </h2>
+            <p id={descId} className="mt-1 text-xs text-[#d6dbd7]">
+              Le fichier généré risque d’être inutilisable ou trompeur en l’état. Voulez-vous vraiment{' '}
+              {actionLabel} ?
+            </p>
+          </div>
+        </div>
+
+        <ul className="mt-3 max-h-56 space-y-1.5 overflow-y-auto pr-1">
+          {alerts.map((alert) => (
+            <li
+              key={alert.id}
+              className="rounded-lg border border-[#ff6568]/35 bg-[#ff6568]/[0.08] px-3 py-2 text-[11px] text-[#ff8f91]"
+            >
+              <div className="font-semibold">{alert.title}</div>
+              <div className="mt-0.5 opacity-90">→ {alert.remediation}</div>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
+          <button
+            ref={cancelRef}
+            type="button"
+            onClick={onCancel}
+            className="rounded-lg border border-white/[0.14] bg-[#1d201e] px-3 py-1.5 text-xs font-medium text-[#f5f5f5] transition hover:border-white/30"
+          >
+            Annuler et corriger
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            className="rounded-lg border border-[#ff6568]/50 bg-[#ff6568]/15 px-3 py-1.5 text-xs font-semibold text-[#ff8f91] transition hover:border-[#ff6568] hover:bg-[#ff6568]/25"
+          >
+            {confirmLabel}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * `origin: 'zip'` : notice du pack ZIP, affichée près du bouton cliqué (en haut de page sous `lg`,
+ * dans le studio à partir de `lg`). L'autre emplacement est en `display:none` : hors de l'arbre
+ * d'accessibilité, la notice n'est donc annoncée qu'une fois.
+ */
+type Notice = { type: 'ok' | 'err'; text: string; origin?: 'zip' };
+
+// ---------------------------------------------------------------------------
+// Composant principal
+// ---------------------------------------------------------------------------
+
+export function ConfiguratorTab({
+  config,
+  onChange,
+  projectContext,
+  onProjectContextChange,
+  activePresetId,
+  onApplyPreset,
+  onImportConfig,
+}: ConfiguratorTabProps) {
   const [outputTab, setOutputTab] = useState<OutputTab>('guide');
   const [previewMode, setPreviewMode] = useState<'raw' | 'rendered'>('raw');
   const [showSecondaryHarnesses, setShowSecondaryHarnesses] = useState(false);
   const [alertsExpanded, setAlertsExpanded] = useState(true);
-  const [projectContext, setProjectContext] = useState<ProjectContextInput>(DEFAULT_PROJECT_CONTEXT);
   const [projectDrawerOpen, setProjectDrawerOpen] = useState(false);
 
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [downloadedKey, setDownloadedKey] = useState<string | null>(null);
   const [sharedLink, setSharedLink] = useState(false);
-  const [ioNotice, setIoNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [ioNotice, setIoNotice] = useState<Notice | null>(null);
+  const [ioWarnings, setIoWarnings] = useState<{ title: string; items: string[] } | null>(null);
+  const [zipLoading, setZipLoading] = useState(false);
+  const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null);
+
+  const [shareOpen, setShareOpen] = useState(false);
+  const [includeContextInLink, setIncludeContextInLink] = useState(false);
+  const [shareFallback, setShareFallback] = useState<{
+    url: string;
+    config: GeneratorConfig;
+    projectContext: ProjectContextInput;
+    includeContext: boolean;
+  } | null>(null);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const noticeTimerRef = useRef<number | null>(null);
+  const shareToggleRef = useRef<HTMLButtonElement>(null);
+  const shareFallbackInputRef = useRef<HTMLInputElement>(null);
+  const projectToggleRef = useRef<HTMLButtonElement>(null);
+  const outputTabRefs = useRef<Partial<Record<OutputTab, HTMLButtonElement | null>>>({});
+
+  const idBase = useId();
+  const ids = {
+    lead: `${idBase}-lead`,
+    effort: `${idBase}-effort`,
+    doneCmd: `${idBase}-done-cmd`,
+    doneCmdHint: `${idBase}-done-cmd-hint`,
+    harnessList: `${idBase}-harness-list`,
+    alertsList: `${idBase}-alerts`,
+    sharePanel: `${idBase}-share`,
+    shareHint: `${idBase}-share-hint`,
+    shareCheckbox: `${idBase}-share-ctx`,
+    shareFallback: `${idBase}-share-fallback`,
+    projectDrawer: `${idBase}-project`,
+    studioPanel: `${idBase}-studio-panel`,
+    presetsTitle: `${idBase}-presets-title`,
+  };
+
+  useEffect(
+    () => () => {
+      if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
+    },
+    [],
+  );
+
+  // Copie refusée : le lien s'affiche dans un champ, sélectionné pour une copie manuelle immédiate.
+  useEffect(() => {
+    if (shareFallback && shareFallbackInputRef.current) {
+      shareFallbackInputRef.current.focus();
+      shareFallbackInputRef.current.select();
+    }
+  }, [shareFallback]);
 
   const compiled = useMemo(() => compileGuide(config), [config]);
   const projectSop = useMemo(
@@ -71,12 +436,19 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
     () => compileHandoffTemplate(config, compiled, projectContext),
     [config, compiled, projectContext],
   );
+  // Mêmes snippets que ceux du pack ZIP (le contexte projet alimente le bloc SOP/Antigravity).
   const harnessSnippets = useMemo(
-    () => generateHarnessSnippets(config, compiled),
-    [config, compiled],
+    () => generateHarnessSnippets(config, compiled, projectContext),
+    [config, compiled, projectContext],
   );
 
   const { orchestrator, activeModels, leadModel, routing, crossReview, alerts } = compiled;
+  const leadSuggestion = useMemo(
+    () => suggestBestActiveLead(compiled.routableModels, orchestrator),
+    [compiled.routableModels, orchestrator],
+  );
+  const blockedLeadHarnesses = useMemo(() => getBlockedLeadHarnesses(orchestrator), [orchestrator]);
+  const doneCmdCheck = sanitizeDoneChecksCmd(config.customDoneChecksCmd);
 
   const activeDoc =
     outputTab === 'sop'
@@ -111,13 +483,14 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
         ...primaryHarnesses,
         ...secondaryHarnesses.filter((h) => config.enabledHarnesses.includes(h.id)),
       ];
+  const familyCount = governanceData.taskFamilies.length;
 
   const update = (patch: Partial<GeneratorConfig>) => {
     onChange({ ...config, ...patch }, true);
   };
 
   const updateProject = (patch: Partial<ProjectContextInput>) => {
-    setProjectContext((prev) => ({ ...prev, ...patch }));
+    onProjectContextChange({ ...projectContext, ...patch });
   };
 
   const toggleHarness = (harnessId: HarnessId) => {
@@ -164,82 +537,302 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
     }
   };
 
-  const copyText = async (text: string, key: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedKey(key);
-      setTimeout(() => setCopiedKey((curr) => (curr === key ? null : curr)), 1800);
-    } catch {
-      setIoNotice({ type: 'err', text: 'Impossible de copier dans le presse-papiers.' });
-      setTimeout(() => setIoNotice(null), 2600);
+  const applySuggestedLead = () => {
+    if (leadSuggestion.kind !== 'ok') return;
+    update({ leadModelId: leadSuggestion.model.id, leadEffort: leadSuggestion.effort });
+  };
+
+  // ---------------------------------------------------------------------------
+  // Notifications, copies et téléchargements
+  // ---------------------------------------------------------------------------
+
+  const showNotice = (notice: Notice) => {
+    if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = null;
+    setIoNotice(notice);
+    // Les succès s'effacent seuls ; les erreurs restent jusqu'à fermeture ou au message suivant.
+    if (notice.type === 'ok') {
+      noticeTimerRef.current = window.setTimeout(() => setIoNotice(null), 3500);
     }
   };
 
-  const downloadFile = (content: string, fileName: string, mime: string, key: string) => {
-    const blob = new Blob([content], { type: mime });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    setDownloadedKey(key);
-    setTimeout(() => setDownloadedKey((curr) => (curr === key ? null : curr)), 1800);
+  const flashKey = (setter: React.Dispatch<React.SetStateAction<string | null>>, key: string) => {
+    setter(key);
+    window.setTimeout(() => setter((curr) => (curr === key ? null : curr)), 1800);
   };
 
-  const handleShareUrl = async () => {
+  /**
+   * Copie dans le presse-papiers. `writeText` est appelé de façon synchrone (avant tout `await`) :
+   * appelé depuis un clic, il bénéficie du geste utilisateur exigé par les navigateurs.
+   */
+  const copyText = async (text: string, key: string, what: string): Promise<boolean> => {
     try {
-      const hash = encodeConfigToHash(config);
-      window.history.replaceState(null, '', hash);
-      const shareUrl = buildShareableUrl(config, window.location.href);
-      await navigator.clipboard.writeText(shareUrl);
-      setSharedLink(true);
-      setIoNotice({
-        type: 'ok',
-        text: 'Lien de partage copié ! Toute la config est dans l’URL (zéro stockage local).',
-      });
-      setTimeout(() => setSharedLink(false), 2000);
-      setTimeout(() => setIoNotice(null), 3200);
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard API indisponible');
+      await navigator.clipboard.writeText(text);
+      flashKey(setCopiedKey, key);
+      return true;
     } catch {
-      setIoNotice({
-        type: 'ok',
-        text: 'URL mise à jour dans la barre d’adresse — copiez-la directement pour partager.',
+      setCopiedKey((curr) => (curr === key ? null : curr));
+      showNotice({
+        type: 'err',
+        text: `Copie de ${what} refusée par le navigateur. Utilisez le téléchargement, ou sélectionnez le texte de l’aperçu puis Ctrl+C.`,
       });
-      setTimeout(() => setIoNotice(null), 3200);
+      return false;
+    }
+  };
+
+  /** Télécharge un Blob ; l'URL d'objet est toujours révoquée. Renvoie `false` en cas d'échec. */
+  const downloadBlob = (
+    blob: Blob,
+    fileName: string,
+    key: string,
+    origin?: Notice['origin'],
+  ): boolean => {
+    let url: string | null = null;
+    try {
+      url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      flashKey(setDownloadedKey, key);
+      return true;
+    } catch {
+      setDownloadedKey((curr) => (curr === key ? null : curr));
+      showNotice({ type: 'err', text: `Téléchargement de ${fileName} impossible dans ce navigateur.`, origin });
+      return false;
+    } finally {
+      if (url) {
+        const toRevoke = url;
+        // Révocation différée : certains navigateurs lisent l'URL après le clic synthétique.
+        window.setTimeout(() => URL.revokeObjectURL(toRevoke), 1000);
+      }
+    }
+  };
+
+  const downloadText = (content: string, fileName: string, mime: string, key: string): boolean =>
+    downloadBlob(new Blob([content], { type: mime }), fileName, key);
+
+  const criticalAlerts = alerts.filter((a) => a.severity === 'critical');
+
+  /** Demande confirmation si une alerte critique est active ; l'action s'exécute dans le clic de confirmation. */
+  const guarded = (
+    event: React.MouseEvent<HTMLElement>,
+    actionLabel: string,
+    confirmLabel: string,
+    run: () => void,
+  ) => {
+    if (criticalAlerts.length === 0) {
+      run();
+      return;
+    }
+    setPendingConfirm({ actionLabel, confirmLabel, run, returnFocus: event.currentTarget });
+  };
+
+  const closeConfirm = (confirmed: boolean) => {
+    const pending = pendingConfirm;
+    if (!pending) return;
+    setPendingConfirm(null);
+    // Exécution synchrone dans le gestionnaire du clic : le presse-papiers reçoit le geste utilisateur.
+    if (confirmed) pending.run();
+    pending.returnFocus?.focus();
+  };
+
+  const handleDownloadZip = async () => {
+    setZipLoading(true);
+    try {
+      const { buildInstallPack, zipInstallPack } = await import('../engine/bundle');
+      const pack = buildInstallPack(config, compiled, projectContext);
+      const bytes = zipInstallPack(pack);
+      const ok = downloadBlob(
+        new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/zip' }),
+        pack.fileName,
+        'zip',
+        'zip',
+      );
+      if (ok) {
+        showNotice({
+          type: 'ok',
+          text: `Pack ${pack.fileName} téléchargé (${pack.files.length} fichiers, dont INSTALL.md).`,
+          origin: 'zip',
+        });
+      }
+    } catch (err) {
+      const detail = err instanceof Error && err.message ? ` : ${truncate(err.message, 160)}` : '';
+      showNotice({
+        type: 'err',
+        text: `Échec de la génération du pack ZIP${detail}. Réessayez ou téléchargez les fichiers un par un.`,
+        origin: 'zip',
+      });
+    } finally {
+      setZipLoading(false);
+    }
+  };
+
+  const handleZipClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    // aria-disabled plutôt que disabled : le focus rendu après confirmation reste sur le bouton.
+    if (zipLoading) return;
+    guarded(event, 'télécharger le pack ZIP', 'Télécharger quand même', () => void handleDownloadZip());
+  };
+
+  /**
+   * Bouton du pack ZIP, rendu à deux endroits (haut de page sous `lg`, studio à partir de `lg`) :
+   * `visibilityClass` en masque toujours un en `display:none`, un seul est visible et accessible.
+   */
+  const renderZipButton = (visibilityClass: string) => (
+    <button
+      type="button"
+      onClick={handleZipClick}
+      aria-disabled={zipLoading}
+      aria-busy={zipLoading}
+      className={`${visibilityClass} items-center gap-1.5 rounded-lg bg-[#00c37b] font-bold text-[#010f07] shadow-md shadow-[#00c37b]/20 transition hover:bg-[#00d294] aria-disabled:cursor-wait aria-disabled:opacity-75`}
+      title="Guide du Lead, SOP, HANDOFF.md, snippets natifs et INSTALL.md dans une seule archive"
+    >
+      {zipLoading ? (
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+      ) : downloadedKey === 'zip' ? (
+        <Check className="h-4 w-4" aria-hidden="true" />
+      ) : (
+        <Package className="h-4 w-4" aria-hidden="true" />
+      )}
+      {zipLoading ? 'Génération du pack…' : 'Télécharger le pack ZIP (+ INSTALL.md)'}
+    </button>
+  );
+
+  /** Notice (succès ou erreur) ; `visibilityClass` porte le `display` selon l'emplacement. */
+  const renderNotice = (notice: Notice, visibilityClass: string, extraClass: string) => (
+    <div
+      role={notice.type === 'err' ? 'alert' : 'status'}
+      className={`${visibilityClass} items-start justify-between gap-2 px-4 py-2 text-xs ${extraClass} ${
+        notice.type === 'ok' ? 'bg-[#0f301f]/80 text-[#a4f4cf]' : 'bg-[#ff6568]/15 text-[#ff8f91]'
+      }`}
+    >
+      <span className="min-w-0 break-words">{notice.text}</span>
+      <button
+        type="button"
+        onClick={() => setIoNotice(null)}
+        className="shrink-0 rounded p-0.5 opacity-75 hover:bg-white/10 hover:opacity-100"
+        aria-label="Fermer le message"
+      >
+        <X className="h-3.5 w-3.5" />
+      </button>
+    </div>
+  );
+
+  const handleCopyShareLink = async () => {
+    let url: string;
+    try {
+      url = buildShareableUrl({ ...config, projectContext }, window.location.href, includeContextInLink);
+    } catch (err) {
+      showNotice({ type: 'err', text: `Lien de partage impossible à générer : ${describeConfigError(err)}` });
+      return;
+    }
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard API indisponible');
+      await navigator.clipboard.writeText(url);
+      setShareFallback(null);
+      setSharedLink(true);
+      window.setTimeout(() => setSharedLink(false), 2000);
+      showNotice({
+        type: 'ok',
+        text: includeContextInLink
+          ? 'Lien copié, contexte projet inclus. Toute la config est dans l’URL (zéro stockage local).'
+          : 'Lien copié, sans contexte projet. Toute la config est dans l’URL (zéro stockage local).',
+      });
+    } catch {
+      setSharedLink(false);
+      setShareFallback({ url, config, projectContext, includeContext: includeContextInLink });
+      showNotice({
+        type: 'err',
+        text: 'Le navigateur a refusé l’accès au presse-papiers : copiez le lien affiché ci-dessous (Ctrl+C).',
+      });
     }
   };
 
   const handleExportJson = () => {
-    const json = serializeConfig(config);
-    downloadFile(json, `takt-config-${orchestrator.id}.json`, 'application/json;charset=utf-8', 'json');
-    setIoNotice({ type: 'ok', text: `Config exportée (takt-config-${orchestrator.id}.json)` });
-    setTimeout(() => setIoNotice(null), 2600);
+    let json: string;
+    try {
+      json = serializeConfig({ ...config, version: '1.1', projectContext });
+    } catch (err) {
+      showNotice({ type: 'err', text: `Export impossible : ${describeConfigError(err)}` });
+      return;
+    }
+    const fileName = `takt-config-${orchestrator.id}.json`;
+    if (downloadText(json, fileName, 'application/json;charset=utf-8', 'json')) {
+      showNotice({ type: 'ok', text: `Config exportée avec le contexte projet (${fileName}).` });
+    }
   };
 
   const handleImportJson = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    // Réinitialisé tout de suite : le même fichier peut être réimporté.
+    event.target.value = '';
     if (!file) return;
+    const name = truncate(file.name, 80);
+    if (file.size > MAX_IMPORT_BYTES) {
+      setIoWarnings(null);
+      showNotice({ type: 'err', text: `Import refusé (${name}) : fichier trop volumineux pour une configuration Takt.` });
+      return;
+    }
     const reader = new FileReader();
+    reader.onerror = () => {
+      setIoWarnings(null);
+      showNotice({ type: 'err', text: `Import refusé (${name}) : lecture du fichier impossible.` });
+    };
     reader.onload = () => {
       try {
-        const imported = parseConfigJson(String(reader.result ?? ''));
-        onChange(imported, true);
-        setIoNotice({ type: 'ok', text: `Config importée : ${file.name}` });
+        const { config: imported, warnings } = parseConfigJsonWithWarnings(String(reader.result ?? ''));
+        const hadContext = onImportConfig(imported);
+        showNotice({
+          type: 'ok',
+          text: `Config importée : ${name}${hadContext ? ' (contexte projet restauré)' : ' (contexte projet courant conservé)'}.`,
+        });
+        setIoWarnings(
+          warnings.length > 0
+            ? {
+                title: `Import corrigé (${warnings.length} avertissement${warnings.length > 1 ? 's' : ''})`,
+                items: warnings,
+              }
+            : null,
+        );
       } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Format JSON invalide';
-        setIoNotice({ type: 'err', text: `Import refusé : ${msg.slice(0, 110)}` });
-      } finally {
-        if (fileInputRef.current) fileInputRef.current.value = '';
-        setTimeout(() => setIoNotice(null), 3500);
+        setIoWarnings(null);
+        showNotice({ type: 'err', text: `Import refusé (${name}) : ${describeConfigError(err)}` });
       }
     };
     reader.readAsText(file);
   };
 
-  const criticalCount = alerts.filter((a) => a.severity === 'critical').length;
+  const closeSharePanel = () => {
+    setShareOpen(false);
+    shareToggleRef.current?.focus();
+  };
+
+  const handleOutputTabKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const index = OUTPUT_TABS.findIndex((t) => t.id === outputTab);
+    let nextIndex: number | null = null;
+    if (event.key === 'ArrowRight') nextIndex = (index + 1) % OUTPUT_TABS.length;
+    else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + OUTPUT_TABS.length) % OUTPUT_TABS.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = OUTPUT_TABS.length - 1;
+    if (nextIndex === null) return;
+    event.preventDefault();
+    const next = OUTPUT_TABS[nextIndex]!.id;
+    setOutputTab(next);
+    outputTabRefs.current[next]?.focus();
+  };
+
+  const criticalCount = criticalAlerts.length;
   const warningCount = alerts.filter((a) => a.severity === 'warning').length;
+  const activePreset = CONFIG_PRESETS.find((p) => p.id === activePresetId);
+  const showShareFallback =
+    shareFallback !== null &&
+    shareFallback.config === config &&
+    shareFallback.projectContext === projectContext &&
+    shareFallback.includeContext === includeContextInLink;
 
   const healthColors = {
     green: {
@@ -256,8 +849,132 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
     },
   }[activeDoc.metrics.healthLevel];
 
+  const docKey = `doc-${outputTab}`;
+
+  /**
+   * Bouton de correction du Lead, désactivé avec explication quand il ne corrigerait rien :
+   * aucun candidat, candidat qui laisserait l'alerte « harnais déconseillé » en place, ou Lead actuel.
+   */
+  const renderLeadFix = (alert: BlindSpotAlert) => {
+    if (!LEAD_FIX_CODES.has(alert.code)) return null;
+    let disabledReason: string | null = null;
+    if (leadSuggestion.kind === 'none') {
+      disabledReason = leadSuggestion.reason;
+    } else if (
+      alert.code === 'LEAD_INCOMPATIBLE' &&
+      alert.severity === 'warning' &&
+      leadSuggestion.onDiscouragedHarness
+    ) {
+      const { firstAllowed } = leadSuggestion;
+      disabledReason = firstAllowed
+        ? `Les Leads disponibles hors harnais déconseillé sur ${orchestrator.shortName} sont sous-dimensionnés (meilleur : ${firstAllowed.id}, Lead ${firstAllowed.scores.lead}/5) : cochez un modèle mieux noté d’un autre harnais.`
+        : `Tous les Leads disponibles sont sur un harnais déconseillé sur ${orchestrator.shortName} : cochez un modèle d’un autre harnais.`;
+    } else if (leadSuggestion.model.id === config.leadModelId) {
+      disabledReason = `Le Lead actuel (${leadSuggestion.model.id}) est déjà le meilleur candidat actif sur ${orchestrator.shortName}.`;
+    }
+    return (
+      <div className="mt-1.5 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={applySuggestedLead}
+          disabled={disabledReason !== null}
+          aria-describedby={disabledReason ? `${idBase}-${alert.id}-fix` : undefined}
+          className="inline-flex items-center gap-1 rounded-md border border-current/40 bg-black/30 px-2 py-1 text-[11px] font-semibold transition enabled:hover:bg-black/50 disabled:cursor-not-allowed disabled:opacity-55"
+        >
+          <Crown className="h-3 w-3" aria-hidden="true" />
+          Sélectionner le meilleur Lead actif
+        </button>
+        {leadSuggestion.kind === 'ok' && disabledReason === null && (
+          <span className="font-mono text-[10px] opacity-85">
+            → {leadSuggestion.model.id} ({leadSuggestion.effort})
+          </span>
+        )}
+        {disabledReason && (
+          <span id={`${idBase}-${alert.id}-fix`} className="text-[10px] opacity-85">
+            {disabledReason}
+          </span>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="mx-auto max-w-[1520px] px-4 py-5 sm:px-6">
+      {/* Démarrage rapide : les presets en 1 clic */}
+      <section
+        aria-labelledby={ids.presetsTitle}
+        className="mb-5 rounded-xl border border-white/[0.1] bg-[#121513] px-4 py-3"
+      >
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <h2
+            id={ids.presetsTitle}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#f5f5f5]"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[#00c37b]" aria-hidden="true" />
+            Démarrage rapide
+          </h2>
+          <span className="text-[11px] text-[#a0a7a2]">
+            {activePreset ? (
+              <>
+                Profil actif : <strong className="text-[#f5f5f5]">{activePreset.shortLabel}</strong>
+              </>
+            ) : (
+              'Configuration personnalisée'
+            )}{' '}
+            · 1 clic pour partir d’un profil, tout reste modifiable ci-dessous.
+          </span>
+        </div>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          {CONFIG_PRESETS.map((preset) => {
+            const isActive = preset.id === activePresetId;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => onApplyPreset(preset)}
+                title={preset.description}
+                className={`rounded-lg border px-3 py-2 text-left transition ${
+                  isActive
+                    ? 'border-[#00c37b]/60 bg-[#0f301f] shadow-xs'
+                    : 'border-white/[0.08] bg-[#0b0e0c] hover:border-white/[0.18]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate text-xs font-semibold text-[#f5f5f5]">{preset.name}</span>
+                  <span className="flex shrink-0 items-center gap-1">
+                    {preset.id === 'traycer-reference' && (
+                      <span className="rounded bg-[#00c37b]/20 px-1.5 py-0.5 font-mono text-[10px] text-[#5ee9b5]">
+                        Réf.
+                      </span>
+                    )}
+                    {isActive && <Check className="h-3.5 w-3.5 text-[#00c37b]" aria-hidden="true" />}
+                  </span>
+                </div>
+                <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[#a0a7a2]">
+                  {preset.description}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Pack ZIP en haut de page sous `lg` (colonnes empilées) ; `display:none` à partir de `lg`. */}
+      <div className="mb-5 space-y-2 lg:hidden">
+        {renderZipButton('flex w-full min-h-11 justify-center px-4 py-2.5 text-sm')}
+        {criticalCount > 0 && (
+          <p className="inline-flex items-start gap-1.5 text-[11px] text-[#ff8f91]">
+            <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>
+              {criticalCount} alerte{criticalCount > 1 ? 's' : ''} critique{criticalCount > 1 ? 's' : ''} : une
+              confirmation sera demandée. Détail dans le Détecteur d’angles morts, plus bas.
+            </span>
+          </p>
+        )}
+        {ioNotice?.origin === 'zip' && renderNotice(ioNotice, 'flex', 'rounded-lg')}
+      </div>
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         {/* LEFT COLUMN — Structured Configurator */}
         <div className="space-y-5 lg:col-span-6 xl:col-span-6">
@@ -282,6 +999,7 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
                   <button
                     key={orch.id}
                     type="button"
+                    aria-pressed={selected}
                     onClick={() => update({ orchestratorId: orch.id })}
                     className={`rounded-lg border px-3 py-2.5 text-left transition ${
                       selected
@@ -306,11 +1024,11 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
             <div className="mt-3.5 rounded-lg border border-white/[0.08] bg-[#0b0e0c] p-3 text-xs">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[#d6dbd7]">
                 <span className="inline-flex items-center gap-1.5">
-                  <FileText className="h-3.5 w-3.5 text-[#00c37b]" />
+                  <FileText className="h-3.5 w-3.5 text-[#00c37b]" aria-hidden="true" />
                   <span className="font-mono text-[#f5f5f5]">{orchestrator.targetFile.pathHint}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <GitBranch className="h-3.5 w-3.5 text-[#5ee9b5]" />
+                  <GitBranch className="h-3.5 w-3.5 text-[#5ee9b5]" aria-hidden="true" />
                   <span>
                     Revue : <code className="text-[#ffd236]">{orchestrator.nativeReview.command}</code>
                   </span>
@@ -336,125 +1054,135 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
               <button
                 type="button"
                 onClick={() => setShowSecondaryHarnesses((v) => !v)}
+                aria-expanded={showSecondaryHarnesses}
+                aria-controls={ids.harnessList}
                 className="inline-flex items-center gap-1 rounded-md border border-white/[0.12] bg-[#1d201e] px-2.5 py-1 text-[11px] text-[#d6dbd7] transition hover:border-white/25 hover:text-[#f5f5f5]"
               >
-                <span>{showSecondaryHarnesses ? 'Masquer' : '+7 harnais secondaires'}</span>
+                <span>
+                  {showSecondaryHarnesses
+                    ? 'Masquer'
+                    : `+${secondaryHarnesses.length} harnais secondaire${secondaryHarnesses.length > 1 ? 's' : ''}`}
+                </span>
                 {showSecondaryHarnesses ? (
-                  <ChevronUp className="h-3.5 w-3.5" />
+                  <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
                 ) : (
-                  <ChevronDown className="h-3.5 w-3.5" />
+                  <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
               </button>
             </div>
 
-            {/* Harness Toggle Chips */}
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              {visibleHarnesses.map((harness) => {
-                const enabled = config.enabledHarnesses.includes(harness.id);
-                const style = HARNESS_STYLES[harness.id];
-                const harnessModelCount = activeModels.filter((m) => m.harness === harness.id).length;
-                const totalForHarness = MODELS.filter((m) => m.harness === harness.id).length;
+            <div id={ids.harnessList}>
+              {/* Harness Toggle Chips */}
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {visibleHarnesses.map((harness) => {
+                  const enabled = config.enabledHarnesses.includes(harness.id);
+                  const style = HARNESS_STYLES[harness.id];
+                  const harnessModelCount = activeModels.filter((m) => m.harness === harness.id).length;
+                  const totalForHarness = MODELS.filter((m) => m.harness === harness.id).length;
 
-                return (
-                  <button
-                    key={harness.id}
-                    type="button"
-                    onClick={() => toggleHarness(harness.id)}
-                    className={`flex items-start justify-between gap-2 rounded-lg border p-2.5 text-left transition ${
-                      enabled
-                        ? style.activeCard
-                        : 'border-white/[0.08] bg-[#0b0e0c] opacity-70 hover:opacity-100'
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className={`h-2 w-2 shrink-0 rounded-full ${style.dot}`} />
-                        <span className="truncate text-xs font-semibold text-[#f5f5f5]">
-                          {harness.name}
-                        </span>
+                  return (
+                    <button
+                      key={harness.id}
+                      type="button"
+                      aria-pressed={enabled}
+                      onClick={() => toggleHarness(harness.id)}
+                      className={`flex items-start justify-between gap-2 rounded-lg border p-2.5 text-left transition ${
+                        enabled
+                          ? style.activeCard
+                          : 'border-white/[0.08] bg-[#0b0e0c] opacity-70 hover:opacity-100'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className={`h-2 w-2 shrink-0 rounded-full ${style.dot}`} />
+                          <span className="truncate text-xs font-semibold text-[#f5f5f5]">
+                            {harness.name}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 truncate text-[10px] text-[#a0a7a2]">
+                          {harness.subscriptionLabel}
+                        </div>
                       </div>
-                      <div className="mt-0.5 truncate text-[10px] text-[#a0a7a2]">
-                        {harness.subscriptionLabel}
-                      </div>
-                    </div>
-                    <span className="shrink-0 rounded bg-black/40 px-1.5 py-0.5 font-mono text-[10px] text-[#d6dbd7]">
-                      {harnessModelCount}/{totalForHarness}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Individual Model Checkboxes grouped by visible harnesses */}
-            <div className="mt-4 space-y-3">
-              {visibleHarnesses.map((harness) => {
-                const modelsForHarness = MODELS.filter((m) => m.harness === harness.id);
-                if (modelsForHarness.length === 0) return null;
-                const style = HARNESS_STYLES[harness.id];
-
-                return (
-                  <div
-                    key={harness.id}
-                    className="rounded-lg border border-white/[0.07] bg-[#0b0e0c] p-3"
-                  >
-                    <div className="mb-2 flex items-center justify-between">
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium ${style.pill}`}
-                      >
-                        <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
-                        {harness.id}
+                      <span className="shrink-0 rounded bg-black/40 px-1.5 py-0.5 font-mono text-[10px] text-[#d6dbd7]">
+                        {harnessModelCount}/{totalForHarness}
                       </span>
-                      <span className="text-[10px] text-[#717873]">{harness.provider}</span>
-                    </div>
+                    </button>
+                  );
+                })}
+              </div>
 
-                    <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                      {modelsForHarness.map((model) => {
-                        const checked = config.enabledModelIds.includes(model.id);
-                        return (
-                          <label
-                            key={model.id}
-                            className={`flex cursor-pointer items-start gap-2.5 rounded-md border px-2.5 py-2 transition ${
-                              checked
-                                ? 'border-[#00c37b]/35 bg-[#121513] text-[#f5f5f5]'
-                                : 'border-transparent bg-white/[0.02] text-[#a0a7a2] hover:bg-white/[0.04]'
-                            }`}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => toggleModel(model.id, model.harness)}
-                              className="mt-0.5 h-3.5 w-3.5 rounded border-white/20 bg-[#0b0e0c] accent-[#00c37b]"
-                            />
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center justify-between gap-1">
-                                <span className="truncate font-mono text-[11px] font-medium">
-                                  {model.id}
-                                </span>
-                                {model.pricingCliffK && (
-                                  <span
-                                    className="shrink-0 rounded bg-[#ff6568]/15 px-1 py-0.2 font-mono text-[9px] text-[#ff8f91]"
-                                    title={`Falaise tarifaire au-delà de ${model.pricingCliffK}K tokens`}
-                                  >
-                                    &lt;{model.pricingCliffK}K
+              {/* Individual Model Checkboxes grouped by visible harnesses */}
+              <div className="mt-4 space-y-3">
+                {visibleHarnesses.map((harness) => {
+                  const modelsForHarness = MODELS.filter((m) => m.harness === harness.id);
+                  if (modelsForHarness.length === 0) return null;
+                  const style = HARNESS_STYLES[harness.id];
+
+                  return (
+                    <fieldset
+                      key={harness.id}
+                      className="rounded-lg border border-white/[0.07] bg-[#0b0e0c] p-3"
+                    >
+                      <legend className="sr-only">Modèles du harnais {harness.name}</legend>
+                      <div className="mb-2 flex items-center justify-between">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium ${style.pill}`}
+                        >
+                          <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
+                          {harness.id}
+                        </span>
+                        <span className="text-[10px] text-[#8d948f]">{harness.provider}</span>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                        {modelsForHarness.map((model) => {
+                          const checked = config.enabledModelIds.includes(model.id);
+                          return (
+                            <label
+                              key={model.id}
+                              className={`flex cursor-pointer items-start gap-2.5 rounded-md border px-2.5 py-2 transition ${
+                                checked
+                                  ? 'border-[#00c37b]/35 bg-[#121513] text-[#f5f5f5]'
+                                  : 'border-transparent bg-white/[0.02] text-[#a0a7a2] hover:bg-white/[0.04]'
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => toggleModel(model.id, model.harness)}
+                                className="mt-0.5 h-3.5 w-3.5 rounded border-white/20 bg-[#0b0e0c] accent-[#00c37b]"
+                              />
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center justify-between gap-1">
+                                  <span className="truncate font-mono text-[11px] font-medium">
+                                    {model.id}
                                   </span>
-                                )}
+                                  {model.pricingCliffK && (
+                                    <span
+                                      className="shrink-0 rounded bg-[#ff6568]/15 px-1 py-0.2 font-mono text-[9px] text-[#ff8f91]"
+                                      title={`Falaise tarifaire au-delà de ${model.pricingCliffK}K tokens`}
+                                    >
+                                      &lt;{model.pricingCliffK}K
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="mt-0.5 truncate text-[10px] text-[#a0a7a2]">
+                                  Fiable : {model.reliableContextK ? `${model.reliableContextK}K` : 'N/D'} ·{' '}
+                                  {model.status === 'recommended'
+                                    ? 'Recommandé'
+                                    : model.status === 'specialized'
+                                      ? 'Spécialisé'
+                                      : 'Preview'}
+                                </div>
                               </div>
-                              <div className="mt-0.5 truncate text-[10px] text-[#a0a7a2]">
-                                Fiable : {model.reliableContextK ? `${model.reliableContextK}K` : 'N/D'} ·{' '}
-                                {model.status === 'recommended'
-                                  ? 'Recommandé'
-                                  : model.status === 'specialized'
-                                    ? 'Spécialisé'
-                                    : 'Preview'}
-                              </div>
-                            </div>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </fieldset>
+                  );
+                })}
+              </div>
             </div>
           </section>
 
@@ -469,10 +1197,11 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-[11px] font-medium text-[#d6dbd7]">
+                <label htmlFor={ids.lead} className="mb-1 block text-[11px] font-medium text-[#d6dbd7]">
                   Modèle Lead / Orchestrateur
                 </label>
                 <select
+                  id={ids.lead}
                   value={config.leadModelId}
                   onChange={(e) => {
                     const nextLead = MODELS.find((m) => m.id === e.target.value);
@@ -486,9 +1215,9 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
                 >
                   {MODELS.map((m) => {
                     const isActive = config.enabledModelIds.includes(m.id);
-                    const isForbidden = orchestrator.forbiddenLeadHarnesses.some(
-                      (f) => f.harness === m.harness && f.severity === 'block',
-                    );
+                    const effectiveHarness = getEffectiveHarness(m, orchestrator);
+                    const isForbidden =
+                      effectiveHarness !== null && blockedLeadHarnesses.has(effectiveHarness);
                     return (
                       <option key={m.id} value={m.id}>
                         {m.id} ({m.harness} · Lead {m.scores.lead}/5)
@@ -501,10 +1230,11 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-[#d6dbd7]">
+                <label htmlFor={ids.effort} className="mb-1 block text-[11px] font-medium text-[#d6dbd7]">
                   Effort du Lead
                 </label>
                 <select
+                  id={ids.effort}
                   value={config.leadEffort}
                   onChange={(e) => update({ leadEffort: e.target.value as EffortLevel })}
                   className="w-full rounded-lg border border-white/[0.14] bg-[#0b0e0c] px-3 py-2 font-mono text-xs text-[#f5f5f5] outline-none focus:border-[#00c37b]"
@@ -526,6 +1256,7 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
             <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <button
                 type="button"
+                aria-pressed={config.singleLeadStrict}
                 onClick={() => update({ singleLeadStrict: !config.singleLeadStrict })}
                 className={`rounded-lg border p-3 text-left transition ${
                   config.singleLeadStrict
@@ -556,6 +1287,7 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
 
               <button
                 type="button"
+                aria-pressed={config.includeUpstreamFlow}
                 onClick={() => update({ includeUpstreamFlow: !config.includeUpstreamFlow })}
                 className={`rounded-lg border p-3 text-left transition ${
                   config.includeUpstreamFlow
@@ -595,6 +1327,7 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
             <div className="mb-4 grid grid-cols-2 gap-2.5">
               <button
                 type="button"
+                aria-pressed={config.density === 'token-golf'}
                 onClick={() => update({ density: 'token-golf' })}
                 className={`rounded-lg border p-3 text-left transition ${
                   config.density === 'token-golf'
@@ -603,7 +1336,7 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
                 }`}
               >
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-[#f5f5f5]">
-                  <Zap className="h-3.5 w-3.5 text-[#00c37b]" />
+                  <Zap className="h-3.5 w-3.5 text-[#00c37b]" aria-hidden="true" />
                   Token-Golf (Ultra-compact)
                 </div>
                 <p className="mt-1 text-[11px] text-[#a0a7a2]">
@@ -613,6 +1346,7 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
 
               <button
                 type="button"
+                aria-pressed={config.density === 'documented'}
                 onClick={() => update({ density: 'documented' })}
                 className={`rounded-lg border p-3 text-left transition ${
                   config.density === 'documented'
@@ -621,7 +1355,7 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
                 }`}
               >
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-[#f5f5f5]">
-                  <FileText className="h-3.5 w-3.5 text-[#5ee9b5]" />
+                  <FileText className="h-3.5 w-3.5 text-[#5ee9b5]" aria-hidden="true" />
                   Documenté (Équipe / Lisible)
                 </div>
                 <p className="mt-1 text-[11px] text-[#a0a7a2]">
@@ -699,16 +1433,33 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
 
             {/* Done Checks Command */}
             <div className="mt-4">
-              <label className="mb-1 block text-[11px] font-medium text-[#d6dbd7]">
+              <label htmlFor={ids.doneCmd} className="mb-1 block text-[11px] font-medium text-[#d6dbd7]">
                 Commande de preuves déterministes (Done Checks)
               </label>
               <input
+                id={ids.doneCmd}
                 type="text"
                 value={config.customDoneChecksCmd}
                 onChange={(e) => update({ customDoneChecksCmd: e.target.value })}
-                className="w-full rounded-lg border border-white/[0.14] bg-[#0b0e0c] px-3 py-2 font-mono text-xs text-[#5ee9b5] outline-none focus:border-[#00c37b]"
-                placeholder="npm run lint && npm run typecheck && npm run test && npm run build"
+                aria-describedby={ids.doneCmdHint}
+                aria-invalid={doneCmdCheck.warnings.length > 0 && config.customDoneChecksCmd.trim() !== ''}
+                spellCheck={false}
+                autoComplete="off"
+                className={`w-full rounded-lg border bg-[#0b0e0c] px-3 py-2 font-mono text-xs text-[#5ee9b5] outline-none focus:border-[#00c37b] ${
+                  doneCmdCheck.warnings.length > 0 ? 'border-[#fcbb00]/50' : 'border-white/[0.14]'
+                }`}
+                placeholder={doneCmdCheck.warnings.length > 0 ? doneCmdCheck.value : undefined}
               />
+              <p
+                id={ids.doneCmdHint}
+                className={`mt-1 text-[11px] ${
+                  doneCmdCheck.warnings.length > 0 ? 'text-[#ffd236]' : 'text-[#8d948f]'
+                }`}
+              >
+                {doneCmdCheck.warnings.length > 0
+                  ? `${doneCmdCheck.warnings.join(' ')} Elle s’applique tant que le champ est vide ou refusé.`
+                  : `Une seule ligne, ≤ ${MAX_DONE_CHECKS_CMD_LENGTH} caractères. Videz le champ pour revenir à la commande par défaut.`}
+              </p>
             </div>
           </section>
 
@@ -720,11 +1471,15 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
                   Compilation temps réel
                 </span>
                 <h2 className="text-sm font-semibold text-[#f5f5f5]">
-                  Répartition calculée (5 familles pérennes + Auditeurs)
+                  Répartition calculée ({familyCount} familles pérennes + Auditeurs)
                 </h2>
               </div>
               <span className="font-mono text-[11px] text-[#5ee9b5]">
-                {crossReview.possible ? `${crossReview.pairs.length} paires inter-harnais` : 'Mono-harnais'}
+                {!config.includeCrossReview
+                  ? 'Revue croisée désactivée'
+                  : crossReview.possible
+                    ? `${crossReview.pairs.length} paires inter-harnais`
+                    : 'Mono-harnais'}
               </span>
             </div>
 
@@ -770,11 +1525,11 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 {criticalCount > 0 ? (
-                  <ShieldAlert className="h-4 w-4 text-[#ff6568]" />
+                  <ShieldAlert className="h-4 w-4 text-[#ff6568]" aria-hidden="true" />
                 ) : warningCount > 0 ? (
-                  <AlertTriangle className="h-4 w-4 text-[#fcbb00]" />
+                  <AlertTriangle className="h-4 w-4 text-[#fcbb00]" aria-hidden="true" />
                 ) : (
-                  <ShieldCheck className="h-4 w-4 text-[#00c37b]" />
+                  <ShieldCheck className="h-4 w-4 text-[#00c37b]" aria-hidden="true" />
                 )}
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-[#f5f5f5]">
                   Détecteur d’angles morts
@@ -800,13 +1555,15 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
                   <button
                     type="button"
                     onClick={() => setAlertsExpanded((v) => !v)}
+                    aria-expanded={alertsExpanded}
+                    aria-controls={ids.alertsList}
                     className="ml-1 inline-flex items-center gap-0.5 rounded border border-white/[0.12] bg-[#1d201e] px-1.5 py-0.5 font-sans text-[10px] text-[#d6dbd7] hover:border-white/25 hover:text-[#f5f5f5]"
                     aria-label={alertsExpanded ? 'Réduire les alertes' : 'Afficher les alertes'}
                   >
                     {alertsExpanded ? (
-                      <ChevronUp className="h-3 w-3" />
+                      <ChevronUp className="h-3 w-3" aria-hidden="true" />
                     ) : (
-                      <ChevronDown className="h-3 w-3" />
+                      <ChevronDown className="h-3 w-3" aria-hidden="true" />
                     )}
                   </button>
                 )}
@@ -815,11 +1572,15 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
 
             {alerts.length === 0 ? (
               <p className="mt-2 rounded-lg border border-[#00c37b]/25 bg-[#0f301f]/55 px-3 py-1.5 text-[11px] text-[#a4f4cf]">
-                Configuration équilibrée : Lead compatible avec {orchestrator.shortName}, revue croisée inter-harnais active, couverture UI/Visuel et Joker &gt;250K assurée.
+                Configuration équilibrée : Lead compatible avec {orchestrator.shortName}
+                {config.includeCrossReview && crossReview.possible
+                  ? ', revue croisée inter-harnais active'
+                  : ''}
+                , couverture UI/Visuel et Joker &gt;250K assurée.
               </p>
             ) : (
               alertsExpanded && (
-                <div className="mt-2 max-h-32 space-y-2 overflow-y-auto pr-1">
+                <div id={ids.alertsList} className="mt-2 max-h-40 space-y-2 overflow-y-auto pr-1">
                   {alerts.map((alert) => {
                     const tone =
                       alert.severity === 'critical'
@@ -836,18 +1597,22 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
                     return (
                       <div key={alert.id} className={`rounded-lg border px-3 py-2 text-xs ${tone}`}>
                         <div className="flex items-start gap-2">
-                          <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                          <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center justify-between gap-1 font-semibold">
                               <span>{alert.title}</span>
                               {alert.issueRef && (
-                                <span className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[10px]">
-                                  {alert.issueRef}
+                                <span className="flex flex-wrap gap-1">
+                                  <IssueRefLinks
+                                    issueRef={alert.issueRef}
+                                    className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[10px]"
+                                  />
                                 </span>
                               )}
                             </div>
                             <p className="mt-0.5 text-[11px] opacity-90">{alert.detail}</p>
                             <p className="mt-1 text-[11px] font-medium">→ {alert.remediation}</p>
+                            {renderLeadFix(alert)}
                           </div>
                         </div>
                       </div>
@@ -860,32 +1625,29 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
 
           {/* Output Studio Card — Fills remaining viewport height with independent internal scroll */}
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-white/[0.1] bg-[#121513] shadow-xl">
-            {/* 4-Tab Output Switcher + Share Link Button */}
-            <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#1d201e] px-3 py-2">
+            {/* 4-Tab Output Switcher */}
+            <div className="shrink-0 border-b border-white/[0.08] bg-[#1d201e] px-3 py-2">
               <div
                 className="flex flex-wrap items-center gap-1"
                 role="tablist"
                 aria-label="Fichiers générés par Takt"
+                onKeyDown={handleOutputTabKeyDown}
               >
-                {[
-                  { id: 'guide' as const, label: 'Guide Lead', icon: FileText },
-                  { id: 'sop' as const, label: 'SOP Projet', icon: FileCode2 },
-                  { id: 'handoff' as const, label: 'HANDOFF.md', icon: ArrowRightLeft },
-                  {
-                    id: 'snippets' as const,
-                    label: 'Snippets',
-                    icon: Terminal,
-                    count: harnessSnippets.length,
-                  },
-                ].map((tab) => {
+                {OUTPUT_TABS.map((tab) => {
                   const Icon = tab.icon;
                   const active = outputTab === tab.id;
                   return (
                     <button
                       key={tab.id}
+                      ref={(el) => {
+                        outputTabRefs.current[tab.id] = el;
+                      }}
                       type="button"
                       role="tab"
+                      id={`${idBase}-tab-${tab.id}`}
                       aria-selected={active}
+                      aria-controls={active ? ids.studioPanel : undefined}
+                      tabIndex={active ? 0 : -1}
                       onClick={() => setOutputTab(tab.id)}
                       className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-semibold transition ${
                         active
@@ -893,9 +1655,12 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
                           : 'text-[#a0a7a2] hover:bg-white/[0.05] hover:text-[#f5f5f5]'
                       }`}
                     >
-                      <Icon className={`h-3.5 w-3.5 ${active ? 'text-[#00c37b]' : 'text-[#a0a7a2]'}`} />
+                      <Icon
+                        className={`h-3.5 w-3.5 ${active ? 'text-[#00c37b]' : 'text-[#a0a7a2]'}`}
+                        aria-hidden="true"
+                      />
                       <span>{tab.label}</span>
-                      {'count' in tab && typeof tab.count === 'number' && (
+                      {tab.id === 'snippets' && (
                         <span
                           className={`rounded-full px-1.5 py-0.2 font-mono text-[9px] ${
                             active
@@ -903,433 +1668,597 @@ export function ConfiguratorTab({ config, onChange }: ConfiguratorTabProps) {
                               : 'bg-white/10 text-[#d6dbd7]'
                           }`}
                         >
-                          {tab.count}
+                          {harnessSnippets.length}
                         </span>
                       )}
                     </button>
                   );
                 })}
               </div>
-
-              <button
-                type="button"
-                onClick={handleShareUrl}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition ${
-                  sharedLink
-                    ? 'border-[#00c37b] bg-[#00c37b] text-[#010f07]'
-                    : 'border-[#00c37b]/40 bg-[#0f301f]/75 text-[#a4f4cf] hover:border-[#00c37b] hover:bg-[#0f301f]'
-                }`}
-                title="Copier un lien contenant cette configuration complète dans l'URL (#config=..., zéro stockage local)"
-              >
-                {sharedLink ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}
-                <span>{sharedLink ? 'Lien copié !' : 'Partager le lien'}</span>
-              </button>
             </div>
 
-            {/* Collapsible Project Context Bar (only on SOP Projet & HANDOFF.md) */}
-            {(outputTab === 'sop' || outputTab === 'handoff') && (
-              <div className="shrink-0 border-b border-white/[0.08] bg-[#0b0e0c] px-4 py-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                    <span className="text-[#a0a7a2]">
-                      Projet : <strong className="text-[#f5f5f5]">{projectContext.projectName}</strong>
-                    </span>
-                    {outputTab === 'sop' && (
-                      <div className="inline-flex items-center rounded-md border border-white/[0.12] bg-[#121513] p-0.5 font-mono text-[10px]">
-                        {(['AGENTS.md', 'CLAUDE.md'] as SopTargetFile[]).map((target) => (
-                          <button
-                            key={target}
-                            type="button"
-                            onClick={() => updateProject({ sopTarget: target })}
-                            className={`rounded px-2 py-0.5 transition ${
-                              projectContext.sopTarget === target
-                                ? 'bg-[#00c37b] font-semibold text-[#010f07]'
-                                : 'text-[#a0a7a2] hover:text-[#f5f5f5]'
-                            }`}
-                          >
-                            {target}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+            {/* Export Bar — pack ZIP (action principale), partage, JSON */}
+            <div
+              className="shrink-0 border-b border-white/[0.08] bg-[#121513] px-3 py-2"
+              onKeyDown={(e) => {
+                if (e.key === 'Escape' && shareOpen) {
+                  e.stopPropagation();
+                  closeSharePanel();
+                }
+              }}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                {/* Masqué sous `lg` : le bouton du haut de page prend le relais. */}
+                {renderZipButton('hidden lg:inline-flex px-3.5 py-2 text-xs')}
 
+                <div className="flex flex-wrap items-center gap-1.5">
                   <button
+                    ref={shareToggleRef}
                     type="button"
-                    onClick={() => setProjectDrawerOpen((v) => !v)}
-                    className="inline-flex items-center gap-1 rounded-md border border-white/[0.12] bg-[#121513] px-2 py-1 text-[11px] font-medium text-[#d6dbd7] transition hover:border-[#00c37b]/50 hover:text-[#f5f5f5]"
+                    onClick={() => setShareOpen((v) => !v)}
+                    aria-expanded={shareOpen}
+                    aria-controls={ids.sharePanel}
+                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition ${
+                      sharedLink
+                        ? 'border-[#00c37b] bg-[#00c37b] text-[#010f07]'
+                        : 'border-[#00c37b]/40 bg-[#0f301f]/75 text-[#a4f4cf] hover:border-[#00c37b] hover:bg-[#0f301f]'
+                    }`}
+                    title="Partager cette configuration par un lien (#config=..., zéro stockage local)"
                   >
-                    <SlidersHorizontal className="h-3 w-3 text-[#00c37b]" />
-                    <span>{projectDrawerOpen ? 'Masquer le contexte' : 'Personnaliser'}</span>
-                    {projectDrawerOpen ? (
-                      <ChevronUp className="h-3 w-3" />
+                    {sharedLink ? (
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
                     ) : (
-                      <ChevronDown className="h-3 w-3" />
+                      <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    <span>{sharedLink ? 'Lien copié !' : 'Partager le lien'}</span>
+                    {shareOpen ? (
+                      <ChevronUp className="h-3 w-3" aria-hidden="true" />
+                    ) : (
+                      <ChevronDown className="h-3 w-3" aria-hidden="true" />
                     )}
                   </button>
+                  <button
+                    type="button"
+                    onClick={handleExportJson}
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/[0.1] bg-[#1d201e] px-2.5 py-1.5 text-[11px] font-medium text-[#d6dbd7] transition hover:border-white/25 hover:text-[#f5f5f5]"
+                    title="Exporter la configuration Takt et le contexte projet en JSON"
+                  >
+                    {downloadedKey === 'json' ? (
+                      <Check className="h-3.5 w-3.5 text-[#5ee9b5]" aria-hidden="true" />
+                    ) : (
+                      <FileJson className="h-3.5 w-3.5 text-[#5ee9b5]" aria-hidden="true" />
+                    )}
+                    .json
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/[0.1] bg-[#1d201e] px-2.5 py-1.5 text-[11px] font-medium text-[#d6dbd7] transition hover:border-white/25 hover:text-[#f5f5f5]"
+                    title="Importer une configuration Takt (.json)"
+                  >
+                    <Upload className="h-3.5 w-3.5 text-[#00c37b]" aria-hidden="true" />
+                    Importer
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="application/json,.json"
+                    onChange={handleImportJson}
+                    className="hidden"
+                    aria-label="Fichier de configuration Takt à importer"
+                  />
                 </div>
+              </div>
 
-                {projectDrawerOpen && (
-                  <div className="mt-2.5 grid grid-cols-1 gap-2 border-t border-white/[0.07] pt-2.5 sm:grid-cols-2">
-                    <div>
-                      <label className="mb-0.5 block text-[10px] font-medium text-[#a0a7a2]">
-                        Nom du projet
-                      </label>
-                      <input
-                        type="text"
-                        value={projectContext.projectName}
-                        onChange={(e) => updateProject({ projectName: e.target.value })}
-                        className="w-full rounded-md border border-white/[0.12] bg-[#121513] px-2.5 py-1.5 text-xs text-[#f5f5f5] outline-none focus:border-[#00c37b]"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-0.5 block text-[10px] font-medium text-[#a0a7a2]">
-                        Stack technique
-                      </label>
-                      <input
-                        type="text"
-                        value={projectContext.stackSummary}
-                        onChange={(e) => updateProject({ stackSummary: e.target.value })}
-                        className="w-full rounded-md border border-white/[0.12] bg-[#121513] px-2.5 py-1.5 text-xs text-[#f5f5f5] outline-none focus:border-[#00c37b]"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-0.5 block text-[10px] font-medium text-[#a0a7a2]">
-                        Répertoires clés
-                      </label>
-                      <input
-                        type="text"
-                        value={projectContext.keyPaths}
-                        onChange={(e) => updateProject({ keyPaths: e.target.value })}
-                        className="w-full rounded-md border border-white/[0.12] bg-[#121513] px-2.5 py-1.5 text-xs text-[#f5f5f5] outline-none focus:border-[#00c37b]"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-0.5 block text-[10px] font-medium text-[#a0a7a2]">
-                        Interdits / Non-Goals
-                      </label>
-                      <input
-                        type="text"
-                        value={projectContext.nonGoals}
-                        onChange={(e) => updateProject({ nonGoals: e.target.value })}
-                        className="w-full rounded-md border border-white/[0.12] bg-[#121513] px-2.5 py-1.5 text-xs text-[#f5f5f5] outline-none focus:border-[#00c37b]"
-                      />
-                    </div>
+              {shareOpen && (
+                <div
+                  id={ids.sharePanel}
+                  className="mt-2 rounded-lg border border-white/[0.1] bg-[#0b0e0c] p-3"
+                >
+                  <label htmlFor={ids.shareCheckbox} className="flex cursor-pointer items-start gap-2.5">
+                    <input
+                      id={ids.shareCheckbox}
+                      type="checkbox"
+                      checked={includeContextInLink}
+                      onChange={(e) => setIncludeContextInLink(e.target.checked)}
+                      aria-describedby={ids.shareHint}
+                      className="mt-0.5 h-3.5 w-3.5 rounded border-white/20 bg-[#0b0e0c] accent-[#00c37b]"
+                    />
+                    <span className="text-xs font-medium text-[#f5f5f5]">
+                      Inclure le contexte projet dans le lien partagé
+                    </span>
+                  </label>
+                  <p id={ids.shareHint} className="mt-1 pl-6 text-[11px] text-[#a0a7a2]">
+                    Le nom du projet, la stack, les répertoires clés et les Non-Goals deviennent lisibles par
+                    toute personne qui reçoit le lien.
+                  </p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2 pl-6">
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyShareLink()}
+                      className="inline-flex items-center gap-1 rounded-md border border-[#00c37b]/50 bg-[#0f301f] px-2.5 py-1 text-[11px] font-semibold text-[#a4f4cf] transition hover:border-[#00c37b]"
+                    >
+                      <Copy className="h-3 w-3" aria-hidden="true" />
+                      Copier le lien
+                    </button>
+                    <button
+                      type="button"
+                      onClick={closeSharePanel}
+                      className="rounded-md px-2 py-1 text-[11px] text-[#a0a7a2] hover:text-[#f5f5f5]"
+                    >
+                      Fermer
+                    </button>
                   </div>
-                )}
+                  {showShareFallback && shareFallback && (
+                    <div className="mt-2 pl-6">
+                      <label
+                        htmlFor={ids.shareFallback}
+                        className="mb-0.5 block text-[10px] font-medium text-[#ffd236]"
+                      >
+                        Lien à copier manuellement (Ctrl+C)
+                      </label>
+                      <input
+                        ref={shareFallbackInputRef}
+                        id={ids.shareFallback}
+                        type="text"
+                        readOnly
+                        value={shareFallback.url}
+                        onFocus={(e) => e.currentTarget.select()}
+                        className="w-full rounded-md border border-[#fcbb00]/40 bg-[#121513] px-2.5 py-1.5 font-mono text-[11px] text-[#f5f5f5] outline-none focus:border-[#fcbb00]"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {ioNotice &&
+              renderNotice(
+                ioNotice,
+                // Notice ZIP : ici seulement à partir de `lg` (sous `lg`, elle s'affiche en haut de page).
+                ioNotice.origin === 'zip' ? 'hidden lg:flex' : 'flex',
+                'shrink-0 border-b border-white/[0.07]',
+              )}
+
+            {ioWarnings && (
+              <div
+                role="status"
+                className="flex shrink-0 items-start justify-between gap-2 border-b border-[#fcbb00]/25 bg-[#fcbb00]/[0.08] px-4 py-2 text-xs text-[#ffd236]"
+              >
+                <div className="min-w-0">
+                  <p className="inline-flex items-center gap-1.5 font-semibold">
+                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    {ioWarnings.title}
+                  </p>
+                  <ul className="mt-0.5 list-disc space-y-0.5 pl-5 text-[11px] text-[#ffd236]/90">
+                    {ioWarnings.items.map((w, i) => (
+                      <li key={`${i}-${w}`} className="break-words">
+                        {w}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIoWarnings(null)}
+                  className="shrink-0 rounded p-0.5 opacity-75 hover:bg-white/10 hover:opacity-100"
+                  aria-label="Fermer les avertissements d’import"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
               </div>
             )}
 
-            {/* MARKDOWN OUTPUT MODE (Guide Lead, SOP Projet, HANDOFF.md) */}
-            {outputTab !== 'snippets' ? (
-              <>
-                {/* File Header + Raw/Rendered Toggle */}
-                <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#121513] px-4 py-2">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className="truncate font-mono text-xs font-semibold text-[#f5f5f5]">
-                      {activeDoc.fileName}
-                    </span>
-                    <span className="rounded border border-white/[0.1] bg-[#1d201e] px-1.5 py-0.5 font-mono text-[10px] text-[#5ee9b5]">
-                      {activeDoc.badge}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center rounded-lg border border-white/[0.1] bg-[#0b0e0c] p-0.5">
-                    <button
-                      type="button"
-                      onClick={() => setPreviewMode('raw')}
-                      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
-                        previewMode === 'raw'
-                          ? 'bg-[#1d201e] text-[#f5f5f5]'
-                          : 'text-[#a0a7a2] hover:text-[#f5f5f5]'
-                      }`}
-                    >
-                      <Code2 className="h-3.5 w-3.5" />
-                      Markdown brut
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPreviewMode('rendered')}
-                      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
-                        previewMode === 'rendered'
-                          ? 'bg-[#1d201e] text-[#f5f5f5]'
-                          : 'text-[#a0a7a2] hover:text-[#f5f5f5]'
-                      }`}
-                    >
-                      <Eye className="h-3.5 w-3.5" />
-                      Aperçu rendu
-                    </button>
-                  </div>
-                </div>
-
-                {/* Live Counters & Anti-Context-Rot Health Gauge */}
-                <div className="shrink-0 border-b border-white/[0.07] bg-[#0b0e0c] px-4 py-2.5">
+            <div
+              role="tabpanel"
+              id={ids.studioPanel}
+              aria-labelledby={`${idBase}-tab-${outputTab}`}
+              className="flex min-h-0 flex-1 flex-col"
+            >
+              {/* Collapsible Project Context Bar (SOP, HANDOFF.md et Snippets) */}
+              {outputTab !== 'guide' && (
+                <div
+                  className="shrink-0 border-b border-white/[0.08] bg-[#0b0e0c] px-4 py-2"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape' && projectDrawerOpen) {
+                      e.stopPropagation();
+                      setProjectDrawerOpen(false);
+                      projectToggleRef.current?.focus();
+                    }
+                  }}
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
-                      <span className="text-[#d6dbd7]">
-                        <strong className="text-[#f5f5f5]">{activeDoc.metrics.lineCount}</strong> lignes
-                      </span>
-                      <span className="text-[#717873]">·</span>
-                      <span className="text-[#d6dbd7]">
-                        ~<strong className="text-[#5ee9b5]">{activeDoc.metrics.estimatedTokensO200k}</strong> tok{' '}
-                        <span className="text-[#717873]">(o200k)</span>
-                      </span>
-                      <span className="text-[#717873]">·</span>
-                      <span className="text-[#d6dbd7]">
-                        ~<strong className="text-[#ffd236]">{activeDoc.metrics.estimatedTokensClaude}</strong> tok{' '}
-                        <span className="text-[#717873]">(Claude +35%)</span>
-                      </span>
-                      <span className="text-[#717873]">·</span>
+                    <div className="flex flex-wrap items-center gap-2 text-[11px]">
                       <span className="text-[#a0a7a2]">
-                        {(activeDoc.metrics.byteSize / 1024).toFixed(2)} Ko
+                        Projet :{' '}
+                        <strong className="text-[#f5f5f5]">
+                          {projectContext.projectName.trim() || '(nom par défaut)'}
+                        </strong>
                       </span>
+                      {outputTab === 'sop' && (
+                        <div
+                          role="group"
+                          aria-label="Fichier SOP cible"
+                          className="inline-flex items-center rounded-md border border-white/[0.12] bg-[#121513] p-0.5 font-mono text-[10px]"
+                        >
+                          {(['AGENTS.md', 'CLAUDE.md'] as SopTargetFile[]).map((target) => (
+                            <button
+                              key={target}
+                              type="button"
+                              aria-pressed={projectContext.sopTarget === target}
+                              onClick={() => updateProject({ sopTarget: target })}
+                              className={`rounded px-2 py-0.5 transition ${
+                                projectContext.sopTarget === target
+                                  ? 'bg-[#00c37b] font-semibold text-[#010f07]'
+                                  : 'text-[#a0a7a2] hover:text-[#f5f5f5]'
+                              }`}
+                            >
+                              {target}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
-                    <span
-                      className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${healthColors.badge}`}
+                    <button
+                      ref={projectToggleRef}
+                      type="button"
+                      onClick={() => setProjectDrawerOpen((v) => !v)}
+                      aria-expanded={projectDrawerOpen}
+                      aria-controls={ids.projectDrawer}
+                      className="inline-flex items-center gap-1 rounded-md border border-white/[0.12] bg-[#121513] px-2 py-1 text-[11px] font-medium text-[#d6dbd7] transition hover:border-[#00c37b]/50 hover:text-[#f5f5f5]"
                     >
-                      {activeDoc.metrics.healthLabel}
-                    </span>
+                      <SlidersHorizontal className="h-3 w-3 text-[#00c37b]" aria-hidden="true" />
+                      <span>{projectDrawerOpen ? 'Masquer le contexte' : 'Personnaliser le contexte projet'}</span>
+                      {projectDrawerOpen ? (
+                        <ChevronUp className="h-3 w-3" aria-hidden="true" />
+                      ) : (
+                        <ChevronDown className="h-3 w-3" aria-hidden="true" />
+                      )}
+                    </button>
                   </div>
 
-                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                  {projectDrawerOpen && (
                     <div
-                      className={`h-full rounded-full transition-all duration-300 ${healthColors.bar}`}
-                      style={{ width: `${Math.max(8, activeDoc.metrics.healthPercent)}%` }}
-                    />
-                  </div>
-                  <p className="mt-1 text-[11px] text-[#a0a7a2]">{activeDoc.metrics.healthReason}</p>
-                </div>
-
-                {/* Action Toolbar */}
-                <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#121513] px-4 py-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => copyText(activeDoc.markdown, `doc-${outputTab}`)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#00c37b] px-3 py-1.5 text-xs font-semibold text-[#010f07] transition hover:bg-[#00d294]"
+                      id={ids.projectDrawer}
+                      className="mt-2.5 grid grid-cols-1 gap-2 border-t border-white/[0.07] pt-2.5 sm:grid-cols-2"
                     >
-                      {copiedKey === `doc-${outputTab}` ? (
-                        <Check className="h-3.5 w-3.5" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                      {copiedKey === `doc-${outputTab}` ? 'Copié !' : 'Copier le .md'}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        downloadFile(
-                          activeDoc.markdown,
-                          activeDoc.fileName,
-                          'text/markdown;charset=utf-8',
-                          `doc-${outputTab}`,
-                        )
-                      }
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#00c37b]/40 bg-[#0f301f]/70 px-3 py-1.5 text-xs font-medium text-[#a4f4cf] transition hover:border-[#00c37b] hover:bg-[#0f301f]"
-                    >
-                      {downloadedKey === `doc-${outputTab}` ? (
-                        <Check className="h-3.5 w-3.5 text-[#5ee9b5]" />
-                      ) : (
-                        <Download className="h-3.5 w-3.5" />
-                      )}
-                      {downloadedKey === `doc-${outputTab}`
-                        ? 'Téléchargé'
-                        : `Télécharger ${activeDoc.fileName}`}
-                    </button>
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={handleExportJson}
-                      className="inline-flex items-center gap-1 rounded-lg border border-white/[0.1] bg-[#1d201e] px-2.5 py-1.5 text-[11px] font-medium text-[#d6dbd7] transition hover:border-white/25 hover:text-[#f5f5f5]"
-                      title="Exporter la configuration Takt en JSON"
-                    >
-                      <FileJson className="h-3.5 w-3.5 text-[#5ee9b5]" />
-                      .json
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-1 rounded-lg border border-white/[0.1] bg-[#1d201e] px-2.5 py-1.5 text-[11px] font-medium text-[#d6dbd7] transition hover:border-white/25 hover:text-[#f5f5f5]"
-                      title="Importer une configuration Takt (.json)"
-                    >
-                      <Upload className="h-3.5 w-3.5 text-[#00c37b]" />
-                      Importer
-                    </button>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="application/json,.json"
-                      onChange={handleImportJson}
-                      className="hidden"
-                    />
-                  </div>
-                </div>
-
-                {ioNotice && (
-                  <div
-                    className={`shrink-0 border-b border-white/[0.07] px-4 py-2 text-xs ${
-                      ioNotice.type === 'ok'
-                        ? 'bg-[#0f301f]/80 text-[#a4f4cf]'
-                        : 'bg-[#ff6568]/15 text-[#ff8f91]'
-                    }`}
-                  >
-                    {ioNotice.text}
-                  </div>
-                )}
-
-                {/* Preview Content Body — Independent scrollable area */}
-                <div className="min-h-[360px] max-h-[65vh] overflow-y-auto bg-[#0b0e0c] p-4 lg:max-h-none lg:min-h-0 lg:flex-1">
-                  {previewMode === 'raw' ? (
-                    <pre className="whitespace-pre-wrap break-words font-mono text-[12px] leading-relaxed text-[#e8ece9]">
-                      {activeDoc.markdown}
-                    </pre>
-                  ) : (
-                    <div className="rounded-lg border border-white/[0.06] bg-[#121513] p-4">
-                      <MarkdownView markdown={activeDoc.markdown} compact />
+                      {(
+                        [
+                          { key: 'projectName', label: 'Nom du projet' },
+                          { key: 'stackSummary', label: 'Stack technique' },
+                          { key: 'keyPaths', label: 'Répertoires clés' },
+                          { key: 'nonGoals', label: 'Interdits / Non-Goals' },
+                        ] as const
+                      ).map((field) => (
+                        <div key={field.key}>
+                          <label
+                            htmlFor={`${idBase}-ctx-${field.key}`}
+                            className="mb-0.5 block text-[10px] font-medium text-[#a0a7a2]"
+                          >
+                            {field.label}
+                          </label>
+                          <input
+                            id={`${idBase}-ctx-${field.key}`}
+                            type="text"
+                            value={projectContext[field.key]}
+                            maxLength={PROJECT_CONTEXT_LIMITS[field.key]}
+                            onChange={(e) => updateProject({ [field.key]: e.target.value })}
+                            className="w-full rounded-md border border-white/[0.12] bg-[#121513] px-2.5 py-1.5 text-xs text-[#f5f5f5] outline-none focus:border-[#00c37b]"
+                          />
+                        </div>
+                      ))}
+                      <p className="text-[10px] text-[#8d948f] sm:col-span-2">
+                        Utilisé par la SOP, HANDOFF.md, les snippets et le pack ZIP ; inclus dans l’export
+                        JSON, et dans le lien partagé seulement si vous le cochez.
+                      </p>
                     </div>
                   )}
                 </div>
-              </>
-            ) : (
-              /* SNIPPETS HARNAIS MODE */
-              <>
-                <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#0b0e0c] px-4 py-2.5">
-                  <div className="text-[11px] text-[#a0a7a2]">
-                    Blocs natifs prêts à copier, filtrés pour vos harnais actifs et{' '}
-                    <strong className="text-[#f5f5f5]">{orchestrator.shortName}</strong>.
-                  </div>
-                  <span className="rounded-full border border-[#00c37b]/35 bg-[#0f301f] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#5ee9b5]">
-                    {harnessSnippets.length} snippet{harnessSnippets.length > 1 ? 's' : ''}
-                  </span>
-                </div>
+              )}
 
-                {ioNotice && (
-                  <div
-                    className={`shrink-0 border-b border-white/[0.07] px-4 py-2 text-xs ${
-                      ioNotice.type === 'ok'
-                        ? 'bg-[#0f301f]/80 text-[#a4f4cf]'
-                        : 'bg-[#ff6568]/15 text-[#ff8f91]'
-                    }`}
-                  >
-                    {ioNotice.text}
-                  </div>
-                )}
-
-                <div className="min-h-[360px] max-h-[65vh] space-y-3 overflow-y-auto bg-[#0b0e0c] p-4 lg:max-h-none lg:min-h-0 lg:flex-1">
-                  {harnessSnippets.length === 0 ? (
-                    <div className="rounded-xl border border-white/[0.08] bg-[#121513] p-6 text-center text-xs text-[#a0a7a2]">
-                      Activez au moins un harnais (Claude, Codex, Antigravity, OpenCode) ou l’isolation worktree pour générer vos fichiers natifs.
+              {/* MARKDOWN OUTPUT MODE (Guide Lead, SOP Projet, HANDOFF.md) */}
+              {outputTab !== 'snippets' ? (
+                <>
+                  {/* File Header + Raw/Rendered Toggle */}
+                  <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#121513] px-4 py-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="truncate font-mono text-xs font-semibold text-[#f5f5f5]">
+                        {activeDoc.fileName}
+                      </span>
+                      <span className="rounded border border-white/[0.1] bg-[#1d201e] px-1.5 py-0.5 font-mono text-[10px] text-[#5ee9b5]">
+                        {activeDoc.badge}
+                      </span>
                     </div>
-                  ) : (
-                    harnessSnippets.map((snippet: HarnessSnippet) => {
-                      const hStyle =
-                        snippet.harness !== 'orchestrator' ? HARNESS_STYLES[snippet.harness] : null;
-                      const isCopied = copiedKey === snippet.id;
-                      const isDownloaded = downloadedKey === snippet.id;
 
-                      return (
-                        <article
-                          key={snippet.id}
-                          className="overflow-hidden rounded-xl border border-white/[0.1] bg-[#121513]"
+                    <div
+                      role="group"
+                      aria-label="Mode d’aperçu"
+                      className="flex items-center rounded-lg border border-white/[0.1] bg-[#0b0e0c] p-0.5"
+                    >
+                      <button
+                        type="button"
+                        aria-pressed={previewMode === 'raw'}
+                        onClick={() => setPreviewMode('raw')}
+                        className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
+                          previewMode === 'raw'
+                            ? 'bg-[#1d201e] text-[#f5f5f5]'
+                            : 'text-[#a0a7a2] hover:text-[#f5f5f5]'
+                        }`}
+                      >
+                        <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        Markdown brut
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={previewMode === 'rendered'}
+                        onClick={() => setPreviewMode('rendered')}
+                        className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
+                          previewMode === 'rendered'
+                            ? 'bg-[#1d201e] text-[#f5f5f5]'
+                            : 'text-[#a0a7a2] hover:text-[#f5f5f5]'
+                        }`}
+                      >
+                        <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                        Aperçu rendu
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Live Counters & Anti-Context-Rot Health Gauge */}
+                  <div className="shrink-0 border-b border-white/[0.07] bg-[#0b0e0c] px-4 py-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
+                        <span className="text-[#d6dbd7]">
+                          <strong className="text-[#f5f5f5]">{activeDoc.metrics.lineCount}</strong> lignes
+                        </span>
+                        <span className="text-[#8d948f]">·</span>
+                        <span className="text-[#d6dbd7]">
+                          ~<strong className="text-[#5ee9b5]">{activeDoc.metrics.estimatedTokensO200k}</strong> tok{' '}
+                          <span className="text-[#8d948f]">(o200k)</span>
+                        </span>
+                        <span className="text-[#8d948f]">·</span>
+                        <span className="text-[#d6dbd7]">
+                          ~<strong className="text-[#ffd236]">{activeDoc.metrics.estimatedTokensClaude}</strong> tok{' '}
+                          <span className="text-[#8d948f]">(Claude +35%)</span>
+                        </span>
+                        <span className="text-[#8d948f]">·</span>
+                        <span className="text-[#a0a7a2]">
+                          {(activeDoc.metrics.byteSize / 1024).toFixed(2)} Ko
+                        </span>
+                      </div>
+
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${healthColors.badge}`}
+                      >
+                        {activeDoc.metrics.healthLabel}
+                      </span>
+                    </div>
+
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${healthColors.bar}`}
+                        style={{ width: `${Math.max(8, activeDoc.metrics.healthPercent)}%` }}
+                      />
+                    </div>
+                    <p className="mt-1 text-[11px] text-[#a0a7a2]">{activeDoc.metrics.healthReason}</p>
+                  </div>
+
+                  {/* Action Toolbar */}
+                  <div className="shrink-0 flex flex-wrap items-center gap-2 border-b border-white/[0.08] bg-[#121513] px-4 py-2">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        const markdown = activeDoc.markdown;
+                        const fileName = activeDoc.fileName;
+                        guarded(e, `copier ${fileName}`, 'Copier quand même', () => {
+                          void copyText(markdown, docKey, fileName);
+                        });
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#00c37b]/40 bg-[#0f301f]/70 px-3 py-1.5 text-xs font-semibold text-[#a4f4cf] transition hover:border-[#00c37b] hover:bg-[#0f301f]"
+                    >
+                      {copiedKey === docKey ? (
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                      {copiedKey === docKey ? 'Copié !' : 'Copier le .md'}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        const markdown = activeDoc.markdown;
+                        const fileName = activeDoc.fileName;
+                        guarded(e, `télécharger ${fileName}`, 'Télécharger quand même', () => {
+                          downloadText(markdown, fileName, 'text/markdown;charset=utf-8', docKey);
+                        });
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#1d201e] px-3 py-1.5 text-xs font-medium text-[#d6dbd7] transition hover:border-white/25 hover:text-[#f5f5f5]"
+                    >
+                      {downloadedKey === docKey ? (
+                        <Check className="h-3.5 w-3.5 text-[#5ee9b5]" aria-hidden="true" />
+                      ) : (
+                        <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                      {downloadedKey === docKey ? 'Téléchargé' : `Télécharger ${activeDoc.fileName}`}
+                    </button>
+                  </div>
+
+                  {/* Preview Content Body — Independent scrollable area */}
+                  <div className="min-h-[360px] max-h-[65vh] overflow-y-auto bg-[#0b0e0c] p-4 lg:max-h-none lg:min-h-0 lg:flex-1">
+                    {previewMode === 'raw' ? (
+                      <pre className="whitespace-pre-wrap break-words font-mono text-[12px] leading-relaxed text-[#e8ece9]">
+                        {activeDoc.markdown}
+                      </pre>
+                    ) : (
+                      <div className="rounded-lg border border-white/[0.06] bg-[#121513] p-4">
+                        <ChunkErrorBoundary
+                          resetKey={outputTab}
+                          title="L’aperçu rendu n’a pas pu être chargé."
+                          advice="Connexion perdue ou nouvelle version de Takt en ligne. Le Markdown brut, les copies et les téléchargements restent disponibles. Pour l’aperçu rendu : exportez votre configuration en .json, puis rechargez la page."
                         >
-                          <div className="border-b border-white/[0.08] bg-[#1d201e]/70 px-3.5 py-2.5">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="min-w-0">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <h3 className="text-xs font-semibold text-[#f5f5f5]">
-                                    {snippet.title}
-                                  </h3>
-                                  {hStyle ? (
-                                    <span
-                                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.2 font-mono text-[9px] ${hStyle.pill}`}
-                                    >
-                                      <span className={`h-1.5 w-1.5 rounded-full ${hStyle.dot}`} />
-                                      {snippet.harness}
+                          <Suspense
+                            fallback={
+                              <p role="status" className="text-xs text-[#a0a7a2]">
+                                Chargement de l’aperçu rendu…
+                              </p>
+                            }
+                          >
+                            <MarkdownView markdown={activeDoc.markdown} compact />
+                          </Suspense>
+                        </ChunkErrorBoundary>
+                      </div>
+                    )}
+                  </div>
+                </>
+              ) : (
+                /* SNIPPETS HARNAIS MODE */
+                <>
+                  <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#0b0e0c] px-4 py-2.5">
+                    <div className="text-[11px] text-[#a0a7a2]">
+                      Blocs natifs prêts à copier, filtrés pour vos harnais actifs et{' '}
+                      <strong className="text-[#f5f5f5]">{orchestrator.shortName}</strong> (identiques à
+                      ceux du pack ZIP).
+                    </div>
+                    <span className="rounded-full border border-[#00c37b]/35 bg-[#0f301f] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#5ee9b5]">
+                      {harnessSnippets.length} snippet{harnessSnippets.length > 1 ? 's' : ''}
+                    </span>
+                  </div>
+
+                  <div className="min-h-[360px] max-h-[65vh] space-y-3 overflow-y-auto bg-[#0b0e0c] p-4 lg:max-h-none lg:min-h-0 lg:flex-1">
+                    {harnessSnippets.length === 0 ? (
+                      <div className="rounded-xl border border-white/[0.08] bg-[#121513] p-6 text-center text-xs text-[#a0a7a2]">
+                        Activez au moins un harnais (Claude, Codex, Antigravity, OpenCode) ou l’isolation worktree pour générer vos fichiers natifs.
+                      </div>
+                    ) : (
+                      harnessSnippets.map((snippet: HarnessSnippet) => {
+                        const hStyle =
+                          snippet.harness !== 'orchestrator' ? HARNESS_STYLES[snippet.harness] : null;
+                        const isCopied = copiedKey === snippet.id;
+                        const isDownloaded = downloadedKey === snippet.id;
+
+                        return (
+                          <article
+                            key={snippet.id}
+                            className="overflow-hidden rounded-xl border border-white/[0.1] bg-[#121513]"
+                          >
+                            <div className="border-b border-white/[0.08] bg-[#1d201e]/70 px-3.5 py-2.5">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="min-w-0">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <h3 className="text-xs font-semibold text-[#f5f5f5]">
+                                      {snippet.title}
+                                    </h3>
+                                    {hStyle ? (
+                                      <span
+                                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.2 font-mono text-[9px] ${hStyle.pill}`}
+                                      >
+                                        <span className={`h-1.5 w-1.5 rounded-full ${hStyle.dot}`} />
+                                        {snippet.harness}
+                                      </span>
+                                    ) : (
+                                      <span className="rounded-full border border-[#00c37b]/40 bg-[#0f301f] px-2 py-0.2 font-mono text-[9px] text-[#5ee9b5]">
+                                        {orchestrator.shortName}
+                                      </span>
+                                    )}
+                                    <span className="rounded bg-white/[0.07] px-1.5 py-0.2 text-[9px] font-medium text-[#d6dbd7]">
+                                      {snippet.badge}
                                     </span>
-                                  ) : (
-                                    <span className="rounded-full border border-[#00c37b]/40 bg-[#0f301f] px-2 py-0.2 font-mono text-[9px] text-[#5ee9b5]">
-                                      {orchestrator.shortName}
-                                    </span>
-                                  )}
-                                  <span className="rounded bg-white/[0.07] px-1.5 py-0.2 text-[9px] font-medium text-[#d6dbd7]">
-                                    {snippet.badge}
-                                  </span>
+                                  </div>
+                                  <div className="mt-0.5 font-mono text-[10px] text-[#a0a7a2]">
+                                    {snippet.pathHint}
+                                  </div>
                                 </div>
-                                <div className="mt-0.5 font-mono text-[10px] text-[#a0a7a2]">
-                                  {snippet.pathHint}
+
+                                <div className="flex shrink-0 items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={(e) =>
+                                      guarded(e, `copier ${snippet.fileName}`, 'Copier quand même', () => {
+                                        void copyText(snippet.content, snippet.id, snippet.fileName);
+                                      })
+                                    }
+                                    className="inline-flex items-center gap-1 rounded-md border border-[#00c37b]/40 bg-[#0f301f]/70 px-2.5 py-1 text-[11px] font-semibold text-[#a4f4cf] transition hover:border-[#00c37b] hover:bg-[#0f301f]"
+                                  >
+                                    {isCopied ? (
+                                      <Check className="h-3 w-3" aria-hidden="true" />
+                                    ) : (
+                                      <Copy className="h-3 w-3" aria-hidden="true" />
+                                    )}
+                                    {isCopied ? 'Copié' : 'Copier'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={(e) =>
+                                      guarded(
+                                        e,
+                                        `télécharger ${snippet.fileName}`,
+                                        'Télécharger quand même',
+                                        () => {
+                                          downloadText(
+                                            snippet.content,
+                                            snippet.fileName,
+                                            'text/plain;charset=utf-8',
+                                            snippet.id,
+                                          );
+                                        },
+                                      )
+                                    }
+                                    className="inline-flex items-center gap-1 rounded-md border border-white/[0.12] bg-[#121513] px-2 py-1 text-[11px] font-medium text-[#d6dbd7] transition hover:border-[#00c37b]/50 hover:text-[#f5f5f5]"
+                                    title={`Télécharger ${snippet.fileName}`}
+                                    aria-label={`Télécharger ${snippet.fileName}`}
+                                  >
+                                    {isDownloaded ? (
+                                      <Check className="h-3 w-3 text-[#00c37b]" aria-hidden="true" />
+                                    ) : (
+                                      <Download className="h-3 w-3" aria-hidden="true" />
+                                    )}
+                                  </button>
                                 </div>
                               </div>
 
-                              <div className="flex shrink-0 items-center gap-1.5">
-                                <button
-                                  type="button"
-                                  onClick={() => copyText(snippet.content, snippet.id)}
-                                  className="inline-flex items-center gap-1 rounded-md bg-[#00c37b] px-2.5 py-1 text-[11px] font-semibold text-[#010f07] transition hover:bg-[#00d294]"
-                                >
-                                  {isCopied ? (
-                                    <Check className="h-3 w-3" />
-                                  ) : (
-                                    <Copy className="h-3 w-3" />
-                                  )}
-                                  {isCopied ? 'Copié' : 'Copier'}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    downloadFile(
-                                      snippet.content,
-                                      snippet.fileName,
-                                      'text/plain;charset=utf-8',
-                                      snippet.id,
-                                    )
-                                  }
-                                  className="inline-flex items-center gap-1 rounded-md border border-white/[0.12] bg-[#121513] px-2 py-1 text-[11px] font-medium text-[#d6dbd7] transition hover:border-[#00c37b]/50 hover:text-[#f5f5f5]"
-                                  title={`Télécharger ${snippet.fileName}`}
-                                >
-                                  {isDownloaded ? (
-                                    <Check className="h-3 w-3 text-[#00c37b]" />
-                                  ) : (
-                                    <Download className="h-3 w-3" />
-                                  )}
-                                </button>
-                              </div>
+                              <p className="mt-1.5 text-[11px] leading-snug text-[#a0a7a2]">
+                                {snippet.reason}
+                              </p>
+
+                              {snippet.issueRefs.length > 0 && (
+                                <div className="mt-1.5 flex flex-wrap gap-1">
+                                  {snippet.issueRefs.map((ref) => (
+                                    <IssueRefLinks
+                                      key={ref}
+                                      issueRef={ref}
+                                      className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[9px] text-[#ff8f91]"
+                                    />
+                                  ))}
+                                </div>
+                              )}
                             </div>
 
-                            <p className="mt-1.5 text-[11px] leading-snug text-[#a0a7a2]">
-                              {snippet.reason}
-                            </p>
-
-                            {snippet.issueRefs.length > 0 && (
-                              <div className="mt-1.5 flex flex-wrap gap-1">
-                                {snippet.issueRefs.map((ref) => (
-                                  <span
-                                    key={ref}
-                                    className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[9px] text-[#ff8f91]"
-                                  >
-                                    {ref}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-
-                          <pre className="max-h-56 overflow-auto bg-[#060807] p-3 font-mono text-[11px] leading-relaxed text-[#e8ece9]">
-                            {snippet.content}
-                          </pre>
-                        </article>
-                      );
-                    })
-                  )}
-                </div>
-              </>
-            )}
+                            <pre className="max-h-56 overflow-auto bg-[#060807] p-3 font-mono text-[11px] leading-relaxed text-[#e8ece9]">
+                              {snippet.content}
+                            </pre>
+                          </article>
+                        );
+                      })
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>
+
+      {pendingConfirm && (
+        <CriticalConfirmDialog
+          alerts={criticalAlerts}
+          actionLabel={pendingConfirm.actionLabel}
+          confirmLabel={pendingConfirm.confirmLabel}
+          onCancel={() => closeConfirm(false)}
+          onConfirm={() => closeConfirm(true)}
+        />
+      )}
     </div>
   );
 }

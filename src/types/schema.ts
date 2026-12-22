@@ -78,16 +78,28 @@ export const OrchestratorSchema = z.object({
   targetFile: z.object({
     fileName: z.string().min(1),
     pathHint: z.string().min(1),
+    /** Chemin relatif du guide dans l'archive / le dépôt (ex. `.traycer/agent-selection-guide.md`). */
+    bundlePath: z.string().min(1),
     channelNote: z.string().min(1),
     maxBytes: z.number().int().positive().nullable(),
+    /** Plafond du fichier de configuration natif (paseo.json, orca.yaml…), distinct du plafond du guide. */
+    configMaxBytes: z.number().int().positive().optional(),
     maxLines: z.number().int().positive().nullable(),
     limitNote: z.string().min(1),
   }),
   sopFile: z.string().min(1),
+  /** Guide Lead et SOP Workers sont toujours deux fichiers distincts. */
+  guideSopStrategy: z.literal('separate-files'),
   worktreeSupport: z.object({
     native: z.boolean(),
     pathPattern: z.string().min(1),
-    worktreeInclude: z.enum(['native', 'literal-only', 'script-required']),
+    worktreeInclude: z.enum(['literal-only', 'script-required']),
+    setupFile: z
+      .object({
+        path: z.string().min(1),
+        note: z.string().min(1),
+      })
+      .nullable(),
     summary: z.string().min(1),
   }),
   nativeReview: z.object({
@@ -223,6 +235,38 @@ export const HarnessPitfallEntrySchema = z.object({
 });
 export type HarnessPitfallEntry = z.infer<typeof HarnessPitfallEntrySchema>;
 
+const ModelIdListSchema = z.array(z.string().min(1));
+
+/** Préférences de départage par rôle (après score et critères de capacité), Rapport 02 §2 et §3. */
+export const RolePreferencesSchema = z.object({
+  families: z.object({
+    builders: ModelIdListSchema,
+    ui_systems: ModelIdListSchema,
+    surgeons: ModelIdListSchema,
+    data_scouts: ModelIdListSchema,
+    joker: ModelIdListSchema,
+  }),
+  auditor: ModelIdListSchema,
+  lead: ModelIdListSchema,
+  minAuditorScore: z.number().int().min(1).max(5),
+  auditorByProducer: z.partialRecord(HarnessIdSchema, ModelIdListSchema),
+  criticalPr: z.object({
+    primary: z.string().min(1),
+    fallbackDoubleReview: ModelIdListSchema,
+  }),
+});
+export type RolePreferences = z.infer<typeof RolePreferencesSchema>;
+
+export const IssueLinkSchema = z.object({
+  label: z.string().min(1),
+  url: z.url({ protocol: /^https$/ }),
+});
+export type IssueLink = z.infer<typeof IssueLinkSchema>;
+
+/** Référence d'issue telle qu'écrite dans les données (ex. `paseo#2231 / #9604`) -> liens https. */
+export const IssueUrlsSchema = z.record(z.string().min(1), z.array(IssueLinkSchema).min(1));
+export type IssueUrls = z.infer<typeof IssueUrlsSchema>;
+
 export const GovernanceDataSchema = z.object({
   updatedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   sourceReportIds: z.array(z.string()).min(2),
@@ -244,6 +288,7 @@ export const GovernanceDataSchema = z.object({
     claudeTokenizerFactor: z.number(),
     sourceNote: z.string().min(1),
   }),
+  rolePreferences: RolePreferencesSchema,
   contractTemplates: z.object({
     upstreamFlow: z.object({ compact: z.string(), documented: z.string() }),
     isolation: z.object({ compact: z.string(), documented: z.string() }),
@@ -263,6 +308,7 @@ export const GovernanceDataSchema = z.object({
     }),
   }),
   pitfallsRegistry: z.array(HarnessPitfallEntrySchema).min(10),
+  issueUrls: IssueUrlsSchema,
   reportMeta: z.array(
     z.object({
       id: z.string().min(1),
@@ -277,8 +323,31 @@ export type GovernanceData = z.infer<typeof GovernanceDataSchema>;
 export const DensityModeSchema = z.enum(['token-golf', 'documented']);
 export type DensityMode = z.infer<typeof DensityModeSchema>;
 
+export const ConfigVersionSchema = z.enum(['1.0', '1.1']);
+export type ConfigVersion = z.infer<typeof ConfigVersionSchema>;
+
+export const SopTargetSchema = z.enum(['AGENTS.md', 'CLAUDE.md']);
+
+/** Bornes des champs libres du contexte projet (entrée non fiable via `#config=`). */
+export const PROJECT_CONTEXT_LIMITS = {
+  projectName: 120,
+  stackSummary: 500,
+  keyPaths: 1000,
+  nonGoals: 2000,
+} as const;
+
+/** Contexte projet (config v1.1), aligné sur `ProjectContextInput` de companion.ts. */
+export const ProjectContextSchema = z.object({
+  projectName: z.string().max(PROJECT_CONTEXT_LIMITS.projectName),
+  stackSummary: z.string().max(PROJECT_CONTEXT_LIMITS.stackSummary),
+  keyPaths: z.string().max(PROJECT_CONTEXT_LIMITS.keyPaths),
+  nonGoals: z.string().max(PROJECT_CONTEXT_LIMITS.nonGoals),
+  sopTarget: SopTargetSchema,
+});
+export type ProjectContext = z.infer<typeof ProjectContextSchema>;
+
 export const GeneratorConfigSchema = z.object({
-  version: z.literal('1.0'),
+  version: ConfigVersionSchema,
   orchestratorId: z.string().min(1),
   enabledHarnesses: z.array(HarnessIdSchema),
   enabledModelIds: z.array(z.string()),
@@ -293,6 +362,9 @@ export const GeneratorConfigSchema = z.object({
   requireExplicitReviewApproval: z.boolean(),
   selectiveLimitsOnly: z.boolean(),
   includeAutoModelsBlock: z.boolean(),
-  customDoneChecksCmd: z.string().min(1),
+  // Volontairement non borné ici : `sanitizeDoneChecksCmd` (compiler.ts) remplace toute valeur
+  // vide ou invalide par la commande par défaut avec un avertissement, au lieu de rejeter la config.
+  customDoneChecksCmd: z.string(),
+  projectContext: ProjectContextSchema.optional(),
 });
 export type GeneratorConfig = z.infer<typeof GeneratorConfigSchema>;

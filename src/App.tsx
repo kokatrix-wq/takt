@@ -1,79 +1,130 @@
-import { useEffect, useState } from 'react';
-import { ExternalLink, Github, Link2, X } from 'lucide-react';
+import { Suspense, lazy, useEffect, useState } from 'react';
+import { AlertTriangle, ExternalLink, Github, Link2, X } from 'lucide-react';
+import { ChunkErrorBoundary } from './components/ChunkErrorBoundary';
 import { ConfiguratorTab } from './components/ConfiguratorTab';
 import { Header, type AppTab } from './components/Header';
-import { KnowledgeBaseTab } from './components/KnowledgeBaseTab';
 import { ModelsCatalogTab } from './components/ModelsCatalogTab';
-import { MODELS, governanceData } from './data/ssot';
+import { MODELS, ORCHESTRATORS, governanceData } from './data/ssot';
+import { DEFAULT_PROJECT_CONTEXT, type ProjectContextInput } from './engine/companion';
 import { CONFIG_PRESETS, DEFAULT_CONFIG, type ConfigPreset } from './engine/presets';
 import { decodeConfigFromHash } from './engine/urlState';
 import type { GeneratorConfig, HarnessId } from './types/schema';
 
-function readInitialHashState(): {
+// Chargé à la demande : les rapports Deep Research (plusieurs centaines de Ko) ne sont plus
+// téléchargés au démarrage, seulement à l'ouverture de l'onglet Base de Connaissance.
+const KnowledgeBaseTab = lazy(() =>
+  import('./components/KnowledgeBaseTab').then((m) => ({ default: m.KnowledgeBaseTab })),
+);
+
+type UrlBanner = { type: 'ok' | 'err'; text: string };
+
+interface LoadedConfigParts {
   config: GeneratorConfig;
+  projectContext: ProjectContextInput | null;
+}
+
+/** Sépare le contexte projet (état propre à App) du reste de la configuration. */
+function splitLoadedConfig(loaded: GeneratorConfig): LoadedConfigParts {
+  const { projectContext, ...rest } = loaded;
+  return {
+    config: { ...rest, version: '1.0' },
+    projectContext: projectContext ? { ...projectContext } : null,
+  };
+}
+
+const HASH_CONFIG_PREFIX = 'config=';
+
+/**
+ * Retire le paramètre `config=` devenu obsolète du fragment d'URL, sans rechargement ni nouvelle
+ * entrée d'historique (`replaceState` ne déclenche pas `hashchange`). Les autres ancres sont conservées.
+ */
+function clearObsoleteConfigHash() {
+  if (typeof window === 'undefined') return;
+  const { hash, pathname, search } = window.location;
+  if (!hash) return;
+  const params = hash.replace(/^#/, '').split('&');
+  if (!params.some((p) => p.startsWith(HASH_CONFIG_PREFIX))) return;
+  const rest = params.filter((p) => p !== '' && !p.startsWith(HASH_CONFIG_PREFIX));
+  const nextHash = rest.length > 0 ? `#${rest.join('&')}` : '';
+  window.history.replaceState(window.history.state, '', `${pathname}${search}${nextHash}`);
+}
+
+interface InitialState {
+  config: GeneratorConfig;
+  projectContext: ProjectContextInput;
   presetId: string | null;
-  banner: { type: 'ok' | 'err'; text: string } | null;
-} {
-  if (typeof window === 'undefined') {
-    return {
-      config: DEFAULT_CONFIG,
-      presetId: CONFIG_PRESETS[0]?.id ?? null,
-      banner: null,
-    };
-  }
+  banner: UrlBanner | null;
+  warnings: string[];
+}
+
+function readInitialHashState(): InitialState {
+  const fallback: InitialState = {
+    config: DEFAULT_CONFIG,
+    projectContext: DEFAULT_PROJECT_CONTEXT,
+    presetId: CONFIG_PRESETS[0]?.id ?? null,
+    banner: null,
+    warnings: [],
+  };
+  if (typeof window === 'undefined') return fallback;
+
   const decoded = decodeConfigFromHash(window.location.hash);
   if (decoded.config) {
+    const parts = splitLoadedConfig(decoded.config);
     return {
-      config: decoded.config,
+      config: parts.config,
+      projectContext: parts.projectContext ?? DEFAULT_PROJECT_CONTEXT,
       presetId: null,
       banner: {
         type: 'ok',
-        text: 'Configuration chargée depuis le lien partagé (100 % dans l’URL, aucune donnée enregistrée localement).',
+        text: parts.projectContext
+          ? 'Configuration et contexte projet chargés depuis le lien partagé (100 % dans l’URL, aucune donnée enregistrée localement).'
+          : 'Configuration chargée depuis le lien partagé (100 % dans l’URL, aucune donnée enregistrée localement).',
       },
+      warnings: decoded.warnings ?? [],
     };
   }
   if (decoded.error) {
     return {
-      config: DEFAULT_CONFIG,
-      presetId: CONFIG_PRESETS[0]?.id ?? null,
-      banner: {
-        type: 'err',
-        text: `${decoded.error} Profil par défaut restauré.`,
-      },
+      ...fallback,
+      banner: { type: 'err', text: `${decoded.error} Profil par défaut restauré.` },
     };
   }
-  return {
-    config: DEFAULT_CONFIG,
-    presetId: CONFIG_PRESETS[0]?.id ?? null,
-    banner: null,
-  };
+  return fallback;
+}
+
+function pluralize(count: number, singular: string, plural: string): string {
+  return `${count} ${count > 1 ? plural : singular}`;
 }
 
 export function App() {
   const [initial] = useState(() => readInitialHashState());
   const [activeTab, setActiveTab] = useState<AppTab>('configurator');
   const [config, setConfig] = useState<GeneratorConfig>(initial.config);
+  const [projectContext, setProjectContext] = useState<ProjectContextInput>(initial.projectContext);
   const [activePresetId, setActivePresetId] = useState<string | null>(initial.presetId);
-  const [urlBanner, setUrlBanner] = useState<{ type: 'ok' | 'err'; text: string } | null>(
-    initial.banner,
-  );
+  const [urlBanner, setUrlBanner] = useState<UrlBanner | null>(initial.banner);
+  const [urlWarnings, setUrlWarnings] = useState<string[]>(initial.warnings);
 
-  // React cleanly when a user navigates to or pastes another `#config=...` link (stateless, no localStorage)
+  // Réagit à un autre lien `#config=...` collé ou suivi (sans stockage local).
   useEffect(() => {
     const handleHashChange = () => {
       const decoded = decodeConfigFromHash(window.location.hash);
       if (decoded.config) {
-        setConfig(decoded.config);
+        const parts = splitLoadedConfig(decoded.config);
+        setConfig(parts.config);
+        // Lien sans contexte projet : le contexte courant est conservé.
+        if (parts.projectContext) setProjectContext(parts.projectContext);
         setActivePresetId(null);
         setUrlBanner({
           type: 'ok',
-          text: 'Configuration mise à jour depuis le lien partagé.',
+          text: parts.projectContext
+            ? 'Configuration et contexte projet mis à jour depuis le lien partagé.'
+            : 'Configuration mise à jour depuis le lien partagé (contexte projet courant conservé).',
         });
+        setUrlWarnings(decoded.warnings ?? []);
       } else if (decoded.error) {
-        setUrlBanner({
-          type: 'err',
-          text: decoded.error,
-        });
+        setUrlBanner({ type: 'err', text: `${decoded.error} Configuration courante conservée.` });
+        setUrlWarnings([]);
       }
     };
     window.addEventListener('hashchange', handleHashChange);
@@ -85,12 +136,28 @@ export function App() {
     if (markCustom) {
       setActivePresetId(null);
     }
+    clearObsoleteConfigHash();
+  };
+
+  const handleProjectContextChange = (next: ProjectContextInput) => {
+    setProjectContext(next);
+    clearObsoleteConfigHash();
   };
 
   const handleApplyPreset = (preset: ConfigPreset) => {
     setConfig(structuredClone(preset.config));
     setActivePresetId(preset.id);
     setUrlBanner(null);
+    setUrlWarnings([]);
+    clearObsoleteConfigHash();
+  };
+
+  /** Import JSON : contexte projet restauré s'il est présent, sinon conservé tel quel. */
+  const handleImportConfig = (imported: GeneratorConfig) => {
+    const parts = splitLoadedConfig(imported);
+    handleConfigChange(parts.config, true);
+    if (parts.projectContext) handleProjectContextChange(parts.projectContext);
+    return parts.projectContext !== null;
   };
 
   const handleToggleModelFromCatalog = (modelId: string, modelHarness: HarnessId) => {
@@ -119,17 +186,16 @@ export function App() {
     }
   };
 
+  const reportCount = governanceData.reportMeta.length;
+  const orchestratorCount = ORCHESTRATORS.length;
+
   return (
     <div className="flex min-h-screen flex-col bg-[#060807] text-[#f5f5f5]">
-      <Header
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        activePresetId={activePresetId}
-        onApplyPreset={handleApplyPreset}
-      />
+      <Header activeTab={activeTab} onTabChange={setActiveTab} />
 
       {urlBanner && (
         <div
+          role={urlBanner.type === 'err' ? 'alert' : 'status'}
           className={`border-b px-4 py-2 text-xs ${
             urlBanner.type === 'ok'
               ? 'border-[#00c37b]/30 bg-[#0f301f]/75 text-[#a4f4cf]'
@@ -138,7 +204,7 @@ export function App() {
         >
           <div className="mx-auto flex max-w-[1520px] items-center justify-between gap-3 sm:px-2">
             <span className="inline-flex items-center gap-2">
-              <Link2 className="h-3.5 w-3.5 shrink-0" />
+              <Link2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               {urlBanner.text}
             </span>
             <button
@@ -153,9 +219,55 @@ export function App() {
         </div>
       )}
 
-      <main className="flex-1">
+      {urlWarnings.length > 0 && (
+        <div
+          role="status"
+          className="border-b border-[#fcbb00]/35 bg-[#fcbb00]/[0.1] px-4 py-2 text-xs text-[#ffd236]"
+        >
+          <div className="mx-auto flex max-w-[1520px] items-start justify-between gap-3 sm:px-2">
+            <div className="flex min-w-0 items-start gap-2">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="font-semibold">
+                  Lien partagé corrigé à l’ouverture ({pluralize(urlWarnings.length, 'avertissement', 'avertissements')}) :
+                </p>
+                <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-[11px] text-[#ffd236]/90">
+                  {urlWarnings.map((w, i) => (
+                    <li key={`${i}-${w}`} className="break-words">
+                      {w}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setUrlWarnings([])}
+              className="rounded p-0.5 opacity-75 hover:bg-white/10 hover:opacity-100"
+              aria-label="Fermer les avertissements du lien partagé"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      <main
+        className="flex-1"
+        role="tabpanel"
+        id={`takt-panel-${activeTab}`}
+        aria-labelledby={`takt-tab-${activeTab}`}
+      >
         {activeTab === 'configurator' && (
-          <ConfiguratorTab config={config} onChange={handleConfigChange} />
+          <ConfiguratorTab
+            config={config}
+            onChange={handleConfigChange}
+            projectContext={projectContext}
+            onProjectContextChange={handleProjectContextChange}
+            activePresetId={activePresetId}
+            onApplyPreset={handleApplyPreset}
+            onImportConfig={handleImportConfig}
+          />
         )}
         {activeTab === 'models' && (
           <ModelsCatalogTab
@@ -163,7 +275,28 @@ export function App() {
             onToggleModelInConfig={handleToggleModelFromCatalog}
           />
         )}
-        {activeTab === 'knowledge' && <KnowledgeBaseTab />}
+        {activeTab === 'knowledge' && (
+          <ChunkErrorBoundary
+              resetKey={activeTab}
+              wrapperClassName="mx-auto max-w-[1520px] px-4 py-5 sm:px-6"
+              title="La Base de Connaissance n’a pas pu être chargée."
+              advice="Connexion perdue ou nouvelle version de Takt en ligne. Votre configuration est intacte : revenez au Configurateur, exportez-la en .json si besoin, puis rechargez la page."
+            >
+              <Suspense
+                fallback={
+                  <div
+                    role="status"
+                    className="mx-auto flex max-w-[1520px] items-center gap-2 px-4 py-10 text-xs text-[#a0a7a2] sm:px-6"
+                  >
+                    <span className="h-3 w-3 animate-spin rounded-full border-2 border-[#00c37b]/30 border-t-[#00c37b]" />
+                    Chargement de la Base de Connaissance…
+                  </div>
+                }
+              >
+                <KnowledgeBaseTab />
+              </Suspense>
+            </ChunkErrorBoundary>
+        )}
       </main>
 
       <footer className="mt-10 border-t border-white/[0.08] bg-[#0b0e0c] py-4">
@@ -173,8 +306,9 @@ export function App() {
             vos fichiers guides prêts à coller · 100 % navigateur, zéro compte, zéro stockage local.
           </span>
           <div className="flex flex-wrap items-center gap-3">
-            <span className="font-mono text-[#717873]">
-              SSOT {governanceData.updatedAt} · 4 rapports · 8 orchestrateurs
+            <span className="font-mono text-[#8d948f]">
+              SSOT {governanceData.updatedAt} · {pluralize(reportCount, 'rapport', 'rapports')} ·{' '}
+              {pluralize(orchestratorCount, 'orchestrateur', 'orchestrateurs')}
             </span>
             <a
               href="https://github.com/kokatrix-wq/takt"
@@ -182,9 +316,9 @@ export function App() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-md border border-[#00c37b]/35 bg-[#0f301f]/60 px-2.5 py-1 font-mono text-[11px] font-medium text-[#5ee9b5] transition hover:border-[#00c37b] hover:bg-[#00c37b] hover:text-[#010f07]"
             >
-              <Github className="h-3 w-3" />
+              <Github className="h-3 w-3" aria-hidden="true" />
               kokatrix-wq/takt
-              <ExternalLink className="h-2.5 w-2.5" />
+              <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
             </a>
           </div>
         </div>
