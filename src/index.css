@@ -3,6 +3,8 @@
 @layer base {
   :root {
     color-scheme: dark;
+    /* Hauteur du bandeau collant (App > Header) : décalage de l'en-tête de tableau. */
+    --takt-header-h: 64px;
     --background: #060807;
     --foreground: #f5f5f5;
     --card: #121513;
@@ -81,13 +83,14 @@
 /* Editorial dark-mode Markdown prose styling */
 .takt-prose {
   color: #d6dbd7;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.7;
+  overflow-wrap: break-word;
 }
 
 .takt-prose.takt-prose-compact {
-  font-size: 0.84rem;
-  line-height: 1.55;
+  font-size: 0.9rem;
+  line-height: 1.6;
 }
 
 .takt-prose h1 {
@@ -208,6 +211,7 @@
   border-radius: 0.3rem;
   font-size: 0.85em;
   border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow-wrap: anywhere;
 }
 
 .takt-prose pre {
@@ -225,6 +229,7 @@
   padding: 0;
   color: #e8ece9;
   font-size: 0.82rem;
+  overflow-wrap: normal;
 }
 
 .takt-prose .table-wrap {

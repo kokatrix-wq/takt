@@ -184,7 +184,7 @@ function BlockedImage({ alt, inline }: { alt: string; inline: boolean }) {
       className={
         inline
           ? 'mx-0.5 inline-block rounded-xs border border-dashed border-white/20 px-1 align-middle text-[0.85em] text-[#a0a7a2]'
-          : 'my-5 block rounded-xl border border-dashed border-white/20 bg-[#0b0e0c] px-4 py-3 text-xs text-[#a0a7a2]'
+          : 'my-5 block rounded-xl border border-dashed border-white/20 bg-[#0b0e0c] px-4 py-3 text-sm text-[#a0a7a2]'
       }
       data-blocked-image=""
     >
@@ -215,7 +215,7 @@ function ImageZoomDialog({ image, onClose }: { image: ZoomedImage; onClose: () =
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-2 flex items-center justify-between gap-4 px-1">
-          <span className="font-mono text-xs text-[#d6dbd7]">{image.alt}</span>
+          <span className="font-mono text-sm text-[#d6dbd7]">{image.alt}</span>
           <button
             type="button"
             onClick={onClose}
@@ -303,7 +303,7 @@ export function MarkdownView({ markdown, compact = false, className = '' }: Mark
                 className="mx-auto max-h-[560px] w-auto rounded-lg bg-white object-contain"
                 loading="lazy"
               />
-              <span className="mt-2 flex items-center justify-between px-1 text-xs text-[#a0a7a2]">
+              <span className="mt-2 flex items-center justify-between px-1 text-sm text-[#a0a7a2]">
                 <span className="truncate font-mono">{altText}</span>
                 <span className="inline-flex items-center gap-1 text-[#5ee9b5] opacity-80 group-hover:opacity-100">
                   <Maximize2 className="h-3.5 w-3.5" />

@@ -200,7 +200,7 @@ export function KnowledgeBaseTab() {
               tabKeyDown(e, SUB_VIEWS, subView, setSubView, subTabId)
             }
             onClick={() => setSubView('matrices')}
-            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
               subView === 'matrices'
                 ? 'bg-[#0f301f] text-[#a4f4cf] ring-1 ring-[#00c37b]/45'
                 : 'text-[#a0a7a2] hover:bg-[#1d201e] hover:text-[#f5f5f5]'
@@ -220,7 +220,7 @@ export function KnowledgeBaseTab() {
               tabKeyDown(e, SUB_VIEWS, subView, setSubView, subTabId)
             }
             onClick={() => setSubView('reports')}
-            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
               subView === 'reports'
                 ? 'bg-[#0f301f] text-[#a4f4cf] ring-1 ring-[#00c37b]/45'
                 : 'text-[#a0a7a2] hover:bg-[#1d201e] hover:text-[#f5f5f5]'
@@ -231,12 +231,12 @@ export function KnowledgeBaseTab() {
           </button>
         </div>
 
-        <div className="flex items-center gap-3 text-xs text-[#a0a7a2]">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#00c37b]/30 bg-[#0f301f]/75 px-2.5 py-1 font-mono text-[11px] text-[#5ee9b5]">
+        <div className="flex items-center gap-3 text-sm text-[#a0a7a2]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#00c37b]/30 bg-[#0f301f]/75 px-2.5 py-1 font-mono text-[13px] text-[#5ee9b5]">
             <CalendarClock className="h-3.5 w-3.5" />
             Fraîcheur SSOT : {governanceData.updatedAt}
           </span>
-          <span className="hidden font-mono text-[11px] text-[#8d948f] sm:inline">
+          <span className="hidden font-mono text-[13px] text-[#8d948f] sm:inline">
             Ingestion : {REPORTS_GENERATED_AT}
           </span>
         </div>
@@ -281,7 +281,7 @@ export function KnowledgeBaseTab() {
                   tabIndex={active ? 0 : -1}
                   onKeyDown={(e) => tabKeyDown(e, MATRIX_TABS, matrixTab, setMatrixTab, matrixTabId)}
                   onClick={() => setMatrixTab(tab.id)}
-                  className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition ${
+                  className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-medium transition ${
                     active
                       ? 'border-[#00c37b]/45 bg-[#0f301f]/70 text-[#f5f5f5]'
                       : 'border-white/[0.1] bg-[#121513] text-[#a0a7a2] hover:border-white/20 hover:text-[#f5f5f5]'
@@ -311,10 +311,10 @@ export function KnowledgeBaseTab() {
                     value={orchSearch}
                     onChange={(e) => setOrchSearch(e.target.value)}
                     placeholder="Filtrer par outil, harnais, fichier, commande..."
-                    className="w-full rounded-lg border border-white/[0.12] bg-[#0b0e0c] py-2 pl-9 pr-3 text-xs text-[#f5f5f5] placeholder:text-[#8d948f] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5ee9b5] focus:border-[#00c37b]/60"
+                    className="w-full rounded-lg border border-white/[0.12] bg-[#0b0e0c] py-2 pl-9 pr-3 text-sm text-[#f5f5f5] placeholder:text-[#8d948f] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5ee9b5] focus:border-[#00c37b]/60"
                   />
                 </div>
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#d6dbd7]">
+                <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#d6dbd7]">
                   <input
                     type="checkbox"
                     checked={orchInlineOnly}
@@ -328,9 +328,9 @@ export function KnowledgeBaseTab() {
               <div className="overflow-x-auto">
                 <table
                   aria-label="Orchestrateurs A2A : harnais, worktrees, fichier attendu, revue native"
-                  className="w-full border-collapse text-left text-xs"
+                  className="w-full border-collapse text-left text-sm"
                 >
-                  <thead className="bg-[#0b0e0c] text-[11px] uppercase tracking-wider text-[#a0a7a2]">
+                  <thead className="bg-[#0b0e0c] text-[13px] uppercase tracking-wider text-[#a0a7a2]">
                     <tr>
                       <th scope="col" className="border-b border-white/[0.1] px-4 py-3">Orchestrateur</th>
                       <th scope="col" className="border-b border-white/[0.1] px-4 py-3">Harnais Login Web</th>
@@ -345,35 +345,35 @@ export function KnowledgeBaseTab() {
                       <tr key={orch.id} className="hover:bg-white/[0.025]">
                         <td className="px-4 py-3.5 align-top">
                           <div className="font-semibold text-[#f5f5f5]">{orch.name}</div>
-                          <div className="mt-0.5 text-[11px] text-[#a0a7a2]">{orch.type}</div>
+                          <div className="mt-0.5 text-[13px] text-[#a0a7a2]">{orch.type}</div>
                           {orch.forbiddenLeadHarnesses.length > 0 && (
-                            <div className="mt-1.5 inline-flex items-center gap-1 rounded border border-[#ff6568]/35 bg-[#ff6568]/12 px-1.5 py-0.5 font-mono text-[10px] text-[#ff8f91]">
+                            <div className="mt-1.5 inline-flex items-center gap-1 rounded border border-[#ff6568]/35 bg-[#ff6568]/12 px-1.5 py-0.5 font-mono text-xs text-[#ff8f91]">
                               Lead ≠ {orch.forbiddenLeadHarnesses.map((f) => f.harness).join(', ')}
                             </div>
                           )}
                         </td>
-                        <td className="max-w-[260px] px-4 py-3.5 align-top text-[11px] leading-relaxed text-[#d6dbd7]">
+                        <td className="max-w-[260px] px-4 py-3.5 align-top text-[13px] leading-relaxed text-[#d6dbd7]">
                           {orch.webLoginHarnessesSummary}
                         </td>
-                        <td className="max-w-[240px] px-4 py-3.5 align-top text-[11px] leading-relaxed text-[#d6dbd7]">
-                          <span className="inline-block rounded bg-[#00c37b]/15 px-1.5 py-0.5 font-mono text-[10px] text-[#5ee9b5]">
+                        <td className="max-w-[240px] px-4 py-3.5 align-top text-[13px] leading-relaxed text-[#d6dbd7]">
+                          <span className="inline-block rounded bg-[#00c37b]/15 px-1.5 py-0.5 font-mono text-xs text-[#5ee9b5]">
                             {worktreeIncludeLabel(orch.worktreeSupport)}
                           </span>
                           <p className="mt-1 text-[#a0a7a2]">{orch.worktreeSupport.summary}</p>
                         </td>
                         <td className="max-w-[240px] px-4 py-3.5 align-top">
-                          <code className="rounded bg-white/[0.07] px-1.5 py-0.5 font-mono text-[11px] text-[#ffd236]">
+                          <code className="rounded bg-white/[0.07] px-1.5 py-0.5 font-mono text-[13px] text-[#ffd236]">
                             {orch.targetFile.fileName}
                           </code>
-                          <p className="mt-1 text-[11px] text-[#a0a7a2]">
+                          <p className="mt-1 text-[13px] text-[#a0a7a2]">
                             {orch.targetFile.pathHint}
                           </p>
                         </td>
-                        <td className="max-w-[240px] px-4 py-3.5 align-top text-[11px] text-[#d6dbd7]">
+                        <td className="max-w-[240px] px-4 py-3.5 align-top text-[13px] text-[#d6dbd7]">
                           <code className="font-mono text-[#5ee9b5]">{orch.nativeReview.command}</code>
                           <p className="mt-1 text-[#a0a7a2]">{orch.nativeReview.summary}</p>
                         </td>
-                        <td className="max-w-[210px] px-4 py-3.5 align-top text-[11px] text-[#d6dbd7]">
+                        <td className="max-w-[210px] px-4 py-3.5 align-top text-[13px] text-[#d6dbd7]">
                           <div>{orch.maturity}</div>
                           <div className="mt-1 text-[#8d948f]">{orch.license}</div>
                         </td>
@@ -402,7 +402,7 @@ export function KnowledgeBaseTab() {
                     value={pitfallSearch}
                     onChange={(e) => setPitfallSearch(e.target.value)}
                     placeholder="Rechercher modèle, issue (#5466), CVE, symptôme..."
-                    className="w-full rounded-lg border border-white/[0.12] bg-[#0b0e0c] py-2 pl-9 pr-3 text-xs text-[#f5f5f5] placeholder:text-[#8d948f] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5ee9b5] focus:border-[#ff6568]/60"
+                    className="w-full rounded-lg border border-white/[0.12] bg-[#0b0e0c] py-2 pl-9 pr-3 text-sm text-[#f5f5f5] placeholder:text-[#8d948f] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5ee9b5] focus:border-[#ff6568]/60"
                   />
                 </div>
 
@@ -412,7 +412,7 @@ export function KnowledgeBaseTab() {
                     aria-label="Filtrer par criticité"
                     value={pitfallSeverity}
                     onChange={(e) => setPitfallSeverity(e.target.value as Severity | 'all')}
-                    className="rounded-lg border border-white/[0.12] bg-[#0b0e0c] px-2.5 py-2 text-xs text-[#f5f5f5] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5ee9b5]"
+                    className="rounded-lg border border-white/[0.12] bg-[#0b0e0c] px-2.5 py-2 text-sm text-[#f5f5f5] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5ee9b5]"
                   >
                     <option value="all">Toute criticité</option>
                     <option value="critical">Critique</option>
@@ -426,7 +426,7 @@ export function KnowledgeBaseTab() {
                     onChange={(e) =>
                       setPitfallHarness(e.target.value as HarnessId | 'all' | 'transverse')
                     }
-                    className="rounded-lg border border-white/[0.12] bg-[#0b0e0c] px-2.5 py-2 text-xs text-[#f5f5f5] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5ee9b5]"
+                    className="rounded-lg border border-white/[0.12] bg-[#0b0e0c] px-2.5 py-2 text-sm text-[#f5f5f5] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5ee9b5]"
                   >
                     <option value="all">Tous harnais &amp; transverse</option>
                     <option value="transverse">Transverse (tous modèles)</option>
@@ -438,7 +438,7 @@ export function KnowledgeBaseTab() {
                   </select>
                 </div>
 
-                <span role="status" className="ml-auto font-mono text-[11px] text-[#a0a7a2]">
+                <span role="status" className="ml-auto font-mono text-[13px] text-[#a0a7a2]">
                   {filteredPitfalls.length}/{governanceData.pitfallsRegistry.length} entrées
                 </span>
               </div>
@@ -454,30 +454,30 @@ export function KnowledgeBaseTab() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span
-                            className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${SEVERITY_STYLES[entry.severity]}`}
+                            className={`rounded-full border px-2 py-0.5 text-xs font-semibold uppercase ${SEVERITY_STYLES[entry.severity]}`}
                           >
                             {SEVERITY_LABELS[entry.severity]}
                           </span>
-                          <span className="rounded bg-white/[0.07] px-2 py-0.5 text-[10px] font-medium text-[#d6dbd7]">
+                          <span className="rounded bg-white/[0.07] px-2 py-0.5 text-xs font-medium text-[#d6dbd7]">
                             {entry.target}
                           </span>
                           {entry.harness && hStyle && (
                             <span
-                              className={`rounded-full border px-2 py-0.5 font-mono text-[10px] ${hStyle.pill}`}
+                              className={`rounded-full border px-2 py-0.5 font-mono text-xs ${hStyle.pill}`}
                             >
                               {entry.harness}
                             </span>
                           )}
                         </div>
                         {entry.issueRef && (
-                          <span className="rounded bg-black/45 px-2 py-0.5 font-mono text-[10px] text-[#ff8f91]">
+                          <span className="rounded bg-black/45 px-2 py-0.5 font-mono text-xs text-[#ff8f91]">
                             <IssueRefLinks issueRef={entry.issueRef} />
                           </span>
                         )}
                       </div>
 
-                      <h3 className="mt-2.5 text-sm font-semibold text-[#f5f5f5]">{entry.title}</h3>
-                      <dl className="mt-2.5 space-y-1.5 text-xs">
+                      <h3 className="mt-2.5 text-base font-semibold text-[#f5f5f5]">{entry.title}</h3>
+                      <dl className="mt-2.5 space-y-1.5 text-sm">
                         <div>
                           <dt className="inline font-semibold text-[#a0a7a2]">Déclencheur : </dt>
                           <dd className="inline text-[#d6dbd7]">{entry.trigger}</dd>
@@ -549,16 +549,16 @@ export function KnowledgeBaseTab() {
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#00c37b]">
+                    <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#00c37b]">
                       {report.code}
                     </span>
-                    <span className="font-mono text-[10px] text-[#a0a7a2]">{report.updatedAt}</span>
+                    <span className="font-mono text-xs text-[#a0a7a2]">{report.updatedAt}</span>
                   </div>
-                  <div className="mt-1 text-sm font-semibold text-[#f5f5f5]">{report.shortTitle}</div>
-                  <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-[#a0a7a2]">
+                  <div className="mt-1 text-base font-semibold text-[#f5f5f5]">{report.shortTitle}</div>
+                  <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-[#a0a7a2]">
                     {report.summary}
                   </p>
-                  <div className="mt-3 flex flex-wrap items-center gap-2 font-mono text-[10px] text-[#a0a7a2]">
+                  <div className="mt-3 flex flex-wrap items-center gap-2 font-mono text-xs text-[#a0a7a2]">
                     <span className="inline-flex items-center gap-1">
                       <FileText className="h-3 w-3 text-[#8d948f]" />
                       {report.wordCount.toLocaleString('fr-FR')} mots
@@ -589,7 +589,7 @@ export function KnowledgeBaseTab() {
               <div className="rounded-xl border border-white/[0.1] bg-[#121513] p-3.5">
                 <label
                   htmlFor={reportSearchId}
-                  className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#a0a7a2]"
+                  className="mb-1.5 block font-mono text-xs font-semibold uppercase tracking-wider text-[#a0a7a2]"
                 >
                   Recherche dans {activeReport.code}
                 </label>
@@ -601,7 +601,7 @@ export function KnowledgeBaseTab() {
                     value={reportSearch}
                     onChange={(e) => setReportSearch(e.target.value)}
                     placeholder="Mot-clé, issue, modèle..."
-                    className="w-full rounded-lg border border-white/[0.12] bg-[#0b0e0c] py-2 pl-8 pr-7 text-xs text-[#f5f5f5] placeholder:text-[#8d948f] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5ee9b5] focus:border-[#00c37b]/60"
+                    className="w-full rounded-lg border border-white/[0.12] bg-[#0b0e0c] py-2 pl-8 pr-7 text-sm text-[#f5f5f5] placeholder:text-[#8d948f] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5ee9b5] focus:border-[#00c37b]/60"
                   />
                   {reportSearch && (
                     <button
@@ -615,7 +615,7 @@ export function KnowledgeBaseTab() {
                   )}
                 </div>
                 {reportSearchResults && (
-                  <p role="status" className="mt-2 font-mono text-[11px] text-[#5ee9b5]">
+                  <p role="status" className="mt-2 font-mono text-[13px] text-[#5ee9b5]">
                     {reportSearchResults.count} bloc{reportSearchResults.count > 1 ? 's' : ''} trouvé
                     {reportSearchResults.count > 1 ? 's' : ''} pour « {reportSearchResults.query} »
                   </p>
@@ -624,7 +624,7 @@ export function KnowledgeBaseTab() {
 
               {/* Auto-generated TOC (H2/H3) */}
               <div className="rounded-xl border border-white/[0.1] bg-[#121513] p-3.5">
-                <div className="mb-2.5 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#a0a7a2]">
+                <div className="mb-2.5 flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#a0a7a2]">
                   <ListTree className="h-3.5 w-3.5 text-[#00c37b]" />
                   Sommaire ({reportToc.length})
                 </div>
@@ -636,10 +636,10 @@ export function KnowledgeBaseTab() {
                       onClick={() => {
                         if (reportSearch) setReportSearch('');
                       }}
-                      className={`block rounded-md px-2 py-1.5 text-xs transition hover:bg-[#1d201e] hover:text-[#f5f5f5] ${
+                      className={`block rounded-md px-2 py-1.5 text-sm transition hover:bg-[#1d201e] hover:text-[#f5f5f5] ${
                         item.level === 2
                           ? 'font-medium text-[#d6dbd7]'
-                          : 'pl-4 text-[11px] text-[#a0a7a2]'
+                          : 'pl-4 text-[13px] text-[#a0a7a2]'
                       }`}
                     >
                       {item.text}
@@ -651,7 +651,7 @@ export function KnowledgeBaseTab() {
 
             {/* Right Main Column: Report Markdown + Extracted Charts */}
             <div className="rounded-xl border border-white/[0.1] bg-[#121513] p-5 sm:p-8 lg:col-span-9">
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3 text-[11px] text-[#a0a7a2]">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3 text-[13px] text-[#a0a7a2]">
                 <span className="font-mono">
                   Source archivée : <code className="text-[#f5f5f5]">{activeReport.sourceFile}</code>
                 </span>
@@ -663,7 +663,7 @@ export function KnowledgeBaseTab() {
               {reportSearchResults ? (
                 reportSearchResults.count > 0 ? (
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between rounded-lg border border-[#00c37b]/35 bg-[#0f301f]/75 px-3.5 py-2 text-xs text-[#a4f4cf]">
+                    <div className="flex items-center justify-between rounded-lg border border-[#00c37b]/35 bg-[#0f301f]/75 px-3.5 py-2 text-sm text-[#a4f4cf]">
                       <span>
                         Affichage filtré : <strong>{reportSearchResults.count}</strong> bloc(s) contenant «{' '}
                         {reportSearchResults.query} »
@@ -671,7 +671,7 @@ export function KnowledgeBaseTab() {
                       <button
                         type="button"
                         onClick={() => setReportSearch('')}
-                        className="rounded bg-black/35 px-2 py-0.5 text-[11px] font-medium hover:bg-black/55"
+                        className="rounded bg-black/35 px-2 py-0.5 text-[13px] font-medium hover:bg-black/55"
                       >
                         Voir tout le rapport
                       </button>
@@ -679,7 +679,7 @@ export function KnowledgeBaseTab() {
                     <MarkdownView markdown={reportSearchResults.filteredMarkdown} />
                   </div>
                 ) : (
-                  <div className="rounded-lg border border-white/[0.1] bg-[#0b0e0c] p-8 text-center text-sm text-[#a0a7a2]">
+                  <div className="rounded-lg border border-white/[0.1] bg-[#0b0e0c] p-8 text-center text-base text-[#a0a7a2]">
                     Aucun passage ne correspond à « {reportSearchResults.query} » dans ce rapport.
                   </div>
                 )

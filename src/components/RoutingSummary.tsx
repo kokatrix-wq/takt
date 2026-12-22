@@ -1,0 +1,110 @@
+import type { CompiledGuideResult } from '../engine/compiler';
+import type { EffortLevel, ModelSpec } from '../types/schema';
+import { HARNESS_STYLES } from './harnessStyles';
+
+interface RoutingSummaryProps {
+  compiled: CompiledGuideResult;
+  leadEffort: EffortLevel;
+  includeCrossReview: boolean;
+}
+
+function ModelName({ model }: { model: ModelSpec }) {
+  return (
+    <span className="inline-flex items-center gap-2 font-mono text-sm font-semibold text-[#f5f5f5]">
+      <span
+        className={`h-2 w-2 shrink-0 rounded-full ${HARNESS_STYLES[model.harness].dot}`}
+        aria-hidden="true"
+      />
+      {model.id}
+    </span>
+  );
+}
+
+/** Onglet « Résumé » du studio : qui fait quoi, avant de lire le fichier généré. */
+export function RoutingSummary({ compiled, leadEffort, includeCrossReview }: RoutingSummaryProps) {
+  const { routing, leadModel, crossReview } = compiled;
+  return (
+    <div className="min-h-[360px] space-y-5 overflow-y-auto bg-[#0b0e0c] p-4 lg:min-h-0 lg:flex-1">
+      <section>
+        <h3 className="text-base font-semibold text-[#f5f5f5]">Qui coordonne</h3>
+        <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          {leadModel ? (
+            <>
+              <ModelName model={leadModel} />
+              <span className="text-sm text-[#d6dbd7]">effort {leadEffort}</span>
+            </>
+          ) : (
+            <span className="text-sm text-[#ff8f91]">Aucun Lead valide</span>
+          )}
+        </div>
+      </section>
+
+      <section>
+        <h3 className="text-base font-semibold text-[#f5f5f5]">Quelle tâche va à quel modèle</h3>
+        <ul className="mt-1 divide-y divide-white/[0.08]">
+          {routing.map((row) => (
+            <li
+              key={row.familyId}
+              className="grid grid-cols-1 gap-x-4 gap-y-1 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
+            >
+              <div className="min-w-0">
+                <div className="text-sm font-semibold text-[#f5f5f5]">{row.familyLabel}</div>
+                <p className="text-[13px] leading-snug text-[#a0a7a2]">{row.tasksText}</p>
+              </div>
+              <div className="min-w-0 space-y-0.5">
+                {row.primary ? (
+                  <>
+                    <ModelName model={row.primary} />
+                    <p className="text-[13px] text-[#d6dbd7]">Effort : {row.primaryEffort}</p>
+                  </>
+                ) : (
+                  <p className="text-sm font-semibold text-[#ff8f91]">Aucun modèle</p>
+                )}
+                {row.fallbacks.length > 0 && (
+                  <p className="text-[13px] text-[#a0a7a2]">
+                    Repli : {row.fallbacks.map((m) => m.id).join(', ')}
+                  </p>
+                )}
+                {row.degraded && row.degradationNote && (
+                  <p className="text-[13px] text-[#ffd236]">{row.degradationNote}</p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <h3 className="text-base font-semibold text-[#f5f5f5]">Qui relit</h3>
+        {!includeCrossReview ? (
+          <p className="mt-1 text-sm text-[#a0a7a2]">Revue croisée désactivée dans les options avancées.</p>
+        ) : (
+          <ul className="mt-1 divide-y divide-white/[0.08]">
+            {crossReview.pairs.map((pair) => (
+              <li
+                key={pair.producerHarness}
+                className="grid grid-cols-1 gap-x-4 gap-y-1 py-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
+              >
+                <span className="text-sm text-[#d6dbd7]">Code écrit par {pair.producerLabel}</span>
+                <span>
+                  <ModelName model={pair.auditor} />
+                  <span className="block text-[13px] text-[#d6dbd7]">Effort : {pair.auditorEffort}</span>
+                </span>
+              </li>
+            ))}
+            {crossReview.humanReviewProducers.map((producer) => (
+              <li key={producer.producerHarness} className="py-2.5 text-sm text-[#ffd236]">
+                Code écrit par {producer.producerHarness} : revue humaine, aucun auditeur IA éligible.
+              </li>
+            ))}
+            {crossReview.pairs.length === 0 && crossReview.humanReviewProducers.length === 0 && (
+              <li className="py-2.5 text-sm text-[#ffd236]">
+                {crossReview.degradationReason ?? 'Aucune revue croisée possible avec cette sélection.'}
+              </li>
+            )}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
