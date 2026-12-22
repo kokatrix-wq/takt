@@ -6,7 +6,7 @@ import type {
   ModelSpec,
   Orchestrator,
 } from '../types/schema';
-import { getEffectiveHarness, getRecommendedEffort, rankLeadCandidates } from './ranking';
+import { getEffectiveHarness, getRecommendedEffort, isWeakLead, rankLeadCandidates } from './ranking';
 
 export type HealthLevel = 'green' | 'amber' | 'red';
 
@@ -256,7 +256,7 @@ function buildForbiddenLeadRemediation(
 }
 
 /**
- * Remédiation d'un Lead sous-dimensionné : meilleurs Leads plus forts parmi les modèles actifs
+ * Remédiation d'un Lead sous-dimensionné : meilleurs Leads non sous-dimensionnés (`isWeakLead`) parmi les modèles actifs
  * routables, sinon parmi le catalogue routable sur l'orchestrateur (`rankLeadCandidates` :
  * harnais bloqués exclus, déconseillés rétrogradés).
  */
@@ -267,7 +267,7 @@ function buildWeakLeadRemediation(
 ): string {
   const stronger = (models: readonly ModelSpec[]) =>
     rankLeadCandidates(
-      models.filter((m) => m.id !== leadModel.id && m.scores.lead > leadModel.scores.lead),
+      models.filter((m) => m.id !== leadModel.id && !isWeakLead(m)),
       orchestrator,
     ).slice(0, 3);
   const active = stronger(routableModels);
@@ -409,7 +409,7 @@ export function analyzeBlindSpots(
     }
 
     // Weak Lead score warning
-    if (leadModel.scores.lead <= 2) {
+    if (isWeakLead(leadModel)) {
       alerts.push({
         id: 'lead-low-score',
         severity: 'warning',

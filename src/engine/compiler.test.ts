@@ -22,6 +22,7 @@ import {
   getEffectiveHarness,
   getRecommendedEffort,
   rankModelsForRole,
+  isWeakLead,
   rankLeadCandidates,
   selectLeadFallbacks,
 } from './ranking';
@@ -857,9 +858,11 @@ describe('C3 — harnais déconseillés en Lead : rétrogradés, pas exclus', ()
 
     const ranked = rankLeadCandidates(models, paseo);
     const isCodex = (m: ModelSpec) => getEffectiveHarness(m, paseo) === 'codex';
-    const firstCodex = ranked.findIndex(isCodex);
+    // Parmi les Leads non faibles, Codex passe après tous les autres (les faibles suivent, cf. isWeakLead).
+    const strong = ranked.filter((m) => !isWeakLead(m));
+    const firstCodex = strong.findIndex(isCodex);
     expect(firstCodex).toBeGreaterThan(0);
-    expect(ranked.slice(firstCodex).every(isCodex)).toBe(true);
+    expect(strong.slice(firstCodex).every(isCodex)).toBe(true);
     const byLead = rankModelsForRole('lead', models);
     expect(ranked.filter((m) => !isCodex(m))).toEqual(byLead.filter((m) => !isCodex(m)));
     expect(ranked.filter(isCodex)).toEqual(byLead.filter(isCodex));
@@ -913,6 +916,56 @@ describe('C3 — harnais déconseillés en Lead : rétrogradés, pas exclus', ()
       enabledModelIds: ['gpt-6.3-astra'],
     });
     expect(codexOnly.config.leadModelId).toBe('gpt-6.3-astra');
+  });
+
+  it('ne place jamais un Lead faible (isWeakLead) devant un Lead non faible : Paseo × preset duo', () => {
+    const duo = pick(CONFIG_PRESETS.find((p) => p.id === 'duo-claude-codex')!.config.enabledModelIds);
+    expect(selectLeadFallbacks(duo, opus, paseo).map((m) => m.id)).toEqual(['claude-sonnet-5-5', 'gpt-6.3-astra']);
+
+    // 4 groupes : non faible autorisé, non faible déconseillé, faible autorisé, faible déconseillé
+    const ranked = rankLeadCandidates(duo, paseo);
+    expect(ranked.map((m) => m.id)).toEqual([
+      'claude-opus-5-5',
+      'claude-sonnet-5-5',
+      'gpt-6.3-astra',
+      'gpt-6.2-sol',
+      'claude-haiku-5-5',
+      'gpt-6-luna',
+    ]);
+    const group = (m: ModelSpec) =>
+      (isWeakLead(m) ? 2 : 0) + (getEffectiveHarness(m, paseo) === 'codex' ? 1 : 0);
+    const groups = ranked.map(group);
+    expect(groups).toEqual([...groups].sort((a, b) => a - b));
+    const byLead = rankModelsForRole('lead', duo);
+    for (const g of [0, 1, 2, 3]) {
+      expect(ranked.filter((m) => group(m) === g)).toEqual(byLead.filter((m) => group(m) === g));
+    }
+    // Rien n'est exclu
+    expect(ranked).toHaveLength(duo.length);
+  });
+
+  it('isWeakLead est le seuil de LEAD_WEAK_ROLE', () => {
+    for (const m of MODELS) {
+      const alerts = compileGuide({
+        ...DEFAULT_CONFIG,
+        enabledModelIds: [...DEFAULT_CONFIG.enabledModelIds, m.id],
+        leadModelId: m.id,
+        leadEffort: m.defaultEffort,
+      }).alerts;
+      expect(alerts.some((a) => a.code === 'LEAD_WEAK_ROLE'), m.id).toBe(isWeakLead(m));
+    }
+    const source = readFileSync(fileURLToPath(new URL('./analyzer.ts', import.meta.url)), 'utf8');
+    expect(source).not.toMatch(/scores\.lead\s*<=/);
+  });
+
+  it('normalizeConfig sur Paseo avec haiku + astra et Lead inconnu -> gpt-6.3-astra', () => {
+    const { config } = normalizeConfig({
+      ...DEFAULT_CONFIG,
+      orchestratorId: 'paseo',
+      leadModelId: 'ghost-lead',
+      enabledModelIds: ['claude-haiku-5-5', 'gpt-6.3-astra'],
+    });
+    expect(config.leadModelId).toBe('gpt-6.3-astra');
   });
 
   it('applique la même règle à la remédiation LEAD_WEAK_ROLE', () => {

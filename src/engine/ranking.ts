@@ -174,24 +174,33 @@ export function getDiscouragedLeadHarnesses(orchestrator: Orchestrator): Set<Har
   );
 }
 
+/** Score Lead au-delà duquel un modèle est sous-dimensionné en orchestration (alerte LEAD_WEAK_ROLE). */
+export const WEAK_LEAD_MAX_SCORE = 2;
+
+/** Seule source du seuil « Lead sous-dimensionné » : score Lead ≤ `WEAK_LEAD_MAX_SCORE`. */
+export function isWeakLead(model: ModelSpec): boolean {
+  return model.scores.lead <= WEAK_LEAD_MAX_SCORE;
+}
+
 /**
- * Candidats Lead sur l'orchestrateur : modèles routables hors harnais effectif bloqué,
- * classés par `rankModelsForRole('lead')`, puis harnais effectif déconseillé rétrogradé
- * après tous les autres (ordre inchangé à l'intérieur de chaque groupe). Rétrogradés, pas exclus.
+ * Candidats Lead sur l'orchestrateur : modèles routables hors harnais effectif bloqué, en 4 groupes :
+ * (a) non faibles sur harnais autorisé, (b) non faibles sur harnais déconseillé,
+ * (c) faibles (`isWeakLead`) sur harnais autorisé, (d) faibles sur harnais déconseillé.
+ * Ordre `rankModelsForRole('lead')` inchangé dans chaque groupe. Rétrogradés, jamais exclus.
  */
 export function rankLeadCandidates(models: readonly ModelSpec[], orchestrator: Orchestrator): ModelSpec[] {
   const blocked = getBlockedLeadHarnesses(orchestrator);
   const discouraged = getDiscouragedLeadHarnesses(orchestrator);
-  const preferred: ModelSpec[] = [];
-  const demoted: ModelSpec[] = [];
+  const groups: [ModelSpec[], ModelSpec[], ModelSpec[], ModelSpec[]] = [[], [], [], []];
   const candidates = models.filter((m) => {
     const effective = getEffectiveHarness(m, orchestrator);
     return effective !== null && !blocked.has(effective);
   });
   for (const m of rankModelsForRole('lead', candidates)) {
-    (discouraged.has(getEffectiveHarness(m, orchestrator)!) ? demoted : preferred).push(m);
+    const demoted = discouraged.has(getEffectiveHarness(m, orchestrator)!);
+    groups[(isWeakLead(m) ? 2 : 0) + (demoted ? 1 : 0)]!.push(m);
   }
-  return [...preferred, ...demoted];
+  return groups.flat();
 }
 
 /**
