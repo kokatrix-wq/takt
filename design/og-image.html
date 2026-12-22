@@ -35,6 +35,10 @@
         --takt-ink-secondary: #d6dbd7;
         --takt-ink-muted: #a0a7a2;
         --takt-border: rgba(255, 255, 255, 0.12);
+        --takt-brand-1: #a78bfa;
+        --takt-brand-2: #38bdf8;
+        --takt-brand-3: #fbbf24;
+        --takt-brand-4: #fb7185;
       }
 
       * {
@@ -82,7 +86,6 @@
         width: 64px;
         height: 64px;
         flex-shrink: 0;
-        color: var(--takt-ink);
       }
 
       .brand-name {
@@ -91,6 +94,22 @@
         line-height: 1;
         letter-spacing: -0.025em;
         color: var(--takt-ink);
+      }
+
+      .brand-1 {
+        color: var(--takt-brand-1);
+      }
+
+      .brand-2 {
+        color: var(--takt-brand-2);
+      }
+
+      .brand-3 {
+        color: var(--takt-brand-3);
+      }
+
+      .brand-4 {
+        color: var(--takt-brand-4);
       }
 
       .main {
@@ -149,15 +168,19 @@
             viewBox="0 0 16 16"
             width="64"
             height="64"
-            fill="currentColor"
             aria-hidden="true"
           >
-            <rect x="1" y="1" width="2" height="14" />
-            <rect x="5" y="5" width="2" height="6" />
-            <rect x="9" y="5" width="2" height="6" />
-            <rect x="13" y="5" width="2" height="6" />
+            <rect x="1" y="1" width="2" height="14" fill="var(--takt-brand-1)" />
+            <rect x="5" y="5" width="2" height="6" fill="var(--takt-brand-2)" />
+            <rect x="9" y="5" width="2" height="6" fill="var(--takt-brand-3)" />
+            <rect x="13" y="5" width="2" height="6" fill="var(--takt-brand-4)" />
           </svg>
-          <span class="brand-name">Takt</span>
+          <span class="brand-name" aria-label="Takt">
+            <span aria-hidden="true"
+              ><span class="brand-1">T</span><span class="brand-2">a</span
+              ><span class="brand-3">k</span><span class="brand-4">t</span></span
+            >
+          </span>
         </header>
 
         <div class="main">

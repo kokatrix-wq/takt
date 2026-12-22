@@ -5,7 +5,7 @@ interface LogoProps {
 
 /**
  * Marque Takt : quatre temps d'une mesure (4/4), premier temps accentué.
- * Grille entière 16×16, monochrome via `currentColor`, décorative par défaut.
+ * Grille entière 16×16, quatre couleurs d'identité (`--takt-brand-1..4`), décorative par défaut.
  */
 export function Logo({ size = 32, className }: LogoProps) {
   return (
@@ -14,15 +14,14 @@ export function Logo({ size = 32, className }: LogoProps) {
       viewBox="0 0 16 16"
       width={size}
       height={size}
-      fill="currentColor"
       aria-hidden="true"
       focusable="false"
       className={className}
     >
-      <rect x="1" y="1" width="2" height="14" />
-      <rect x="5" y="5" width="2" height="6" />
-      <rect x="9" y="5" width="2" height="6" />
-      <rect x="13" y="5" width="2" height="6" />
+      <rect x="1" y="1" width="2" height="14" fill="var(--takt-brand-1)" />
+      <rect x="5" y="5" width="2" height="6" fill="var(--takt-brand-2)" />
+      <rect x="9" y="5" width="2" height="6" fill="var(--takt-brand-3)" />
+      <rect x="13" y="5" width="2" height="6" fill="var(--takt-brand-4)" />
     </svg>
   );
 }
