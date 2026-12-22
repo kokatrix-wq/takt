@@ -966,7 +966,7 @@ export function ModelsCatalogTab({
         <section
           id={guidePanelId}
           aria-label="Assistant de choix du modèle"
-          className="mb-5 rounded-xl border border-border bg-surface/80 p-4"
+          className="mb-5 rounded-xl border border-border bg-surface/60 p-4"
         >
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="text-lg font-semibold text-ink">Quelle tâche souhaitez-vous confier ?</h3>

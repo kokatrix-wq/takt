@@ -300,7 +300,7 @@ export function KnowledgeBaseTab() {
   return (
     <div className="mx-auto max-w-[1520px] px-4 py-6 sm:px-6">
       {/* Sub-view Bar + Freshness */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface/80 px-4 py-3">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface/60 px-4 py-3">
         <div
           role="tablist"
           aria-label="Base de connaissances"
@@ -705,7 +705,7 @@ export function KnowledgeBaseTab() {
             {/* Left Sidebar: Quick Search + TOC */}
             <aside className="min-w-0 space-y-4 lg:sticky lg:top-[calc(var(--takt-header-h)+12px)]">
               {/* Quick In-Report Search */}
-              <div className="rounded-xl border border-border bg-surface/80 p-3.5">
+              <div className="rounded-xl border border-border bg-surface/60 p-3.5">
                 <label
                   htmlFor={reportSearchId}
                   className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-muted"
@@ -742,7 +742,7 @@ export function KnowledgeBaseTab() {
               </div>
 
               {/* Auto-generated TOC (H2/H3) */}
-              <div className="rounded-xl border border-border bg-surface/80 p-3.5">
+              <div className="rounded-xl border border-border bg-surface/60 p-3.5">
                 <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-muted">
                   <ListTree className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
                   Sommaire ({reportToc.length})
@@ -784,7 +784,7 @@ export function KnowledgeBaseTab() {
             </aside>
 
             {/* Right Main Column: Report Markdown + Margin Notes + Full-Width Tables & Charts */}
-            <article className="min-w-0 rounded-xl border border-border bg-surface/80 p-4 sm:p-6 xl:px-7 xl:py-7">
+            <article className="min-w-0 rounded-xl border border-border bg-surface/60 p-4 sm:p-6 xl:px-7 xl:py-7">
               <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3 text-[13px] text-ink-muted">
                 <span className="min-w-0 break-words">
                   Source archivée : <code className="font-mono text-ink">{activeReport.sourceFile}</code>

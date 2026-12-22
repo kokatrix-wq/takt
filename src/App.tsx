@@ -357,7 +357,7 @@ export function App() {
         )}
       </main>
 
-      <footer className="mt-10 border-t border-border-subtle bg-surface/80 py-4">
+      <footer className="mt-10 border-t border-border-subtle bg-surface/60 py-4">
         <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-3 px-4 text-[13px] text-ink-muted sm:px-6">
           <span>
             <strong className="text-ink">Takt</strong> — Choisissez vos agents IA et générez
