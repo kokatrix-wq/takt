@@ -638,6 +638,7 @@
       "harness": "claude",
       "compatibleHarnesses": [
         "claude",
+        "copilot",
         "opencode"
       ],
       "supportedEfforts": [
@@ -649,25 +650,25 @@
       ],
       "defaultEffort": "medium",
       "recommendedEfforts": {
-        "data_scouts": "medium (≤100K)"
+        "data_scouts": "medium (≤100K ; low pour tri rapide)"
       },
       "avoidEfforts": [
         {
           "effort": "max",
-          "reason": "Très verbeux (2,28 $/tâche et 18,2 min sur AA Index pour score 34, soit 2× le coût de gpt-6.2-sol max)."
+          "reason": "Très verbeux et coûteux sur AA Index v5.1.1 : 2,28 $/tâche, 18,3 min/tâche (TTFA 178,91 s) et 281k tokens de sortie pour un score de 34."
         }
       ],
       "announcedContextK": 1000,
       "announcedContextLabel": "1M (128K out ; surtaxe ×5 >100K)",
-      "reliableContextK": 100,
-      "reliableContextLabel": "≤100K (compaction recommandée & falaise ×5 >100K)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté (falaise tarifaire ×5 >100K)",
       "pricingCliffK": 100,
       "status": "recommended",
       "inReferencePreset": true,
       "scores": {
         "lead": 1,
         "builders": 2,
-        "ui_systems": 1,
+        "ui_systems": 2,
         "surgeons": 2,
         "data_scouts": 5,
         "joker": 1,
@@ -680,41 +681,103 @@
         "cveSecurity": false,
         "lowHallucination": false
       },
-      "rationale": "Éclaireur CLI rapide (235–259 tok/s, 0,10 $/0,50 $ ≤100K), 40 % TB 4.1 ; inadapté >100K (surtaxe ×5) et très verbeux en max.",
-      "compactLimit": "haiku-5-5 : ≤100K strict (falaise ×5 >100K), ≠max, explore/triage seuls",
+      "rationale": "Éclaireur rapide et économique ≤100K (154 tok/s direct Anthropic, 0,10 $/0,50 $/M, 82,7 % AA-LCR, 34,3 % TB 4.1 max / 15,2 % med) ; falaise ×5 confirmée >100K, hallucinations élevées (AA-Omniscience 65,77 % max) et très verbeux à max (2,28 $/tâche).",
+      "compactLimit": "haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585)",
       "pitfalls": [
         {
           "id": "haiku-5-5-cliff-100k",
           "severity": "high",
           "category": "api",
-          "summary": "Falaise tarifaire ×5 dès 100K tokens et verbosité excessive en max",
-          "impact": "Tarif quintuplé >100K et 2,28 $/tâche en max pour des performances d'éclaireur.",
-          "rule": "Limiter Haiku 5.5 à ≤100K tokens en medium ; basculer sur gpt-6-luna pour l'extraction 100K–272K."
+          "summary": "Falaise tarifaire ×5 dès 100K tokens (cache et blocs de réflexion inclus) et verbosité excessive à max",
+          "impact": "Toute requête >100K passe à 0,50 $/2,50 $/M ; à effort max, 281k tokens de sortie et 2,28 $/tâche (18,3 min) sur AA Index.",
+          "rule": "Compacter sous 90K tokens (trigger < 100K) et rester en medium/high ; éviter max."
+        },
+        {
+          "id": "haiku-5-5-idle-compaction-alias",
+          "severity": "high",
+          "category": "bug",
+          "summary": "Compaction d'inactivité bloquée avec l'alias --model haiku et auto-compaction Claude Code près de 400K",
+          "impact": "L'alias haiku saute la compaction d'inactivité (prefix_changed) et l'auto-compaction par défaut franchit largement la falaise ×5 de 100K.",
+          "rule": "Utiliser --model claude-haiku-5-5 plutôt que l'alias haiku et compacter manuellement avant 100K.",
+          "issueRef": "claude-code#103243"
+        },
+        {
+          "id": "haiku-5-5-refusal-no-fallback",
+          "severity": "high",
+          "category": "model",
+          "summary": "Filtres sécurité stricts sans modèle de repli (faux positifs reasoning_extraction et general_harms)",
+          "impact": "Requêtes ou sous-agents interrompus sans bascule automatique, notamment sur des traces reasoning_content ou prompts bénins.",
+          "rule": "Ne pas passer de champs reasoning_content/<thinking> bruts à Haiku 5.5 ; ouvrir une nouvelle session ou changer de modèle en cas de refus.",
+          "issueRef": "claude-code#115585 / #112162"
+        },
+        {
+          "id": "haiku-5-5-opencode-compat",
+          "severity": "medium",
+          "category": "bug",
+          "summary": "Incompatibilités OpenCode sur les changements d'effort/thinking et les sessions longues commandcode",
+          "impact": "Invalidation du cache, effort par défaut envoyé à high ou \"none\" invalide, et HTTP 400 sur messages system en milieu de session longue.",
+          "rule": "Éviter les bascules d'effort/thinking en cours de session dans OpenCode et ne pas utiliser commandcode sur des sessions v2 longues.",
+          "issueRef": "opencode#62555 / #63318"
         }
       ],
-      "uncertainFields": [],
+      "uncertainFields": [
+        "contextWindow.reliableThreshold"
+      ],
       "cardStatus": "active",
       "harnessBugs": [
         {
-          "id": "claude-code-59309",
-          "ref": "anthropics/claude-code#59309",
-          "url": "https://github.com/anthropics/claude-code/issues/59309",
+          "id": "claude-code-103243",
+          "ref": "anthropics/claude-code#103243",
+          "url": "https://github.com/anthropics/claude-code/issues/103243",
           "harness": "claude",
           "severity": "high",
-          "status": "mitigated",
-          "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
-          "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+          "status": "open",
+          "symptom": "Avec --model haiku (alias qui bascule sur Sonnet en mode plan), la compaction d'inactivité à 54 min est systématiquement ignorée avec le motif prefix_changed, laissant les sessions longues non compactées.",
+          "workaround": "Lancer Claude Code avec --model claude-haiku-5-5 au lieu de l'alias --model haiku.",
           "lastCheckedAt": "2026-12-25"
         },
         {
-          "id": "claude-code-24460",
-          "ref": "anthropics/claude-code#24460",
-          "url": "https://github.com/anthropics/claude-code/issues/24460",
+          "id": "claude-code-115585",
+          "ref": "anthropics/claude-code#115585",
+          "url": "https://github.com/anthropics/claude-code/issues/115585",
+          "harness": "claude",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Faux positifs du garde-fou reasoning_extraction sur des sous-agents Haiku 5.5 analysant des traces reasoning_content d'un autre modèle open-weight (Qwen4) : 11 requêtes bloquées sans modèle de repli.",
+          "workaround": "Éviter de transmettre des champs bruts reasoning_content ou balises <thinking> à un sous-agent Haiku 5.5 (renommer les champs ou confier la revue de traces à un autre modèle).",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "claude-code-112162",
+          "ref": "anthropics/claude-code#112162",
+          "url": "https://github.com/anthropics/claude-code/issues/112162",
           "harness": "claude",
           "severity": "high",
-          "status": "mitigated",
-          "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
-          "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+          "status": "open",
+          "symptom": "Faux positifs du filtre general_harms dans Claude Desktop (« Paused — Haiku 5.5 safety filters flagged this message. [general_harms] ») bloquant des messages anodins de salutation ou de code sur plusieurs sessions.",
+          "workaround": "Aucun correctif confirmé dans l'issue ; ouvrir une nouvelle session ou changer de modèle en cas de blocage.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "opencode-62555",
+          "ref": "anomalyco/opencode#62555",
+          "url": "https://github.com/anomalyco/opencode/issues/62555",
+          "harness": "opencode",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Dans OpenCode, revenir à la variante par défaut d'un modèle Claude 5+ émet le marqueur high au lieu du défaut medium de Haiku 5.5, désactiver/réactiver le thinking envoie un effort invalide \"none\" et les changements d'effort/revert/fork invalident le cache prompt.",
+          "workaround": "Éviter les bascules de variante ou de thinking en cours de session sur les modèles Claude 5+ dans OpenCode.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "opencode-63318",
+          "ref": "anomalyco/opencode#63318",
+          "url": "https://github.com/anomalyco/opencode/issues/63318",
+          "harness": "opencode",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Claude Haiku 5.5 via le provider commandcode dans OpenCode échoue en HTTP 400 (« Invalid discriminator value ... messages.N.role ») en session v2 longue car OpenCode suppose que les endpoints Claude 5+ acceptent des messages system en milieu de conversation.",
+          "workaround": "Démarrer une nouvelle session v2 ou éviter le provider commandcode sur les sessions longues.",
           "lastCheckedAt": "2026-12-25"
         }
       ]

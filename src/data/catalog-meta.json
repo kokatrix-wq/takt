@@ -3,12 +3,12 @@
   "lastRadarAt": null,
   "counts": {
     "cards": 20,
-    "verified": 7,
+    "verified": 8,
     "audited": 0,
     "watch": 3,
     "backlog": 2,
-    "issuesTracked": 48,
-    "issuesOpen": 42
+    "issuesTracked": 53,
+    "issuesOpen": 47
   },
   "cards": [
     {
@@ -47,9 +47,9 @@
       "id": "claude-haiku-5-5",
       "name": "Claude Haiku 5.5",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
-      "openBugs": 0
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "openBugs": 5
     },
     {
       "id": "claude-fable-5-2",

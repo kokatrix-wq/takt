@@ -45,8 +45,8 @@
       "justification": "Faible en débogage complexe (5,72 % sur SRE Bench Vals AI ; 22,7 % à high et 34,3 % à max sur Terminal-Bench 4.1 AA) ; 1,8 % d'essais Terminal-Bench 4.0 interrompus par les garde-fous sans modèle de repli (System Card p. 115) et tendance à omettre les vérifications à low/medium."
     },
     "data_scouts": {
-      "score": 4,
-      "justification": "Très économique sous 100K (0,10 $/0,50 $/M, 0,01 $/M lecture cache, 0,011 $/tentative réussie sur Claude Managed Agents, 154 tok/s direct Anthropic sur OpenRouter, 82,7 % max / 77,3 % medium sur AA-LCR v1.1), mais pénalisé par la falaise ×5 >100K (cache et blocs de réflexion inclus), MLCR-AA faible (16,1 % medium / 35,0 % max), hallucinations AA-Omniscience (59,62 % non-hallucination à medium) et auto-compaction Claude Code près de 400K (#103243)."
+      "score": 5,
+      "justification": "Premier choix sous 100K tokens : 0,10 $/0,50 $/M, 0,01 $/M en lecture cache, 154 tok/s (Anthropic direct, OpenRouter), 82,7 % (max) et 77,3 % (medium) sur AA-LCR v1.1. À écarter au-delà de 100K (tarif ×5, cache compris) et pour l’extraction multi-documents longue (MLCR-AA : 16,1 % en medium)."
     },
     "joker": {
       "score": 1,

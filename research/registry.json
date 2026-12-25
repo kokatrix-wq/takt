@@ -61,8 +61,8 @@
       "wave": 2,
       "path": "data/models/anthropic/claude-haiku-5-5.json",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
       "lastCheckedAt": null,
       "openrouterId": "anthropic/claude-haiku-5.5",
       "note": null
