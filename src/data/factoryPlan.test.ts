@@ -316,6 +316,16 @@ describe('factory:plan', () => {
     expect(plan).not.toContain('## Signalé sans brief');
   });
 
+  it('une revue programmée du backlog est listée sans brief', () => {
+    write('research/delta.json', {
+      ...emptyDelta,
+      reviews_due: [{ modelId: 'old', releaseDate: null, dueAt: '2027-01-08', reason: 'scheduled' }],
+    });
+    expect(run()).toBe(0);
+    expect(runFiles()).toEqual(['plan.md']);
+    expect(read(`${RUN}/plan.md`)).toContain('`old` : prévue le 2027-01-08.');
+  });
+
   it('compatibilité : un ancien delta.json sans reviews_due, stale_rules ni ruleRefs est lu correctement', () => {
     write('research/delta.json', {
       version: 1,

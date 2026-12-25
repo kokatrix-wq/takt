@@ -125,7 +125,7 @@ describe('filtres du catalogue', () => {
 describe('fiches', () => {
   it('chaque modèle du Top 20 a une fiche chargeable, les modèles du backlog n’en ont pas', async () => {
     expect(TOP_MODELS).toHaveLength(20);
-    expect(BACKLOG_MODELS).toHaveLength(2);
+    expect(BACKLOG_MODELS).toHaveLength(3);
     for (const m of TOP_MODELS) expect((await loadCard(m.id)).id).toBe(m.id);
     for (const m of BACKLOG_MODELS) await expect(loadCard(m.id)).rejects.toThrow();
   });

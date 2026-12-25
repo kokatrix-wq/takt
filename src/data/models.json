@@ -2276,7 +2276,7 @@
         }
       ],
       "uncertainFields": [],
-      "cardStatus": "watch_j7",
+      "cardStatus": "active",
       "harnessBugs": [
         {
           "id": "antigravity-cli-2712",
@@ -3556,6 +3556,76 @@
       "uncertainFields": [
         "Contexte fiable non documenté",
         "Aucun benchmark indépendant de revue ou d'UI"
+      ]
+    },
+    {
+      "id": "kimi-k3.2-flash",
+      "shortId": "kimi-k3.2-flash",
+      "aliases": [
+        "kimi-flash"
+      ],
+      "provider": "Moonshot AI",
+      "harness": "kimi",
+      "compatibleHarnesses": [
+        "kimi",
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "supportedEfforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "defaultEffort": "high",
+      "recommendedEfforts": {
+        "data_scouts": "high"
+      },
+      "avoidEfforts": [
+        {
+          "effort": "max",
+          "reason": "L'éditeur signale un excès de réflexion à max ; le réserver aux tâches les plus difficiles."
+        }
+      ],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M (annoncé, tarif plat)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté",
+      "pricingCliffK": null,
+      "status": "preview",
+      "inReferencePreset": false,
+      "scores": {
+        "lead": 1,
+        "builders": 3,
+        "ui_systems": 2,
+        "surgeons": 2,
+        "data_scouts": 3,
+        "joker": 2,
+        "auditor": 2
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": false,
+        "cveSecurity": false,
+        "lowHallucination": false
+      },
+      "rationale": "Notes provisoires, revue prévue le 8 janvier 2027. Sorti le 22 déc. 2026 : 0,30 $ / 1,20 $ par million de tokens, 44 à l'AA Index (max) pour 1,64 $/tâche, mais très bavard (297k tokens de sortie par tâche, médiane 134k). Conçu par Moonshot pour servir de sous-agent à K3.1 Pro.",
+      "compactLimit": "kimi-k3.2-flash : trop récent, notes provisoires ; borner la longueur des réponses et le périmètre",
+      "pitfalls": [
+        {
+          "id": "kimi-k3.2-flash-scope",
+          "severity": "medium",
+          "category": "model",
+          "summary": "Réponses trop longues et lectures hors du périmètre demandé",
+          "impact": "Coût réel plus élevé que le tarif ne le laisse penser ; fichiers hors périmètre parfois inspectés (limites reconnues par Moonshot).",
+          "rule": "Fixer la longueur et le format attendus, et limiter les dossiers accessibles."
+        }
+      ],
+      "uncertainFields": [
+        "Contexte fiable non documenté",
+        "Notes par rôle provisoires : très peu de mesures indépendantes",
+        "API officielle pas encore en libre accès (Kimi Code et OpenRouter seulement au 25 déc. 2026)"
       ]
     }
   ]

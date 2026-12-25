@@ -2154,7 +2154,7 @@ Lancer \`/paseo-advisor\` sur le worktree existant dans une **session vierge en 
 ### Adaptation native Paseo
 - **Injection :** 71 outils MCP intégrés + Agent Profiles (~/.paseo/config.json) inspectés par le Lead via list_profiles ; AGENTS.md/CLAUDE.md lus par les CLIs dans chaque worktree.
 - **Primitives natives :** \`/paseo\`, \`/paseo-handoff\`, \`/paseo-committee\`, \`/paseo-advisor\`, \`paseo run --new-workspace worktree\`, \`paseo send --behavior queue\`, \`create_agent / list_profiles\`
-- **Points de vigilance :** Passer --behavior queue (activeTurnBehavior: "queue") au lieu de steer pour éviter d'annuler un outil en vol (#4112). Toujours fournir un initialPrompt à la création d'un agent Codex (#8212).
+- **Points de vigilance :** Passer --behavior queue (activeTurnBehavior: "queue") au lieu de steer avec les agents ACP génériques, Copilot, Cursor, Kimi, Kiro et Trae, pour ne pas annuler le tour en cours (#11248). Toujours fournir un initialPrompt à la création d'un agent Codex (#8212).
 
 <!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
 ## Actifs (2026-12-20)
@@ -2254,7 +2254,7 @@ Lancer \`/paseo-advisor\` sur le worktree existant dans une **session vierge en 
 ### Adaptation native Paseo
 - **Injection :** 71 outils MCP intégrés + Agent Profiles (~/.paseo/config.json) inspectés par le Lead via list_profiles ; AGENTS.md/CLAUDE.md lus par les CLIs dans chaque worktree.
 - **Primitives natives :** \`/paseo\`, \`/paseo-handoff\`, \`/paseo-committee\`, \`/paseo-advisor\`, \`paseo run --new-workspace worktree\`, \`paseo send --behavior queue\`, \`create_agent / list_profiles\`
-- **Points de vigilance :** Passer --behavior queue (activeTurnBehavior: "queue") au lieu de steer pour éviter d'annuler un outil en vol (#4112). Toujours fournir un initialPrompt à la création d'un agent Codex (#8212).
+- **Points de vigilance :** Passer --behavior queue (activeTurnBehavior: "queue") au lieu de steer avec les agents ACP génériques, Copilot, Cursor, Kimi, Kiro et Trae, pour ne pas annuler le tour en cours (#11248). Toujours fournir un initialPrompt à la création d'un agent Codex (#8212).
 
 <!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
 ## Actifs (2026-12-20)
@@ -2359,7 +2359,7 @@ Lancer \`/paseo-advisor\` sur le worktree existant dans une **session vierge en 
 ### Adaptation native Paseo
 - **Injection :** 71 outils MCP intégrés + Agent Profiles (~/.paseo/config.json) inspectés par le Lead via list_profiles ; AGENTS.md/CLAUDE.md lus par les CLIs dans chaque worktree.
 - **Primitives natives :** \`/paseo\`, \`/paseo-handoff\`, \`/paseo-committee\`, \`/paseo-advisor\`, \`paseo run --new-workspace worktree\`, \`paseo send --behavior queue\`, \`create_agent / list_profiles\`
-- **Points de vigilance :** Passer --behavior queue (activeTurnBehavior: "queue") au lieu de steer pour éviter d'annuler un outil en vol (#4112). Toujours fournir un initialPrompt à la création d'un agent Codex (#8212).
+- **Points de vigilance :** Passer --behavior queue (activeTurnBehavior: "queue") au lieu de steer avec les agents ACP génériques, Copilot, Cursor, Kimi, Kiro et Trae, pour ne pas annuler le tour en cours (#11248). Toujours fournir un initialPrompt à la création d'un agent Codex (#8212).
 
 <!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
 ## Actifs (2026-12-20)
@@ -2471,7 +2471,7 @@ Lancer \`/paseo-advisor\` sur le worktree existant dans une **session vierge en 
 ### Adaptation native Paseo
 - **Injection :** 71 outils MCP intégrés + Agent Profiles (~/.paseo/config.json) inspectés par le Lead via list_profiles ; AGENTS.md/CLAUDE.md lus par les CLIs dans chaque worktree.
 - **Primitives natives :** \`/paseo\`, \`/paseo-handoff\`, \`/paseo-committee\`, \`/paseo-advisor\`, \`paseo run --new-workspace worktree\`, \`paseo send --behavior queue\`, \`create_agent / list_profiles\`
-- **Points de vigilance :** Passer --behavior queue (activeTurnBehavior: "queue") au lieu de steer pour éviter d'annuler un outil en vol (#4112). Toujours fournir un initialPrompt à la création d'un agent Codex (#8212).
+- **Points de vigilance :** Passer --behavior queue (activeTurnBehavior: "queue") au lieu de steer avec les agents ACP génériques, Copilot, Cursor, Kimi, Kiro et Trae, pour ne pas annuler le tour en cours (#11248). Toujours fournir un initialPrompt à la création d'un agent Codex (#8212).
 
 <!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
 ## Actifs (2026-12-20)

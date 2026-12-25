@@ -6,6 +6,7 @@
  *   - lit le catalogue public OpenRouter (sans clé ni en-tête identifiant)
  *   - détecte les fiches Top 20 obsolètes (> STALE_AFTER_DAYS jours ou jamais vérifiées)
  *   - détecte les revues J+7 dues (`watch_j7` dont `releaseDate` + 7 jours <= date du passage UTC, ou sans `releaseDate`)
+ *   - détecte les revues programmées du backlog (`reviewAt` du registre)
  *   - détecte l'obsolescence de `src/data/governance.json` et `src/data/orchestrators.json` (> STALE_AFTER_DAYS jours)
  *   - produit `research/delta.json` et met à jour `research/registry.json` (hors `--dry-run`)
  *
@@ -371,7 +372,7 @@ export function renderAlertComment(delta, { owner } = {}) {
   const staleRules = delta.stale_rules ?? [];
 
   const counts = [
-    ['Revues J+7 dues', reviewsDue.length],
+    ['Revues dues', reviewsDue.length],
     ['Issues fermées', delta.closed_issues.length],
     ['Nouvelles releases harnais / orchestrateurs', delta.harness_releases.length],
     ['Nouveaux modèles OpenRouter', delta.new_models.length],
@@ -433,7 +434,7 @@ export function renderMarkdownSummary(delta, registry) {
 
   lines.push('| Catégorie | Nombre |');
   lines.push('| --- | ---: |');
-  lines.push(`| Revues J+7 dues (\`watch_j7\`, ≥ ${WATCH_J7_DAYS} j ou sans \`releaseDate\`) | ${reviewsDue.length} |`);
+  lines.push(`| Revues dues (\`watch_j7\` à J+${WATCH_J7_DAYS} ou sans \`releaseDate\`, backlog à date programmée) | ${reviewsDue.length} |`);
   lines.push(`| Issues fermées (fiches \`open\` ou règles/outils suivis) | ${delta.closed_issues.length} |`);
   lines.push(`| Nouvelles releases harnais / orchestrateurs | ${delta.harness_releases.length} |`);
   lines.push(`| Nouveaux modèles OpenRouter | ${delta.new_models.length} |`);
@@ -455,17 +456,21 @@ export function renderMarkdownSummary(delta, registry) {
   }
 
   if (reviewsDue.length > 0) {
-    lines.push('## Revues J+7 dues');
+    lines.push('## Revues dues');
     lines.push('');
     lines.push(
-      '> Décision humaine attendue pour chaque fiche `watch_j7` : passer en `active`, prolonger `watch_j7`, ou corriger la fiche (compléter `releaseDate` si absente).',
+      '> Décision humaine attendue pour chaque fiche `watch_j7` : passer en `active`, prolonger `watch_j7`, ou corriger la fiche (compléter `releaseDate` si absente). Pour un modèle du backlog : l’intégrer, le garder ou le retirer, puis enlever ou repousser `reviewAt` dans le registre.',
     );
     lines.push('');
-    lines.push('| Fiche | Date de sortie | Échéance J+7 | Motif |');
+    lines.push('| Fiche | Date de sortie | Échéance | Motif |');
     lines.push('| --- | --- | --- | --- |');
     for (const review of reviewsDue) {
       const reasonLabel =
-        review.reason === 'missing_release_date' ? '`releaseDate` manquante' : 'Échéance atteinte';
+        review.reason === 'missing_release_date'
+          ? '`releaseDate` manquante'
+          : review.reason === 'scheduled'
+            ? 'Revue programmée (backlog)'
+            : 'Échéance atteinte';
       lines.push(
         `| \`${escapeMdCell(review.modelId)}\` | ${escapeMdCell(review.releaseDate ?? '—')} | ${escapeMdCell(review.dueAt ?? '—')} | ${reasonLabel} |`,
       );
@@ -877,7 +882,12 @@ export async function runRadar({
   const staleCards = [];
   const reviewsDue = [];
   for (const model of prevRegistry.models) {
-    if (model.tier !== 'top20') continue;
+    if (model.tier !== 'top20') {
+      if (model.reviewAt && parseUtcDayMs(model.reviewAt) <= todayUtcMs) {
+        reviewsDue.push({ modelId: model.id, releaseDate: null, dueAt: model.reviewAt, reason: 'scheduled' });
+      }
+      continue;
+    }
     const cardEntry = cardById.get(model.id);
     const lastVerifiedAt = cardEntry ? cardEntry.card.lastVerifiedAt : model.lastVerifiedAt;
     if (lastVerifiedAt === null) {

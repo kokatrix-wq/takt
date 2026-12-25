@@ -1037,6 +1037,36 @@ describe('radar déterministe', () => {
       },
     ]);
 
+    // Backlog à revue programmée : silencieux la veille, signalé le jour dit et après
+    const scheduledReg: Registry = {
+      ...reg,
+      models: [
+        ...reg.models,
+        {
+          id: 'legacy-backlog',
+          provider: 'Meta',
+          tier: 'backlog',
+          wave: null,
+          path: 'data/backlog/meta/legacy-backlog.json',
+          status: null,
+          enrichment: null,
+          lastVerifiedAt: null,
+          lastCheckedAt: null,
+          openrouterId: null,
+          note: null,
+          reviewAt: '2027-01-08',
+        },
+      ],
+    };
+    writeFileSync(join(root, 'research/registry.json'), JSON.stringify(scheduledReg));
+    const scheduledOn = async (iso: string) =>
+      (await runRadar({ root, offline: true, dryRun: true, now: () => new Date(iso) })).delta!.reviews_due.filter((r) => r.reason === 'scheduled');
+    expect(await scheduledOn('2027-01-07T23:59:59.000Z')).toEqual([]);
+    expect(await scheduledOn('2027-01-11T07:00:00.000Z')).toEqual([
+      { modelId: 'legacy-backlog', releaseDate: null, dueAt: '2027-01-08', reason: 'scheduled' },
+    ]);
+    writeFileSync(join(root, 'research/registry.json'), JSON.stringify(reg));
+
     // Veille (2026-12-24) : watch-18 pas encore due, seule watch-nodate est signalée
     const dayBefore = await runRadar({
       root,
@@ -1075,38 +1105,28 @@ describe('radar déterministe', () => {
 
     // Rapport Markdown clair sur les décisions humaines
     const md = dayAfter.summaryMarkdown!;
-    expect(md).toContain('## Revues J+7 dues');
+    expect(md).toContain('## Revues dues');
     expect(md).toContain('`active`');
     expect(md).toContain('prolonger');
     expect(md).toContain('corriger');
     expect(md).toContain('`releaseDate` manquante');
   });
 
-  it('Partie A (données réelles du dépôt en lecture seule) : 2026-12-25 vs 2026-12-28', async () => {
+  it('Partie A (données réelles du dépôt en lecture seule) : les revues dues suivent les statuts des fiches et les dates du registre', async () => {
     const repoRoot = resolve(process.cwd());
-    const dec25 = await runRadar({
-      root: repoRoot,
-      offline: true,
-      dryRun: true,
-      now: () => new Date('2026-12-25T07:00:00.000Z'),
-    });
-    expect(dec25.exitCode).toBe(0);
-    const ids25 = dec25.delta!.reviews_due.map((r) => r.modelId);
-    expect(ids25).toContain('gemini-helium');
-    expect(ids25).not.toContain('claude-opus-5-6');
-    expect(ids25).not.toContain('claude-sonnet-5-6');
-
-    const dec28 = await runRadar({
-      root: repoRoot,
-      offline: true,
-      dryRun: true,
-      now: () => new Date('2026-12-28T07:00:00.000Z'),
-    });
-    expect(dec28.exitCode).toBe(0);
-    const ids28 = dec28.delta!.reviews_due.map((r) => r.modelId);
-    expect(ids28).toContain('gemini-helium');
-    expect(ids28).toContain('claude-opus-5-6');
-    expect(ids28).toContain('claude-sonnet-5-6');
+    const registry = RegistrySchema.parse(JSON.parse(readFileSync(join(repoRoot, 'research/registry.json'), 'utf8')));
+    const dayMs = 86_400_000;
+    for (const day of ['2026-12-25', '2026-12-28', '2027-01-07', '2027-01-08']) {
+      const expected = registry.models.filter((m) => {
+        if (m.tier === 'backlog') return m.reviewAt !== undefined && m.reviewAt <= day;
+        const card = ModelCardSchema.parse(JSON.parse(readFileSync(join(repoRoot, m.path), 'utf8')));
+        if (card.status !== 'watch_j7') return false;
+        return card.releaseDate === null || Date.parse(card.releaseDate) + WATCH_J7_DAYS * dayMs <= Date.parse(day);
+      });
+      const res = await runRadar({ root: repoRoot, offline: true, dryRun: true, now: () => new Date(`${day}T07:00:00.000Z`) });
+      expect(res.exitCode).toBe(0);
+      expect(res.delta!.reviews_due.map((r) => r.modelId)).toEqual(expected.map((m) => m.id));
+    }
   });
 
   it('Partie B : détecte stale_rules, suit les issues de governance/orchestrators dans registry.issues sans modelIds inventés et ignore les URL non-issue', async () => {

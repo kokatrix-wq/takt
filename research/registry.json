@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRadarAt": "2026-12-25T13:11:23.599Z",
+  "lastRadarAt": "2026-12-25T17:46:12.315Z",
   "models": [
     {
       "id": "claude-opus-5-6",
@@ -11,7 +11,7 @@
       "status": "watch_j7",
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "anthropic/claude-opus-5.6",
       "note": "Absent de la V1 : exclu de l’Onglet 1 tant que la fiche n’est pas enrichie."
     },
@@ -24,7 +24,7 @@
       "status": "active",
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "anthropic/claude-opus-5.5",
       "note": null
     },
@@ -37,7 +37,7 @@
       "status": "watch_j7",
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "anthropic/claude-sonnet-5.6",
       "note": "Absent de la V1 : exclu de l’Onglet 1 tant que la fiche n’est pas enrichie."
     },
@@ -50,7 +50,7 @@
       "status": "active",
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "anthropic/claude-sonnet-5.5",
       "note": null
     },
@@ -63,7 +63,7 @@
       "status": "active",
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "anthropic/claude-haiku-5.5",
       "note": null
     },
@@ -76,7 +76,7 @@
       "status": "active",
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "anthropic/claude-fable-5.2",
       "note": null
     },
@@ -89,7 +89,7 @@
       "status": "active",
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "openai/gpt-6.3-astra",
       "note": null
     },
@@ -102,7 +102,7 @@
       "status": "active",
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "openai/gpt-6.2-sol",
       "note": null
     },
@@ -115,7 +115,7 @@
       "status": "active",
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "openai/gpt-6.1-terra",
       "note": null
     },
@@ -128,7 +128,7 @@
       "status": "active",
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "openai/gpt-6-luna",
       "note": null
     },
@@ -141,7 +141,7 @@
       "status": "active",
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "google/gemini-4-neon",
       "note": null
     },
@@ -154,7 +154,7 @@
       "status": "active",
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "google/gemini-4-carbon",
       "note": null
     },
@@ -164,10 +164,10 @@
       "tier": "top20",
       "wave": 4,
       "path": "data/models/google/gemini-helium.json",
-      "status": "watch_j7",
+      "status": "active",
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "google/gemini-helium",
       "note": null
     },
@@ -180,7 +180,7 @@
       "status": "active",
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "google/gemini-4-hydrogen",
       "note": null
     },
@@ -193,7 +193,7 @@
       "status": "active",
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "meta/muse-wonder",
       "note": null
     },
@@ -206,7 +206,7 @@
       "status": null,
       "enrichment": null,
       "lastVerifiedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "meta/muse-ember-1.1",
       "note": "Hors Top 20 : données V1 conservées pour la rétrocompatibilité de l’Onglet 1."
     },
@@ -219,7 +219,7 @@
       "status": "active",
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "moonshotai/kimi-k3.1-pro",
       "note": null
     },
@@ -232,7 +232,7 @@
       "status": "active",
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "deepseek/deepseek-v4.1-flash-1214",
       "note": null
     },
@@ -245,7 +245,7 @@
       "status": "active",
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "x-ai/grok-4.7",
       "note": null
     },
@@ -258,7 +258,7 @@
       "status": "active",
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "mistralai/mistral-5-flash",
       "note": null
     },
@@ -271,7 +271,7 @@
       "status": "active",
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "qwen/qwen4-max",
       "note": null
     },
@@ -287,6 +287,20 @@
       "lastCheckedAt": null,
       "openrouterId": null,
       "note": "Hors Top 20 : données V1 conservées pour la rétrocompatibilité de l’Onglet 1."
+    },
+    {
+      "id": "kimi-k3.2-flash",
+      "provider": "Moonshot AI",
+      "tier": "backlog",
+      "wave": null,
+      "path": "data/backlog/moonshot/kimi-k3.2-flash.json",
+      "status": null,
+      "enrichment": null,
+      "lastVerifiedAt": null,
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
+      "openrouterId": "moonshotai/kimi-k3.2-flash",
+      "note": "Hors Top 20 : sorti le 22 déc. 2026, notes provisoires.",
+      "reviewAt": "2027-01-08"
     }
   ],
   "issues": [
@@ -297,7 +311,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-fable-5-2"
       ]
@@ -309,7 +323,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "deepseek-v4.1-flash-1214"
       ]
@@ -321,7 +335,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "deepseek-v4.1-flash-1214"
       ]
@@ -333,7 +347,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6-luna"
       ]
@@ -345,7 +359,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-haiku-5-5"
       ]
@@ -357,7 +371,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "deepseek-v4.1-flash-1214"
       ]
@@ -369,7 +383,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-haiku-5-5"
       ]
@@ -381,7 +395,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-sonnet-5-5"
       ]
@@ -393,7 +407,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-opus-5-6"
       ]
@@ -405,7 +419,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-sonnet-5-5"
       ]
@@ -417,7 +431,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-haiku-5-5"
       ]
@@ -429,7 +443,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-fable-5-2"
       ]
@@ -441,7 +455,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-sonnet-5-5"
       ]
@@ -453,7 +467,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-opus-5-5"
       ]
@@ -465,7 +479,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-haiku-5-5"
       ]
@@ -477,7 +491,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-haiku-5-5"
       ]
@@ -489,9 +503,10 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
-        "claude-fable-5-2"
+        "claude-fable-5-2",
+        "governance:issueUrls"
       ]
     },
     {
@@ -501,7 +516,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-sonnet-5-5"
       ]
@@ -513,7 +528,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-fable-5-2"
       ]
@@ -525,7 +540,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-sonnet-5-6"
       ]
@@ -537,7 +552,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-opus-5-6"
       ]
@@ -549,7 +564,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-sonnet-5-6"
       ]
@@ -561,7 +576,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-sonnet-5-6"
       ]
@@ -573,7 +588,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-opus-5-6"
       ]
@@ -585,7 +600,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-opus-5-6"
       ]
@@ -597,7 +612,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-opus-5-6"
       ]
@@ -609,7 +624,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-sonnet-5-6"
       ]
@@ -621,7 +636,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-sonnet-5-6",
         "claude-sonnet-5-5"
@@ -634,9 +649,10 @@
       "state": "CLOSED",
       "stateReason": "NOT_PLANNED",
       "closedAt": "2026-03-11T10:20:09.000Z",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
-        "claude-opus-5-5"
+        "claude-opus-5-5",
+        "governance:reg-claudecode-subagent-compact"
       ]
     },
     {
@@ -646,9 +662,10 @@
       "state": "CLOSED",
       "stateReason": "NOT_PLANNED",
       "closedAt": "2026-06-16T22:45:16.000Z",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
-        "claude-opus-5-5"
+        "claude-opus-5-5",
+        "governance:reg-claudecode-subagent-compact"
       ]
     },
     {
@@ -658,7 +675,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "deepseek-v4.1-flash-1214"
       ]
@@ -670,9 +687,22 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
-        "claude-opus-5-5"
+        "claude-opus-5-5",
+        "governance:issueUrls"
+      ]
+    },
+    {
+      "key": "getpaseo/paseo#11248",
+      "url": "https://github.com/getpaseo/paseo/issues/11248",
+      "title": "Copilot ACP: Steer cancels and replaces the active turn instead of steering",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
+      "referencedBy": [
+        "orchestrator:paseo"
       ]
     },
     {
@@ -682,10 +712,49 @@
       "state": "CLOSED",
       "stateReason": "COMPLETED",
       "closedAt": "2026-11-16T10:23:08.000Z",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.3-astra",
-        "gpt-6.2-sol"
+        "gpt-6.2-sol",
+        "governance:reg-paseo-codex-plan",
+        "orchestrator:paseo"
+      ]
+    },
+    {
+      "key": "getpaseo/paseo#4000",
+      "url": "https://github.com/getpaseo/paseo/issues/4000",
+      "title": "bug: omp provider does not declare steerActiveTurn, so the session API never attempts a steer that the low-level path supports",
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedAt": "2026-09-29T13:12:56.000Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
+      "referencedBy": [
+        "orchestrator:paseo"
+      ]
+    },
+    {
+      "key": "getpaseo/paseo#4112",
+      "url": "https://github.com/getpaseo/paseo/issues/4112",
+      "title": "bug: steering silently falls back to interrupt + replace for wrapped providers",
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedAt": "2026-09-30T18:37:16.000Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
+      "referencedBy": [
+        "orchestrator:paseo"
+      ]
+    },
+    {
+      "key": "getpaseo/paseo#9604",
+      "url": "https://github.com/getpaseo/paseo/issues/9604",
+      "title": "bug: turning on plan-mode with codex models dosent work -> it still edits code",
+      "state": "CLOSED",
+      "stateReason": "NOT_PLANNED",
+      "closedAt": "2026-11-29T01:23:00.000Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
+      "referencedBy": [
+        "governance:reg-paseo-codex-plan",
+        "orchestrator:paseo"
       ]
     },
     {
@@ -695,7 +764,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-helium"
       ]
@@ -707,7 +776,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-4-neon"
       ]
@@ -719,7 +788,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-4-carbon"
       ]
@@ -731,7 +800,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-4-carbon"
       ]
@@ -743,9 +812,10 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
-        "gemini-4-carbon"
+        "gemini-4-carbon",
+        "governance:issueUrls"
       ]
     },
     {
@@ -755,7 +825,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-4-carbon"
       ]
@@ -767,12 +837,13 @@
       "state": "CLOSED",
       "stateReason": "COMPLETED",
       "closedAt": "2026-12-21T22:26:50.000Z",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-4-neon",
         "gemini-4-carbon",
         "gemini-helium",
-        "gemini-4-hydrogen"
+        "gemini-4-hydrogen",
+        "governance:reg-agy-quadratic-disk"
       ]
     },
     {
@@ -782,10 +853,11 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-4-neon",
-        "gemini-4-carbon"
+        "gemini-4-carbon",
+        "governance:reg-neon-cache-eviction"
       ]
     },
     {
@@ -795,7 +867,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-4-carbon"
       ]
@@ -807,7 +879,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-4-hydrogen"
       ]
@@ -819,7 +891,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-sonnet-5-5"
       ]
@@ -831,7 +903,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-4-hydrogen"
       ]
@@ -843,7 +915,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-4-hydrogen"
       ]
@@ -855,7 +927,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-4-hydrogen"
       ]
@@ -867,7 +939,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-4-hydrogen"
       ]
@@ -879,7 +951,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-4-hydrogen"
       ]
@@ -891,7 +963,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-4-hydrogen"
       ]
@@ -903,7 +975,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-helium"
       ]
@@ -915,9 +987,10 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
-        "gemini-4-neon"
+        "gemini-4-neon",
+        "governance:issueUrls"
       ]
     },
     {
@@ -927,9 +1000,10 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
-        "gemini-helium"
+        "gemini-helium",
+        "governance:reg-hydrogen-xhigh-eos"
       ]
     },
     {
@@ -939,9 +1013,10 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
-        "gemini-4-neon"
+        "gemini-4-neon",
+        "governance:reg-neon-cache-eviction"
       ]
     },
     {
@@ -951,7 +1026,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-helium"
       ]
@@ -963,7 +1038,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-4-carbon"
       ]
@@ -975,7 +1050,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-4-carbon"
       ]
@@ -987,7 +1062,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-helium"
       ]
@@ -999,7 +1074,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-4-neon",
         "gemini-helium"
@@ -1012,7 +1087,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-helium"
       ]
@@ -1024,7 +1099,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "muse-wonder-full-1.0"
       ]
@@ -1036,7 +1111,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "muse-wonder-full-1.0"
       ]
@@ -1048,7 +1123,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "muse-wonder-full-1.0"
       ]
@@ -1060,7 +1135,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "muse-wonder-full-1.0"
       ]
@@ -1072,10 +1147,11 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "claude-opus-5-5",
-        "claude-fable-5-2"
+        "claude-fable-5-2",
+        "governance:reg-claude-thinking-400"
       ]
     },
     {
@@ -1085,9 +1161,10 @@
       "state": "CLOSED",
       "stateReason": "DUPLICATE",
       "closedAt": "2026-11-06T16:29:57.000Z",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
-        "claude-opus-5-5"
+        "claude-opus-5-5",
+        "governance:reg-claude-thinking-400"
       ]
     },
     {
@@ -1097,7 +1174,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "mistral-5-flash"
       ]
@@ -1109,7 +1186,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "mistral-5-flash"
       ]
@@ -1121,7 +1198,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "mistral-5-flash"
       ]
@@ -1133,7 +1210,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "mistral-5-flash"
       ]
@@ -1145,7 +1222,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "mistral-5-flash"
       ]
@@ -1157,7 +1234,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "mistral-5-flash"
       ]
@@ -1169,7 +1246,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "mistral-5-flash"
       ]
@@ -1181,7 +1258,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "mistral-5-flash"
       ]
@@ -1193,7 +1270,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "mistral-5-flash"
       ]
@@ -1205,7 +1282,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "kimi-k3.1-pro"
       ]
@@ -1217,7 +1294,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "kimi-k3.1-pro"
       ]
@@ -1229,7 +1306,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "kimi-k3.1-pro"
       ]
@@ -1241,7 +1318,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "kimi-k3.1-pro"
       ]
@@ -1253,7 +1330,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "kimi-k3.1-pro"
       ]
@@ -1265,7 +1342,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "kimi-k3.1-pro"
       ]
@@ -1277,7 +1354,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "kimi-k3.1-pro"
       ]
@@ -1289,7 +1366,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "kimi-k3.1-pro"
       ]
@@ -1301,12 +1378,13 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.3-astra",
         "gpt-6.2-sol",
         "gpt-6.1-terra",
-        "gpt-6-luna"
+        "gpt-6-luna",
+        "governance:reg-codex-32kib-fork"
       ]
     },
     {
@@ -1316,12 +1394,13 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.3-astra",
         "gpt-6.2-sol",
         "gpt-6.1-terra",
-        "gpt-6-luna"
+        "gpt-6-luna",
+        "governance:reg-codex-32kib-fork"
       ]
     },
     {
@@ -1331,11 +1410,12 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.2-sol",
         "gpt-6.1-terra",
-        "gpt-6-luna"
+        "gpt-6-luna",
+        "governance:reg-gpt6-272k-cliff"
       ]
     },
     {
@@ -1345,7 +1425,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "deepseek-v4.1-flash-1214"
       ]
@@ -1357,7 +1437,7 @@
       "state": "OPEN",
       "stateReason": "REOPENED",
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6-luna"
       ]
@@ -1369,7 +1449,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.1-terra"
       ]
@@ -1381,7 +1461,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.1-terra"
       ]
@@ -1393,7 +1473,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.1-terra"
       ]
@@ -1405,7 +1485,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.2-sol"
       ]
@@ -1417,7 +1497,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.2-sol"
       ]
@@ -1429,7 +1509,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.1-terra"
       ]
@@ -1441,7 +1521,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6-luna"
       ]
@@ -1453,7 +1533,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.2-sol"
       ]
@@ -1465,9 +1545,10 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
-        "gpt-6.2-sol"
+        "gpt-6.2-sol",
+        "governance:issueUrls"
       ]
     },
     {
@@ -1477,7 +1558,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "deepseek-v4.1-flash-1214"
       ]
@@ -1489,7 +1570,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.2-sol"
       ]
@@ -1501,7 +1582,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6-luna"
       ]
@@ -1513,7 +1594,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6-luna"
       ]
@@ -1525,7 +1606,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.2-sol"
       ]
@@ -1537,7 +1618,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.2-sol"
       ]
@@ -1549,7 +1630,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6-luna"
       ]
@@ -1561,7 +1642,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.3-astra"
       ]
@@ -1573,7 +1654,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.3-astra"
       ]
@@ -1585,7 +1666,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.3-astra"
       ]
@@ -1597,7 +1678,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.3-astra"
       ]
@@ -1609,7 +1690,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.2-sol"
       ]
@@ -1621,7 +1702,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.3-astra"
       ]
@@ -1633,7 +1714,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6-luna"
       ]
@@ -1645,7 +1726,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.3-astra"
       ]
@@ -1657,7 +1738,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.3-astra"
       ]
@@ -1669,7 +1750,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.3-astra"
       ]
@@ -1681,9 +1762,21 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gpt-6.2-sol"
+      ]
+    },
+    {
+      "key": "pingdotgg/t3code#40502",
+      "url": "https://github.com/pingdotgg/t3code/issues/40502",
+      "title": "[Bug]: Cursor threads load no workspace rules (AGENTS.md, CLAUDE.md, .cursor/rules), though cursor-agent loads them in the same folder",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
+      "referencedBy": [
+        "orchestrator:t3code"
       ]
     },
     {
@@ -1693,7 +1786,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "qwen4-max"
       ]
@@ -1705,7 +1798,7 @@
       "state": "CLOSED",
       "stateReason": "COMPLETED",
       "closedAt": "2026-12-18T05:26:46.000Z",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "qwen4-max"
       ]
@@ -1717,7 +1810,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "qwen4-max"
       ]
@@ -1729,9 +1822,69 @@
       "state": "CLOSED",
       "stateReason": "COMPLETED",
       "closedAt": "2026-12-23T13:23:05.000Z",
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "qwen4-max"
+      ]
+    },
+    {
+      "key": "stablyai/orca#12728",
+      "url": "https://github.com/stablyai/orca/issues/12728",
+      "title": "Memory leak: orca-terminal-daemon private memory grows to 300-400+ MB per process and is never released; system RAM exhausted (88.5% used)",
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedAt": "2026-11-18T00:10:39.000Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
+      "referencedBy": [
+        "orchestrator:orca"
+      ]
+    },
+    {
+      "key": "stablyai/orca#53209",
+      "url": "https://github.com/stablyai/orca/issues/53209",
+      "title": "[Bug / Performance]: Severe main-thread hangs (47.5s), UI freezes, high memory bloat, 17k+ git spawns, and 4-min Windows updates",
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedAt": "2026-12-06T03:11:16.000Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
+      "referencedBy": [
+        "orchestrator:orca"
+      ]
+    },
+    {
+      "key": "stablyai/orca#81391",
+      "url": "https://github.com/stablyai/orca/issues/81391",
+      "title": "[Bug]: Pruning disconnected terminals leaves PTY state and headless emulators behind",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
+      "referencedBy": [
+        "orchestrator:orca"
+      ]
+    },
+    {
+      "key": "stablyai/orca#81891",
+      "url": "https://github.com/stablyai/orca/issues/81891",
+      "title": "macOS: main process repeatedly freezes for ~10 s, CPU-bound (1.4.322)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
+      "referencedBy": [
+        "orchestrator:orca"
+      ]
+    },
+    {
+      "key": "traycerai/traycer#4781",
+      "url": "https://github.com/traycerai/traycer/issues/4781",
+      "title": "Windows: Traycer-managed Antigravity ACP leaves hundreds of _MEI extraction folders after backend turnover",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
+      "referencedBy": [
+        "orchestrator:traycer"
       ]
     },
     {
@@ -1741,12 +1894,14 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-4-neon",
         "gemini-4-carbon",
         "gemini-helium",
-        "gemini-4-hydrogen"
+        "gemini-4-hydrogen",
+        "governance:reg-traycer-split-brain",
+        "orchestrator:traycer"
       ]
     },
     {
@@ -1756,9 +1911,10 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
-        "gemini-4-neon"
+        "gemini-4-neon",
+        "orchestrator:traycer"
       ]
     },
     {
@@ -1768,12 +1924,14 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "gemini-4-neon",
         "gemini-4-carbon",
         "gemini-helium",
-        "gemini-4-hydrogen"
+        "gemini-4-hydrogen",
+        "governance:reg-traycer-split-brain",
+        "orchestrator:traycer"
       ]
     },
     {
@@ -1783,7 +1941,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "grok-4.7"
       ]
@@ -1795,7 +1953,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "grok-4.7"
       ]
@@ -1807,7 +1965,7 @@
       "state": "OPEN",
       "stateReason": null,
       "closedAt": null,
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "referencedBy": [
         "grok-4.7"
       ]
@@ -1822,7 +1980,7 @@
         "publishedAt": "2026-12-24T03:55:01.000Z",
         "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.358"
       },
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z"
     },
     {
       "repo": "openai/codex",
@@ -1832,7 +1990,7 @@
         "publishedAt": "2026-12-23T01:47:07.000Z",
         "url": "https://github.com/openai/codex/releases/tag/rust-v0.180.0"
       },
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z"
     },
     {
       "repo": "google-antigravity/antigravity-cli",
@@ -1842,7 +2000,7 @@
         "publishedAt": "2026-12-24T04:25:48.000Z",
         "url": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.4"
       },
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z"
     },
     {
       "repo": "MoonshotAI/kimi-cli",
@@ -1852,7 +2010,7 @@
         "publishedAt": "2026-09-22T10:02:17.000Z",
         "url": "https://github.com/MoonshotAI/kimi-cli/releases/tag/1.52.0"
       },
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z"
     },
     {
       "repo": "anomalyco/opencode",
@@ -1862,7 +2020,7 @@
         "publishedAt": "2026-12-22T10:06:34.000Z",
         "url": "https://github.com/anomalyco/opencode/releases/tag/v2.6.7"
       },
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z"
     },
     {
       "repo": "mistralai/mistral-vibe",
@@ -1872,7 +2030,7 @@
         "publishedAt": "2026-12-23T11:35:35.000Z",
         "url": "https://github.com/mistralai/mistral-vibe/releases/tag/v3.2.9"
       },
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z"
     },
     {
       "repo": "traycerai/traycer",
@@ -1882,7 +2040,7 @@
         "publishedAt": "2026-11-13T11:02:03.000Z",
         "url": "https://github.com/traycerai/traycer/releases/tag/desktop-v1.5.4"
       },
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z"
     },
     {
       "repo": "getpaseo/paseo",
@@ -1892,7 +2050,7 @@
         "publishedAt": "2026-12-23T01:45:09.000Z",
         "url": "https://github.com/getpaseo/paseo/releases/tag/v0.22.4"
       },
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z"
     },
     {
       "repo": "pingdotgg/t3code",
@@ -1902,7 +2060,7 @@
         "publishedAt": "2026-12-19T03:06:50.000Z",
         "url": "https://github.com/pingdotgg/t3code/releases/tag/v0.1.17"
       },
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z"
     },
     {
       "repo": "OrchestratorInc/agent-orchestrator",
@@ -1912,17 +2070,17 @@
         "publishedAt": "2026-12-19T14:48:09.000Z",
         "url": "https://github.com/OrchestratorInc/agent-orchestrator/releases/tag/v0.16.2"
       },
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z"
     },
     {
       "repo": "stablyai/orca",
       "kind": "orchestrator",
       "latestRelease": {
-        "tag": "v1.4.322",
-        "publishedAt": "2026-12-24T15:06:49.000Z",
-        "url": "https://github.com/stablyai/orca/releases/tag/v1.4.322"
+        "tag": "v1.4.323",
+        "publishedAt": "2026-12-25T17:04:15.000Z",
+        "url": "https://github.com/stablyai/orca/releases/tag/v1.4.323"
       },
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z"
     },
     {
       "repo": "ParadevAI/Paradev",
@@ -1932,7 +2090,7 @@
         "publishedAt": "2026-12-24T07:31:39.000Z",
         "url": "https://github.com/ParadevAI/Paradev/releases/tag/desktop-v2.0.24"
       },
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z"
     },
     {
       "repo": "gastownhall/gastown",
@@ -1942,11 +2100,11 @@
         "publishedAt": "2026-06-06T17:17:53.000Z",
         "url": "https://github.com/gastownhall/gastown/releases/tag/v1.2.1"
       },
-      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+      "lastCheckedAt": "2026-12-25T17:46:12.315Z"
     }
   ],
   "openrouter": {
-    "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+    "lastCheckedAt": "2026-12-25T17:46:12.315Z",
     "snapshot": [
       {
         "id": "anthropic/claude-fable-5",
@@ -2149,14 +2307,14 @@
       {
         "id": "deepseek/deepseek-v4.1-flash",
         "contextLength": 1048576,
-        "inputPerM": 0.13,
-        "outputPerM": 0.59
+        "inputPerM": 0.05,
+        "outputPerM": 0.24
       },
       {
         "id": "deepseek/deepseek-v4.1-flash-1017",
         "contextLength": 1048576,
-        "inputPerM": 0.098,
-        "outputPerM": 0.294
+        "inputPerM": 0.045,
+        "outputPerM": 0.25
       },
       {
         "id": "deepseek/deepseek-v4.1-flash-1214",
@@ -2559,6 +2717,12 @@
         "contextLength": 1048576,
         "inputPerM": 0.3,
         "outputPerM": 8
+      },
+      {
+        "id": "moonshotai/kimi-k3.2-flash",
+        "contextLength": 1048576,
+        "inputPerM": 0.3,
+        "outputPerM": 1.2
       },
       {
         "id": "openai/gpt-4.1",

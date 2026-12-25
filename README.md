@@ -93,6 +93,8 @@ Pour traiter ce qu’il signale, en 5 étapes :
 4. `npm run build:catalog`, puis `npm run lint`, `npm run typecheck`, `npm run test` et `npm run build`.
 5. Relisez, puis publiez (commit et push, avec `research/registry.json`).
 
+Pour programmer la revue d’un modèle hors Top 20, ajoutez `"reviewAt": "AAAA-MM-JJ"` à son entrée dans `research/registry.json` : le radar le signale à partir de cette date, jusqu’à ce que vous la retiriez ou la repoussiez.
+
 Lancez l’étape 2 juste après la première : un second `npm run radar` avant publication ne signale plus les nouveaux modèles, les nouvelles versions ni les changements de prix.
 
 Restent des décisions humaines :

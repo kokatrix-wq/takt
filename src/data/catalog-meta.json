@@ -1,12 +1,12 @@
 {
   "updatedAt": "2026-12-25",
-  "lastRadarAt": "2026-12-25T13:11:23.599Z",
+  "lastRadarAt": "2026-12-25T17:46:12.315Z",
   "counts": {
     "cards": 20,
     "verified": 20,
     "audited": 0,
-    "watch": 3,
-    "backlog": 2,
+    "watch": 2,
+    "backlog": 3,
     "issuesTracked": 125,
     "issuesOpen": 118
   },
@@ -110,7 +110,7 @@
     {
       "id": "gemini-helium",
       "name": "Gemini Helium",
-      "status": "watch_j7",
+      "status": "active",
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
       "openBugs": 9

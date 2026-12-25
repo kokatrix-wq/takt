@@ -28,6 +28,8 @@ export const RegistryModelSchema = z
     /** Identifiant OpenRouter confirmé (`anthropic/claude-…`) ; `null` si non apparié. */
     openrouterId: z.string().min(1).nullable(),
     note: z.string().min(1).nullable(),
+    /** Revue programmée (UTC, jour inclus) d'un modèle du backlog ; la retirer une fois la décision prise. */
+    reviewAt: IsoDateSchema.optional(),
   })
   .refine((m) => (m.tier === 'top20') === m.path.startsWith('data/models/'), {
     path: ['path'],
@@ -103,14 +105,14 @@ export const ReviewDueSchema = z
     modelId: z.string().min(1),
     releaseDate: IsoDateSchema.nullable(),
     dueAt: IsoDateSchema.nullable(),
-    reason: z.enum(['due', 'missing_release_date']),
+    reason: z.enum(['due', 'missing_release_date', 'scheduled']),
   })
   .refine(
     (entry) =>
       entry.reason === 'missing_release_date'
         ? entry.releaseDate === null && entry.dueAt === null
-        : entry.releaseDate !== null && entry.dueAt !== null,
-    { message: 'missing_release_date exige releaseDate et dueAt nuls ; due exige les deux dates.' },
+        : entry.dueAt !== null && (entry.releaseDate !== null) === (entry.reason === 'due'),
+    { message: 'missing_release_date exige releaseDate et dueAt nuls ; due exige les deux dates ; scheduled exige dueAt seul.' },
   );
 export type ReviewDue = z.infer<typeof ReviewDueSchema>;
 

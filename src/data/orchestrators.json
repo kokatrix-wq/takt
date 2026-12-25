@@ -177,7 +177,7 @@
         "create_agent / list_profiles"
       ],
       "peculiarities": [
-        "Passer --behavior queue (activeTurnBehavior: \"queue\") au lieu de steer pour éviter d'annuler un outil en vol (#4112).",
+        "Passer --behavior queue (activeTurnBehavior: \"queue\") au lieu de steer avec les agents ACP génériques, Copilot, Cursor, Kimi, Kiro et Trae, pour ne pas annuler le tour en cours (#11248).",
         "Toujours fournir un initialPrompt à la création d'un agent Codex (#8212).",
         "Laisser daemon.tools.enabled: true pour préserver les outils MCP Antigravity (#14068).",
         "Sauvegarder ~/.paseo/projects.json et pousser les branches avant la fin d'un schedule local (#14002)."
@@ -194,10 +194,10 @@
         {
           "id": "paseo-4112",
           "severity": "high",
-          "title": "Mode steer annulant l'outil en cours ou interrompant le parent",
-          "trigger": "Envoi de messages concurrents en mode steer ou notification de fin d'enfant.",
-          "workaround": "Utiliser --behavior queue (activeTurnBehavior: \"queue\") et éviter additionalModels en pilotage temps réel.",
-          "issueRef": "paseo#4112 / #4000"
+          "title": "Mode steer qui annule le tour en cours sur les agents sans pilotage en direct",
+          "trigger": "Message envoyé en mode steer à un agent ACP générique, Copilot, Cursor, Kimi, Kiro ou Trae : le tour actif est annulé et ses sous-agents sont perdus (#11248, ouvert). Avant Paseo 0.11, le défaut touchait aussi les fournisseurs personnalisés (#4112) et OMP (#4000), y compris à la fin d'un agent enfant.",
+          "workaround": "Mettre Paseo à jour (0.11 ou plus). Pour les agents encore concernés, choisir Settings -> General -> Default send -> Queue, ou --behavior queue.",
+          "issueRef": "paseo#11248 / #4112 / #4000"
         }
       ]
     },
@@ -439,10 +439,10 @@
         {
           "id": "orca-12728",
           "severity": "medium",
-          "title": "Fuites mémoire orca-terminal-daemon & gels thread principal",
-          "trigger": "Multiplication de worktrees/terminaux laissés ouverts (300–400+ Mo par processus).",
-          "workaround": "Fermer activement les worktrees et onglets navigateur terminés ; désactiver la télémétrie via ORCA_TELEMETRY_DISABLED=1.",
-          "issueRef": "orca#12728 / #53209"
+          "title": "Mémoire qui grossit et gels de l'application",
+          "trigger": "Nombreux worktrees ou terminaux laissés ouverts (300–400+ Mo par processus, #12728, fermé sans correctif cité). Gels Windows en grande partie corrigés entre 1.4.285 et 1.4.296 (#53209), mais des cas proches restent ouverts (#81391 mémoire, #81891 gels macOS en 1.4.322).",
+          "workaround": "Mettre Orca à jour (1.4.296 ou plus) et fermer les worktrees, terminaux et onglets navigateur terminés.",
+          "issueRef": "orca#12728 / #53209 / #81391 / #81891"
         }
       ]
     },

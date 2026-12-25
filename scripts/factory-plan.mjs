@@ -75,6 +75,7 @@ function collectTriggers(delta) {
     triggers.get(modelId).add(oneLine(reason));
   };
   for (const review of delta.reviews_due) {
+    if (review.reason === 'scheduled') continue; // backlog : décision humaine, pas de fiche à relancer
     add(
       review.modelId,
       review.reason === 'missing_release_date'
@@ -165,6 +166,14 @@ function planMarkdown({ delta, date, worker, auditor, lots, registry, cards, ign
             `\`${oneLine(m.id)}\` — contexte ${m.contextLength ?? '?'} tokens, ${m.inputPerM ?? '?'} $ / ${m.outputPerM ?? '?'} $ par M`,
         ),
       ),
+    );
+  }
+  const scheduled = delta.reviews_due.filter((review) => review.reason === 'scheduled');
+  if (scheduled.length > 0) {
+    out.push(
+      '## Revues programmées du backlog : décision humaine',
+      'Aucun brief : intégrer le modèle au Top 20, le garder ou le retirer, puis enlever ou repousser `reviewAt` dans `research/registry.json`.',
+      bullets(scheduled.map((review) => `\`${oneLine(review.modelId)}\` : prévue le ${review.dueAt}.`)),
     );
   }
   const closedRuleIssues = delta.closed_issues.filter((issue) => issue.ruleRefs.length > 0);
