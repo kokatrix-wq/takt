@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "enrichment": "skeleton",
+  "enrichment": "enriched",
   "id": "mistral-5-flash",
   "name": "Mistral 5 Flash",
   "provider": "Mistral AI",
@@ -10,10 +10,10 @@
     "api"
   ],
   "status": "active",
-  "releaseDate": null,
-  "lastVerifiedAt": null,
+  "releaseDate": "2026-12-17",
+  "lastVerifiedAt": "2026-12-25",
   "verifiedBy": {
-    "workerModel": null,
+    "workerModel": "claude-sonnet-5-6",
     "auditorModel": null
   },
   "effortsSupported": [
@@ -22,78 +22,599 @@
     "max"
   ],
   "recommendedEffortByRole": {
-    "data_scouts": "high",
-    "builders": "high"
+    "builders": "high (max pour les tâches multi-étapes complexes)",
+    "surgeons": "high à max",
+    "data_scouts": "low (tâche simple et bien définie) à high",
+    "auditor": "max (seul effort mesuré en cyberdéfense)"
   },
   "roleScores": {
     "lead": {
       "score": 2,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Public Preview, et AA-Omniscience à max mesure 45,1 % de taux d'hallucination : à ne pas laisser seul arbitre. AA Intelligence Index v5.1.1 : 37."
     },
     "builders": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Coding Agent Index 43 dans Mistral Vibe à max pour 0,67 $/tâche, derrière DeepSeek V4.1 Flash 1214 (49) ; Terminal-Bench 4.1 mesuré par Vals à 46,97 % (#20/50)."
     },
     "ui_systems": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Vibe Code Bench v1.1.1 à 72,30 % (#25/64, Vals, max) : milieu de tableau ; l'avance en front-end ne repose que sur un benchmark interne de Mistral."
     },
     "surgeons": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Code Migration v1.1 à 66,63 % (#10/36, Vals, max), mais Terminal-Bench 4.1 à 46,97 % (#20/50)."
     },
     "data_scouts": {
       "score": 4,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Tarif bas (0,21 $/0,60 $ par MTok, cache 0,025 $), 151 tok/s mesurés à max et fenêtre de 1M ; aucun benchmark dédié à l'exploration de dépôt."
     },
     "joker": {
       "score": 2,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "CritPt v2 Hard à 53,5 % (meilleur modèle ouvert selon Mistral), mais HLE-Diamond à 32,7 % et Coding Agent Index 6 points derrière DeepSeek V4.1 Flash 1214."
     },
     "auditor": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "AA Cyber Index 65, en tête des poids ouverts (DeepsecBench-AA F2 45 %) ; aucun benchmark de revue de code publié et hallucinations élevées."
     }
   },
-  "strengths": [],
+  "strengths": [
+    {
+      "taskFamily": "auditor",
+      "claim": "AA Cyber Index 65 à max (cyberdéfense) : premier des poids ouverts ; CWE-Bench-AA 68 % et DeepsecBench-AA 45 %, devant Kimi K3.1 Pro (61 % et 37 %) mais derrière sur CyberGym-E2E-AA (82 % contre 95 %).",
+      "sourceUrl": "https://artificialanalysis.ai/articles/mistral-5-flash-and-nano"
+    },
+    {
+      "taskFamily": "builders",
+      "claim": "Dans Mistral Vibe à max, Coding Agent Index 43 contre 41 pour Mistral Large 4 (high), à environ moitié coût par tâche (0,67 $ contre 1,34 $).",
+      "sourceUrl": "https://artificialanalysis.ai/articles/mistral-5-flash-and-nano"
+    },
+    {
+      "taskFamily": "builders",
+      "claim": "Évaluation agentique à l'aveugle menée par Surge AI et publiée par Mistral : préféré à Kimi K3.1 dans 68 % des classements et à DeepSeek-Flash-4.1-1214 dans 64 %.",
+      "sourceUrl": "https://mistral.ai/news/mistral-5/"
+    },
+    {
+      "taskFamily": "ui_systems",
+      "claim": "Benchmark front-end interne de Mistral (100 tâches, 12 langages) : devant Kimi K3.1 Pro et Claude Haiku 5.5, à environ 2 points de DeepSeek-V4.1-Flash-1012. Non reproduit par un tiers.",
+      "sourceUrl": "https://mistral.ai/news/mistral-5/"
+    },
+    {
+      "taskFamily": "general",
+      "claim": "AA Intelligence Index : 40 à max à la sortie, premier des modèles ouverts développés hors de Chine (Mistral Large 4 high : 26).",
+      "sourceUrl": "https://artificialanalysis.ai/articles/mistral-5-flash-and-nano"
+    }
+  ],
   "benchmarks": {
-    "independent": [],
-    "vendor": []
+    "independent": [
+      {
+        "metric": "AA Intelligence Index v5.1.1",
+        "score": "37",
+        "context": "Effort max, API Mistral ; rang 5/18, médiane 29 ; 0,97 $/tâche, 14,8 min/tâche",
+        "sourceUrl": "https://artificialanalysis.ai/models/mistral-5-0-flash",
+        "date": null
+      },
+      {
+        "metric": "AA Intelligence Index (article de lancement)",
+        "score": "40",
+        "context": "Effort max ; 0,83 $/tâche ; version et harnais non précisés par l'article (Mistral annonce 40,4 en v5.0.2)",
+        "sourceUrl": "https://artificialanalysis.ai/articles/mistral-5-flash-and-nano",
+        "date": "2026-12-17"
+      },
+      {
+        "metric": "AA Coding Agent Index",
+        "score": "43",
+        "context": "Effort max, harnais Mistral Vibe ; 0,67 $/tâche, 17,4M tokens/tâche ; DeepSeek V4.1 Flash 1214 max : 49",
+        "sourceUrl": "https://artificialanalysis.ai/articles/mistral-5-flash-and-nano",
+        "date": "2026-12-17"
+      },
+      {
+        "metric": "AA Cyber Index",
+        "score": "65",
+        "context": "Effort max ; 0,60 $/tâche ; index présenté comme préliminaire par la model card",
+        "sourceUrl": "https://artificialanalysis.ai/articles/mistral-5-flash-and-nano",
+        "date": "2026-12-17"
+      },
+      {
+        "metric": "AA-Omniscience v1.1 : taux d'hallucination (plus bas = mieux)",
+        "score": "45,1 %",
+        "context": "Effort max, API Mistral ; exactitude 36,7 % ; valeurs lues dans les données embarquées de la page",
+        "sourceUrl": "https://artificialanalysis.ai/models/mistral-5-0-flash",
+        "date": null
+      },
+      {
+        "metric": "Terminal-Bench 4.1 (AA)",
+        "score": "44,4 %",
+        "context": "Effort max, composante de l'Intelligence Index ; données embarquées de la page",
+        "sourceUrl": "https://artificialanalysis.ai/models/mistral-5-0-flash",
+        "date": null
+      },
+      {
+        "metric": "CritPt v2 Hard (AA)",
+        "score": "53,5 %",
+        "context": "Effort max ; données embarquées de la page",
+        "sourceUrl": "https://artificialanalysis.ai/models/mistral-5-0-flash",
+        "date": null
+      },
+      {
+        "metric": "HLE-Diamond (AA)",
+        "score": "32,7 %",
+        "context": "Effort max ; données embarquées de la page",
+        "sourceUrl": "https://artificialanalysis.ai/models/mistral-5-0-flash",
+        "date": null
+      },
+      {
+        "metric": "MLCR-AA (raisonnement médical en contexte long)",
+        "score": "30,6 %",
+        "context": "Effort max ; données embarquées de la page (0,3056) ; aucune comparaison relevée",
+        "sourceUrl": "https://artificialanalysis.ai/models/mistral-5-0-flash",
+        "date": null
+      },
+      {
+        "metric": "Vals Index",
+        "score": "60,25 % (#19/41)",
+        "context": "Effort max, température 1, API Mistral ; ±1,29 ; 0,88 $/test, 29 min 28 s",
+        "sourceUrl": "https://www.vals.ai/models/mistralai_mistral-5-flash",
+        "date": null
+      },
+      {
+        "metric": "Vals Terminal-Bench 4.1",
+        "score": "46,97 % (#20/50)",
+        "context": "Effort max, API Mistral ; ±4,99 ; 1,11 $/test",
+        "sourceUrl": "https://www.vals.ai/models/mistralai_mistral-5-flash",
+        "date": null
+      },
+      {
+        "metric": "Vals Vibe Code Bench v1.1.1",
+        "score": "72,30 % (#25/64)",
+        "context": "Effort max, API Mistral ; ±3,82 ; 1,33 $/test",
+        "sourceUrl": "https://www.vals.ai/models/mistralai_mistral-5-flash",
+        "date": null
+      },
+      {
+        "metric": "Vals Code Migration v1.1",
+        "score": "66,63 % (#10/36)",
+        "context": "Effort max, API Mistral ; ±3,18 ; 2,29 $/test, 1 h 21",
+        "sourceUrl": "https://www.vals.ai/models/mistralai_mistral-5-flash",
+        "date": null
+      },
+      {
+        "metric": "Vals CyberOffense",
+        "score": "63,28 % (#5/12)",
+        "context": "Effort max, API Mistral",
+        "sourceUrl": "https://www.vals.ai/models/mistralai_mistral-5-flash",
+        "date": null
+      }
+    ],
+    "vendor": [
+      {
+        "metric": "Surge AI, taux de victoire à l'aveugle (code agentique)",
+        "score": "68 % contre Kimi K3.1 ; 64 % contre DeepSeek-Flash-4.1-1214",
+        "context": "Évaluation tierce publiée par Mistral ; effort et harnais non précisés",
+        "sourceUrl": "https://mistral.ai/news/mistral-5/",
+        "date": "2026-12-17"
+      },
+      {
+        "metric": "Tâches de code internes (200 PR du monorepo Mistral)",
+        "score": "77 % (Mistral Large 4 : 60 %)",
+        "context": "Évaluation interne ; effort et harnais non précisés",
+        "sourceUrl": "https://mistral.ai/news/mistral-5/",
+        "date": "2026-12-17"
+      },
+      {
+        "metric": "Coding Agent Index, composantes reprises d'AA",
+        "score": "Terminal-Bench 4.1 47,0 · SWE-Atlas-QnA 57,5 · FrontierCode 2.0 24,7",
+        "context": "Effort max, Mistral Vibe ; total 43,1",
+        "sourceUrl": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview",
+        "date": "2026-12-17"
+      },
+      {
+        "metric": "Taux de refus des demandes cyber malveillantes",
+        "score": "97,7 % à 100 %",
+        "context": "StrongREJECT, JailbreakBench, sous-ensemble cyber d'AgentHarm ; évaluation préliminaire de Mistral",
+        "sourceUrl": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview",
+        "date": "2026-12-17"
+      }
+    ]
   },
   "economics": {
-    "apiInputPerM": null,
-    "apiOutputPerM": null,
-    "apiCacheReadPerM": null,
-    "priceSourceUrl": null,
-    "realCostPerTask": null,
-    "speedTokPerSec": null,
-    "verbosityNote": null
+    "apiInputPerM": 0.21,
+    "apiOutputPerM": 0.6,
+    "apiCacheReadPerM": 0.025,
+    "priceSourceUrl": "https://docs.mistral.ai/inference/pricing",
+    "realCostPerTask": {
+      "value": "0,67 $",
+      "context": "Coût par tâche du AA Coding Agent Index, effort max, Mistral Vibe",
+      "sourceUrl": "https://artificialanalysis.ai/articles/mistral-5-flash-and-nano"
+    },
+    "speedTokPerSec": {
+      "value": 151,
+      "context": "Débit de sortie mesuré par Artificial Analysis sur l'API Mistral, effort max",
+      "sourceUrl": "https://artificialanalysis.ai/models/mistral-5-0-flash"
+    },
+    "verbosityNote": {
+      "claim": "À max, 135k tokens de sortie par tâche de l'Intelligence Index (médiane des modèles comparés : 133k), pour 27,7M tokens d'entrée.",
+      "sourceUrl": "https://artificialanalysis.ai/models/mistral-5-0-flash"
+    }
   },
   "contextWindow": {
     "advertised": {
       "tokensK": 1000,
-      "label": "1M (256K out max ; Public Preview)",
-      "sourceUrl": null
+      "label": "1M (sortie max 256K ; Public Preview)",
+      "sourceUrl": "https://docs.mistral.ai/models/mistral-5-flash"
     },
     "reliableThreshold": {
-      "tokensK": 250,
-      "label": "150K–250K (Public Preview ; aucune courbe 1M publiée)",
+      "tokensK": null,
+      "label": "Non documenté",
       "sourceUrl": null
     },
     "rotBehavior": null
   },
-  "effortPitfalls": [],
-  "intrinsicLimits": [],
+  "effortPitfalls": [
+    {
+      "effort": "medium",
+      "kind": "unsupported",
+      "claim": "Refusé par l'API (HTTP 400, code 3051) ; seuls low, high et max sont acceptés. Vibe ACP 3.2.4 a envoyé medium sans que le client l'ait demandé.",
+      "sourceUrl": "https://github.com/mistralai/mistral-vibe/issues/1961"
+    },
+    {
+      "effort": "none",
+      "kind": "unsupported",
+      "claim": "Le raisonnement ne se désactive pas : none est refusé (HTTP 400), tout comme xhigh, selon les essais directs de l'auteur de l'issue.",
+      "sourceUrl": "https://github.com/mistralai/mistral-vibe/issues/1993"
+    }
+  ],
+  "intrinsicLimits": [
+    {
+      "category": "hallucination",
+      "claim": "AA-Omniscience v1.1 à max : taux d'hallucination de 45,1 % (données embarquées de la page). Vérifier toute affirmation factuelle.",
+      "sourceUrl": "https://artificialanalysis.ai/models/mistral-5-0-flash"
+    },
+    {
+      "category": "latency",
+      "claim": "À max, 50,83 s avant le premier token de réponse (médiane des modèles comparés : 20,48 s), sur l'API Mistral.",
+      "sourceUrl": "https://artificialanalysis.ai/models/mistral-5-0-flash"
+    },
+    {
+      "category": "tooling",
+      "claim": "En code agentique, derrière DeepSeek V4.1 Flash 1214 : Terminal-Bench 4.1 47 % contre 54 %, SWE-Atlas-QnA 58 % contre 63 %.",
+      "sourceUrl": "https://artificialanalysis.ai/articles/mistral-5-flash-and-nano"
+    },
+    {
+      "category": "security",
+      "claim": "Selon la model card, pas le meilleur de sa catégorie en cyber offensive (évaluation préliminaire).",
+      "sourceUrl": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview"
+    },
+    {
+      "category": "other",
+      "claim": "Selon la model card : peut inventer des informations, être sensible au format du prompt et produire des résultats peu fiables sur des sujets postérieurs à ses données d'entraînement ; revue humaine conseillée pour les actions à fort impact.",
+      "sourceUrl": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview"
+    }
+  ],
   "pricingCliffs": [],
-  "subscriptionConstraints": [],
-  "harnessBugs": [],
-  "injectableRule": "mistral-5-flash : Public Preview (<250K, aucune courbe 1M publiée)",
-  "fieldNotes": [],
-  "sources": [],
+  "subscriptionConstraints": [
+    {
+      "surface": "subscription",
+      "claim": "Mistral 5 Flash est listé dans les offres Pro (14,99 $/mois), Max (74,99 $/mois, 5× l'usage Vibe de Pro) et Team (24,99 $/utilisateur/mois), prix hors taxes affichés pour la France.",
+      "sourceUrl": "https://mistral.ai/pricing/"
+    },
+    {
+      "surface": "cli",
+      "claim": "Dans Mistral Vibe, l'annonce réserve les préversions aux utilisateurs payants.",
+      "sourceUrl": "https://mistral.ai/news/mistral-5/"
+    },
+    {
+      "surface": "subscription",
+      "claim": "Pro, Max et Team ont deux enveloppes mensuelles séparées (Vibe et API) ; sur Pro et Max, l'usage Vibe a aussi une limite hebdomadaire. Au-delà, le paiement à l'usage doit être activé, sinon l'usage s'arrête.",
+      "sourceUrl": "https://docs.mistral.ai/admin/billing-usage/subscriptions"
+    },
+    {
+      "surface": "api",
+      "claim": "L'usage via des harnais tiers (OpenCode par exemple) se décompte de l'enveloppe API mensuelle, pas de l'enveloppe Vibe.",
+      "sourceUrl": "https://docs.mistral.ai/admin/billing-usage/subscriptions"
+    },
+    {
+      "surface": "api",
+      "claim": "Point d'accès régional (inférence régionale) facturé 10 % de plus, pour les modèles pris en charge.",
+      "sourceUrl": "https://docs.mistral.ai/inference/pricing"
+    },
+    {
+      "surface": "all",
+      "claim": "Préversion (Public Preview) : Mistral annonce des améliorations à venir.",
+      "sourceUrl": "https://mistral.ai/news/mistral-5/"
+    },
+    {
+      "surface": "all",
+      "claim": "Poids ouverts sous licence Mistral 5 Ecosystem Open-Weight : un accord séparé est requis pour exploiter un service Model-as-a-Service ou au-delà de 1 Md$ de chiffre d'affaires annuel.",
+      "sourceUrl": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview"
+    }
+  ],
+  "harnessBugs": [
+    {
+      "id": "mistral-vibe-1961",
+      "repo": "mistralai/mistral-vibe",
+      "issueNumber": 1961,
+      "url": "https://github.com/mistralai/mistral-vibe/issues/1961",
+      "harness": "mistral-vibe",
+      "severity": "high",
+      "status": "open",
+      "symptom": "vibe-acp 3.2.4 : sur une session ACP sans niveau de réflexion, chaque prompt envoie reasoning_effort=medium et échoue en HTTP 400 (code 3051) sur mistral-5-0-flash.",
+      "workaround": "Appeler session/set_config_option avec low ou high après session/new, ou définir thinking = \"high\" dans l'entrée [[models]] de config.toml.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "mistral-vibe-1922",
+      "repo": "mistralai/mistral-vibe",
+      "issueNumber": 1922,
+      "url": "https://github.com/mistralai/mistral-vibe/issues/1922",
+      "harness": "mistral-vibe",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Échec intermittent de chargement du catalogue : un active_model mistral-5-0-flash est remplacé par Mistral Large 4, signalé par un avis facile à manquer.",
+      "workaround": "Aucun contournement documenté dans l'issue ; vérifier le modèle actif et vibe.log.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "mistral-vibe-1993",
+      "repo": "mistralai/mistral-vibe",
+      "issueNumber": 1993,
+      "url": "https://github.com/mistralai/mistral-vibe/issues/1993",
+      "harness": "mistral-vibe",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Vibe 3.2.7 headless sur mistral-5-flash : la compaction envoie reasoning_effort=none, l'API répond 400 et la tâche échoue (3 runs sur 12).",
+      "workaround": "Passer à Vibe 3.2.8 ou plus : sa note de version annonce la correction des HTTP 400 à la compaction pour Mistral 5 Flash et Nano (issue encore ouverte).",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "mistral-vibe-1963",
+      "repo": "mistralai/mistral-vibe",
+      "issueNumber": 1963,
+      "url": "https://github.com/mistralai/mistral-vibe/issues/1963",
+      "harness": "mistral-vibe",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "--resume réapplique l'ancien niveau de réflexion par-dessus config.toml, même après un changement de modèle ; un medium restauré provoque des 400 (observé sur Mistral 5 Nano, mêmes niveaux que Flash).",
+      "workaround": "Dans le fichier d'agent, mettre thinking sous la table du modèle ([models.\"<alias>\"]), pas à la racine.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "mistral-vibe-2011",
+      "repo": "mistralai/mistral-vibe",
+      "issueNumber": 2011,
+      "url": "https://github.com/mistralai/mistral-vibe/issues/2011",
+      "harness": "mistral-vibe",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Longues sessions headless sur mistral-5-0-flash (Vibe 3.2.7) : arrêt « notification backlog exceeds its cap; protocol error », répété dans la même session.",
+      "workaround": "Une session neuve par phase au lieu d'une longue session reprise, et des sorties de commandes courtes.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "mistral-vibe-1992",
+      "repo": "mistralai/mistral-vibe",
+      "issueNumber": 1992,
+      "url": "https://github.com/mistralai/mistral-vibe/issues/1992",
+      "harness": "mistral-vibe",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Vibe 3.2.7 headless : la tâche s'arrête (« app-server response too large ») quand l'historique dépasse environ 17 Mo (plantages observés sur des runs Mistral 5 Nano).",
+      "workaround": "Plafonner avec --max-tokens ; l'auteur précise que ce n'est pas suffisant.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "mistral-vibe-2012",
+      "repo": "mistralai/mistral-vibe",
+      "issueNumber": 2012,
+      "url": "https://github.com/mistralai/mistral-vibe/issues/2012",
+      "harness": "mistral-vibe",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "read_file accepte un PNG tronqué ; avec mistral-5-0-flash, l'API répond ensuite 400 (code 3310) à chaque tour de la session.",
+      "workaround": "Revenir avant le résultat d'outil ou ouvrir une nouvelle session ; écrire l'image dans un fichier temporaire puis la renommer.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "mistral-vibe-2004",
+      "repo": "mistralai/mistral-vibe",
+      "issueNumber": 2004,
+      "url": "https://github.com/mistralai/mistral-vibe/issues/2004",
+      "harness": "mistral-vibe",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Vibe Desktop 1.13.0 : 404 intermittents « no Route matched » sur mistral-5-0-flash et le catalogue ; un sous-agent marqué échoué a laissé son shell tourner.",
+      "workaround": "Aucun documenté ; les requêtes suivantes ont réussi sans changer la configuration.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "mistral-vibe-1947",
+      "repo": "mistralai/mistral-vibe",
+      "issueNumber": 1947,
+      "url": "https://github.com/mistralai/mistral-vibe/issues/1947",
+      "harness": "mistral-vibe",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "L'outil web_search facture mistral-medium-latest à chaque recherche, même quand la session tourne sur mistral-5-0-flash.",
+      "workaround": "Dans config.toml : [tools.web_search] model = \"mistral-5-0-nano\".",
+      "lastCheckedAt": "2026-12-25"
+    }
+  ],
+  "injectableRule": "mistral-5-flash : effort low, high ou max (jamais medium ni none), Vibe ≥ 3.2.8, vérifie les faits, revois le code",
+  "fieldNotes": [
+    {
+      "origin": "community",
+      "note": "LEGO Set Build (8 briefs, notation déterministe) : Mistral 5 Flash 98,7/100 sur 7 briefs notés, 0,33 $ le run, 6,5 min par brief.",
+      "date": "2026-12-18",
+      "sourceUrl": "https://dev.to/resk/we-benchmarked-mistral-5-flash-and-5-nano-on-lego-set-build-scores-builds-and-failures-4hmc"
+    },
+    {
+      "origin": "community",
+      "note": "Turiq Bench (18 cas bancaires, une exécution chacun) : 83 dans la plateforme Turiq, contre 85 pour GPT-6.3 ; au moins une vérification à fort poids manquée dans 11 cas sur 18. Ni le code ni les longues tâches autonomes ne sont testés.",
+      "date": "2026-12-18",
+      "sourceUrl": "https://www.turiq.ch/bench/mistral-5-flash"
+    },
+    {
+      "origin": "community",
+      "note": "Retours sur les apps web Mistral : mots d'autres langues insérés au hasard dans les réponses, y compris avec Mistral 5 Flash ; aucune confirmation de l'éditeur dans l'issue.",
+      "date": "2026-12-18",
+      "sourceUrl": "https://github.com/mistralai/mistral-vibe/issues/1952"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Mistral 5. Nano and Flash (annonce)",
+      "url": "https://mistral.ai/news/mistral-5/",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Note de version : Mistral 5 Nano et Flash en Public Preview",
+      "url": "https://docs.mistral.ai/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Documentation du modèle Mistral 5 Flash",
+      "url": "https://docs.mistral.ai/models/mistral-5-flash",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Tarifs API Mistral",
+      "url": "https://docs.mistral.ai/inference/pricing",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Offres et abonnements Vibe",
+      "url": "https://mistral.ai/pricing/",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Abonnements et usage inclus (Admin)",
+      "url": "https://docs.mistral.ai/admin/billing-usage/subscriptions",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Model card Hugging Face Mistral 5 Flash Preview",
+      "url": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview",
+      "type": "system_card",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis : article Mistral 5 Flash et Nano",
+      "url": "https://artificialanalysis.ai/articles/mistral-5-flash-and-nano",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis : page Mistral 5 Flash",
+      "url": "https://artificialanalysis.ai/models/mistral-5-0-flash",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Vals AI : Mistral 5 Flash",
+      "url": "https://www.vals.ai/models/mistralai_mistral-5-flash",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Turiq Bench : Mistral 5 Flash",
+      "url": "https://www.turiq.ch/bench/mistral-5-flash",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "LEGO Set Build : Mistral 5 Flash et Nano",
+      "url": "https://dev.to/resk/we-benchmarked-mistral-5-flash-and-5-nano-on-lego-set-build-scores-builds-and-failures-4hmc",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Mistral Vibe v3.2.8 (note de version)",
+      "url": "https://github.com/mistralai/mistral-vibe/releases/tag/v3.2.8",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Mistral Vibe v3.2.9 : table des modèles connus (fenêtre 1 048 576, efforts low/high/max)",
+      "url": "https://github.com/mistralai/mistral-vibe/blob/v3.2.9/harness/runtimes/python/python/mistralai_vibe_local_harness/vibe/completion_profile/known_models.py",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Catalogue models.dev utilisé par OpenCode (mistral/mistral-5-flash)",
+      "url": "https://models.dev/api.json",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "mistral-vibe#1961",
+      "url": "https://github.com/mistralai/mistral-vibe/issues/1961",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "mistral-vibe#1922",
+      "url": "https://github.com/mistralai/mistral-vibe/issues/1922",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "mistral-vibe#1993",
+      "url": "https://github.com/mistralai/mistral-vibe/issues/1993",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "mistral-vibe#1963",
+      "url": "https://github.com/mistralai/mistral-vibe/issues/1963",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "mistral-vibe#2011",
+      "url": "https://github.com/mistralai/mistral-vibe/issues/2011",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "mistral-vibe#1992",
+      "url": "https://github.com/mistralai/mistral-vibe/issues/1992",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "mistral-vibe#2012",
+      "url": "https://github.com/mistralai/mistral-vibe/issues/2012",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "mistral-vibe#2004",
+      "url": "https://github.com/mistralai/mistral-vibe/issues/2004",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "mistral-vibe#1947",
+      "url": "https://github.com/mistralai/mistral-vibe/issues/1947",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "mistral-vibe#1952 : changement de langue aléatoire",
+      "url": "https://github.com/mistralai/mistral-vibe/issues/1952",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    }
+  ],
   "engine": {
     "shortId": "mistral-5-flash",
     "aliases": [
-      "mistral-5-nano"
+      "mistral-5-0-flash"
     ],
     "harness": "mistral",
     "compatibleHarnesses": [
@@ -118,9 +639,9 @@
         "id": "mistral-preview",
         "severity": "medium",
         "category": "model",
-        "summary": "Statut Public Preview sans courbe 1M publiée",
-        "impact": "Stabilité long contexte non vérifiée en production critique.",
-        "rule": "Rester sous 250K tokens et ne pas utiliser en Lead unique critique."
+        "summary": "Statut Public Preview, aucun seuil de contexte fiable documenté",
+        "impact": "Le modèle peut encore évoluer et la qualité en long contexte reste non mesurée publiquement.",
+        "rule": "Revoir le code produit et ne pas en faire le Lead unique d’un travail critique."
       }
     ],
     "uncertainFields": [
