@@ -147,9 +147,7 @@ describe('lien profond #dossier=<id>', () => {
 
 describe('Dossiers de fond — sous-onglet Modèles', () => {
   it('affiche les 3 sous-onglets et l’état vide clair tant qu’aucun dossier n’est publié', () => {
-    expect(MODEL_DOSSIERS).toHaveLength(0);
-
-    const html = renderToStaticMarkup(<KnowledgeBaseTab initialSubView="models" />);
+    const html = renderToStaticMarkup(<KnowledgeBaseTab initialSubView="models" dossiers={[]} />);
     expect(html).toContain('Rapports sources (4)');
     expect(html).toContain('Modèles (0)');
     expect(html).toContain('Registre des pièges');
@@ -168,7 +166,7 @@ describe('Dossiers de fond — sous-onglet Modèles', () => {
   it('conserve le rendu et les contrôles des 4 rapports sources via le lecteur commun', () => {
     const html = renderToStaticMarkup(<KnowledgeBaseTab />);
     expect(html).toContain('Rapports sources (4)');
-    expect(html).toContain('Modèles (0)');
+    expect(html).toContain(`Modèles (${MODEL_DOSSIERS.length})`);
     expect(html).toContain(`Recherche dans ${LOADED_REPORTS[0]!.code}`);
     expect(html).toContain('aria-label="Sommaire du rapport"');
     expect(html).toContain('01-orchestrateurs-a2a.zip');
@@ -298,12 +296,13 @@ describe('Dossiers de fond — sous-onglet Modèles', () => {
 });
 
 describe('Fiche modèle — lien « Lire le dossier de fond »', () => {
-  it('masque le lien par défaut (aucun dossier publié) et l’affiche uniquement si le dossier existe', async () => {
+  it('suit le manifeste par défaut et n’affiche le lien que si le dossier existe', async () => {
     const card = await loadCard('gpt-6.2-sol');
 
     const defaultHtml = renderToStaticMarkup(<ModelCardBody card={card} />);
-    expect(defaultHtml).not.toContain('Lire le dossier de fond');
-    expect(defaultHtml).not.toContain('#dossier=');
+    const published = MODEL_DOSSIERS.some((d) => d.id === card.id);
+    expect(defaultHtml.includes('Lire le dossier de fond')).toBe(published);
+    expect(defaultHtml.includes('#dossier=')).toBe(published);
 
     const absentHtml = renderToStaticMarkup(<ModelCardBody card={card} hasDossier={false} />);
     expect(absentHtml).not.toContain('Lire le dossier de fond');

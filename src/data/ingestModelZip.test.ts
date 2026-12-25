@@ -472,10 +472,23 @@ describe('ingestion de dossiers modèles (scripts/ingest-model-zip.mjs)', () => 
     ).toBe(true);
   });
 
-  it('le manifeste commité est initialement vide, valide, et non exclu par .gitignore', () => {
+  it('le manifeste commité correspond aux fichiers publiés, et n’est pas exclu par .gitignore', () => {
     const manifestPath = path.resolve(process.cwd(), 'src', 'data', 'model-reports', 'manifest.json');
     const parsed = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-    expect(parsed).toEqual({ generatedAt: null, dossiers: [] });
+    const ids = parsed.dossiers.map((d: { id: string }) => d.id);
+    const catalog = ingestModelModule.loadCatalogModels(process.cwd());
+    expect(ids.filter((id: string) => !catalog.has(id))).toEqual([]);
+    const published = fs
+      .readdirSync(path.dirname(manifestPath))
+      .filter((f) => f.endsWith('.md'))
+      .map((f) => f.slice(0, -'.md'.length));
+    expect([...ids].sort()).toEqual(published.sort());
+    for (const dossier of parsed.dossiers) {
+      expect(fs.existsSync(path.resolve('sources', 'raw', 'modeles', dossier.sourceFile))).toBe(true);
+      for (const image of dossier.images) {
+        expect(fs.existsSync(path.join('public', image.publicPath))).toBe(true);
+      }
+    }
 
     const gitignore = fs.readFileSync(path.resolve(process.cwd(), '.gitignore'), 'utf8');
     for (const forbidden of ['sources/raw/modeles', 'sources/clean/modeles', 'model-reports', 'public/reports/modeles']) {

@@ -362,17 +362,17 @@ export function ModelDossiersSection({
               <div
                 role="tablist"
                 aria-label="Dossiers modèles publiés"
-                className={`space-y-3.5 ${
+                className={`flex flex-wrap gap-x-5 gap-y-3.5 ${
                   showQuickFilter ? 'max-h-[42vh] overflow-y-auto pr-1 sm:max-h-none sm:overflow-visible sm:pr-0' : ''
                 }`}
               >
                 {groupedVisible.map((group) => (
-                  <div key={group.provider} className="space-y-1.5">
+                  <div key={group.provider} className="w-full space-y-1.5 sm:w-auto">
                     <div className="text-xs font-semibold text-ink-muted">
                       {group.provider}{' '}
                       <span className="font-normal tabular-nums">({group.items.length})</span>
                     </div>
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    <div className="flex flex-wrap gap-2">
                       {group.items.map((item) => {
                         const selected = activeItem?.dossier.id === item.dossier.id;
                         const style = item.harness ? HARNESS_STYLES[item.harness] : null;
@@ -393,7 +393,7 @@ export function ModelDossiersSection({
                               tabKeyDown(e, visibleIds, activeVisibleId, onSelectDossier, dossierTabId)
                             }
                             onClick={() => onSelectDossier(item.dossier.id)}
-                            className={`min-w-0 rounded-xl border px-3 py-2.5 text-left transition ${
+                            className={`w-full min-w-0 rounded-xl border px-3 py-2.5 text-left transition sm:w-80 ${
                               selected
                                 ? 'border-action/55 bg-action-surface/75 shadow-md'
                                 : style
