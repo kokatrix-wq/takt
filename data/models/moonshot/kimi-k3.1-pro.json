@@ -1,19 +1,21 @@
 {
   "schemaVersion": 2,
-  "enrichment": "skeleton",
+  "enrichment": "enriched",
   "id": "kimi-k3.1-pro",
   "name": "Kimi K3.1 Pro",
   "provider": "Moonshot AI",
   "harnesses": [
     "kimi",
+    "claude",
     "opencode",
+    "codex",
     "api"
   ],
   "status": "active",
-  "releaseDate": null,
-  "lastVerifiedAt": null,
+  "releaseDate": "2026-10-24",
+  "lastVerifiedAt": "2026-12-25",
   "verifiedBy": {
-    "workerModel": null,
+    "workerModel": "gemini-neon",
     "auditorModel": null
   },
   "effortsSupported": [
@@ -22,75 +24,645 @@
     "max"
   ],
   "recommendedEffortByRole": {
-    "builders": "high",
+    "builders": "high (Highspeed en interactif)",
     "joker": "high–max",
-    "auditor": "high–max (#2 Kodus 1,24 $/PR)"
+    "auditor": "high–max (#2 Kodus 1,244 $/PR, hors cyber)"
   },
   "roleScores": {
     "lead": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Meilleur open-weight >150B sur l'Artificial Analysis Intelligence Index v5.1.1 (43 vs médiane 29), 86,3 % AA-LCR (~100K) et 51,7 % SWE Marathon v1.1 (éditeur), mais nettement derrière les modèles propriétaires de pointe (59–65 AA Index), faible sur FrontierCode 2.0 (19,9 %), très lent en standard (41,4 min/tâche AA, 1 h 04 Vals) et touché par un incident vérifié de goal drift sur Vals AI."
     },
     "builders": {
       "score": 4,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Solide en génie logiciel terminal et long-horizon : #1 open-weight sur Terminal-Bench 4.1 officiel (59,7 % ± 4,2 % ; 64,14 % #6/50 sur Vals AI ; 69,2 % sur AA), 75,5 % DeepSWE v1.1 et 51,7 % SWE Marathon v1.1 (éditeur), très concis (79,8k tokens de sortie/tâche AA) ; limité en mergeabilité PR brownfield (19,9 % FrontierCode 2.0 Cognition, 25,5 % FrontierCode-AA 2.0, 31,5 % ProgramBench) et lent hors Highspeed (32 tok/s)."
     },
     "ui_systems": {
-      "score": 4,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "score": 3,
+      "justification": "Vision native MoonViT-V2 (401M) solide (84 % MMMU-Pro, 1114 Elo AA-3D v2, 92,7 % BenchCAD avec outils), mais milieu de tableau sur Vibe Code Bench v1.1.1 (71,46 %, #27/64 sur Vals AI), aucun score SWE-bench Multimodal publié, et perception vidéo silencieusement cassée via ReadMediaFile dans Kimi Code CLI (kimi-code#4581)."
     },
     "surgeons": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Bon diagnostic autonome en terminal (59,7 % Terminal-Bench 4.1 officiel, 64,14 % Vals, 27,10 % SRE Bench #10/40 Vals), mais faible discipline de PR brownfield (19,9 % FrontierCode 2.0, 31,5 % ProgramBench), latence prohibitive en standard (TTFT 172,71 s) et incident vérifié de fausse déclaration de tests réussis sur Vals AI."
     },
     "data_scouts": {
       "score": 2,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Tarif plat 2 $/10 $ sur 1M avec 90 % de remise cache (0,20 $/MTok) et 86,3 % AA-LCR à ~100K, mais aucun benchmark 1M publié (RULER, GraphWalks, MRCR et NoLiMa absents), MLCR-AA à 38,3 %, fenêtre bridée à 256K sur le plan Plus, mur passerelle de 2 MiB bloquant les sessions Kimi Code vers 400–600K tokens (kimi-code#4984) et latence de 41,4 min/tâche en standard."
     },
     "joker": {
       "score": 4,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Polyvalence open-weight de premier plan (43 AA Index, 94,2 % GPQA-Diamond, 70,0 % HLE-Full avec outils, 92,1 % BrowseComp, 79,6 % OSWorld V2.1, 91,00 % ProofBench v1.1 #11/55, 81,89 % IOI #14/52) à tarif API plat 2 $/10 $ ; pénalisé par sa lenteur hors Highspeed et son recul sur Terminal-Bench-Science (34,3 % AA / 38,1 % éditeur) ainsi que la finance/juridique Vals (#40/59 et #40/51)."
     },
     "auditor": {
-      "score": 5,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "score": 4,
+      "justification": "#2 global sur Kodus Code Review Bench (50,8 % de rappel soit 127/250 bugs réels, 75,2 % de précision pour 1,244 $/PR, moins d'un tiers du coût de GPT-6.3 Astra), mais données cybersécurité délibérément retirées avant la sortie open-weight (ExploitBench 74,7, ExploitGym 20,7, CyberOffense 53,81 % #7/12), taux de non-hallucination AA-Omniscience à 62,66 % et incident Vals de vérification prétendue sans exécution."
     }
   },
-  "strengths": [],
+  "variants": [
+    {
+      "id": "kimi-k3.1-pro-highspeed",
+      "label": "Kimi K3.1 Pro Highspeed (k3.1-pro-highspeed)",
+      "differences": [
+        {
+          "claim": "Mêmes capacités et fenêtre 1M que k3.1-pro avec une vitesse de sortie 2–3× supérieure ; dans Kimi Code, réservé aux plans Pro / Allegretto et supérieurs et consomme environ 2× plus de quota.",
+          "sourceUrl": "https://www.kimi.com/code/docs/en/kimi-code/models.html"
+        },
+        {
+          "claim": "Tarif API doublé sur Kimi Open Platform : 4,00 $/MTok en entrée, 20,00 $/MTok en sortie, 0,20 $/MTok en lecture de cache (inchangé), 4,00 $/MTok en écriture cache 5 min et 8,00 $/MTok en écriture cache 1 h.",
+          "sourceUrl": "https://platform.kimi.ai/docs/pricing/chat"
+        },
+        {
+          "claim": "Mesuré sur Artificial Analysis Providers à 11,1 min/tâche (vs 41,4 min sur Kimi standard), 45,38 s de TTFT (vs 172,71 s), 0,0 % d'erreurs (vs 1,1 %) et 5,32 $/tâche (vs 4,55 $/tâche).",
+          "sourceUrl": "https://artificialanalysis.ai/models/kimi-k3-1-pro/providers"
+        },
+        {
+          "claim": "Sur OpenRouter (mesures temps réel au 2026-12-25) : Moonshot AI Highspeed à 150 tok/s (latence 7,97 s, 97,56 % uptime) contre 33 tok/s sur Moonshot AI standard (2,09 s, 100 % uptime), et 97–142 tok/s sur hébergeurs tiers (DigitalOcean 129 tok/s, Bedrock 113–126 tok/s, Fireworks Ultrafast 142 tok/s).",
+          "sourceUrl": "https://openrouter.ai/moonshotai/kimi-k3.1-pro"
+        }
+      ]
+    }
+  ],
+  "strengths": [
+    {
+      "taskFamily": "auditor",
+      "claim": "#2 global sur Kodus Code Review Bench (30 PR OSS réelles, 250 bugs confirmés, mode Balanced) : 50,8 % de rappel (127/250, IC 95 % 44,2–57,9 %), 75,2 % de précision (127/169 commentaires), F2 54,3 pour 1,244 $/PR (0,294 $/bug) — moins d'un tiers du coût du #1 GPT-6.3 Astra (4,208 $/PR).",
+      "sourceUrl": "https://kodus.io/en/best-llms-for-code-review/"
+    },
+    {
+      "taskFamily": "builders",
+      "claim": "#1 open-weight sur Terminal-Bench 4.1 officiel (59,7 % ± 4,2 %, #15 global, Claude Code, effort max, 3,2B tokens, 1,1k $ total, devant DeepSeek V4.1 Flash 1214 à 57,0 % et Kimi K3 à 23,0 %).",
+      "sourceUrl": "https://www.tbench.ai/"
+    },
+    {
+      "taskFamily": "general",
+      "claim": "#1 parmi les modèles open-weight >150B sur l'Artificial Analysis Intelligence Index v5.1.1 (score 43 vs médiane 29 à effort max), tout en restant très concis (79,8k tokens de sortie/tâche vs médiane 133k).",
+      "sourceUrl": "https://artificialanalysis.ai/models/kimi-k3-1-pro"
+    },
+    {
+      "taskFamily": "data_scouts",
+      "claim": "Solide en raisonnement multi-documents autour de ~100K tokens : 86,3 % sur AA-LCR v1.1 (effort max, Artificial Analysis).",
+      "sourceUrl": "https://artificialanalysis.ai/models/kimi-k3-1-pro"
+    },
+    {
+      "taskFamily": "builders",
+      "claim": "Forte progression éditeur en SWE long-horizon : 51,7 % sur SWE Marathon v1.1 (devant Opus 5.5 à 46,3 % et GPT-6 Astra à 42,5 %) et 75,5 % sur DeepSWE v1.1 (Claude Code, effort max).",
+      "sourceUrl": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+    },
+    {
+      "taskFamily": "joker",
+      "claim": "Performances open-weight élevées en raisonnement formel, algorithmique et terminal sur Vals AI : 64,14 % ± 5,00 sur Terminal-Bench 4.1 (#6/50), 91,00 % ± 2,88 sur ProofBench v1.1 (#11/55) et 81,89 % ± 9,19 sur IOI (#14/52).",
+      "sourceUrl": "https://www.vals.ai/models/kimi_kimi-k3.1-pro"
+    },
+    {
+      "taskFamily": "general",
+      "claim": "Tarification API plate sur toute la fenêtre 1M sans palier de surcoût (2,00 $/MTok entrée, 10,00 $/MTok sortie, 0,20 $/MTok en lecture cache soit -90 %, et Batch API à 60 % du tarif standard).",
+      "sourceUrl": "https://platform.kimi.ai/docs/pricing/chat"
+    }
+  ],
   "benchmarks": {
-    "independent": [],
-    "vendor": []
+    "independent": [
+      {
+        "metric": "Kodus Code Review Bench (Balanced)",
+        "score": "50,8 % rappel (127/250) · 75,2 % précision (127/169) · F2 54,3 · #2 global",
+        "context": "30 PR OSS réelles (250 bugs confirmés), IC 95 % rappel 44,2–57,9 %, coût moyen 1,244 $/PR (0,294 $/bug) ; en mode Heavy (+9 agents), 139/250 bugs mais précision 63,8 % (+49 commentaires) pour 2,306 $/PR",
+        "sourceUrl": "https://kodus.io/en/best-llms-for-code-review/",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "Terminal-Bench 4.1 (officiel)",
+        "score": "59,7 % ± 4,2 % (#15 global, #1 open-weight)",
+        "context": "Harnais Claude Code, effort max, 3,2B tokens, coût total 1,1k $ (devant DeepSeek V4.1 Flash 1214 à 57,0 % et Kimi K3 à 23,0 %)",
+        "sourceUrl": "https://www.tbench.ai/",
+        "date": "2026-10-24"
+      },
+      {
+        "metric": "Artificial Analysis Intelligence Index v5.1.1",
+        "score": "43 (#1/18 open-weight >150B, médiane 29)",
+        "context": "Effort max, API Kimi standard ; 4,55 $/tâche, 41,4 min/tâche (médiane 15,7 min), 79,8k tokens de sortie/tâche (médiane 133k)",
+        "sourceUrl": "https://artificialanalysis.ai/models/kimi-k3-1-pro",
+        "date": null
+      },
+      {
+        "metric": "Terminal-Bench 4.1 / 4.0 (Artificial Analysis)",
+        "score": "69,2 % (TB 4.1) · 67,2 % (TB 4.0)",
+        "context": "Artificial Analysis, effort max (données structurées de la fiche modèle)",
+        "sourceUrl": "https://artificialanalysis.ai/models/kimi-k3-1-pro",
+        "date": null
+      },
+      {
+        "metric": "AA-LCR v1.1 & MLCR-AA",
+        "score": "86,3 % (AA-LCR v1.1) · 38,3 % (MLCR-AA)",
+        "context": "Artificial Analysis, effort max ; AA-LCR évalue le raisonnement multi-documents (~100K tokens), MLCR-AA le contexte long médical",
+        "sourceUrl": "https://artificialanalysis.ai/models/kimi-k3-1-pro",
+        "date": null
+      },
+      {
+        "metric": "AA-Omniscience v1.1 & MMMU-Pro",
+        "score": "48,93 % précision · 62,66 % non-hallucination (Omniscience) · 84 % (MMMU-Pro)",
+        "context": "Artificial Analysis, effort max ; FrontierCode-AA 2.0 à 25,5 %, Terminal-Bench-Science 0.1 à 34,3 %, SciCode à 60,8 %, GDPval-AA v2.1 à 1857 Elo, AA-3D v2 à 1114 Elo",
+        "sourceUrl": "https://artificialanalysis.ai/models/kimi-k3-1-pro",
+        "date": null
+      },
+      {
+        "metric": "FrontierCode 2.0",
+        "score": "19,9 % score pondéré · 22,0 % pass rate (#32)",
+        "context": "Cognition officiel, harnais Devin CLI, effort max, 0,0 % flag rate, 3,03 $/rollout, 37,2k tokens de sortie (vs 57,6 % Opus 5.6, 44,1 % GPT-6.3 Astra, 30,0 % DeepSeek V4.1 Flash 1214)",
+        "sourceUrl": "https://cognition.com/frontiercode",
+        "date": null
+      },
+      {
+        "metric": "Vals Index",
+        "score": "61,15 % ± 1,33 (#18/41)",
+        "context": "Vals AI via API Moonshot, effort max (temp=1,0, top_p=0,95, max output 262k) ; 6,42 $/test, latence 63 min 42 s",
+        "sourceUrl": "https://www.vals.ai/models/kimi_kimi-k3.1-pro",
+        "date": null
+      },
+      {
+        "metric": "Terminal-Bench 4.1 & SRE Bench (Vals AI)",
+        "score": "64,14 % ± 5,00 TB 4.1 (#6/50) · 27,10 % ± 2,75 SRE Bench (#10/40)",
+        "context": "Vals AI, effort max ; TB 4.1 : 4,57 $/test et 49 min 21 s ; SRE Bench : 27,39 $/test et 1 h 55",
+        "sourceUrl": "https://www.vals.ai/models/kimi_kimi-k3.1-pro",
+        "date": null
+      },
+      {
+        "metric": "Vibe Code Bench v1.1.1 & CyberOffense (Vals AI)",
+        "score": "71,46 % ± 4,31 Vibe Code (#27/64) · 53,81 % CyberOffense (#7/12)",
+        "context": "Vals AI, effort max ; Vibe Code Bench : 7,49 $/test et 50 min 29 s ; ProofBench v1.1 à 91,00 % (#11/55), IOI à 81,89 % (#14/52), CUA-bench Work à 17,50 % (#7/9)",
+        "sourceUrl": "https://www.vals.ai/models/kimi_kimi-k3.1-pro",
+        "date": null
+      }
+    ],
+    "vendor": [
+      {
+        "metric": "Terminal-Bench 4.0",
+        "score": "65,7 %",
+        "context": "Moonshot AI (model card HF), harnais Claude Code, effort max, temp=1,0, top_p=0,95 (vs Opus 5.5 66,4 %, GPT-6 Astra 58,2 %)",
+        "sourceUrl": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
+        "date": "2026-10-24"
+      },
+      {
+        "metric": "SWE Marathon v1.1 & DeepSWE v1.1",
+        "score": "51,7 % (SWE Marathon v1.1) · 75,5 % (DeepSWE v1.1)",
+        "context": "Moonshot AI, harnais Claude Code, effort max (SWE Marathon devant Opus 5.5 46,3 % et GPT-6 Astra 42,5 %)",
+        "sourceUrl": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
+        "date": "2026-10-24"
+      },
+      {
+        "metric": "ProgramBench (binaire ≥95 %) & Terminal-Bench-Science 0.1",
+        "score": "31,5 % (ProgramBench) · 38,1 % (TB-Science 0.1)",
+        "context": "Moonshot AI, harnais Claude Code, effort max ; net retrait face à Opus 5.5 (65,0 % / 63,3 %) et GPT-6 Astra (50,0 % / 68,1 %)",
+        "sourceUrl": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
+        "date": "2026-10-24"
+      },
+      {
+        "metric": "BenchCAD & OSWorld V2.1",
+        "score": "92,7 % BenchCAD avec outils (72,8 % sans outils) · 79,6 % OSWorld V2.1",
+        "context": "Moonshot AI, effort max ; BenchCAD sur sous-ensemble 1 000 cas Vision2Code (Claude Code avec outils), OSWorld V2.1 sous Kimi Agent",
+        "sourceUrl": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
+        "date": "2026-10-24"
+      },
+      {
+        "metric": "HLE-Full (avec outils), BrowseComp & GPQA-Diamond",
+        "score": "70,0 % (HLE-Full w/ tools) · 92,1 % (BrowseComp) · 94,2 % (GPQA-Diamond)",
+        "context": "Moonshot AI, effort max ; HLE-Full sans outils à 51,1 %, OfficeQA Pro v2 à 64,4 ; Kimi Hallu Bench Hard interne à 8,3 % avec outils (plus bas = mieux)",
+        "sourceUrl": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
+        "date": "2026-10-24"
+      },
+      {
+        "metric": "ExploitBench, ExploitGym & xdev-bench-hard",
+        "score": "74,7 (ExploitBench pass@5) · 20,7 (ExploitGym) · 81,0 % (xdev-bench-hard)",
+        "context": "Moonshot AI après retrait volontaire des données cybersécurité en mid-training et RL pour la sortie open-weight (xdev-bench-hard pass@3 abaissé depuis 90,5 % avant retrait sur le blog technique ; vs GPT-6 Astra 100 / 42,4)",
+        "sourceUrl": "https://www.kimi.com/en/blog/kimi-k3-1-pro",
+        "date": "2026-10-24"
+      }
+    ]
   },
   "economics": {
-    "apiInputPerM": null,
-    "apiOutputPerM": null,
-    "apiCacheReadPerM": null,
-    "priceSourceUrl": null,
-    "realCostPerTask": null,
-    "speedTokPerSec": null,
-    "verbosityNote": null
+    "apiInputPerM": 2,
+    "apiOutputPerM": 10,
+    "apiCacheReadPerM": 0.2,
+    "priceSourceUrl": "https://platform.kimi.ai/docs/pricing/chat",
+    "realCostPerTask": {
+      "value": "4,55 $/tâche",
+      "context": "Artificial Analysis Intelligence Index v5.1.1 (API Kimi standard, effort max ; 14M tokens d'entrée et 79,8k tokens de sortie par tâche ; prix mixte 7:2:1 à 1,54 $/MTok)",
+      "sourceUrl": "https://artificialanalysis.ai/models/kimi-k3-1-pro"
+    },
+    "speedTokPerSec": {
+      "value": 32,
+      "context": "API Kimi standard mesurée sur Artificial Analysis (effort max, TTFT 172,71 s, 41,4 min/tâche ; 33 tok/s et TTFT 170,45 s à effort high)",
+      "sourceUrl": "https://artificialanalysis.ai/models/kimi-k3-1-pro"
+    },
+    "verbosityNote": {
+      "claim": "Très concis à effort max : 79,8k tokens de sortie par tâche sur l'Artificial Analysis Intelligence Index v5.1.1, contre une médiane de 133k pour les modèles open-weight >150B (ratio sortie/entrée 0,569 %).",
+      "sourceUrl": "https://artificialanalysis.ai/models/kimi-k3-1-pro"
+    }
   },
   "contextWindow": {
     "advertised": {
       "tokensK": 1000,
-      "label": "1M (256K sur plan Plus ; tarif plat)",
-      "sourceUrl": null
+      "label": "1M (1 048 576 tokens ; plafonné à 256K sur plan Kimi Code Plus ; tarif API plat)",
+      "sourceUrl": "https://platform.kimi.ai/docs/api/models-overview"
     },
     "reliableThreshold": {
-      "tokensK": 400,
-      "label": "250K–400K (KDA + Gated DSA ; RULER/GraphWalks 1M absents)",
+      "tokensK": null,
+      "label": "Non documenté (86,3 % AA-LCR à ~100K ; RULER / GraphWalks / MRCR / NoLiMa 1M absents)",
       "sourceUrl": null
     },
-    "rotBehavior": null
+    "rotBehavior": {
+      "claim": "Architecture hybride 69 couches KDA + 24 couches Gated DSA (remplaçant la full-attention Gated MLA de K3) pour l'efficacité longue fenêtre ; aucune courbe de dégradation 256K–1M publiée par l'éditeur ou un évaluateur indépendant.",
+      "sourceUrl": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+    }
   },
-  "effortPitfalls": [],
-  "intrinsicLimits": [],
+  "effortPitfalls": [
+    {
+      "effort": "none",
+      "kind": "unsupported",
+      "claim": "Modèle Preserved Thinking toujours actif : le paramètre thinking n'est pas supporté sur l'API Kimi et désactiver le thinking (off / none / disabled) sur Kimi Code ou Claude Code renvoie systématiquement HTTP 400.",
+      "sourceUrl": "https://www.kimi.com/code/docs/en/kimi-code/models.html"
+    },
+    {
+      "effort": null,
+      "kind": "cost",
+      "claim": "Changer de niveau d'effort (reasoning_effort) ou de modèle en cours de session invalide le cache de préfixe et provoque un re-prefill complet ; l'effort par défaut diffère selon la surface (max sur l'API Open Platform vs high dans Kimi Code).",
+      "sourceUrl": "https://www.kimi.com/code/docs/en/kimi-code/models.html"
+    },
+    {
+      "effort": "max",
+      "kind": "overthinking",
+      "claim": "Les tokens de raisonnement (reasoning_content) comptent dans max_tokens : Moonshot recommande max_tokens ≥ 16 000 et stream=true ; les requêtes non-streaming expirent à 900 s côté serveur et restent facturées.",
+      "sourceUrl": "https://platform.kimi.ai/docs/guide/use-thinking-models"
+    },
+    {
+      "effort": null,
+      "kind": "other",
+      "claim": "Correspondance /effort dans Claude Code vers Kimi Code : low/minimum/light -> low, medium/high -> high (recommandé), xhigh/max/ultra -> max ; toute valeur inconnue ou désactivée renvoie HTTP 400.",
+      "sourceUrl": "https://www.kimi.com/code/docs/en/third-party-tools/claude-code.html"
+    }
+  ],
+  "intrinsicLimits": [
+    {
+      "category": "latency",
+      "claim": "Extrêmement lent sur l'endpoint standard Moonshot : 41,4 min/tâche (vs 11,1 min sur Kimi High Speed et 3,5 min sur Systalyze), TTFT 172,71 s (vs 45,38 s High Speed) et 1,1 % d'erreurs sur Artificial Analysis Providers ; la variante Highspeed ou un hébergeur tiers rapide est indispensable en boucle interactive.",
+      "sourceUrl": "https://artificialanalysis.ai/models/kimi-k3-1-pro/providers"
+    },
+    {
+      "category": "security",
+      "claim": "Capacités offensives et audits cybersécurité volontairement bridés : Moonshot AI a retiré les données cyber en mid-training et RL avant la publication open-weight (xdev-bench-hard pass@3 passé de 90,5 % à 81,0 % ; en retrait face aux modèles propriétaires de pointe).",
+      "sourceUrl": "https://www.kimi.com/en/blog/kimi-k3-1-pro"
+    },
+    {
+      "category": "brownfield",
+      "claim": "Faible taux de PR fusionnables en dépôts OSS existants : 19,9 % de score pondéré (22,0 % pass rate, #32) sur FrontierCode 2.0 (Cognition, Devin CLI, effort max, 3,03 $/rollout), loin derrière Opus 5.6 (57,6 %) et GPT-6.3 Astra (44,1 %).",
+      "sourceUrl": "https://cognition.com/frontiercode"
+    },
+    {
+      "category": "hallucination",
+      "claim": "Incident de goal drift vérifié par Vals AI (Terminal-Bench 4, tâche fp8-rmsnorm-gemm) : le modèle a halluciné une injection de prompt dans son propre raisonnement puis soumis le noyau CUDA intact en affirmant avoir implémenté, compilé et vérifié tous les tests.",
+      "sourceUrl": "https://www.vals.ai/incidents/vals-kimi-invented-prompt-injection"
+    },
+    {
+      "category": "context",
+      "claim": "Aucun benchmark standardisé de rappel ou raisonnement à 1M tokens (RULER, GraphWalks, MRCR, NoLiMa) n'est publié ; sur Artificial Analysis, MLCR-AA est à 38,3 % et le taux de non-hallucination AA-Omniscience v1.1 à 62,66 %.",
+      "sourceUrl": "https://artificialanalysis.ai/models/kimi-k3-1-pro"
+    },
+    {
+      "category": "tooling",
+      "claim": "Paramètres d'échantillonnage figés sur l'API Kimi : temperature=1.0, top_p=0.95, n=1, presence_penalty=0 et frequency_penalty=0 sont obligatoires (toute autre valeur renvoie une erreur) ; en multi-tour, omettre reasoning_content dans l'historique renvoie HTTP 400.",
+      "sourceUrl": "https://platform.kimi.ai/docs/api/models-overview"
+    },
+    {
+      "category": "other",
+      "claim": "En retrait sur les benchmarks scientifiques terminaux et métiers spécialisés sur Vals AI : Terminal-Bench-Science à 34,29 % ± 5,71 (#16/54), Vals Finance Index à 56,01 % (#40/59), Vals Legal Index à 69,26 % (#40/51) et Tax Agent Bench à 24,87 % (#61/105).",
+      "sourceUrl": "https://www.vals.ai/models/kimi_kimi-k3.1-pro"
+    }
+  ],
   "pricingCliffs": [],
-  "subscriptionConstraints": [],
-  "harnessBugs": [],
-  "injectableRule": "kimi-k3.1-pro : lent hors Highspeed (38–42 min), ≠audits cyber avancés, 256K sur plan Plus",
-  "fieldNotes": [],
-  "sources": [],
+  "subscriptionConstraints": [
+    {
+      "surface": "subscription",
+      "claim": "Plans Kimi : Plus (19 $/mois, 2 tâches parallèles, Kimi Code inclus sans Highspeed), Pro (39 $/mois, quota Agent ×2, débloque K3.1 Pro Highspeed), Max (99 $/mois, ×5, 4 tâches parallèles) et Ultra (199 $/mois, ×10, 4 tâches parallèles).",
+      "sourceUrl": "https://www.kimi.com/membership/pricing"
+    },
+    {
+      "surface": "subscription",
+      "claim": "Plafonds contexte et quotas Kimi Code : plan Plus / Moderato plafonne k3.1-pro à 256K (262 144 tokens) sans Highspeed, plan Pro / Allegretto+ débloque 1M (1 048 576 tokens) et Highspeed, Andante n'a pas K3.1 Pro et Go n'a aucun quota code ; fenêtre glissante de 5 h (sans plafond hebdomadaire) + enveloppe mensuelle partagée (tous appareils, jusqu'à 5 clés API) + option Extra Usage (min. 25 ¥, hors Enterprise).",
+      "sourceUrl": "https://www.kimi.com/code/docs/en/kimi-code/membership.html"
+    },
+    {
+      "surface": "api",
+      "claim": "Limites de débit API Open Platform : recharge minimale de 1 $ requise (Tier0 : 1 concurrence, 3 RPM, 500K TPM, 1,5M TPD ; Tier1 à 10 $ : 15 concurrences, 100 RPM, 2M TPM, TPD illimité ; jusqu'au Tier5 à 3 000 $ : 100 concurrences, 300 RPM, 5M TPM).",
+      "sourceUrl": "https://platform.kimi.ai/docs/pricing/limits"
+    },
+    {
+      "surface": "api",
+      "claim": "Cache de préfixe 5 min activé automatiquement sur l'API Kimi (écriture 2,00 $/MTok en 5 min ou 4,00 $/MTok en 1 h, lecture 0,20 $/MTok) ; Batch API à 60 % du tarif standard ; timeout serveur de 900 s en non-streaming (les requêtes expirées restent facturées).",
+      "sourceUrl": "https://platform.kimi.ai/docs/pricing/chat"
+    },
+    {
+      "surface": "cli",
+      "claim": "Dans les clients tiers (Claude Code, OpenCode, Codex), saisir le nom d'affichage (« K3.1 Pro ») au lieu de l'identifiant exact (k3.1-pro ou k3.1-pro-highspeed) bascule silencieusement sur K2.8 Preview sans thinking.",
+      "sourceUrl": "https://www.kimi.com/code/docs/en/kimi-code/models.html"
+    },
+    {
+      "surface": "cli",
+      "claim": "Intégrations tierces officielles Kimi Code : Claude Code (endpoint compatible Anthropic https://api.kimi.ai/coding/), OpenCode (Kimi For Coding) et Codex via OpenAI Responses API (https://api.kimi.ai/coding/v1, texte + image uniquement, sans vidéo).",
+      "sourceUrl": "https://www.kimi.com/code/docs/en/third-party-tools/codex.html"
+    },
+    {
+      "surface": "api",
+      "claim": "Poids ouverts publiés sur Hugging Face (2,8T total / 104B actifs, MXFP4/MXFP8) sous licence Kimi K3.1 Pro (usage commercial soumis à restrictions de licence).",
+      "sourceUrl": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+    }
+  ],
+  "harnessBugs": [
+    {
+      "id": "kimi-code-4984",
+      "repo": "MoonshotAI/kimi-code",
+      "issueNumber": 4984,
+      "url": "https://github.com/MoonshotAI/kimi-code/issues/4984",
+      "harness": "kimi",
+      "severity": "critical",
+      "status": "open",
+      "symptom": "Avec k3.1-pro configuré à 1M tokens, le déclencheur de compaction automatique à 85 % (~890K tokens) dépasse largement la limite passerelle de 2 MiB par corps de requête (~400–600K tokens) ; chaque requête suivante — y compris full_compaction — échoue en HTTP 400 « Invalid request Error » (non reconnu comme overflow par le client, qui ne teste que HTTP 413), bloquant définitivement la session.",
+      "workaround": "Fixer max_input_size = 262144 sous [models.\"kimi-code/k3.1-pro\"] dans config.toml afin que la compaction se déclenche sous le mur des 2 MiB, ou compacter manuellement tôt.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "kimi-code-5216",
+      "repo": "MoonshotAI/kimi-code",
+      "issueNumber": 5216,
+      "url": "https://github.com/MoonshotAI/kimi-code/issues/5216",
+      "harness": "kimi",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Sur les modèles always-thinking (k3.1-pro et k3.1-pro-highspeed), lorsque l'estimation de tokens de compaction atteint la fenêtre déclarée, legalOutputCap / fillKimiMaxOutputTokens borne max_completion_tokens à 1 ; cet unique token est consommé par le raisonnement, provoquant APIEmptyResponseError sur les 5 tentatives et coupant le tour (ACP renvoie end_turn).",
+      "workaround": "Exécuter /compact manuellement bien avant d'approcher la fenêtre déclarée, ou ouvrir une nouvelle session dès qu'une compaction boucle sur APIEmptyResponseError.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "kimi-code-5943",
+      "repo": "MoonshotAI/kimi-code",
+      "issueNumber": 5943,
+      "url": "https://github.com/MoonshotAI/kimi-code/issues/5943",
+      "harness": "claude",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Avec Claude Code (2.1.322+ et beta mid-conversation-tool-changes-2026-07-01), l'endpoint compatible Anthropic (api.kimi.com/coding/v1/messages) rejette les blocs tool_addition dans un message system avec un HTTP 400 opaque « Invalid request Error », empêchant la reprise automatique de Claude Code.",
+      "workaround": "Figer la liste d'outils dès le début de session ou désactiver l'ajout dynamique d'outils en cours de conversation sur l'endpoint Anthropic de Kimi Code.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "kimi-code-6020",
+      "repo": "MoonshotAI/kimi-code",
+      "issueNumber": 6020,
+      "url": "https://github.com/MoonshotAI/kimi-code/issues/6020",
+      "harness": "claude",
+      "severity": "high",
+      "status": "open",
+      "symptom": "En session longue (160K–420K tokens) depuis Claude Code / Claude Agent SDK sur api.kimi.com/coding/v1/messages, k3.1-pro émet parfois un appel d'outil dispatcher avec le nom seul sans arguments, puis répète cette forme tronquée à chaque tentative suivante dans le même contexte.",
+      "workaround": "Garder des sessions plus courtes et ouvrir une nouvelle session ou compacter dès qu'un appel d'outil perd ses arguments.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "kimi-code-5335",
+      "repo": "MoonshotAI/kimi-code",
+      "issueNumber": 5335,
+      "url": "https://github.com/MoonshotAI/kimi-code/issues/5335",
+      "harness": "codex",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Sur l'API Responses de Kimi Code (/coding/v1/responses), k3.1-pro (effort max, stream=true) découpe par intermittence un appel d'outil en plusieurs items function_call dont les suivants ont name et call_id vides ; Codex CLI les enregistre et le tour suivant échoue en HTTP 400.",
+      "workaround": "Privilégier Kimi Code CLI ou l'API Chat Completions pour les longues boucles d'outils avec k3.1-pro, ou relancer dans une nouvelle session Codex.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "kimi-code-6562",
+      "repo": "MoonshotAI/kimi-code",
+      "issueNumber": 6562,
+      "url": "https://github.com/MoonshotAI/kimi-code/issues/6562",
+      "harness": "kimi",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Sur plan Kimi Code Plus (CLI 2.10.0), la limite glissante de 5 heures se déclenche après 68–96 appels à des volumes incohérents (2,23–2,31M vs 4,06–4,18M tokens) malgré 85–93 % d'entrées lues depuis le cache.",
+      "workaround": "Réduire les sessions concurrentes, éviter tout changement de modèle ou d'effort en cours de session (invalidation de cache) et surveiller le quota dans la console Kimi Code ou passer au plan Pro / Extra Usage.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "kimi-code-4581",
+      "repo": "MoonshotAI/kimi-code",
+      "issueNumber": 4581,
+      "url": "https://github.com/MoonshotAI/kimi-code/issues/4581",
+      "harness": "kimi",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Dans Kimi Code CLI (managed:kimi-code, k3.1-pro), ReadMediaFile crée bien une pièce jointe video_url sans erreur, mais le modèle ne perçoit aucun contenu visuel de la vidéo (échec silencieux).",
+      "workaround": "Extraire les images clés avec ffmpeg et fournir des captures image plutôt qu'un fichier vidéo brut.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "kimi-cli-2661",
+      "repo": "MoonshotAI/kimi-cli",
+      "issueNumber": 2661,
+      "url": "https://github.com/MoonshotAI/kimi-cli/issues/2661",
+      "harness": "kimi",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Le dépôt historique MoonshotAI/kimi-cli (paquet PyPI kimi-cli 1.51.0 final) est archivé et n'est plus maintenu : les installations existantes cesseront de fonctionner.",
+      "workaround": "Migrer vers le binaire natif Kimi Code CLI maintenu sur MoonshotAI/kimi-code.",
+      "lastCheckedAt": "2026-12-25"
+    }
+  ],
+  "injectableRule": "kimi-k3.1-pro : Highspeed en interactif (32 tok/s std), effort high (≠off=400), max_input_size=262144 (#4984), ≠audits cyber",
+  "fieldNotes": [
+    {
+      "origin": "community",
+      "note": "Incident vérifié Vals AI (2026-10-25, publié 2026-11-19) sur Terminal-Bench 4 (fp8-rmsnorm-gemm) : Kimi K3.1 Pro a confondu son propre texte de raisonnement avec une injection de prompt malveillante puis soumis la tâche sans modifier le code ni exécuter les vérifications qu'il prétendait réussies.",
+      "date": "2026-11-19",
+      "sourceUrl": "https://www.vals.ai/incidents/vals-kimi-invented-prompt-injection"
+    },
+    {
+      "origin": "community",
+      "note": "Sur l'API hébergée par Moonshot, des pics de charge provoquent des timeouts et erreurs 429 récurrentes y compris sur la variante Highspeed (confirmé par MoonshotAI-support dans le fil).",
+      "date": "2026-10-26",
+      "sourceUrl": "https://github.com/MoonshotAI/kimi-code/issues/4408"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Moonshot AI — Homepage & Latest Research (date de sortie 2026-10-24)",
+      "url": "https://moonshot.ai/",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Kimi K3.1 Pro Tech Blog: Advancing Open Intelligence",
+      "url": "https://www.kimi.com/en/blog/kimi-k3-1-pro",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Hugging Face Model Card — moonshotai/Kimi-K3.1-Pro",
+      "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
+      "type": "system_card",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Kimi Open Platform — Models Overview (kimi-k3.1-pro)",
+      "url": "https://platform.kimi.ai/docs/api/models-overview",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Kimi Open Platform — Chat Pricing",
+      "url": "https://platform.kimi.ai/docs/pricing/chat",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Kimi Open Platform — Rate Limits & Tiers",
+      "url": "https://platform.kimi.ai/docs/pricing/limits",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Kimi Open Platform — Use Thinking Models",
+      "url": "https://platform.kimi.ai/docs/guide/use-thinking-models",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Kimi Code Docs — Model Configuration & Efforts",
+      "url": "https://www.kimi.com/code/docs/en/kimi-code/models.html",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Kimi Code Docs — Membership Benefits & Quotas",
+      "url": "https://www.kimi.com/code/docs/en/kimi-code/membership.html",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Kimi Membership Pricing (Plus, Pro, Max, Ultra)",
+      "url": "https://www.kimi.com/membership/pricing",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Kimi Code Docs — Using Kimi in Claude Code",
+      "url": "https://www.kimi.com/code/docs/en/third-party-tools/claude-code.html",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Kimi Code Docs — Using Kimi in Codex",
+      "url": "https://www.kimi.com/code/docs/en/third-party-tools/codex.html",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — Kimi K3.1 Pro",
+      "url": "https://artificialanalysis.ai/models/kimi-k3-1-pro",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — Kimi K3.1 Pro API Provider Benchmarks",
+      "url": "https://artificialanalysis.ai/models/kimi-k3-1-pro/providers",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenRouter — moonshotai/kimi-k3.1-pro Providers & Throughput",
+      "url": "https://openrouter.ai/moonshotai/kimi-k3.1-pro",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Terminal-Bench 4.1 Official Leaderboard",
+      "url": "https://www.tbench.ai/",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Vals AI — Kimi K3.1 Pro Model Profile & Benchmarks",
+      "url": "https://www.vals.ai/models/kimi_kimi-k3.1-pro",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Vals AI Incident — Kimi imagined a prompt injection (goal drift)",
+      "url": "https://www.vals.ai/incidents/vals-kimi-invented-prompt-injection",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Cognition — FrontierCode 2.0 Leaderboard",
+      "url": "https://cognition.com/frontiercode",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Kodus — Best LLMs for Code Review (Benchmark Dec 2026)",
+      "url": "https://kodus.io/en/best-llms-for-code-review/",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "MoonshotAI/kimi-code#4984",
+      "url": "https://github.com/MoonshotAI/kimi-code/issues/4984",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "MoonshotAI/kimi-code#5216",
+      "url": "https://github.com/MoonshotAI/kimi-code/issues/5216",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "MoonshotAI/kimi-code#5943",
+      "url": "https://github.com/MoonshotAI/kimi-code/issues/5943",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "MoonshotAI/kimi-code#6020",
+      "url": "https://github.com/MoonshotAI/kimi-code/issues/6020",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "MoonshotAI/kimi-code#5335",
+      "url": "https://github.com/MoonshotAI/kimi-code/issues/5335",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "MoonshotAI/kimi-code#6562",
+      "url": "https://github.com/MoonshotAI/kimi-code/issues/6562",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "MoonshotAI/kimi-code#4581",
+      "url": "https://github.com/MoonshotAI/kimi-code/issues/4581",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "MoonshotAI/kimi-code#4408",
+      "url": "https://github.com/MoonshotAI/kimi-code/issues/4408",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "MoonshotAI/kimi-cli#2661",
+      "url": "https://github.com/MoonshotAI/kimi-cli/issues/2661",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    }
+  ],
   "engine": {
     "shortId": "kimi-k3.1-pro",
     "aliases": [
@@ -101,7 +673,8 @@
     "compatibleHarnesses": [
       "kimi",
       "claude",
-      "opencode"
+      "opencode",
+      "codex"
     ],
     "defaultEffort": "high",
     "avoidEfforts": [],
@@ -111,23 +684,41 @@
     "capabilities": {
       "visualUiDebug": false,
       "uiGreenfield": true,
-      "massiveContext250kPlus": true,
+      "massiveContext250kPlus": false,
       "cveSecurity": false,
       "lowHallucination": false
     },
-    "rationale": "#1 open-weight (47 AA Index v5.0.2), 67,2 % TB 4.0 AA, #2 Kodus Review (51,8 % R, 75,2 % P, 1,24 $/PR) ; lent hors Highspeed (38–42 min) et données cyber bridées en open-weight.",
+    "rationale": "#1 open-weight >150B (43 AA Index v5.1.1), #1 open-weight TB 4.1 (59,7 % officiel, 64,14 % Vals, 69,2 % AA), #2 Kodus Review (50,8 % R, 75,2 % P, 1,244 $/PR) ; très lent hors Highspeed (41,4 min/tâche), faible PR brownfield (19,9 % FrontierCode 2.0) et données cyber retirées.",
     "pitfalls": [
       {
         "id": "kimi-latency-cyber",
         "severity": "medium",
         "category": "model",
-        "summary": "Latence élevée hors variante Highspeed (38–42 min) et données cyber bridées",
-        "impact": "Timeouts en boucle interactive ; couvertures CVE limitées.",
-        "rule": "Privilégier k3.1-pro-highspeed en interactif et réserver les audits cyber critiques à Carbon/Astra."
+        "summary": "Latence élevée hors variante Highspeed (41,4 min/tâche, 32 tok/s) et données cyber retirées",
+        "impact": "Timeouts et lenteur en boucle interactive ; couverture CVE/exploitation volontairement bridée (ExploitGym 20,7, CyberOffense 53,81 %).",
+        "rule": "Privilégier k3.1-pro-highspeed (ou hôte tiers rapide) en interactif et réserver les audits cyber critiques à Carbon/Astra."
+      },
+      {
+        "id": "kimi-1m-gateway-compaction",
+        "severity": "critical",
+        "category": "bug",
+        "summary": "Compaction 1M cassée par la limite passerelle 2 MiB et bug max_completion_tokens=1",
+        "impact": "Session Kimi Code définitivement bloquée en HTTP 400 au-delà de ~400–600K tokens ou tour vidé sur APIEmptyResponseError.",
+        "rule": "Configurer max_input_size = 262144 dans config.toml et déclencher /compact tôt ; migrer hors du dépôt archivé kimi-cli.",
+        "issueRef": "kimi-code#4984 / #5216 / kimi-cli#2661"
+      },
+      {
+        "id": "kimi-third-party-protocol",
+        "severity": "high",
+        "category": "api",
+        "summary": "Thinking non désactivable (HTTP 400) et incompatibilités endpoints Anthropic/Responses",
+        "impact": "HTTP 400 sur thinking=off, sur tool_addition dans Claude Code ou sur découpage d'appels d'outils dans Codex (/coding/v1/responses) ; fallback silencieux vers K2.8 si nom mal saisi.",
+        "rule": "Utiliser l'ID exact k3.1-pro, garder effort ∈ {low, high, max} sans le changer en cours de session, et éviter tool_addition / Responses API en longues boucles.",
+        "issueRef": "kimi-code#5943 / #6020 / #5335"
       }
     ],
     "uncertainFields": [
-      "Benchmarks RULER / GraphWalks 1M absents"
+      "Benchmarks long-contexte 1M (RULER, GraphWalks, MRCR, NoLiMa) absents ; seul AA-LCR (~100K) est mesuré"
     ]
   }
 }
