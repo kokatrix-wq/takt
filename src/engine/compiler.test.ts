@@ -69,7 +69,7 @@ describe('Takt deterministic compiler engine', () => {
     expect(result.leadModel?.id).toBe('claude-opus-5-6');
     expect(result.routing.find((r) => r.familyId === 'builders')?.primary?.id).toBe('gemini-4-neon');
     expect(result.routing.find((r) => r.familyId === 'ui_systems')?.primary?.id).toBe('gpt-6.3-astra');
-    expect(result.routing.find((r) => r.familyId === 'surgeons')?.primary?.id).toBe('claude-opus-5-6');
+    expect(result.routing.find((r) => r.familyId === 'surgeons')?.primary?.id).toBe('claude-sonnet-5-6');
     expect(result.routing.find((r) => r.familyId === 'data_scouts')?.primary?.id).toBe('gemini-helium');
     expect(result.routing.find((r) => r.familyId === 'joker')?.primary?.id).toBe('gemini-4-carbon');
 
@@ -424,7 +424,7 @@ describe('C3 — ranking.ts (M-12, m-17)', () => {
     expect(primaries).toEqual({
       builders: 'gemini-4-neon',
       ui_systems: 'gpt-6.3-astra',
-      surgeons: 'claude-opus-5-6',
+      surgeons: 'claude-sonnet-5-6',
       data_scouts: 'gemini-helium',
       joker: 'gemini-4-carbon',
     });
@@ -710,7 +710,7 @@ describe('C3 — commande Done Checks et chaînes libres (M-08, m-02)', () => {
 describe('C3 — corrections (efforts, updatedAt, métriques)', () => {
   it('ne perd plus les consignes d’effort entre parenthèses en Token-Golf', () => {
     const res = compileGuide(DEFAULT_CONFIG);
-    expect(res.markdown).toContain('`claude-opus-5-6` (high (low/med triage ; xhigh non monotone en review))');
+    expect(res.markdown).toContain('claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review))');
     expect(res.markdown).toContain('`gemini-neon` (high (med si tâche cadrée))');
   });
 

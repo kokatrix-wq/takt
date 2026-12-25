@@ -47,8 +47,8 @@
       "justification": "Progrès visuel mesuré par Anthropic (+34 % de bugs de design corrigés vs Sonnet 5.5, 1 048/1 048 corrections visuelles sur slides) et 1259 Elo sur AA-3D v2, mais Opus 5.6 reste privilégié pour la conception UI et 3D complexe."
     },
     "surgeons": {
-      "score": 4,
-      "justification": "Efficace sur correctifs ciblés et revue de code : 70,3 % de rappel (78,4 % sur bugs critiques) dès low sur CodeRabbit et 83,4 % sur AutomationBench-AA v1.5 ; impose toutefois un périmètre explicite contre les éditions hors demande."
+      "score": 5,
+      "justification": "Efficace sur correctifs ciblés et revue de code : 70,3 % de rappel (78,4 % sur bugs critiques) dès low sur CodeRabbit et 83,4 % sur AutomationBench-AA v1.5 ; impose toutefois un périmètre explicite contre les éditions hors demande. Note portée de 4 à 5 le 25 déc. 2026 par choix éditorial du propriétaire de Takt, aligné sur son guide de sélection des agents."
     },
     "data_scouts": {
       "score": 4,
