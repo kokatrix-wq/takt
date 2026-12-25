@@ -7,10 +7,22 @@
 **Takt** est un outil web **simple, gratuit et 100 % local** qui vous aide à tirer le meilleur de vos assistants IA de développement (Claude, ChatGPT/Codex, Gemini…) :
 
 1. **Savoir quel modèle utiliser pour quelle tâche** (architecture, interface, correction ciblée, données, revue de code ou contexte massif), grâce à un assistant interactif et un **comparateur côte à côte**.
-2. **Générer en un clic vos fichiers de règles prêts à coller** dans votre projet et votre orchestrateur (Traycer, Paseo, Conductor, T3 Code, Agent Orchestrator, Orca, Paradev, Gas Town) : guide principal du Lead, fichier `AGENTS.md` / `CLAUDE.md`, fichier de passation `HANDOFF.md` (ou, pour un gros chantier, `docs/CHANTIER.md`, `docs/SPEC.md` et `docs/STATE.md`) et blocs de configuration natifs.
+2. **Générer en un clic vos fichiers de règles prêts à coller** dans votre projet et votre orchestrateur (Traycer, Paseo, Conductor, T3 Code, Agent Orchestrator, Orca, Paradev, Gas Town), ou dans Claude Code, Codex ou Antigravity utilisé seul : guide principal du Lead, fichier `AGENTS.md` / `CLAUDE.md`, fichier de passation `HANDOFF.md` (ou, pour un gros chantier, `docs/CHANTIER.md`, `docs/SPEC.md` et `docs/STATE.md`) et blocs de configuration natifs.
 3. **Éviter les pièges terrain connus** (limites de contexte réel, réglages d’effort qui cassent ou surconsomment, revue biaisée sur le même modèle) sans avoir à tout retenir.
 
-**Zéro inscription, zéro backend, zéro clé API, zéro télémétrie et zéro stockage local** : tout s’exécute directement dans votre navigateur, et vous pouvez partager une configuration complète par simple lien (`#config=...`), qui ouvre directement le Configurateur.
+**Zéro inscription, zéro backend, zéro clé API, zéro télémétrie et zéro stockage local** : le site s’exécute dans votre navigateur et les packs prêts à l’emploi sont de simples fichiers statiques. Vous pouvez partager une configuration complète par simple lien (`#config=...`), qui ouvre directement le Configurateur.
+
+## Donner Takt à mon IA
+
+Copiez cette phrase dans Claude Code, Codex, Antigravity, votre orchestrateur ou votre chat, en décrivant votre projet à la fin :
+
+```text
+Lis https://takt-rose.vercel.app/agent.md en entier et suis cette méthode pour lancer mon projet : [décrivez-le en une phrase]
+```
+
+Votre IA pose ses questions en une fois, choisit un pack de guides, puis demande votre accord avant d’écrire dans le projet.
+
+**Vous êtes un LLM ?** Lisez <https://takt-rose.vercel.app/agent.md> : la méthode complète et les adresses des packs y sont.
 
 ---
 
@@ -26,7 +38,7 @@ Onglet ouvert au chargement (premier du menu), organisé en trois sous-onglets :
 - **Dossiers de fond** : les 4 rapports Deep Research complets, les dossiers approfondis par modèle (lien direct `#dossier=<id>`, même lecteur avec sommaire suivi au défilement, recherche rapide, graphiques agrandissables et appels de note) et le registre filtrable des pièges & contournements terrain.
 
 ### 2. Configurateur `.md` & Studio de sorties
-Cochez votre orchestrateur, vos abonnements actifs et vos préférences à gauche ; vos fichiers se mettent à jour instantanément à droite dans un studio à 5 onglets (ouvert automatiquement lors de la visite d’un lien partagé `#config=...`).
+Choisissez votre orchestrateur, ou un outil seul (groupe « Sans orchestrateur »), puis vos abonnements actifs et vos préférences à gauche ; vos fichiers se mettent à jour instantanément à droite dans un studio à 5 onglets (ouvert automatiquement lors de la visite d’un lien partagé `#config=...`).
 
 Vous choisissez aussi la **taille du chantier** (section « Gouvernance & Contrat ») :
 
@@ -41,7 +53,7 @@ Le bouton **Télécharger le pack ZIP** réunit ces fichiers avec un `INSTALL.md
 
 Les onglets du studio :
 - **Résumé** : qui coordonne, quelle tâche va à quel modèle et qui relit, avant même d’ouvrir un fichier. Une partition par harnais montre en un coup d’œil quel harnais tient quel rôle.
-- **Guide Lead** : le fichier de routage adapté au nom et aux commandes natives de votre orchestrateur (`agent-selection-guide.md`, `AGENTS.md`, etc.), en mode **Token-Golf** (ultra-compact) ou **Documenté** (lisible en équipe), avec jauge de santé anti-*Context Rot*.
+- **Guide Lead** : le fichier de routage adapté au nom et aux commandes natives de votre orchestrateur ou de votre outil (`agent-selection-guide.md`, `AGENTS.md`, etc.), en mode **Token-Golf** (ultra-compact) ou **Documenté** (lisible en équipe), avec jauge de santé anti-*Context Rot*.
 - **SOP Projet (`AGENTS.md` / `CLAUDE.md`)** : un fichier compagnon concis (≤ 60 lignes) pour vos agents de code, personnalisable avec votre stack, vos répertoires clés et vos interdits.
 - **`HANDOFF.md`** (chantier simple) : un modèle de passation propre pour relayer une session sans perdre le fil ni contaminer le contexte.
 - **Chantier** (gros chantier, à la place de `HANDOFF.md`) : `docs/CHANTIER.md` pour piloter, `docs/SPEC.md` pour cadrer, `docs/STATE.md` pour reprendre.
@@ -54,7 +66,7 @@ Les onglets du studio :
 
 ## Architecture & Source Unique de Vérité (SSOT)
 
-Takt est une application **100 % statique** : le navigateur ne fait aucun traitement des données sources. Elles sont préparées à l’avance par des scripts.
+Takt est une application **100 % statique** : le navigateur ne fait aucun traitement des données sources. Elles sont préparées à l’avance par des scripts. Les packs destinés aux IA (`/packs/…`, en `.zip` et `.md`), `agent.md` et `llms.txt` sont générés à chaque build dans `dist/`, sans être commités ; leur texte vient de `src/agent/` et du même moteur que le Configurateur.
 
 La source de chaque modèle est sa fiche dans `data/models/`. `src/data/models.json` est généré : ne le modifiez pas à la main.
 
@@ -80,6 +92,7 @@ sources/raw/modeles/<id>.zip
 
 src/data/
    ├── orchestrators.json  (8 orchestrateurs A2A — validé Zod)
+   ├── standalone.json     (Claude Code, Codex et Antigravity sans orchestrateur — validé Zod)
    └── governance.json     (5 familles pérennes, seuils & registre — validé Zod)
 
 research/
@@ -155,7 +168,7 @@ npm run dev            # Serveur de développement Vite
 npm run lint           # Contrôle ESLint
 npm run typecheck      # Vérification TypeScript stricte (tsc --noEmit)
 npm run test           # Suite de tests Vitest (schémas, compilateur, SOP/HANDOFF, URL)
-npm run build          # Compile le catalogue, vérifie les types, construit dist/
+npm run build          # Compile le catalogue, vérifie les types, construit dist/ et les packs
 npm run ingest         # Ré-ingère les 4 rapports Google Docs depuis sources/raw/*.zip
 npm run ingest:model   # Ingère un dossier de modèle (-- <id> [<zip>] --date=AAAA-MM-JJ)
 npm run radar          # Signale ce qui a changé (research/delta.json)
