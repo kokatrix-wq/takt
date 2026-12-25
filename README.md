@@ -7,7 +7,7 @@
 **Takt** est un outil web **simple, gratuit et 100 % local** qui vous aide à tirer le meilleur de vos assistants IA de développement (Claude, ChatGPT/Codex, Gemini…) :
 
 1. **Savoir quel modèle utiliser pour quelle tâche** (architecture, interface, correction ciblée, données, revue de code ou contexte massif), grâce à un assistant interactif et un **comparateur côte à côte**.
-2. **Générer en un clic vos fichiers de règles prêts à coller** dans votre projet et votre orchestrateur (Traycer, Paseo, Conductor, T3 Code, Agent Orchestrator, Orca, Paradev, Gas Town) : guide principal du Lead, fichier `AGENTS.md` / `CLAUDE.md`, modèle de passation `HANDOFF.md` et blocs de configuration natifs.
+2. **Générer en un clic vos fichiers de règles prêts à coller** dans votre projet et votre orchestrateur (Traycer, Paseo, Conductor, T3 Code, Agent Orchestrator, Orca, Paradev, Gas Town) : guide principal du Lead, fichier `AGENTS.md` / `CLAUDE.md`, fichier de passation `HANDOFF.md` (ou, pour un gros chantier, `docs/CHANTIER.md`, `docs/SPEC.md` et `docs/STATE.md`) et blocs de configuration natifs.
 3. **Éviter les pièges terrain connus** (limites de contexte réel, réglages d’effort qui cassent ou surconsomment, revue biaisée sur le même modèle) sans avoir à tout retenir.
 
 **Zéro inscription, zéro backend, zéro clé API, zéro télémétrie et zéro stockage local** : tout s’exécute directement dans votre navigateur, et vous pouvez partager une configuration complète par simple lien (`#config=...`), qui ouvre directement le Configurateur.
@@ -18,7 +18,7 @@
 
 ### 1. Encyclopédie (Page d’accueil)
 Onglet ouvert au chargement (premier du menu), organisé en trois sous-onglets :
-- **Modèles** : le Top 20 en cartes ou en tableau dense, avec recherche instantanée et filtres combinables (fournisseur, harnais, famille de tâches, statut, contexte fiable, bugs ouverts, effort, capacités).
+- **Modèles** : le Top 20 en cartes ou en tableau dense, avec recherche instantanée et filtres combinables (fournisseur, harnais, famille de tâches, statut, contexte, bugs ouverts, effort, capacités). Le filtre « Contexte » propose : Tous, Seuil fiable documenté, Aucun palier de prix connu, Annoncé ≥ 1M.
   - **Fiche détaillée par modèle** : notes par rôle, mesures indépendantes séparées des chiffres de l’éditeur, prix, limites, bugs suivis, règle prête à copier et sources. Une donnée absente est affichée « Non documenté ». Chaque fiche a son lien direct (`#fiche=<id>`).
   - **Comparateur côte à côte (2 à 3 modèles)** : sélectionnez vos modèles ou lancez un duel en un clic.
   - **Assistant de choix** : cliquez sur un type de tâche pour voir le #1 recommandé, l’alternative, l’effort conseillé et l’auditeur de revue croisée idéal (sur un autre harnais).
@@ -26,13 +26,27 @@ Onglet ouvert au chargement (premier du menu), organisé en trois sous-onglets :
 - **Dossiers de fond** : les 4 rapports Deep Research complets (sommaire qui suit la lecture, recherche rapide, graphiques agrandissables, appels de note menant aux sources) et le registre filtrable des pièges & contournements terrain.
 
 ### 2. Configurateur `.md` & Studio de sorties
-Cochez votre orchestrateur, vos abonnements actifs et vos préférences à gauche ; vos fichiers se mettent à jour instantanément à droite dans un studio à 5 onglets (ouvert automatiquement lors de la visite d’un lien partagé `#config=...`) :
+Cochez votre orchestrateur, vos abonnements actifs et vos préférences à gauche ; vos fichiers se mettent à jour instantanément à droite dans un studio à 5 onglets (ouvert automatiquement lors de la visite d’un lien partagé `#config=...`).
+
+Vous choisissez aussi la **taille du chantier** (section « Gouvernance & Contrat ») :
+
+| | Chantier simple | Gros chantier |
+|---|---|---|
+| Guide du Lead | oui | oui (Lead et leads de chantier) |
+| `AGENTS.md` ou `CLAUDE.md` | consignes des workers | règles communes à tous les agents |
+| Suivi du projet | `HANDOFF.md` | `docs/CHANTIER.md`, `docs/SPEC.md`, `docs/STATE.md` (remplace `HANDOFF.md`) |
+| Snippets par harnais | selon vos outils | selon vos outils |
+
+Le bouton **Télécharger le pack ZIP** réunit ces fichiers avec un `INSTALL.md` qui dit où placer chacun. Les contenus qui vivent hors du dépôt sont rangés dans `hors-depot/`.
+
+Les onglets du studio :
 - **Résumé** : qui coordonne, quelle tâche va à quel modèle et qui relit, avant même d’ouvrir un fichier. Une partition par harnais montre en un coup d’œil quel harnais tient quel rôle.
 - **Guide Lead** : le fichier de routage adapté au nom et aux commandes natives de votre orchestrateur (`agent-selection-guide.md`, `AGENTS.md`, etc.), en mode **Token-Golf** (ultra-compact) ou **Documenté** (lisible en équipe), avec jauge de santé anti-*Context Rot*.
 - **SOP Projet (`AGENTS.md` / `CLAUDE.md`)** : un fichier compagnon concis (≤ 60 lignes) pour vos agents de code, personnalisable avec votre stack, vos répertoires clés et vos interdits.
-- **`HANDOFF.md`** : un modèle de passation propre pour relayer une session sans perdre le fil ni contaminer le contexte.
+- **`HANDOFF.md`** (chantier simple) : un modèle de passation propre pour relayer une session sans perdre le fil ni contaminer le contexte.
+- **Chantier** (gros chantier, à la place de `HANDOFF.md`) : `docs/CHANTIER.md` pour piloter, `docs/SPEC.md` pour cadrer, `docs/STATE.md` pour reprendre.
 - **Snippets natifs par harnais** : blocs prêts à copier (`.claude/settings.json`, `config.toml` Codex, règles Antigravity, `.worktreeinclude` / `t3.json` / script worktree, garde-fou Paseo, `opencode.json`), filtrés uniquement sur les outils que vous avez cochés.
-- **Détecteur d’angles morts en temps réel** : signale immédiatement un réglage incompatible, une revue croisée impossible (un seul fournisseur actif) ou l’absence de modèle adapté aux captures UI / très grands contextes.
+- **Détecteur d’angles morts en temps réel** : signale immédiatement un réglage incompatible, une revue croisée impossible (un seul fournisseur actif) ou l’absence de modèle adapté aux captures UI / très grands contextes. Les alertes sont regroupées en trois niveaux : « À corriger », « Points de vigilance » et « Pour information ».
 - **Options avancées repliées et profils réversibles** : l’essentiel reste visible, et un profil appliqué par erreur s’annule en un clic.
 - **Partage sans compte** : bouton **Partager le lien** qui encode votre configuration dans le fragment d’URL (`#config=...`), ainsi que l’export/import `.json` validé par Zod.
 
@@ -40,9 +54,18 @@ Cochez votre orchestrateur, vos abonnements actifs et vos préférences à gauch
 
 ## Architecture & Source Unique de Vérité (SSOT)
 
-Takt est une application **100 % statique** : les archives sources Google Docs (`sources/raw/*.zip`) sont traitées uniquement au build, jamais par le navigateur.
+Takt est une application **100 % statique** : le navigateur ne fait aucun traitement des données sources. Elles sont préparées à l’avance par des scripts.
+
+La source de chaque modèle est sa fiche dans `data/models/`. `src/data/models.json` est généré : ne le modifiez pas à la main.
 
 ```text
+data/models/<éditeur>/<id>.json    fiches du Top 20 (source)
+data/backlog/<éditeur>/<id>.json   modèles hors Top 20 (source)
+   └── npm run build:catalog (scripts/compile-catalog.mjs)
+        ├── src/data/models.json        (généré, validé Zod)
+        ├── src/data/catalog-meta.json  (généré)
+        └── research/registry.json      (champs dérivés mis à jour)
+
 sources/raw/*.zip
    └── npm run ingest (scripts/ingest-gdocs-zip.mjs)
         ├── sources/clean/<id>.md
@@ -51,19 +74,54 @@ sources/raw/*.zip
 
 src/data/
    ├── orchestrators.json  (8 orchestrateurs A2A — validé Zod)
-   ├── models.json         (catalogue modèles, scores & pièges — validé Zod)
    └── governance.json     (5 familles pérennes, seuils & registre — validé Zod)
+
+research/
+   ├── registry.json  (état suivi par le radar)
+   └── delta.json     (dernier résultat du radar)
 ```
 
+## Maintenance
+
+Un radar passe chaque **lundi à 7 h UTC** (GitHub Actions). Il met à jour l’issue « Takt Radar — Delta hebdomadaire » et, quand il y a quelque chose à traiter, ajoute un commentaire qui mentionne le propriétaire du dépôt. Il ne modifie pas le dépôt et ne met pas le site à jour.
+
+Pour traiter ce qu’il signale, en 5 étapes :
+
+1. `npm run radar` : recalcule la liste chez vous.
+2. `npm run factory:plan` : prépare un brief par modèle à revérifier.
+3. Des agents traitent les briefs, chacun dans son propre worktree git. Rien ne les lance automatiquement.
+4. `npm run build:catalog`, puis `npm run lint`, `npm run typecheck`, `npm run test` et `npm run build`.
+5. Relisez, puis publiez (commit et push, avec `research/registry.json`).
+
+Lancez l’étape 2 juste après la première : un second `npm run radar` avant publication ne signale plus les nouveaux modèles, les nouvelles versions ni les changements de prix.
+
+Restent des décisions humaines :
+
+- le statut d’un modèle à la revue J+7 ;
+- la mise à jour ou le retrait d’une règle ou d’un piège suivi ;
+- l’entrée d’un nouveau modèle dans le Top 20, qui est figé ;
+- la suite à donner à une nouvelle version d’un harnais ;
+- l’acceptation des écarts signalés par un agent ;
+- la demande d’un contre-audit ;
+- la publication.
+
+Le détail des commandes, des options et des erreurs est dans [`docs/AUTOMATION-OPTION-D.md`](./docs/AUTOMATION-OPTION-D.md).
+
 ## Développement local
+
+Il faut Node.js 22.18 ou plus récent.
 
 ```bash
 npm install
 npm run dev         # Serveur de développement Vite
+npm run lint        # Contrôle ESLint
 npm run typecheck   # Vérification TypeScript stricte (tsc --noEmit)
 npm run test        # Suite de tests Vitest (schémas, compilateur, SOP/HANDOFF, URL)
-npm run build       # Build statique de production dans dist/
+npm run build       # Compile le catalogue, vérifie les types, construit dist/
 npm run ingest      # Ré-ingère les exports Google Docs depuis sources/raw/*.zip
+npm run radar       # Signale ce qui a changé (research/delta.json)
+npm run factory:plan   # Prépare les briefs de revérification (research/runs/)
+npm run build:catalog  # Régénère src/data/models.json depuis data/
 ```
 
 ## Stack technique

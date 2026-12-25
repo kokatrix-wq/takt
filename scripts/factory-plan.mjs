@@ -74,6 +74,14 @@ function collectTriggers(delta) {
     if (!triggers.has(modelId)) triggers.set(modelId, new Set());
     triggers.get(modelId).add(oneLine(reason));
   };
+  for (const review of delta.reviews_due) {
+    add(
+      review.modelId,
+      review.reason === 'missing_release_date'
+        ? 'Revue J+7 (`watch_j7`) : `releaseDate` manquante. Vérifier la date de sortie et la fiche, puis proposer dans ta réponse un statut (`active`, prolonger `watch_j7`, ou corriger) — la décision reste humaine, ne change pas `status`.'
+        : `Revue J+7 due (\`watch_j7\`, sortie le ${review.releaseDate}, échéance ${review.dueAt}) : revérifier la fiche et proposer dans ta réponse le statut (\`active\`, prolonger \`watch_j7\`, ou corriger) — la décision reste humaine, ne change pas \`status\`.`,
+    );
+  }
   for (const card of delta.stale_cards) {
     add(
       card.modelId,
@@ -159,13 +167,31 @@ function planMarkdown({ delta, date, worker, auditor, lots, registry, cards, ign
       ),
     );
   }
+  const closedRuleIssues = delta.closed_issues.filter((issue) => issue.ruleRefs.length > 0);
+  if (delta.stale_rules.length > 0 || closedRuleIssues.length > 0) {
+    out.push(
+      '## Règles et outils suivis : décision humaine',
+      'Aucun brief de fiche modèle n’est généré : décider s’il faut mettre à jour `governance.json` ou `orchestrators.json`.',
+      bullets([
+        ...delta.stale_rules.map(
+          (r) => `\`${oneLine(r.file)}\` : mis à jour le ${r.updatedAt} (${r.ageDays} jours, seuil : ${STALE_AFTER_DAYS}).`,
+        ),
+        ...closedRuleIssues.map(
+          (i) =>
+            `Issue fermée (${oneLine(i.stateReason ?? 'raison inconnue')}, ${i.closedAt ?? 'date inconnue'}) : ` +
+            `${oneLine(i.key)} ${i.url} — citée par ${i.ruleRefs.map((ref) => `\`${oneLine(ref)}\``).join(', ')} ` +
+            '(vérifier si la règle associée est devenue inutile).',
+        ),
+      ]),
+    );
+  }
   if (delta.harness_releases.length > 0) {
     out.push(
       '## Nouvelles versions de harnais : pas de relance automatique',
       bullets(delta.harness_releases.map((r) => releaseLine(r, registry, cards))),
     );
   }
-  const orphans = delta.closed_issues.filter((issue) => issue.modelIds.length === 0);
+  const orphans = delta.closed_issues.filter((issue) => issue.modelIds.length === 0 && issue.ruleRefs.length === 0);
   if (ignored.length > 0 || orphans.length > 0) {
     out.push(
       '## Signalé sans brief',
@@ -198,7 +224,16 @@ export function buildPlan({ root = ROOT, worker = 'gemini', auditor = null, date
   const delta = readJson(root, 'research/delta.json', DeltaSchema, ' Lancer d’abord le radar (npm run radar).');
   const registry = readJson(root, 'research/registry.json', RegistrySchema);
   const day = date ?? delta.generatedAt.slice(0, 10);
-  const sections = ['new_models', 'model_changes', 'closed_issues', 'stale_cards', 'harness_releases', 'errors'];
+  const sections = [
+    'new_models',
+    'model_changes',
+    'closed_issues',
+    'stale_cards',
+    'reviews_due',
+    'stale_rules',
+    'harness_releases',
+    'errors',
+  ];
   if (sections.every((key) => delta[key].length === 0)) return { empty: true, date: day, delta };
 
   const cards = registry.models

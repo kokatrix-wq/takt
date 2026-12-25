@@ -1,6 +1,7 @@
 import { governanceData } from '../data/ssot';
 import { PROJECT_CONTEXT_LIMITS, type GeneratorConfig, type HarnessId } from '../types/schema';
 import { computeDocumentMetrics, sanitizeInlineLabel, type DocumentMetrics } from './analyzer';
+import { compileChantierDocuments, compileLargeSop } from './chantier';
 import { sanitizeDoneChecksCmd, toInlineCode, type CompiledGuideResult } from './compiler';
 import { getEffectiveHarness } from './ranking';
 
@@ -143,14 +144,18 @@ function leadGuideReference(compiled: CompiledGuideResult, sopFileName: string):
 /**
  * Generates the companion Worker SOP file (`AGENTS.md` or `CLAUDE.md`),
  * strictly separated from Lead routing per Report 04 (target <= 60 lines).
+ * `projectScale: 'large'` : la SOP devient les règles communes à tous les agents (`compileLargeSop`).
  */
 export function compileProjectSop(
   config: GeneratorConfig,
   compiled: CompiledGuideResult,
   project: ProjectContextInput,
 ): CompanionDocumentResult {
-  const { projectName: name, stackSummary: stack, keyPaths: paths, nonGoals, sopTarget } =
-    normalizeProjectContext(project);
+  const ctx = normalizeProjectContext(project);
+  if (config.projectScale === 'large') {
+    return compileLargeSop(config, compiled, ctx, config.includeWorktreeIsolation ? describeIsolation(compiled) : null);
+  }
+  const { projectName: name, stackSummary: stack, keyPaths: paths, nonGoals, sopTarget } = ctx;
   const doneCmd = sanitizeDoneChecksCmd(config.customDoneChecksCmd).value;
 
   const isClaudeMd = sopTarget === 'CLAUDE.md';
@@ -227,9 +232,10 @@ export function compileHandoffTemplate(
   const leadId = toInlineCode(
     compiled.leadModel?.id ?? (sanitizeInlineLabel(config.leadModelId) || 'Lead inconnu'),
   );
-  const leadCtx = compiled.leadModel?.reliableContextK
-    ? `${compiled.leadModel.reliableContextK}K`
-    : '200K';
+  const reliable = compiled.leadModel?.reliableContextK;
+  const contextTrigger = reliable
+    ? `seuil contexte fiable Lead (${reliable}K)`
+    : 'seuil de contexte fiable du Lead non documenté : surveiller la jauge du harnais';
   const fallbackNames =
     compiled.leadFallbacks.length > 0
       ? compiled.leadFallbacks.map((m) => toInlineCode(m.id)).join(' → ')
@@ -241,7 +247,7 @@ export function compileHandoffTemplate(
 
   const lines: string[] = [
     `# HANDOFF — ${name}`,
-    `> **Déclencheur :** seuil contexte fiable Lead (${leadCtx}), quota ≥ 80 %, 3e échec de retry, ou dérive *Non-Goals*.`,
+    `> **Déclencheur :** ${contextTrigger}, quota ≥ 80 %, 3e échec de retry, ou dérive *Non-Goals*.`,
     `> **Orchestrateur :** ${compiled.orchestrator.name} · **Lead sortant :** ${leadId} (${config.leadEffort})`,
     `> ${relayLine}`,
     '',
@@ -285,6 +291,40 @@ export function compileHandoffTemplate(
     markdown,
     metrics,
   };
+}
+
+/** Identifiant stable d'un document compagnon (onglets du studio, pack ZIP). */
+export type CompanionDocumentId = 'sop' | 'handoff' | 'chantier' | 'spec' | 'state';
+
+export interface CompanionDocument extends CompanionDocumentResult {
+  id: CompanionDocumentId;
+  /** Chemin relatif POSIX dans le dépôt et le pack ZIP (ex. `docs/CHANTIER.md`). */
+  bundlePath: string;
+  /** Rôle du fichier en une phrase (français), affiché dans le studio et dans INSTALL.md. */
+  role: string;
+}
+
+/**
+ * Tous les documents compagnons, dans l'ordre d'affichage.
+ * `simple` (ou absent) : `sop`, `handoff`. `large` : `sop`, `chantier`, `spec`, `state` (STATE.md remplace HANDOFF.md).
+ */
+export function compileCompanionDocuments(
+  config: GeneratorConfig,
+  compiled: CompiledGuideResult,
+  project: ProjectContextInput,
+): CompanionDocument[] {
+  const sop = compileProjectSop(config, compiled, project);
+  if (config.projectScale === 'large') {
+    return [
+      { ...sop, id: 'sop', bundlePath: sop.fileName, role: 'Règles communes à tous les agents : rôle, états, preuves, Done Checks' },
+      ...compileChantierDocuments(config, compiled, normalizeProjectContext(project)),
+    ];
+  }
+  const handoff = compileHandoffTemplate(config, compiled, project);
+  return [
+    { ...sop, id: 'sop', bundlePath: sop.fileName, role: 'SOP des workers : stack, Done Checks, Non-Goals' },
+    { ...handoff, id: 'handoff', bundlePath: handoff.fileName, role: 'Gabarit de passation entre sessions' },
+  ];
 }
 
 // ---------------------------------------------------------------------------

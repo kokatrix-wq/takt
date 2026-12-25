@@ -366,6 +366,10 @@ export const ProjectContextSchema = z.object({
 });
 export type ProjectContext = z.infer<typeof ProjectContextSchema>;
 
+/** Taille du projet : `large` génère les fichiers « Gros chantier » (leads de chantier, SPEC, STATE). */
+export const ProjectScaleSchema = z.enum(['simple', 'large']);
+export type ProjectScale = z.infer<typeof ProjectScaleSchema>;
+
 export const GeneratorConfigSchema = z.object({
   version: ConfigVersionSchema,
   orchestratorId: z.string().min(1),
@@ -376,6 +380,8 @@ export const GeneratorConfigSchema = z.object({
   singleLeadStrict: z.boolean(),
   includeUpstreamFlow: z.boolean(),
   density: DensityModeSchema,
+  /** Absent (anciens liens et exports) = `simple`. */
+  projectScale: ProjectScaleSchema.optional(),
   includeWorktreeIsolation: z.boolean(),
   includeRetryLadder: z.boolean(),
   includeCrossReview: z.boolean(),

@@ -21,6 +21,13 @@ import {
   type DocumentMetrics,
 } from './analyzer';
 import {
+  CHANTIER_PATH,
+  LARGE_GUIDE_TEMPLATES,
+  largeLeadNotice,
+  largeModelLimit,
+  largeOrchestratorText,
+} from './chantierGuide';
+import {
   handlesMassiveContext,
   rankLeadCandidates,
   getEffectiveHarness,
@@ -354,9 +361,12 @@ export function computeCrossReviewMatrix(
   if (criticalPrAuditor) {
     for (const producerHarness of producerHarnesses) {
       if (isIndependentOf(producerHarness, criticalPrAuditor)) continue;
+      // Un seul relecteur par harnais, le premier actif dans l'ordre de la liste : deux générations
+      // d'un même modèle cochées ensemble ne font pas deux avis.
       const doubleReview = prefs.criticalPr.fallbackDoubleReview
         .map((id) => strong.find((m) => m.id === id))
-        .filter((m): m is ModelSpec => m !== undefined && isIndependentOf(producerHarness, m));
+        .filter((m): m is ModelSpec => m !== undefined && isIndependentOf(producerHarness, m))
+        .filter((m, i, all) => all.findIndex((other) => effHarness(other) === effHarness(m)) === i);
       const pair = pairs.find((p) => p.producerHarness === producerHarness);
       const reviewers = doubleReview.length > 0 ? doubleReview : pair ? [pair.auditor] : [];
       criticalPrOverrides.push({
@@ -425,6 +435,17 @@ function formatShortEffort(effort: string): string {
   return effort.replace(/\bmedium\b/g, 'med').trim();
 }
 
+/** Restrictions d'outils en Lead de l'orchestrateur, sur une ligne ; `null` s'il n'en a aucune. */
+export function describeForbiddenLeadHarnesses(orchestrator: Orchestrator): string | null {
+  if (orchestrator.forbiddenLeadHarnesses.length === 0) return null;
+  return orchestrator.forbiddenLeadHarnesses
+    .map(
+      (f) =>
+        `${f.harness} ${f.severity === 'block' ? 'interdit' : 'déconseillé'} en Lead${f.affectedVersions ? ` ${f.affectedVersions}` : ''}${f.issueRef ? ` (${f.issueRef})` : ''}`,
+    )
+    .join(' · ');
+}
+
 export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult {
   // Toujours assainir, même sans passage par normalizeConfig (entrée non fiable).
   const cmd = sanitizeDoneChecksCmd(inputConfig.customDoneChecksCmd);
@@ -468,22 +489,29 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
   }
 
   const compact = config.density === 'token-golf';
-  const templates = governanceData.contractTemplates;
+  const large = config.projectScale === 'large';
+  const templates = large
+    ? { ...governanceData.contractTemplates, ...LARGE_GUIDE_TEMPLATES }
+    : governanceData.contractTemplates;
+  const leadNotice = large ? largeLeadNotice(orchestrator) : orchestrator.injectionRules.leadOnlyNotice;
+  const native = (text: string) => (large ? largeOrchestratorText(orchestrator, text) : text);
   const fx = (effort: string) => (compact ? formatShortEffort(effort) : effort);
 
   const sections: string[] = [];
 
   // Title & Lead-only directive (aucune date en tête : préserve le cache préfixe)
   if (compact) {
-    sections.push(
-      `# Agent Selection Guide — ${orchestrator.shortName}\n> ${orchestrator.injectionRules.leadOnlyNotice}`,
-    );
+    sections.push(`# Agent Selection Guide — ${orchestrator.shortName}\n> ${leadNotice}`);
   } else {
     sections.push(
       [
         `# Guide d'Orchestration Multi-Agents — ${orchestrator.name}`,
-        `> **Portée :** ${orchestrator.injectionRules.leadOnlyNotice}`,
-        `> **Cible :** ${toInlineCode(orchestrator.targetFile.pathHint)} · **SOP Workers :** ${toInlineCode(orchestrator.sopFile)}`,
+        `> **Portée :** ${leadNotice}`,
+        `> **Cible :** ${toInlineCode(native(orchestrator.targetFile.pathHint))} · ${
+          large
+            ? `**Gros chantier :** ${toInlineCode(CHANTIER_PATH)}`
+            : `**SOP Workers :** ${toInlineCode(orchestrator.sopFile)}`
+        }`,
       ].join('\n'),
     );
   }
@@ -501,21 +529,19 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
           .join(' -> ')
       : 'aucun repli actif';
 
-  const forbiddenClause =
-    orchestrator.forbiddenLeadHarnesses.length > 0
-      ? orchestrator.forbiddenLeadHarnesses
-          .map(
-            (f) =>
-              `${f.harness} ${f.severity === 'block' ? 'interdit' : 'déconseillé'} en Lead${f.affectedVersions ? ` ${f.affectedVersions}` : ''}${f.issueRef ? ` (${f.issueRef})` : ''}`,
-          )
-          .join(' · ')
-      : null;
+  const forbidden = describeForbiddenLeadHarnesses(orchestrator);
+  const forbiddenClause = forbidden && large ? `${forbidden} — vaut aussi pour les leads de chantier` : forbidden;
 
   if (compact) {
     const leadLines: string[] = ['## Lead & règles'];
-    const leadHeader = config.singleLeadStrict
+    const levels = `Un seul niveau de leads de chantier (\`${CHANTIER_PATH}\`)`;
+    const simpleHeader = config.singleLeadStrict
       ? `- **Lead unique (#1) :** ${leadIdCode} (${leadEffortShort}) — jamais délégué (0 sous-orchestrateur A2A).`
       : `- **Lead (#1) :** ${leadIdCode} (${leadEffortShort}). Repli : ${fallbackListText}.`;
+    const largeHeader = config.singleLeadStrict
+      ? `- **Lead global unique (#1) :** ${leadIdCode} (${leadEffortShort}) — rôle jamais délégué ni doublé. ${levels}.`
+      : `- **Lead global (#1) :** ${leadIdCode} (${leadEffortShort}). Repli : ${fallbackListText} (un seul Lead global à la fois). ${levels}.`;
+    const leadHeader = large ? largeHeader : simpleHeader;
     leadLines.push(forbiddenClause ? `${leadHeader} ${forbiddenClause}.` : leadHeader);
 
     leadLines.push(
@@ -526,7 +552,9 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
       }`,
     );
     leadLines.push(
-      '- **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.',
+      large
+        ? `- ${LARGE_GUIDE_TEMPLATES.delegation.compact}`
+        : '- **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.',
     );
     if (config.includeUpstreamFlow) {
       leadLines.push(`- ${boldLabel(templates.upstreamFlow.compact)}`);
@@ -537,9 +565,17 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
     sections.push(leadLines.join('\n'));
   } else {
     const leadLines: string[] = ['## 1. Souveraineté Lead & Règles d’Orchestration'];
+    const relay = config.singleLeadStrict
+      ? ' — **Lead unique**, rôle jamais délégué.'
+      : ` — repli autorisé vers ${fallbackListText}.`;
     leadLines.push(
-      `- **Lead principal :** ${leadIdCode} (effort ${toInlineCode(leadEffortShort)})${config.singleLeadStrict ? ' — **Lead unique**, rôle jamais délégué.' : ` — repli autorisé vers ${fallbackListText}.`}`,
+      `- **${large ? 'Lead global' : 'Lead principal'} :** ${leadIdCode} (effort ${toInlineCode(leadEffortShort)})${relay}`,
     );
+    if (large) {
+      leadLines.push(
+        `- **Leads de chantier :** un seul Lead global et exactement un niveau sous lui (Lead → Lead de chantier → Workers) ; dimensionnement, briefs et déroulé dans \`${CHANTIER_PATH}\`.`,
+      );
+    }
     if (forbiddenClause) {
       leadLines.push(`- **Restriction ${orchestrator.shortName} :** ${forbiddenClause}.`);
     }
@@ -551,7 +587,9 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
       }`,
     );
     leadLines.push(
-      '- **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.',
+      large
+        ? `- ${LARGE_GUIDE_TEMPLATES.delegation.documented}`
+        : '- **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.',
     );
     if (config.includeCrossReview && config.requireExplicitReviewApproval) {
       leadLines.push(`- ${templates.crossReview.approvalGateDocumented}`);
@@ -664,13 +702,14 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
 
   // Bloc 4 (Documented) / Integrated in Contrat (Compact): Selective Model Limits
   const limitModels = config.selectiveLimitsOnly ? routableModels : [...MODELS];
+  const limitOf = (m: ModelSpec) => (large ? largeModelLimit(m.compactLimit) : m.compactLimit);
 
   if (!compact) {
     const secNum = config.includeUpstreamFlow ? 4 : 3;
     const limitLines: string[] = [
       `## ${secNum}. Contraintes sélectives des modèles actifs`,
       ...(limitModels.length > 0
-        ? limitModels.map((m) => `- **${toInlineCode(m.id)} :** ${m.compactLimit}.`)
+        ? limitModels.map((m) => `- **${toInlineCode(m.id)} :** ${limitOf(m)}.`)
         : ['- Aucun modèle actif routable.']),
     ];
     sections.push(limitLines.join('\n'));
@@ -693,7 +732,7 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
       );
     }
     if (limitModels.length > 0) {
-      const condensedLimits = limitModels.map((m) => m.compactLimit).join(' · ');
+      const condensedLimits = limitModels.map(limitOf).join(' · ');
       contractLines.push(`${idx++}. **Limites :** ${condensedLimits}.`);
     }
     if (config.includeWorktreeIsolation || config.includeRetryLadder) {
@@ -704,12 +743,15 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
       if (config.includeRetryLadder) {
         parts.push(templates.retryLadder.compact);
       }
-      contractLines.push(`${idx++}. **Isolation & Retry :** ${parts.join(' ')}`);
+      const retryLabel = config.includeWorktreeIsolation ? 'Isolation & Retry' : 'Retry';
+      const largeLabel = config.includeRetryLadder ? retryLabel : 'Isolation';
+      contractLines.push(`${idx++}. **${large ? largeLabel : 'Isolation & Retry'} :** ${parts.join(' ')}`);
     }
     // Orchestrator native hint
     contractLines.push(
       `${idx}. **${orchestrator.shortName} :** cible ${toInlineCode(orchestrator.targetFile.fileName)} · primitives ${orchestrator.nativePrimitives
         .slice(0, 3)
+        .map(native)
         .map(toInlineCode)
         .join(', ')}.`,
     );
@@ -741,8 +783,8 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
     contractLines.push(
       [
         `### Adaptation native ${orchestrator.shortName}`,
-        `- **Injection :** ${orchestrator.injectionRules.mechanism}`,
-        `- **Primitives natives :** ${orchestrator.nativePrimitives.map(toInlineCode).join(', ')}`,
+        `- **Injection :** ${native(orchestrator.injectionRules.mechanism)}`,
+        `- **Primitives natives :** ${orchestrator.nativePrimitives.map(native).map(toInlineCode).join(', ')}`,
         `- **Points de vigilance :** ${orchestrator.peculiarities.slice(0, 2).join(' ')}`,
       ].join('\n'),
     );

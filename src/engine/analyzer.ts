@@ -38,9 +38,10 @@ export interface BlindSpotAlert {
 
 /**
  * Profil de mesure : densité du guide Lead (`token-golf` / `documented`), SOP Workers
- * (`AGENTS.md` / `CLAUDE.md`) ou gabarit `HANDOFF.md`.
+ * (`AGENTS.md` / `CLAUDE.md`), gabarit `HANDOFF.md` ou document « Gros chantier » (`docs/*.md`),
+ * lu à la demande et donc mesuré avec les seuils documentés.
  */
-export type MetricsProfile = DensityMode | 'sop' | 'handoff';
+export type MetricsProfile = DensityMode | 'sop' | 'handoff' | 'chantier';
 
 interface LineOrTokenLimits {
   greenMax: number;
@@ -84,6 +85,20 @@ function resolveProfileLimits(
         label: `plafond cumulé Antigravity ${(t.antigravityMaxBytes / 1000).toFixed(0)} Ko`,
       },
       targetLabel: profile === 'sop' ? 'SOP Workers' : 'HANDOFF.md',
+    };
+  }
+
+  if (profile === 'chantier') {
+    return {
+      lines: t.documentedLines,
+      tokens: t.documentedTokens,
+      hardLines: null,
+      hardBytes: {
+        limit: t.portableMaxBytes,
+        label: `plafond portable ${(t.portableMaxBytes / 1024).toFixed(0)} Ko`,
+      },
+      warnBytes: null,
+      targetLabel: 'Document Gros chantier',
     };
   }
 
@@ -620,7 +635,7 @@ export function analyzeBlindSpots(
       title: 'Angle mort : aucun modèle fiable pour le debug UI sur captures d’écran',
       detail:
         'gpt-6.3-astra chute à 43,1 % sur les captures UI statiques (Vals AI), contre 70,2 % pour claude-opus-5-5.',
-      remediation: 'Activez claude-opus-5-5, claude-sonnet-5-5 ou gemini-4-neon pour le debug visuel brownfield.',
+      remediation: 'Activez claude-sonnet-5-6, claude-opus-5-5 ou gemini-4-neon pour le debug visuel brownfield.',
     });
   }
 

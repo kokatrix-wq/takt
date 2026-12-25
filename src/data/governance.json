@@ -168,39 +168,41 @@
   },
   "rolePreferences": {
     "families": {
-      "builders": ["gemini-4-neon", "gpt-6.3-astra", "claude-sonnet-5-5", "gpt-6.2-sol", "deepseek-v4.1-flash-1214"],
-      "ui_systems": ["gpt-6.3-astra", "claude-fable-5-2", "gemini-4-neon", "claude-opus-5-5"],
-      "surgeons": ["claude-sonnet-5-5", "claude-opus-5-5", "gemini-4-neon", "gpt-6.2-sol"],
+      "builders": ["gemini-4-neon", "gpt-6.3-astra", "claude-opus-5-6", "claude-sonnet-5-6", "claude-sonnet-5-5", "gpt-6.2-sol", "deepseek-v4.1-flash-1214"],
+      "ui_systems": ["gpt-6.3-astra", "claude-fable-5-2", "gemini-4-neon", "claude-opus-5-6", "claude-opus-5-5"],
+      "surgeons": ["claude-sonnet-5-6", "claude-sonnet-5-5", "claude-opus-5-6", "claude-opus-5-5", "gemini-4-neon", "gpt-6.2-sol"],
       "data_scouts": ["gemini-helium", "claude-haiku-5-5", "gpt-6-luna", "gemini-4-hydrogen"],
-      "joker": ["gemini-4-carbon", "claude-fable-5-2", "gpt-6.3-astra", "gemini-4-neon"]
+      "joker": ["gemini-4-carbon", "claude-fable-5-2", "gpt-6.3-astra", "claude-opus-5-6", "gemini-4-neon"]
     },
     "auditor": [
       "gpt-6.3-astra",
       "gemini-4-neon",
+      "claude-opus-5-6",
       "claude-opus-5-5",
       "kimi-k3.1-pro",
+      "claude-sonnet-5-6",
       "claude-sonnet-5-5",
       "gemini-4-carbon",
       "gpt-6.1-terra"
     ],
-    "lead": ["claude-opus-5-5", "claude-fable-5-2", "gemini-4-neon", "gpt-6.3-astra", "claude-sonnet-5-5", "gpt-6.2-sol"],
+    "lead": ["claude-opus-5-6", "claude-opus-5-5", "claude-fable-5-2", "gemini-4-neon", "gpt-6.3-astra", "claude-sonnet-5-6", "claude-sonnet-5-5", "gpt-6.2-sol"],
     "minAuditorScore": 3,
     "auditorByProducer": {
       "claude": ["gemini-4-neon", "gpt-6.3-astra", "kimi-k3.1-pro"],
-      "codex": ["claude-opus-5-5", "gemini-4-neon", "claude-sonnet-5-5"],
-      "antigravity": ["gpt-6.3-astra", "claude-opus-5-5", "gpt-6.1-terra"],
-      "muse": ["gpt-6.3-astra", "claude-opus-5-5", "gemini-4-neon"],
-      "kimi": ["gpt-6.3-astra", "claude-opus-5-5", "gemini-4-neon"],
-      "deepseek": ["gpt-6.3-astra", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"],
-      "grok": ["gpt-6.3-astra", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"],
-      "mistral": ["gpt-6.3-astra", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"],
-      "qwen": ["gpt-6.3-astra", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"],
-      "opencode": ["gpt-6.3-astra", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"],
-      "copilot": ["gpt-6.3-astra", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"]
+      "codex": ["claude-opus-5-6", "claude-opus-5-5", "gemini-4-neon", "claude-sonnet-5-6", "claude-sonnet-5-5"],
+      "antigravity": ["gpt-6.3-astra", "claude-opus-5-6", "claude-opus-5-5", "gpt-6.1-terra"],
+      "muse": ["gpt-6.3-astra", "claude-opus-5-6", "claude-opus-5-5", "gemini-4-neon"],
+      "kimi": ["gpt-6.3-astra", "claude-opus-5-6", "claude-opus-5-5", "gemini-4-neon"],
+      "deepseek": ["gpt-6.3-astra", "claude-opus-5-6", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"],
+      "grok": ["gpt-6.3-astra", "claude-opus-5-6", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"],
+      "mistral": ["gpt-6.3-astra", "claude-opus-5-6", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"],
+      "qwen": ["gpt-6.3-astra", "claude-opus-5-6", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"],
+      "opencode": ["gpt-6.3-astra", "claude-opus-5-6", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"],
+      "copilot": ["gpt-6.3-astra", "claude-opus-5-6", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"]
     },
     "criticalPr": {
       "primary": "gpt-6.3-astra",
-      "fallbackDoubleReview": ["claude-opus-5-5", "gemini-4-neon"]
+      "fallbackDoubleReview": ["claude-opus-5-6", "claude-opus-5-5", "gemini-4-neon"]
     }
   },
   "contractTemplates": {

@@ -1,0 +1,179 @@
+import type { BlindSpotAlert, DocumentMetrics } from '../engine/analyzer';
+import type { CompiledGuideResult } from '../engine/compiler';
+import type { CompanionDocument, CompanionDocumentId } from '../engine/companion';
+import type { GeneratorConfig, ProjectScale } from '../types/schema';
+
+export type OutputTab = 'summary' | 'guide' | 'sop' | 'handoff' | 'snippets';
+
+/** Codes d'alertes pour lesquels Takt propose le bouton « Sélectionner le meilleur Lead actif ». */
+export const LEAD_FIX_CODES: ReadonlySet<string> = new Set([
+  'LEAD_DISABLED',
+  'LEAD_INCOMPATIBLE',
+  'HARNESS_UNSUPPORTED',
+]);
+
+export function resolveProjectScale(config: Pick<GeneratorConfig, 'projectScale'>): ProjectScale {
+  return config.projectScale ?? 'simple';
+}
+
+export interface CompanionStudioSplit {
+  sopDoc: CompanionDocument | null;
+  handoffDoc: CompanionDocument | null;
+  chantierDocs: CompanionDocument[];
+  /** Document effectivement affiché dans l'onglet « Chantier » (mode `large`). */
+  activeChantierDoc: CompanionDocument | null;
+}
+
+/**
+ * Découpe les documents renvoyés par `compileCompanionDocuments` par `id`, sans rien supposer
+ * si un `id` manque (y compris tant que le moteur renvoie `sop` + `handoff`).
+ */
+export function resolveCompanionStudioDocs(
+  companionDocs: readonly CompanionDocument[],
+  selectedChantierDocId: CompanionDocumentId,
+): CompanionStudioSplit {
+  const sopDoc = companionDocs.find((d) => d.id === 'sop') ?? null;
+  const handoffDoc = companionDocs.find((d) => d.id === 'handoff') ?? null;
+  const chantierDocs = companionDocs.filter(
+    (d) => d.id === 'chantier' || d.id === 'spec' || d.id === 'state',
+  );
+  const activeChantierDoc =
+    chantierDocs.find((d) => d.id === selectedChantierDocId) ?? chantierDocs[0] ?? null;
+  return { sopDoc, handoffDoc, chantierDocs, activeChantierDoc };
+}
+
+export interface ActiveStudioDoc {
+  id: string;
+  fileName: string;
+  pathHint: string;
+  badge: string;
+  role?: string;
+  markdown: string;
+  metrics: DocumentMetrics;
+}
+
+const COMPANION_BADGES: Record<CompanionDocumentId, string> = {
+  sop: 'SOP Workers',
+  handoff: 'Passation',
+  chantier: 'Gros chantier',
+  spec: 'Cadrage',
+  state: 'Mémoire projet',
+};
+
+function toActiveDoc(doc: CompanionDocument): ActiveStudioDoc {
+  return {
+    id: doc.id,
+    fileName: doc.fileName,
+    pathHint: doc.pathHint,
+    badge: COMPANION_BADGES[doc.id],
+    role: doc.role,
+    markdown: doc.markdown,
+    metrics: doc.metrics,
+  };
+}
+
+/**
+ * Document Markdown affiché dans le studio pour l'onglet actif (`guide`, `sop`, `handoff`).
+ * Renvoie `null` si le document compagnon attendu n'est pas fourni par le moteur.
+ */
+export function resolveActiveStudioDoc(
+  outputTab: OutputTab,
+  projectScale: ProjectScale,
+  config: Pick<GeneratorConfig, 'density'>,
+  compiled: CompiledGuideResult,
+  split: CompanionStudioSplit,
+): ActiveStudioDoc | null {
+  if (outputTab === 'sop') {
+    if (!split.sopDoc) return null;
+    const doc = toActiveDoc(split.sopDoc);
+    return projectScale === 'large' ? { ...doc, badge: 'Règles communes' } : doc;
+  }
+  if (outputTab === 'handoff') {
+    if (projectScale === 'large') {
+      const target = split.activeChantierDoc ?? split.handoffDoc;
+      return target ? toActiveDoc(target) : null;
+    }
+    return split.handoffDoc ? toActiveDoc(split.handoffDoc) : null;
+  }
+  return {
+    id: 'guide',
+    fileName: compiled.fileName,
+    pathHint: compiled.orchestrator.targetFile.pathHint,
+    badge: config.density === 'token-golf' ? 'Token-Golf' : 'Documenté',
+    markdown: compiled.markdown,
+    metrics: compiled.metrics,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Alertes regroupées par gravité
+// ---------------------------------------------------------------------------
+
+export type AlertSeverity = BlindSpotAlert['severity'];
+export type CollapsibleAlertSeverity = Exclude<AlertSeverity, 'critical'>;
+
+export interface AlertGroup {
+  severity: AlertSeverity;
+  label: string;
+  alerts: BlindSpotAlert[];
+  alwaysOpen: boolean;
+  hasLeadFix: boolean;
+  /** Empreinte des alertes à correction Lead dans ce groupe, pour l'ouverture automatique. */
+  leadFixSignature: string;
+}
+
+export type ManualAlertGroupState = Partial<
+  Record<CollapsibleAlertSeverity, { open: boolean; leadFixSignature: string }>
+>;
+
+const ALERT_GROUP_DEFS: readonly {
+  severity: AlertSeverity;
+  label: string;
+  alwaysOpen: boolean;
+}[] = [
+  { severity: 'critical', label: 'À corriger', alwaysOpen: true },
+  { severity: 'warning', label: 'Points de vigilance', alwaysOpen: false },
+  { severity: 'info', label: 'Pour information', alwaysOpen: false },
+];
+
+/**
+ * Regroupe les alertes en 3 niveaux (« À corriger », « Points de vigilance », « Pour information »).
+ * Les groupes vides sont omis.
+ */
+export function groupAlertsBySeverity(alerts: readonly BlindSpotAlert[]): AlertGroup[] {
+  const groups: AlertGroup[] = [];
+  for (const def of ALERT_GROUP_DEFS) {
+    const groupAlerts = alerts.filter((a) => a.severity === def.severity);
+    if (groupAlerts.length === 0) continue;
+    const leadFixIds = groupAlerts.filter((a) => LEAD_FIX_CODES.has(a.code)).map((a) => a.id);
+    groups.push({
+      severity: def.severity,
+      label: def.label,
+      alerts: groupAlerts,
+      alwaysOpen: def.alwaysOpen,
+      hasLeadFix: leadFixIds.length > 0,
+      leadFixSignature: leadFixIds.join(','),
+    });
+  }
+  return groups;
+}
+
+/**
+ * Détermine si un groupe d'alertes doit être déplié :
+ * - « À corriger » (`critical`) est toujours déplié ;
+ * - « Points de vigilance » et « Pour information » sont repliés par défaut, mais s'ouvrent
+ *   automatiquement s'ils contiennent une alerte avec bouton de correction de Lead ;
+ * - un clic utilisateur prévaut tant que les alertes de correction de Lead du groupe ne changent pas.
+ */
+export function isAlertGroupExpanded(
+  group: Pick<AlertGroup, 'severity' | 'alwaysOpen' | 'hasLeadFix' | 'leadFixSignature'>,
+  manualState: ManualAlertGroupState,
+): boolean {
+  if (group.alwaysOpen) return true;
+  const key = group.severity as CollapsibleAlertSeverity;
+  const override = manualState[key];
+  if (override && override.leadFixSignature === group.leadFixSignature) {
+    return override.open;
+  }
+  return group.hasLeadFix;
+}

@@ -8,7 +8,6 @@ import { CatalogFilterBar } from './catalog/CatalogFilterBar';
 import { CompareDock } from './catalog/CompareDock';
 import { NO_FILTERS, filterModels, sortModels, type SortDir, type SortKey } from './catalog/filters';
 import { plural } from './catalog/format';
-import type { ModelGroup } from './catalog/ModelBadges';
 import { ModelCardsView } from './catalog/ModelCardsView';
 import { ModelCompareModal } from './catalog/ModelCompareModal';
 import { ModelTableView } from './catalog/ModelTableView';
@@ -59,27 +58,12 @@ export function ModelsCatalogTab({
     [compareIds],
   );
 
-  const { matches, undocumentedContext } = useMemo(() => {
+  const matches = useMemo(() => {
     const pool = onlyActiveFromConfig ? TOP_MODELS.filter((m) => enabledSet.has(m.id)) : TOP_MODELS;
-    const result = filterModels(pool, filters);
-    return {
-      matches: sortModels(result.matches, sortKey, sortDir),
-      undocumentedContext: sortModels(result.undocumentedContext, sortKey, sortDir),
-    };
+    return sortModels(filterModels(pool, filters), sortKey, sortDir);
   }, [onlyActiveFromConfig, enabledSet, filters, sortKey, sortDir]);
 
-  const groups: ModelGroup[] = [
-    { id: 'matches', notice: null, models: matches },
-    {
-      id: 'undocumented',
-      notice: `Seuil fiable non documenté (${undocumentedContext.length}) : ces modèles passent vos autres filtres, mais aucune source ne dit s’ils tiennent ${filters.minContextK}K.`,
-      models: undocumentedContext,
-    },
-  ].filter((g) => g.models.length > 0);
-
-  const resultText =
-    `${matches.length}/${TOP_MODELS.length} modèles` +
-    (undocumentedContext.length > 0 ? ` + ${undocumentedContext.length} au seuil non documenté` : '');
+  const resultText = `${matches.length}/${TOP_MODELS.length} modèles`;
 
   // Le comparateur ne propose le retrait qu'à partir de 3 modèles : il ne descend jamais sous 2.
   const toggleCompare = (modelId: string) =>
@@ -279,7 +263,7 @@ export function ModelsCatalogTab({
           </div>
         </div>
 
-        {groups.length === 0 ? (
+        {matches.length === 0 ? (
           <p className="px-6 py-10 text-center text-sm text-ink-muted">
             Aucun modèle ne correspond à ces filtres.{' '}
             <button
@@ -292,13 +276,13 @@ export function ModelsCatalogTab({
           </p>
         ) : view === 'cards' ? (
           <ModelCardsView
-            groups={groups}
+            models={matches}
             highlightedRole={ROLE_COLUMNS.find((r) => r.id === sortKey)?.id ?? highlightedRole}
             {...listProps}
           />
         ) : (
           <ModelTableView
-            groups={groups}
+            models={matches}
             highlightedRole={highlightedRole}
             sortKey={sortKey}
             sortDir={sortDir}

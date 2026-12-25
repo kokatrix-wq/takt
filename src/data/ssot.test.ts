@@ -414,7 +414,7 @@ describe('role preferences (m-17)', () => {
     ];
     for (const id of all) expect(modelById.has(id), id).toBe(true);
     expect(prefs.criticalPr.primary).toBe('gpt-6.3-astra');
-    expect(prefs.criticalPr.fallbackDoubleReview).toEqual(['claude-opus-5-5', 'gemini-4-neon']);
+    expect(prefs.criticalPr.fallbackDoubleReview).toEqual(['claude-opus-5-6', 'claude-opus-5-5', 'gemini-4-neon']);
   });
 
   it('only ranks auditors scoring at least minAuditorScore', () => {
@@ -445,8 +445,8 @@ describe('role preferences (m-17)', () => {
 
   it('follows Report 02 §3.2 for the three primary producers', () => {
     expect(prefs.auditorByProducer.claude).toEqual(['gemini-4-neon', 'gpt-6.3-astra', 'kimi-k3.1-pro']);
-    expect(prefs.auditorByProducer.codex!.slice(0, 2)).toEqual(['claude-opus-5-5', 'gemini-4-neon']);
-    expect(prefs.auditorByProducer.antigravity).toEqual(['gpt-6.3-astra', 'claude-opus-5-5', 'gpt-6.1-terra']);
+    expect(prefs.auditorByProducer.codex!.slice(0, 3)).toEqual(['claude-opus-5-6', 'claude-opus-5-5', 'gemini-4-neon']);
+    expect(prefs.auditorByProducer.antigravity).toEqual(['gpt-6.3-astra', 'claude-opus-5-6', 'claude-opus-5-5', 'gpt-6.1-terra']);
   });
 
   it('critical PR double review never reuses the primary harness', () => {
