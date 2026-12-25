@@ -1181,20 +1181,53 @@ describe('Presets sur Opus 5.6 et Sonnet 5.6', () => {
     expect(compileGuide(fromLink.config!).activeModels.map((m) => m.id).sort()).toEqual([...old.enabledModelIds].sort());
   });
 
-  it('une ancienne configuration 5.5 garde son Lead, ses replis, ses primaires et ses auditeurs standards', () => {
-    const res = compileGuide(before56(DEFAULT_CONFIG));
-    expect(res.leadFallbacks.map((m) => m.id)).toEqual(['gpt-6.3-astra', 'claude-sonnet-5-5']);
-    expect(Object.fromEntries(res.routing.map((r) => [r.familyId, r.primary?.id]))).toEqual({
-      builders: 'gemini-4-neon',
-      ui_systems: 'gpt-6.3-astra',
-      surgeons: 'claude-sonnet-5-5',
-      data_scouts: 'gemini-helium',
-      joker: 'gemini-4-carbon',
+  // Valeurs relevées sur les presets 5.5, avant le passage aux 5.6 :
+  // replis Lead | familles « principal>repli,repli » | auditeurs « producteur>auditeur,repli » | double avis PR critique.
+  const ROUTING_55: Record<string, string[]> = {
+    'traycer-reference': [
+      'gpt-6.3-astra,claude-sonnet-5-5',
+      'gemini-4-neon>gpt-6.3-astra,claude-sonnet-5-5 gpt-6.3-astra>gemini-4-neon,claude-opus-5-5 claude-sonnet-5-5>claude-opus-5-5,gemini-4-neon gemini-helium>claude-haiku-5-5,gpt-6-luna gemini-4-carbon>gemini-4-neon,gpt-6.3-astra',
+      'claude>gemini-4-neon,gpt-6.3-astra codex>claude-opus-5-5,gemini-4-neon antigravity>gpt-6.3-astra,claude-opus-5-5',
+      'codex>claude-opus-5-5,gemini-4-neon',
+    ],
+    'paseo-team-documented': [
+      'gemini-4-neon,claude-sonnet-5-5',
+      'gemini-4-neon>gpt-6.3-astra,claude-sonnet-5-5 gpt-6.3-astra>gemini-4-neon,claude-opus-5-5 claude-sonnet-5-5>claude-opus-5-5,gemini-4-neon gemini-helium>claude-haiku-5-5,gpt-6-luna gemini-4-carbon>gemini-4-neon,kimi-k3.1-pro',
+      'claude>gemini-4-neon,gpt-6.3-astra codex>claude-opus-5-5,gemini-4-neon antigravity>gpt-6.3-astra,claude-opus-5-5 kimi>gpt-6.3-astra,claude-opus-5-5',
+      'codex>claude-opus-5-5,gemini-4-neon',
+    ],
+    'ao-ci-pipeline': [
+      'gemini-4-neon,gpt-6.3-astra',
+      'gemini-4-neon>gpt-6.3-astra,claude-sonnet-5-5 gpt-6.3-astra>gemini-4-neon,claude-opus-5-5 claude-sonnet-5-5>claude-opus-5-5,gemini-4-neon gemini-helium>claude-haiku-5-5,gpt-6-luna gemini-4-carbon>gemini-4-neon,gpt-6.3-astra',
+      'claude>gemini-4-neon,gpt-6.3-astra codex>claude-opus-5-5,gemini-4-neon antigravity>gpt-6.3-astra,claude-opus-5-5',
+      'codex>claude-opus-5-5,gemini-4-neon',
+    ],
+    'duo-claude-codex': [
+      'gpt-6.3-astra,claude-sonnet-5-5',
+      'gpt-6.3-astra>claude-sonnet-5-5,gpt-6.2-sol gpt-6.3-astra>claude-opus-5-5,gpt-6.2-sol claude-sonnet-5-5>claude-opus-5-5,gpt-6.2-sol claude-haiku-5-5>gpt-6-luna,gpt-6.2-sol gpt-6.3-astra>claude-opus-5-5,gpt-6.2-sol',
+      'claude>gpt-6.3-astra codex>claude-opus-5-5,claude-sonnet-5-5',
+      'codex>claude-opus-5-5',
+    ],
+  };
+
+  it.each(CONFIG_PRESETS)('$id : la configuration 5.5 d’origine garde exactement son routage', ({ id, config }) => {
+    const res = compileGuide(before56(config));
+    const list = (ids: readonly (string | undefined)[]) => ids.filter(Boolean).join(',');
+    expect([
+      list(res.leadFallbacks.map((m) => m.id)),
+      res.routing.map((r) => `${r.primary?.id}>${list(r.fallbacks.map((m) => m.id))}`).join(' '),
+      res.crossReview.pairs.map((p) => `${p.producerHarness}>${list([p.auditor.id, p.fallbackAuditor?.id])}`).join(' '),
+      res.crossReview.criticalPrOverrides.map((o) => `${o.producerHarness}>${list(o.reviewers.map((r) => r.model.id))}`).join(' '),
+    ]).toEqual(ROUTING_55[id]);
+  });
+
+  it.each(ORCHESTRATORS)('$id : les deux Opus cochés ne donnent jamais plus de deux relecteurs de PR critique', (orch) => {
+    const res = compileGuide({
+      ...DEFAULT_CONFIG,
+      orchestratorId: orch.id,
+      enabledModelIds: [...DEFAULT_CONFIG.enabledModelIds, 'claude-opus-5-5'],
     });
-    expect(res.crossReview.pairs.map((p) => [p.producerHarness, p.auditor.id])).toEqual([
-      ['claude', 'gemini-4-neon'],
-      ['codex', 'claude-opus-5-5'],
-      ['antigravity', 'gpt-6.3-astra'],
-    ]);
+    const codex = res.crossReview.criticalPrOverrides.find((o) => o.producerHarness === 'codex')!;
+    expect(codex.reviewers.map((r) => r.model.id)).toEqual(['claude-opus-5-6', 'gemini-4-neon']);
   });
 });

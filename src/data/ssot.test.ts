@@ -414,7 +414,7 @@ describe('role preferences (m-17)', () => {
     ];
     for (const id of all) expect(modelById.has(id), id).toBe(true);
     expect(prefs.criticalPr.primary).toBe('gpt-6.3-astra');
-    expect(prefs.criticalPr.fallbackDoubleReview).toEqual(['claude-opus-5-6', 'gemini-4-neon']);
+    expect(prefs.criticalPr.fallbackDoubleReview).toEqual(['claude-opus-5-6', 'claude-opus-5-5', 'gemini-4-neon']);
   });
 
   it('only ranks auditors scoring at least minAuditorScore', () => {

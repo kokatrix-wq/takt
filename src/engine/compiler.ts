@@ -361,9 +361,12 @@ export function computeCrossReviewMatrix(
   if (criticalPrAuditor) {
     for (const producerHarness of producerHarnesses) {
       if (isIndependentOf(producerHarness, criticalPrAuditor)) continue;
+      // Un seul relecteur par harnais, le premier actif dans l'ordre de la liste : deux générations
+      // d'un même modèle cochées ensemble ne font pas deux avis.
       const doubleReview = prefs.criticalPr.fallbackDoubleReview
         .map((id) => strong.find((m) => m.id === id))
-        .filter((m): m is ModelSpec => m !== undefined && isIndependentOf(producerHarness, m));
+        .filter((m): m is ModelSpec => m !== undefined && isIndependentOf(producerHarness, m))
+        .filter((m, i, all) => all.findIndex((other) => effHarness(other) === effHarness(m)) === i);
       const pair = pairs.find((p) => p.producerHarness === producerHarness);
       const reviewers = doubleReview.length > 0 ? doubleReview : pair ? [pair.auditor] : [];
       criticalPrOverrides.push({

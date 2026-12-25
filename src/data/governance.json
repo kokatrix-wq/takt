@@ -202,7 +202,7 @@
     },
     "criticalPr": {
       "primary": "gpt-6.3-astra",
-      "fallbackDoubleReview": ["claude-opus-5-6", "gemini-4-neon"]
+      "fallbackDoubleReview": ["claude-opus-5-6", "claude-opus-5-5", "gemini-4-neon"]
     }
   },
   "contractTemplates": {
