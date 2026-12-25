@@ -6,7 +6,7 @@ export interface FreshnessMeta {
   counts: { verified: number; issuesTracked: number };
 }
 
-/** Fraîcheur du catalogue : dernier radar, fiches vérifiées, issues suivies. */
+/** Fraîcheur du catalogue : dernier radar, fiches vérifiées, issues suivies. Libellés abrégés sous `md`. */
 export function FreshnessBadge({
   meta = catalogMeta,
   className = '',
@@ -22,8 +22,9 @@ export function FreshnessBadge({
     >
       <span>Radar : {meta.lastRadarAt ?? 'jamais lancé'}</span>
       <span>
-        {verified} {verified > 1 ? 'fiches vérifiées' : 'fiche vérifiée'} · {issuesTracked}{' '}
-        {issuesTracked > 1 ? 'issues suivies' : 'issue suivie'}
+        {verified} <span className="max-md:hidden">{verified > 1 ? 'fiches ' : 'fiche '}</span>
+        {verified > 1 ? 'vérifiées' : 'vérifiée'} · {issuesTracked} {issuesTracked > 1 ? 'issues' : 'issue'}
+        <span className="max-md:hidden">{issuesTracked > 1 ? ' suivies' : ' suivie'}</span>
       </span>
     </div>
   );

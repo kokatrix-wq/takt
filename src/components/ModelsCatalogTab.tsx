@@ -38,6 +38,8 @@ export function ModelsCatalogTab({
   cardOpen = false,
 }: ModelsCatalogTabProps) {
   const [guideOpen, setGuideOpen] = useState(false);
+  /** Sans effet à partir de `md`, où tout est visible. */
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedTaskRole, setSelectedTaskRole] = useState<RoleId>('builders');
   const [onlyActiveFromConfig, setOnlyActiveFromConfig] = useState(false);
   const [filters, setFilters] = useState(NO_FILTERS);
@@ -49,6 +51,8 @@ export function ModelsCatalogTab({
 
   const guidePanelId = useId();
   const sortSelectId = useId();
+  const filtersPanelId = useId();
+  const displayPanelId = useId();
   const enabledSet = useMemo(() => new Set(enabledModelIds), [enabledModelIds]);
   const comparedModels = useMemo(
     () => compareIds.map(getModelById).filter((m): m is ModelSpec => m !== undefined),
@@ -127,7 +131,10 @@ export function ModelsCatalogTab({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink-secondary">
           {plural(CATALOG_COUNTS.cards, 'fiche')}, dont {CATALOG_COUNTS.verified} vérifiées sur sources.
-          Ouvrez une fiche pour les preuves, les prix et les bugs suivis.
+          <span className="max-md:hidden">
+            {' '}
+            Ouvrez une fiche pour les preuves, les prix et les bugs suivis.
+          </span>
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -188,11 +195,19 @@ export function ModelsCatalogTab({
           onChange={setFilters}
           onReset={hasActiveFilters ? resetFilters : null}
           resultText={resultText}
+          panelOpen={filtersOpen}
+          onTogglePanel={() => setFiltersOpen((v) => !v)}
+          panelIds={[filtersPanelId, displayPanelId]}
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-3 py-3 text-[13px] text-ink-secondary sm:px-4">
+        <div
+          id={displayPanelId}
+          className={`flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-3 py-3 text-[13px] text-ink-secondary sm:px-4 ${
+            filtersOpen ? '' : 'max-md:hidden'
+          }`}
+        >
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span className="text-ink-muted">Notes (Rapport 02) :</span>
+            <span className="text-ink-muted">Notes par rôle :</span>
             <span className="inline-flex items-center gap-1.5">
               <ScoreCell value={5} /> Référence
             </span>

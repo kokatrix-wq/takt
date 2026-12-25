@@ -16,11 +16,14 @@
 
 ## Ce que vous pouvez faire avec Takt
 
-### 1. Modèles & Capacités (Page d’accueil — Aide au choix & Duel côte à côte)
-Onglet ouvert au chargement (premier du menu), conçu pour choisir immédiatement le bon agent ou comparer les modèles :
-- **Assistant « Quelle tâche souhaitez-vous confier ? »** : cliquez sur un type de tâche pour voir le #1 recommandé, l’alternative, l’effort conseillé et l’auditeur de revue croisée idéal (sur un autre harnais).
-- **Tableau comparatif à en-têtes figés**, en vue Essentiel ou Complet, avec la définition de chaque catégorie, recherche, filtres par capacité et fiches complètes dépliables (efforts recommandés, efforts à éviter, pièges sourcés).
-- **Comparateur côte à côte (2 à 3 modèles)** : sélectionnez 2 ou 3 modèles (ou lancez un duel en un clic) pour comparer leurs scores par rôle (avec mise en évidence des meilleurs axes), leur contexte fiable réel, leurs capacités et leur compatibilité en revue croisée.
+### 1. Encyclopédie (Page d’accueil)
+Onglet ouvert au chargement (premier du menu), organisé en trois sous-onglets :
+- **Modèles** : le Top 20 en cartes ou en tableau dense, avec recherche instantanée et filtres combinables (fournisseur, harnais, famille de tâches, statut, contexte fiable, bugs ouverts, effort, capacités).
+  - **Fiche détaillée par modèle** : notes par rôle, mesures indépendantes séparées des chiffres de l’éditeur, prix, limites, bugs suivis, règle prête à copier et sources. Une donnée absente est affichée « Non documenté ». Chaque fiche a son lien direct (`#fiche=<id>`).
+  - **Comparateur côte à côte (2 à 3 modèles)** : sélectionnez vos modèles ou lancez un duel en un clic.
+  - **Assistant de choix** : cliquez sur un type de tâche pour voir le #1 recommandé, l’alternative, l’effort conseillé et l’auditeur de revue croisée idéal (sur un autre harnais).
+- **Orchestrateurs A2A** : une fiche structurée pour chacun des 8 orchestrateurs, avec recherche et filtres.
+- **Dossiers de fond** : les 4 rapports Deep Research complets (sommaire qui suit la lecture, recherche rapide, graphiques agrandissables, appels de note menant aux sources) et le registre filtrable des pièges & contournements terrain.
 
 ### 2. Configurateur `.md` & Studio de sorties
 Cochez votre orchestrateur, vos abonnements actifs et vos préférences à gauche ; vos fichiers se mettent à jour instantanément à droite dans un studio à 5 onglets (ouvert automatiquement lors de la visite d’un lien partagé `#config=...`) :
@@ -32,10 +35,6 @@ Cochez votre orchestrateur, vos abonnements actifs et vos préférences à gauch
 - **Détecteur d’angles morts en temps réel** : signale immédiatement un réglage incompatible, une revue croisée impossible (un seul fournisseur actif) ou l’absence de modèle adapté aux captures UI / très grands contextes.
 - **Options avancées repliées et profils réversibles** : l’essentiel reste visible, et un profil appliqué par erreur s’annule en un clic.
 - **Partage sans compte** : bouton **Partager le lien** qui encode votre configuration dans le fragment d’URL (`#config=...`), ainsi que l’export/import `.json` validé par Zod.
-
-### 3. Base de Connaissance
-- **Matrices interactives** : comparatif des 8 orchestrateurs A2A et registre filtrable des pièges & contournements terrain.
-- **4 rapports Deep Research complets** : consultables directement dans l’application avec sommaire qui suit la lecture, recherche rapide et graphiques agrandissables. Les appels de note mènent aux sources, affichées en marge sur grand écran et en fin de rapport partout.
 
 ---
 

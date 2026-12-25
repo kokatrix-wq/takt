@@ -139,14 +139,14 @@ function Identity({ card }: { card: ModelCard }) {
           ))}
         </ul>
       )}
-      <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         <Fact label="Date de sortie">{formatDate(card.releaseDate)}</Fact>
         <Fact label="Dernière vérification">{formatDate(card.lastVerifiedAt)}</Fact>
         <Fact label="Vérifiée par">
           {card.verifiedBy.workerModel ?? UNDOCUMENTED}
-          <span className="block text-xs text-ink-muted">
-            Contre-audit : {card.verifiedBy.auditorModel ?? UNDOCUMENTED}
-          </span>
+          {card.verifiedBy.auditorModel && (
+            <span className="block text-xs text-ink-muted">Contre-audit : {card.verifiedBy.auditorModel}</span>
+          )}
         </Fact>
         <Fact label="Efforts acceptés">
           <span className="font-mono text-[13px]">{card.effortsSupported.join(', ') || UNDOCUMENTED}</span>
@@ -179,15 +179,14 @@ function Identity({ card }: { card: ModelCard }) {
           <ul className="divide-y divide-border-subtle rounded-lg border border-border-subtle bg-surface">
             {ROLE_COLUMNS.map((role) => {
               const { score, justification } = card.roleScores![role.id];
+              const effort = card.recommendedEffortByRole[role.id];
               return (
                 <li key={role.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 p-3">
                   <ScoreCell value={score} />
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-ink">
-                      {role.fullLabel}{' '}
-                      <span className="font-normal text-ink-muted">
-                        · effort {card.recommendedEffortByRole[role.id] ?? UNDOCUMENTED.toLowerCase()}
-                      </span>
+                      {role.fullLabel}
+                      {effort && <span className="font-normal text-ink-muted"> · effort {effort}</span>}
                     </p>
                     <p className="mt-0.5 text-[13px] leading-relaxed text-ink-secondary">{justification}</p>
                   </div>

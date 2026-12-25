@@ -20,15 +20,26 @@ const KnowledgeBaseTab = lazy(() =>
 export const ENCYCLOPEDIA_SECTIONS = ['models', 'orchestrators', 'reports'] as const;
 export type EncyclopediaSection = (typeof ENCYCLOPEDIA_SECTIONS)[number];
 
-const SECTION_META: Record<EncyclopediaSection, { label: string; icon: LucideIcon; updatedAt: string }> = {
-  models: { label: `Modèles (${CATALOG_COUNTS.cards})`, icon: Cpu, updatedAt: CATALOG_UPDATED_AT },
+/** `detail` complète le libellé ; il est masqué sous `md` pour garder les sous-onglets sur une ligne. */
+const SECTION_META: Record<
+  EncyclopediaSection,
+  { label: string; detail: string; icon: LucideIcon; updatedAt: string }
+> = {
+  models: {
+    label: 'Modèles',
+    detail: `(${CATALOG_COUNTS.cards})`,
+    icon: Cpu,
+    updatedAt: CATALOG_UPDATED_AT,
+  },
   orchestrators: {
-    label: `Orchestrateurs A2A (${ORCHESTRATORS.length})`,
+    label: 'Orchestrateurs',
+    detail: `A2A (${ORCHESTRATORS.length})`,
     icon: Layers,
     updatedAt: orchestratorsData.updatedAt,
   },
   reports: {
-    label: `Dossiers de fond (${governanceData.reportMeta.length})`,
+    label: 'Dossiers',
+    detail: `de fond (${governanceData.reportMeta.length})`,
     icon: BookMarked,
     updatedAt: governanceData.updatedAt,
   },
@@ -71,7 +82,7 @@ export function EncyclopediaTab({
         className="mb-5 flex flex-wrap gap-x-1 border-b border-border"
       >
         {ENCYCLOPEDIA_SECTIONS.map((id) => {
-          const { label, icon: Icon } = SECTION_META[id];
+          const { label, detail, icon: Icon } = SECTION_META[id];
           const selected = id === section;
           return (
             <button
@@ -87,8 +98,11 @@ export function EncyclopediaTab({
                 selected ? 'border-action text-ink' : 'border-transparent text-ink-muted hover:text-ink'
               }`}
             >
-              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              {label}
+              <Icon className="h-4 w-4 shrink-0 max-md:hidden" aria-hidden="true" />
+              <span>
+                {label}
+                <span className="max-md:hidden"> {detail}</span>
+              </span>
             </button>
           );
         })}
