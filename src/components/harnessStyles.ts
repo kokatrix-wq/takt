@@ -14,63 +14,63 @@ export const HARNESS_STYLES: Record<HarnessId, HarnessBadgeStyle> = {
     dot: 'bg-harness-claude',
     activeCard: 'border-harness-claude/45 bg-harness-claude/10',
     catalogCard:
-      'border-harness-claude/40 bg-linear-to-br from-harness-claude/[0.18] via-harness-claude/[0.09] to-harness-claude/[0.04] hover:border-harness-claude/60',
+      'border-harness-claude/35 bg-linear-to-br from-harness-claude/[0.135] via-harness-claude/[0.06] to-harness-claude/[0.02] hover:border-harness-claude/50',
   },
   antigravity: {
     pill: 'text-ink-strong bg-surface-active border-border',
     dot: 'bg-harness-antigravity',
     activeCard: 'border-harness-antigravity/45 bg-harness-antigravity/10',
     catalogCard:
-      'border-harness-antigravity/40 bg-linear-to-br from-harness-antigravity/[0.18] via-harness-antigravity/[0.09] to-harness-antigravity/[0.04] hover:border-harness-antigravity/60',
+      'border-harness-antigravity/35 bg-linear-to-br from-harness-antigravity/[0.135] via-harness-antigravity/[0.06] to-harness-antigravity/[0.02] hover:border-harness-antigravity/50',
   },
   codex: {
     pill: 'text-ink-strong bg-surface-active border-border',
     dot: 'bg-harness-codex',
     activeCard: 'border-harness-codex/45 bg-harness-codex/10',
     catalogCard:
-      'border-harness-codex/40 bg-linear-to-br from-harness-codex/[0.18] via-harness-codex/[0.09] to-harness-codex/[0.04] hover:border-harness-codex/60',
+      'border-harness-codex/35 bg-linear-to-br from-harness-codex/[0.135] via-harness-codex/[0.06] to-harness-codex/[0.02] hover:border-harness-codex/50',
   },
   muse: {
     pill: 'text-ink-strong bg-surface-active border-border',
     dot: 'bg-harness-muse',
     activeCard: 'border-harness-muse/45 bg-harness-muse/10',
     catalogCard:
-      'border-harness-muse/40 bg-linear-to-br from-harness-muse/[0.18] via-harness-muse/[0.09] to-harness-muse/[0.04] hover:border-harness-muse/60',
+      'border-harness-muse/35 bg-linear-to-br from-harness-muse/[0.135] via-harness-muse/[0.06] to-harness-muse/[0.02] hover:border-harness-muse/50',
   },
   kimi: {
     pill: 'text-ink-strong bg-surface-active border-border',
     dot: 'bg-harness-kimi',
     activeCard: 'border-harness-kimi/45 bg-harness-kimi/10',
     catalogCard:
-      'border-harness-kimi/40 bg-linear-to-br from-harness-kimi/[0.18] via-harness-kimi/[0.09] to-harness-kimi/[0.04] hover:border-harness-kimi/60',
+      'border-harness-kimi/35 bg-linear-to-br from-harness-kimi/[0.135] via-harness-kimi/[0.06] to-harness-kimi/[0.02] hover:border-harness-kimi/50',
   },
   deepseek: {
     pill: 'text-ink-strong bg-surface-active border-border',
     dot: 'bg-harness-deepseek',
     activeCard: 'border-harness-deepseek/45 bg-harness-deepseek/10',
     catalogCard:
-      'border-harness-deepseek/40 bg-linear-to-br from-harness-deepseek/[0.18] via-harness-deepseek/[0.09] to-harness-deepseek/[0.04] hover:border-harness-deepseek/60',
+      'border-harness-deepseek/35 bg-linear-to-br from-harness-deepseek/[0.135] via-harness-deepseek/[0.06] to-harness-deepseek/[0.02] hover:border-harness-deepseek/50',
   },
   grok: {
     pill: 'text-ink-strong bg-surface-active border-border',
     dot: 'bg-harness-grok',
     activeCard: 'border-harness-grok/45 bg-harness-grok/10',
     catalogCard:
-      'border-harness-grok/40 bg-linear-to-br from-harness-grok/[0.18] via-harness-grok/[0.09] to-harness-grok/[0.04] hover:border-harness-grok/60',
+      'border-harness-grok/35 bg-linear-to-br from-harness-grok/[0.135] via-harness-grok/[0.06] to-harness-grok/[0.02] hover:border-harness-grok/50',
   },
   mistral: {
     pill: 'text-ink-strong bg-surface-active border-border',
     dot: 'bg-harness-mistral',
     activeCard: 'border-harness-mistral/45 bg-harness-mistral/10',
     catalogCard:
-      'border-harness-mistral/40 bg-linear-to-br from-harness-mistral/[0.18] via-harness-mistral/[0.09] to-harness-mistral/[0.04] hover:border-harness-mistral/60',
+      'border-harness-mistral/35 bg-linear-to-br from-harness-mistral/[0.135] via-harness-mistral/[0.06] to-harness-mistral/[0.02] hover:border-harness-mistral/50',
   },
   qwen: {
     pill: 'text-ink-strong bg-surface-active border-border',
     dot: 'bg-harness-qwen',
     activeCard: 'border-harness-qwen/45 bg-harness-qwen/10',
     catalogCard:
-      'border-harness-qwen/40 bg-linear-to-br from-harness-qwen/[0.18] via-harness-qwen/[0.09] to-harness-qwen/[0.04] hover:border-harness-qwen/60',
+      'border-harness-qwen/35 bg-linear-to-br from-harness-qwen/[0.135] via-harness-qwen/[0.06] to-harness-qwen/[0.02] hover:border-harness-qwen/50',
   },
   opencode: {
     pill: 'text-ink-strong bg-surface-active border-border',
@@ -84,7 +84,7 @@ export const HARNESS_STYLES: Record<HarnessId, HarnessBadgeStyle> = {
     dot: 'bg-harness-copilot',
     activeCard: 'border-harness-copilot/45 bg-harness-copilot/10',
     catalogCard:
-      'border-harness-copilot/40 bg-linear-to-br from-harness-copilot/[0.18] via-harness-copilot/[0.09] to-harness-copilot/[0.04] hover:border-harness-copilot/60',
+      'border-harness-copilot/35 bg-linear-to-br from-harness-copilot/[0.135] via-harness-copilot/[0.06] to-harness-copilot/[0.02] hover:border-harness-copilot/50',
   },
 };
 
