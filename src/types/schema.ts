@@ -62,6 +62,10 @@ export const OrchestratorSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   shortName: z.string().min(1),
+  /** `standalone` : un outil utilisé seul, sans orchestrateur. Absent = `orchestrator`. */
+  kind: z.enum(['orchestrator', 'standalone']).optional(),
+  /** Un sous-agent peut-il lui-même créer des sous-agents ? Absent : non renseigné ou non documenté. */
+  nestedAgents: z.boolean().optional(),
   type: z.string().min(1),
   maturity: z.string().min(1),
   license: z.string().min(1),
@@ -96,7 +100,8 @@ export const OrchestratorSchema = z.object({
   worktreeSupport: z.object({
     native: z.boolean(),
     pathPattern: z.string().min(1),
-    worktreeInclude: z.enum(['literal-only', 'script-required']),
+    /** `gitignore-patterns` : `.worktreeinclude` accepte les motifs ; `none` : aucune copie documentée. */
+    worktreeInclude: z.enum(['literal-only', 'script-required', 'gitignore-patterns', 'none']),
     setupFile: z
       .object({
         path: z.string().min(1),
@@ -129,6 +134,28 @@ export const OrchestratorsDataSchema = z.object({
   orchestrators: z.array(OrchestratorSchema).min(5),
 });
 export type OrchestratorsData = z.infer<typeof OrchestratorsDataSchema>;
+
+/** Fait vérifié dans la documentation officielle d’un outil. */
+export const FactSourceSchema = z.object({
+  fact: z.string().min(1),
+  url: z.url({ protocol: /^https$/ }),
+  consultedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+export type FactSource = z.infer<typeof FactSourceSchema>;
+
+/** Cible « sans orchestrateur » : même forme qu’un orchestrateur, un seul harnais, faits sourcés. */
+export const StandaloneTargetSchema = OrchestratorSchema.extend({
+  kind: z.literal('standalone'),
+  supportedHarnesses: z.array(HarnessIdSchema).length(1),
+  sources: z.array(FactSourceSchema).min(1),
+});
+export type StandaloneTarget = z.infer<typeof StandaloneTargetSchema>;
+
+export const StandaloneDataSchema = z.object({
+  updatedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  targets: z.array(StandaloneTargetSchema).length(3),
+});
+export type StandaloneData = z.infer<typeof StandaloneDataSchema>;
 
 export const ModelPitfallSchema = z.object({
   id: z.string().min(1),

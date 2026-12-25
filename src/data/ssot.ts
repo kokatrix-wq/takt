@@ -1,19 +1,24 @@
 import orchestratorsRaw from './orchestrators.json';
 import modelsRaw from './models.json';
 import governanceRaw from './governance.json';
+import standaloneRaw from './standalone.json';
 import {
   GovernanceDataSchema,
   ModelsDataSchema,
   OrchestratorsDataSchema,
+  StandaloneDataSchema,
   type GovernanceData,
   type ModelSpec,
   type ModelsData,
   type Orchestrator,
   type OrchestratorsData,
+  type StandaloneData,
+  type StandaloneTarget,
 } from '../types/schema';
 
 export const orchestratorsData: OrchestratorsData = OrchestratorsDataSchema.parse(orchestratorsRaw);
 export const modelsData: ModelsData = ModelsDataSchema.parse(modelsRaw);
+export const standaloneData: StandaloneData = StandaloneDataSchema.parse(standaloneRaw);
 
 /** Liens saisis dans governance.json, complétés par les issues des fiches (`harnessBugs`). */
 function withCardIssueUrls(governance: GovernanceData): GovernanceData {
@@ -42,6 +47,10 @@ export const governanceData: GovernanceData = withCardIssueUrls(GovernanceDataSc
 
 export const ORCHESTRATORS: readonly Orchestrator[] = orchestratorsData.orchestrators;
 export const MODELS: readonly ModelSpec[] = modelsData.models;
+/** Outils utilisés seuls, sans orchestrateur. */
+export const STANDALONE_TARGETS: readonly StandaloneTarget[] = standaloneData.targets;
+/** Toutes les cibles : les orchestrateurs, puis les outils seuls. */
+export const TARGETS: readonly Orchestrator[] = [...ORCHESTRATORS, ...STANDALONE_TARGETS];
 
 export function getOrchestratorById(id: string): Orchestrator | undefined {
   return ORCHESTRATORS.find((o) => o.id === id);
@@ -49,4 +58,8 @@ export function getOrchestratorById(id: string): Orchestrator | undefined {
 
 export function getModelById(id: string): ModelSpec | undefined {
   return MODELS.find((m) => m.id === id);
+}
+
+export function getTargetById(id: string): Orchestrator | undefined {
+  return TARGETS.find((t) => t.id === id);
 }
