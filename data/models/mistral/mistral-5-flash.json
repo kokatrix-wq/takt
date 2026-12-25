@@ -34,7 +34,7 @@
     },
     "builders": {
       "score": 3,
-      "justification": "Coding Agent Index 43 dans Mistral Vibe à max pour 0,67 $/tâche, derrière DeepSeek V4.1 Flash 1214 (49) ; Terminal-Bench 4.1 mesuré par Vals à 46,97 % (#20/50)."
+      "justification": "Coding Agent Index 47,5 dans Mistral Vibe à max pour 0,63 $/tâche (43 au lancement), derrière DeepSeek V4.1 Flash 1214 (49) ; Terminal-Bench 4.1 mesuré par Vals à 46,97 % (#20/50)."
     },
     "ui_systems": {
       "score": 3,
@@ -50,7 +50,7 @@
     },
     "joker": {
       "score": 2,
-      "justification": "CritPt v2 Hard à 53,5 % (meilleur modèle ouvert selon Mistral), mais HLE-Diamond à 32,7 % et Coding Agent Index 6 points derrière DeepSeek V4.1 Flash 1214."
+      "justification": "CritPt v2 Hard à 53,5 % (meilleur modèle ouvert selon Mistral), mais HLE-Diamond à 32,7 % et Coding Agent Index (47,5) un peu derrière DeepSeek V4.1 Flash 1214 (49)."
     },
     "auditor": {
       "score": 3,
@@ -65,8 +65,8 @@
     },
     {
       "taskFamily": "builders",
-      "claim": "Dans Mistral Vibe à max, Coding Agent Index 43 contre 41 pour Mistral Large 4 (high), à environ moitié coût par tâche (0,67 $ contre 1,34 $).",
-      "sourceUrl": "https://artificialanalysis.ai/articles/mistral-5-flash-and-nano"
+      "claim": "Dans Mistral Vibe à max, Coding Agent Index 47,5 contre 41 pour Mistral Large 4 (high), à environ moitié coût par tâche (0,63 $ contre 1,34 $).",
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
     },
     {
       "taskFamily": "builders",
@@ -102,6 +102,13 @@
       },
       {
         "metric": "AA Coding Agent Index",
+        "score": "47,5",
+        "context": "Effort max, harnais Mistral Vibe ; 0,63 $/tâche ; classement en direct lu le 25/12/2026 (données embarquées de la page) ; DeepSeek V4.1 Flash 1214 max : 49",
+        "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents",
+        "date": null
+      },
+      {
+        "metric": "AA Coding Agent Index (article de lancement)",
         "score": "43",
         "context": "Effort max, harnais Mistral Vibe ; 0,67 $/tâche, 17,4M tokens/tâche ; DeepSeek V4.1 Flash 1214 max : 49",
         "sourceUrl": "https://artificialanalysis.ai/articles/mistral-5-flash-and-nano",
@@ -222,9 +229,9 @@
     "apiCacheReadPerM": 0.025,
     "priceSourceUrl": "https://docs.mistral.ai/inference/pricing",
     "realCostPerTask": {
-      "value": "0,67 $",
+      "value": "0,63 $",
       "context": "Coût par tâche du AA Coding Agent Index, effort max, Mistral Vibe",
-      "sourceUrl": "https://artificialanalysis.ai/articles/mistral-5-flash-and-nano"
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
     },
     "speedTokPerSec": {
       "value": 151,
@@ -609,6 +616,12 @@
       "url": "https://github.com/mistralai/mistral-vibe/issues/1952",
       "type": "field_report",
       "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — Coding Agent Index (classement en direct)",
+      "url": "https://artificialanalysis.ai/agents/coding-agents",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
     }
   ],
   "engine": {
@@ -633,7 +646,7 @@
       "cveSecurity": true,
       "lowHallucination": false
     },
-    "rationale": "#1 open-weight hors Chine (40 AA Index v5.0.2), 43,1 Coding Agent Index (0,67 $/tâche), 65,0 AA Cyber Index défensif (préliminaire), solide en CAD-QA ; statut Public Preview.",
+    "rationale": "37 AA Index v5.1.1 (parmi les poids ouverts), 47,5 Coding Agent Index (0,63 $/tâche), 65 AA Cyber Index défensif, solide en CAD-QA ; statut Public Preview.",
     "pitfalls": [
       {
         "id": "mistral-preview",

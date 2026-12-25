@@ -3188,7 +3188,7 @@
       "id": "mistral-5-flash",
       "shortId": "mistral-5-flash",
       "aliases": [
-        "mistral-5-nano"
+        "mistral-5-0-flash"
       ],
       "provider": "Mistral AI",
       "harness": "mistral",
@@ -3203,14 +3203,16 @@
       ],
       "defaultEffort": "high",
       "recommendedEfforts": {
-        "builders": "high",
-        "data_scouts": "high"
+        "builders": "high (max pour les tâches multi-étapes complexes)",
+        "surgeons": "high à max",
+        "data_scouts": "low (tâche simple et bien définie) à high",
+        "auditor": "max (seul effort mesuré en cyberdéfense)"
       },
       "avoidEfforts": [],
       "announcedContextK": 1000,
-      "announcedContextLabel": "1M (256K out max ; Public Preview)",
-      "reliableContextK": 250,
-      "reliableContextLabel": "150K–250K (Public Preview ; aucune courbe 1M publiée)",
+      "announcedContextLabel": "1M (sortie max 256K ; Public Preview)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté",
       "pricingCliffK": null,
       "status": "preview",
       "inReferencePreset": false,
@@ -3230,16 +3232,16 @@
         "cveSecurity": true,
         "lowHallucination": false
       },
-      "rationale": "#1 open-weight hors Chine (40 AA Index v5.0.2), 43,1 Coding Agent Index (0,67 $/tâche), 65,0 AA Cyber Index défensif (préliminaire), solide en CAD-QA ; statut Public Preview.",
-      "compactLimit": "mistral-5-flash : Public Preview (<250K, aucune courbe 1M publiée)",
+      "rationale": "37 AA Index v5.1.1 (parmi les poids ouverts), 47,5 Coding Agent Index (0,63 $/tâche), 65 AA Cyber Index défensif, solide en CAD-QA ; statut Public Preview.",
+      "compactLimit": "mistral-5-flash : effort low, high ou max (jamais medium ni none), Vibe ≥ 3.2.8, vérifie les faits, revois le code",
       "pitfalls": [
         {
           "id": "mistral-preview",
           "severity": "medium",
           "category": "model",
-          "summary": "Statut Public Preview sans courbe 1M publiée",
-          "impact": "Stabilité long contexte non vérifiée en production critique.",
-          "rule": "Rester sous 250K tokens et ne pas utiliser en Lead unique critique."
+          "summary": "Statut Public Preview, aucun seuil de contexte fiable documenté",
+          "impact": "Le modèle peut encore évoluer et la qualité en long contexte reste non mesurée publiquement.",
+          "rule": "Revoir le code produit et ne pas en faire le Lead unique d’un travail critique."
         }
       ],
       "uncertainFields": [
@@ -3247,7 +3249,107 @@
         "Aucune courbe 1M publiée"
       ],
       "cardStatus": "active",
-      "harnessBugs": []
+      "harnessBugs": [
+        {
+          "id": "mistral-vibe-1961",
+          "ref": "mistralai/mistral-vibe#1961",
+          "url": "https://github.com/mistralai/mistral-vibe/issues/1961",
+          "harness": "mistral",
+          "severity": "high",
+          "status": "open",
+          "symptom": "vibe-acp 3.2.4 : sur une session ACP sans niveau de réflexion, chaque prompt envoie reasoning_effort=medium et échoue en HTTP 400 (code 3051) sur mistral-5-0-flash.",
+          "workaround": "Appeler session/set_config_option avec low ou high après session/new, ou définir thinking = \"high\" dans l'entrée [[models]] de config.toml.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "mistral-vibe-1922",
+          "ref": "mistralai/mistral-vibe#1922",
+          "url": "https://github.com/mistralai/mistral-vibe/issues/1922",
+          "harness": "mistral",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Échec intermittent de chargement du catalogue : un active_model mistral-5-0-flash est remplacé par Mistral Large 4, signalé par un avis facile à manquer.",
+          "workaround": "Aucun contournement documenté dans l'issue ; vérifier le modèle actif et vibe.log.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "mistral-vibe-1993",
+          "ref": "mistralai/mistral-vibe#1993",
+          "url": "https://github.com/mistralai/mistral-vibe/issues/1993",
+          "harness": "mistral",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Vibe 3.2.7 headless sur mistral-5-flash : la compaction envoie reasoning_effort=none, l'API répond 400 et la tâche échoue (3 runs sur 12).",
+          "workaround": "Passer à Vibe 3.2.8 ou plus : sa note de version annonce la correction des HTTP 400 à la compaction pour Mistral 5 Flash et Nano (issue encore ouverte).",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "mistral-vibe-1963",
+          "ref": "mistralai/mistral-vibe#1963",
+          "url": "https://github.com/mistralai/mistral-vibe/issues/1963",
+          "harness": "mistral",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "--resume réapplique l'ancien niveau de réflexion par-dessus config.toml, même après un changement de modèle ; un medium restauré provoque des 400 (observé sur Mistral 5 Nano, mêmes niveaux que Flash).",
+          "workaround": "Dans le fichier d'agent, mettre thinking sous la table du modèle ([models.\"<alias>\"]), pas à la racine.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "mistral-vibe-2011",
+          "ref": "mistralai/mistral-vibe#2011",
+          "url": "https://github.com/mistralai/mistral-vibe/issues/2011",
+          "harness": "mistral",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Longues sessions headless sur mistral-5-0-flash (Vibe 3.2.7) : arrêt « notification backlog exceeds its cap; protocol error », répété dans la même session.",
+          "workaround": "Une session neuve par phase au lieu d'une longue session reprise, et des sorties de commandes courtes.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "mistral-vibe-1992",
+          "ref": "mistralai/mistral-vibe#1992",
+          "url": "https://github.com/mistralai/mistral-vibe/issues/1992",
+          "harness": "mistral",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Vibe 3.2.7 headless : la tâche s'arrête (« app-server response too large ») quand l'historique dépasse environ 17 Mo (plantages observés sur des runs Mistral 5 Nano).",
+          "workaround": "Plafonner avec --max-tokens ; l'auteur précise que ce n'est pas suffisant.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "mistral-vibe-2012",
+          "ref": "mistralai/mistral-vibe#2012",
+          "url": "https://github.com/mistralai/mistral-vibe/issues/2012",
+          "harness": "mistral",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "read_file accepte un PNG tronqué ; avec mistral-5-0-flash, l'API répond ensuite 400 (code 3310) à chaque tour de la session.",
+          "workaround": "Revenir avant le résultat d'outil ou ouvrir une nouvelle session ; écrire l'image dans un fichier temporaire puis la renommer.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "mistral-vibe-2004",
+          "ref": "mistralai/mistral-vibe#2004",
+          "url": "https://github.com/mistralai/mistral-vibe/issues/2004",
+          "harness": "mistral",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Vibe Desktop 1.13.0 : 404 intermittents « no Route matched » sur mistral-5-0-flash et le catalogue ; un sous-agent marqué échoué a laissé son shell tourner.",
+          "workaround": "Aucun documenté ; les requêtes suivantes ont réussi sans changer la configuration.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "mistral-vibe-1947",
+          "ref": "mistralai/mistral-vibe#1947",
+          "url": "https://github.com/mistralai/mistral-vibe/issues/1947",
+          "harness": "mistral",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "L'outil web_search facture mistral-medium-latest à chaque recherche, même quand la session tourne sur mistral-5-0-flash.",
+          "workaround": "Dans config.toml : [tools.web_search] model = \"mistral-5-0-nano\".",
+          "lastCheckedAt": "2026-12-25"
+        }
+      ]
     },
     {
       "id": "qwen4-max",

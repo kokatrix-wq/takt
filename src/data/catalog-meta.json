@@ -3,12 +3,12 @@
   "lastRadarAt": null,
   "counts": {
     "cards": 20,
-    "verified": 17,
+    "verified": 18,
     "audited": 0,
     "watch": 3,
     "backlog": 2,
-    "issuesTracked": 109,
-    "issuesOpen": 104
+    "issuesTracked": 118,
+    "issuesOpen": 113
   },
   "cards": [
     {
@@ -159,9 +159,9 @@
       "id": "mistral-5-flash",
       "name": "Mistral 5 Flash",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
-      "openBugs": 0
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "openBugs": 9
     },
     {
       "id": "qwen4-max",
