@@ -57,6 +57,13 @@ describe('graphe de démarrage (imports statiques)', () => {
   const entry = resolve(SRC, 'components/ModelsCatalogTab.tsx');
   const reached = reachableFrom(entry);
 
+  it('charge la fenêtre « Donner à mon IA » et la méthode uniquement à l’ouverture', () => {
+    const app = reachableFrom(resolve(SRC, 'App.tsx'));
+    for (const file of ['components/GiveToAiDialog.tsx', 'agent/agentMd.ts']) {
+      expect(show(app.get(resolve(SRC, file)))).toBe('');
+    }
+  });
+
   it('ModelsCatalogTab n’atteint ni reportsLoader ni modelReportsLoader', () => {
     const hit = [...reached.keys()].find((k) => /data[\\/](reportsLoader|modelReportsLoader)\.ts$/.test(k));
     expect(hit && show(reached.get(hit)), 'chaîne d’imports vers un chargeur de dossiers').toBeUndefined();

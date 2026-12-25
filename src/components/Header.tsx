@@ -1,8 +1,11 @@
-import { useRef, type KeyboardEvent } from 'react';
-import { BookOpen, CalendarClock, SlidersHorizontal, type LucideIcon } from 'lucide-react';
-import { governanceData } from '../data/ssot';
+import { lazy, Suspense, useRef, useState, type KeyboardEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { BookOpen, Sparkles, SlidersHorizontal, type LucideIcon } from 'lucide-react';
+import { ChunkErrorBoundary } from './ChunkErrorBoundary';
 import { FreshnessBadge } from './FreshnessBadge';
 import { Logo, Wordmark } from './Logo';
+
+const GiveToAiDialog = lazy(() => import('./GiveToAiDialog'));
 
 /** `models` désigne le Répertoire (id conservé). */
 export type AppTab = 'models' | 'configurator';
@@ -19,7 +22,7 @@ export const TABS: readonly { id: AppTab; label: string; icon: LucideIcon }[] = 
 
 export function Header({ activeTab, onTabChange }: HeaderProps) {
   const tabRefs = useRef<Partial<Record<AppTab, HTMLButtonElement | null>>>({});
-  const reportCount = governanceData.reportMeta.length;
+  const [dialogOpen, setDialogOpen] = useState(false);
 
   // Navigation clavier des onglets (motif ARIA « tabs », activation automatique).
   const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -51,7 +54,7 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
                 100% Local · Sans compte
               </span>
             </div>
-            <p className="hidden text-[13px] leading-5 text-ink-muted sm:block">
+            <p className="hidden text-[13px] leading-5 text-ink-muted xl:block">
               Guides &amp; réglages pour vos agents IA
             </p>
           </div>
@@ -60,13 +63,13 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
         {/* Navigation Tabs : sous `md`, seconde ligne pleine largeur */}
         <nav
           aria-label="Navigation principale"
-          className="min-w-0 max-w-full max-md:order-last max-md:w-full lg:shrink-0"
+          className="flex min-w-0 max-w-full items-stretch gap-1.5 max-md:order-last max-md:w-full lg:gap-3"
         >
           <div
             role="tablist"
             aria-label="Sections de Takt"
             onKeyDown={handleTabKeyDown}
-            className="flex flex-wrap items-center rounded-lg border border-border bg-surface p-1"
+            className="flex min-w-0 items-stretch rounded-lg max-md:grow border border-border bg-surface p-1"
           >
             {TABS.map((tab) => {
               const Icon = tab.icon;
@@ -84,14 +87,14 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
                   aria-controls={selected ? `takt-panel-${tab.id}` : undefined}
                   tabIndex={selected ? 0 : -1}
                   onClick={() => onTabChange(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap transition max-md:flex-1 max-md:justify-center ${
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-md px-1.5 py-1.5 text-[13px] font-medium transition max-md:grow lg:px-2.5 lg:text-sm ${
                     selected
                       ? 'bg-action-surface text-ink shadow-xs ring-1 ring-action/45'
                       : 'text-ink-muted hover:text-ink'
                   }`}
                 >
                   <Icon
-                    className={`h-3.5 w-3.5 ${selected ? 'text-action-text' : 'text-ink-muted'}`}
+                    className={`hidden h-3.5 w-3.5 lg:block ${selected ? 'text-action-text' : 'text-ink-muted'}`}
                     aria-hidden="true"
                   />
                   <span>{tab.label}</span>
@@ -99,25 +102,29 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
               );
             })}
           </div>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => setDialogOpen(true)}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-action px-2 py-2 text-[13px] font-semibold text-action-ink transition hover:bg-action-hover lg:px-3 lg:text-sm"
+          >
+            <Sparkles className="hidden h-4 w-4 lg:block" aria-hidden="true" />
+            Donner à mon IA
+          </button>
         </nav>
 
-        {/* Fraîcheur du catalogue et date des rapports */}
-        <div className="flex shrink-0 items-stretch gap-2">
-          {/* Visible en mobile et dès `lg` (masqué à `md`, où marque + onglets occupent la ligne). */}
-          <FreshnessBadge className="md:hidden lg:flex" />
-          <div
-            className="hidden items-center gap-2 rounded-lg border border-border bg-surface/90 px-3 py-1 text-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] 2xl:inline-flex"
-            title={`Date des ${reportCount} rapports Deep Research et des JSON SSOT, distincte de la fraîcheur du catalogue`}
-          >
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border bg-surface-active/80 text-ink-secondary">
-              <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
-            </span>
-            <span className="whitespace-nowrap tabular-nums text-ink-muted">
-              Rapports : <span className="font-semibold text-ink">{governanceData.updatedAt}</span>
-            </span>
-          </div>
-        </div>
+        <FreshnessBadge />
       </div>
+      {dialogOpen && (
+        <ChunkErrorBoundary
+          title="Impossible d’ouvrir « Donner à mon IA »."
+          advice="Vérifiez votre connexion et rechargez la page."
+        >
+          <Suspense fallback={<p role="status" className="text-center text-sm">Ouverture…</p>}>
+            {createPortal(<GiveToAiDialog onClose={() => setDialogOpen(false)} />, document.body)}
+          </Suspense>
+        </ChunkErrorBoundary>
+      )}
     </header>
   );
 }
