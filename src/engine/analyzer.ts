@@ -635,7 +635,7 @@ export function analyzeBlindSpots(
       title: 'Angle mort : aucun modèle fiable pour le debug UI sur captures d’écran',
       detail:
         'gpt-6.3-astra chute à 43,1 % sur les captures UI statiques (Vals AI), contre 70,2 % pour claude-opus-5-5.',
-      remediation: 'Activez claude-opus-5-5, claude-sonnet-5-5 ou gemini-4-neon pour le debug visuel brownfield.',
+      remediation: 'Activez claude-sonnet-5-6, claude-opus-5-5 ou gemini-4-neon pour le debug visuel brownfield.',
     });
   }
 

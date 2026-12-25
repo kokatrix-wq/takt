@@ -46,11 +46,11 @@ export const CAPABILITY_BADGES: { key: CapabilityKey; label: string }[] = [
 const RAW_QUICK_COMPARE_PRESETS: { label: string; ids: string[] }[] = [
   {
     label: 'Duel Leads (Opus vs GPT-6.3 vs Carbon)',
-    ids: ['claude-opus-5-5', 'gpt-6.3-astra', 'gemini-4-carbon'],
+    ids: ['claude-opus-5-6', 'gpt-6.3-astra', 'gemini-4-carbon'],
   },
   {
     label: 'Duel UI & Code (Sonnet vs Helium vs Astra)',
-    ids: ['claude-sonnet-5-5', 'gemini-helium', 'gpt-6.3-astra'],
+    ids: ['claude-sonnet-5-6', 'gemini-helium', 'gpt-6.3-astra'],
   },
 ];
 

@@ -5,7 +5,7 @@
  *   1. score du rôle (décroissant) ;
  *   2. critères de capacité propres au rôle (contexte fiable, UI greenfield, CVE…) ;
  *   3. `governance.rolePreferences` (Rapport 02 §2 et §3) ;
- *   4. statut (recommended > specialized > preview), puis preset de référence, puis id.
+ *   4. statut (recommended > specialized > preview), puis preset de référence (actuel ou précédent), puis id.
  *
  * Exception Bâtisseurs : `rolePreferences.families.builders` (matrice §2 du Rapport 02) passe
  * avant le contexte fiable ; le contexte fiable départage ensuite les modèles non listés.
@@ -41,13 +41,22 @@ function compareByPreference(list: readonly string[] | undefined, a: ModelSpec, 
   return ra < rb ? -1 : 1;
 }
 
-/** Départage final commun à tous les rôles : statut, preset de référence, id. */
+/**
+ * Modèles du preset de référence précédent. Ils gardent leur rang au départage pour qu'une ancienne
+ * configuration (lien `#config=`, export JSON) produise le même routage qu'à sa création.
+ */
+const PREVIOUS_REFERENCE_MODEL_IDS: ReadonlySet<string> = new Set(['claude-opus-5-5', 'claude-sonnet-5-5']);
+
+function isOrWasReference(model: ModelSpec): boolean {
+  return model.inReferencePreset || PREVIOUS_REFERENCE_MODEL_IDS.has(model.id);
+}
+
+/** Départage final commun à tous les rôles : statut, preset de référence actuel ou précédent, id. */
 function compareStatusPresetId(a: ModelSpec, b: ModelSpec): number {
   const statusDiff = STATUS_RANK[a.status] - STATUS_RANK[b.status];
   if (statusDiff !== 0) return statusDiff;
-  if (a.inReferencePreset !== b.inReferencePreset) {
-    return a.inReferencePreset ? -1 : 1;
-  }
+  const referenceDiff = compareBoolDesc(isOrWasReference(a), isOrWasReference(b));
+  if (referenceDiff !== 0) return referenceDiff;
   return a.id.localeCompare(b.id);
 }
 

@@ -83,7 +83,7 @@ describe('analyzeBlindSpots — remédiations dérivées des métadonnées', () 
     const cfg: GeneratorConfig = { ...DEFAULT_CONFIG, leadModelId: 'gemini-4-neon', leadEffort: 'high' };
     const alert = compileGuide(cfg).alerts.find((a) => a.code === 'LEAD_INCOMPATIBLE')!;
     expect(alert.severity).toBe('critical');
-    expect(alert.remediation).toContain('claude-opus-5-5');
+    expect(alert.remediation).toContain('claude-opus-5-6');
     expect(alert.remediation).toContain(traycer.knownPitfalls.find((p) => p.id === 'traycer-5466')!.workaround);
     expect(alert.remediation).not.toMatch(/Paseo|appendSystemPrompt/);
   });
@@ -97,7 +97,7 @@ describe('analyzeBlindSpots — remédiations dérivées des métadonnées', () 
     };
     const alert = compileGuide(cfg).alerts.find((a) => a.code === 'LEAD_INCOMPATIBLE')!;
     expect(alert.severity).toBe('warning');
-    expect(alert.remediation).toContain('claude-opus-5-5');
+    expect(alert.remediation).toContain('claude-opus-5-6');
     expect(alert.remediation).toContain(paseo.knownPitfalls.find((p) => p.id === 'paseo-2231')!.workaround);
     // Corrigé en amont : l'avertissement reste, borné aux versions touchées
     expect(alert.detail).toMatch(/Avant Paseo 0\.17.*corrigé le 16 nov\. 2026/);
@@ -119,7 +119,7 @@ describe('analyzeBlindSpots — remédiations dérivées des métadonnées', () 
 
   it('reste rétrocompatible sans contexte (4 paramètres)', () => {
     const active = MODELS.filter((m) => DEFAULT_CONFIG.enabledModelIds.includes(m.id));
-    const alerts = analyzeBlindSpots(DEFAULT_CONFIG, traycer, active, getModelById('claude-opus-5-5'));
+    const alerts = analyzeBlindSpots(DEFAULT_CONFIG, traycer, active, getModelById('claude-opus-5-6'));
     expect(alerts.filter((a) => a.severity === 'critical')).toEqual([]);
   });
 

@@ -15,7 +15,7 @@ import {
   toInlineCode,
 } from './compiler';
 import { DEFAULT_PROJECT_CONTEXT, type ProjectContextInput } from './companion';
-import { CONFIG_PRESETS, DEFAULT_CONFIG } from './presets';
+import { CONFIG_PRESETS, DEFAULT_CONFIG, REFERENCE_TRAYCER_MODEL_IDS } from './presets';
 import {
   compareAuditors,
   compareModelsForFamily,
@@ -66,10 +66,10 @@ describe('Takt deterministic compiler engine', () => {
     const result = compileGuide(preset.config);
 
     expect(result.fileName).toBe('agent-selection-guide.md');
-    expect(result.leadModel?.id).toBe('claude-opus-5-5');
+    expect(result.leadModel?.id).toBe('claude-opus-5-6');
     expect(result.routing.find((r) => r.familyId === 'builders')?.primary?.id).toBe('gemini-4-neon');
     expect(result.routing.find((r) => r.familyId === 'ui_systems')?.primary?.id).toBe('gpt-6.3-astra');
-    expect(result.routing.find((r) => r.familyId === 'surgeons')?.primary?.id).toBe('claude-sonnet-5-5');
+    expect(result.routing.find((r) => r.familyId === 'surgeons')?.primary?.id).toBe('claude-opus-5-6');
     expect(result.routing.find((r) => r.familyId === 'data_scouts')?.primary?.id).toBe('gemini-helium');
     expect(result.routing.find((r) => r.familyId === 'joker')?.primary?.id).toBe('gemini-4-carbon');
 
@@ -424,11 +424,11 @@ describe('C3 — ranking.ts (M-12, m-17)', () => {
     expect(primaries).toEqual({
       builders: 'gemini-4-neon',
       ui_systems: 'gpt-6.3-astra',
-      surgeons: 'claude-sonnet-5-5',
+      surgeons: 'claude-opus-5-6',
       data_scouts: 'gemini-helium',
       joker: 'gemini-4-carbon',
     });
-    expect(rankModelsForRole('lead', traycerModels)[0]!.id).toBe('claude-opus-5-5');
+    expect(rankModelsForRole('lead', traycerModels)[0]!.id).toBe('claude-opus-5-6');
     expect(rankModelsForRole('auditor', traycerModels)[0]!.id).toBe('gpt-6.3-astra');
   });
 
@@ -475,12 +475,12 @@ describe('C3 — ranking.ts (M-12, m-17)', () => {
 
   it('selectLeadFallbacks : routables, hors Lead et hors harnais bloqué, effort réel affiché', () => {
     const traycerOrch = getOrchestratorById('traycer')!;
-    const fallbacks = selectLeadFallbacks(traycerModels, getModelById('claude-opus-5-5'), traycerOrch);
-    expect(fallbacks.map((m) => m.id)).toEqual(['gpt-6.3-astra', 'claude-sonnet-5-5']);
+    const fallbacks = selectLeadFallbacks(traycerModels, getModelById('claude-opus-5-6'), traycerOrch);
+    expect(fallbacks.map((m) => m.id)).toEqual(['gpt-6.3-astra', 'claude-sonnet-5-6']);
     for (const m of fallbacks) expect(m.harness).not.toBe('antigravity');
 
     const res = compileGuide({ ...traycer, singleLeadStrict: false });
-    expect(res.markdown).toContain('Repli : gpt-6.3-astra (med–high) -> claude-sonnet-5-5 (high).');
+    expect(res.markdown).toContain('Repli : gpt-6.3-astra (med–high) -> claude-sonnet-5-6 (high (basculer Opus 5.6 si complexe)).');
     expect(res.markdown).not.toMatch(/gpt-6\.3-astra \(high\) ->/);
   });
 });
@@ -497,7 +497,7 @@ describe('C3 — Handoff (M-03)', () => {
     const res = compileGuide({ ...DEFAULT_CONFIG, singleLeadStrict: false });
     const line = res.markdown.split('\n').find((l) => l.includes('Handoff'))!;
     expect(line).toBe(
-      '- **Handoff (repli autorisé : gpt-6.3-astra (med–high) -> claude-sonnet-5-5 (high)) :** avant seuil contexte ou 80 % quota, figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests, prochaine étape) puis basculer proprement sans /compact sur session corrompue.',
+      '- **Handoff (repli autorisé : gpt-6.3-astra (med–high) -> claude-sonnet-5-6 (high (basculer Opus 5.6 si complexe))) :** avant seuil contexte ou 80 % quota, figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests, prochaine étape) puis basculer proprement sans /compact sur session corrompue.',
     );
   });
 });
@@ -563,7 +563,7 @@ describe('C3 — auditeurs (M-05, M-06)', () => {
     );
     expect(byProducer).toEqual({
       claude: ['gemini-4-neon', 'medium–high'],
-      codex: ['claude-opus-5-5', 'medium'],
+      codex: ['claude-opus-5-6', 'high'],
       antigravity: ['gpt-6.3-astra', 'high'],
     });
   });
@@ -576,7 +576,7 @@ describe('C3 — auditeurs (M-05, M-06)', () => {
       expect(res.crossReview.criticalPrOverrides).toHaveLength(1);
       const override = res.crossReview.criticalPrOverrides[0]!;
       expect(override.producerHarness).toBe('codex');
-      expect(override.reviewers.map((r) => r.model.id)).toEqual(['claude-opus-5-5', 'gemini-4-neon']);
+      expect(override.reviewers.map((r) => r.model.id)).toEqual(['claude-opus-5-6', 'gemini-4-neon']);
       const row = res.markdown.split('\n').find((l) => l.includes('**PR critique**'))!;
       expect(row).toContain('gpt-6.3-astra');
       expect(row).toContain('codex->double avis');
@@ -710,7 +710,7 @@ describe('C3 — commande Done Checks et chaînes libres (M-08, m-02)', () => {
 describe('C3 — corrections (efforts, updatedAt, métriques)', () => {
   it('ne perd plus les consignes d’effort entre parenthèses en Token-Golf', () => {
     const res = compileGuide(DEFAULT_CONFIG);
-    expect(res.markdown).toContain('claude-opus-5-5 (med (high captures UI/sécu))');
+    expect(res.markdown).toContain('`claude-opus-5-6` (high (low/med triage ; xhigh non monotone en review))');
     expect(res.markdown).toContain('`gemini-neon` (high (med si tâche cadrée))');
   });
 
@@ -886,7 +886,7 @@ describe('C3 — état URL (M-11)', () => {
 
 describe('C3 — harnais déconseillés en Lead : rétrogradés, pas exclus', () => {
   const paseo = getOrchestratorById('paseo')!;
-  const opus = getModelById('claude-opus-5-5')!;
+  const opus = getModelById('claude-opus-5-6')!;
   const pick = (ids: readonly string[]) => MODELS.filter((m) => ids.includes(m.id));
   const discouragedOn = (orch: Orchestrator) =>
     new Set(orch.forbiddenLeadHarnesses.filter((f) => f.severity === 'warning').map((f) => f.harness));
@@ -909,7 +909,7 @@ describe('C3 — harnais déconseillés en Lead : rétrogradés, pas exclus', ()
   it('Paseo, Claude + Codex + Antigravity : Codex passe après les autres, ordre interne inchangé', () => {
     const models = pick(CONFIG_PRESETS.find((p) => p.id === 'paseo-team-documented')!.config.enabledModelIds);
     expect(legacyFallbacks(models, paseo).map((m) => m.id)).toEqual(['gemini-4-neon', 'gpt-6.3-astra']);
-    expect(selectLeadFallbacks(models, opus, paseo).map((m) => m.id)).toEqual(['gemini-4-neon', 'claude-sonnet-5-5']);
+    expect(selectLeadFallbacks(models, opus, paseo).map((m) => m.id)).toEqual(['gemini-4-neon', 'claude-sonnet-5-6']);
 
     const ranked = rankLeadCandidates(models, paseo);
     const isCodex = (m: ModelSpec) => getEffectiveHarness(m, paseo) === 'codex';
@@ -924,11 +924,11 @@ describe('C3 — harnais déconseillés en Lead : rétrogradés, pas exclus', ()
   });
 
   it('Paseo, Claude + Codex seulement : Codex reste proposé faute d’autres candidats', () => {
-    expect(selectLeadFallbacks(pick(['claude-opus-5-5', 'claude-sonnet-5-5', 'gpt-6.3-astra', 'gpt-6.2-sol']), opus, paseo).map((m) => m.id)).toEqual([
-      'claude-sonnet-5-5',
+    expect(selectLeadFallbacks(pick(['claude-opus-5-6', 'claude-sonnet-5-6', 'gpt-6.3-astra', 'gpt-6.2-sol']), opus, paseo).map((m) => m.id)).toEqual([
+      'claude-sonnet-5-6',
       'gpt-6.3-astra',
     ]);
-    expect(selectLeadFallbacks(pick(['claude-opus-5-5', 'gpt-6.3-astra', 'gpt-6.2-sol']), opus, paseo).map((m) => m.id)).toEqual([
+    expect(selectLeadFallbacks(pick(['claude-opus-5-6', 'gpt-6.3-astra', 'gpt-6.2-sol']), opus, paseo).map((m) => m.id)).toEqual([
       'gpt-6.3-astra',
       'gpt-6.2-sol',
     ]);
@@ -937,7 +937,7 @@ describe('C3 — harnais déconseillés en Lead : rétrogradés, pas exclus', ()
       orchestratorId: 'paseo',
       singleLeadStrict: false,
       enabledHarnesses: ['claude', 'codex'],
-      enabledModelIds: ['claude-opus-5-5', 'gpt-6.3-astra', 'gpt-6.2-sol'],
+      enabledModelIds: ['claude-opus-5-6', 'gpt-6.3-astra', 'gpt-6.2-sol'],
     });
     expect(guide.markdown).toContain('Repli : gpt-6.3-astra (med–high) -> gpt-6.2-sol (high (xhigh arbitrage multi-étapes)).');
   });
@@ -975,13 +975,13 @@ describe('C3 — harnais déconseillés en Lead : rétrogradés, pas exclus', ()
 
   it('ne place jamais un Lead faible (isWeakLead) devant un Lead non faible : Paseo × preset duo', () => {
     const duo = pick(CONFIG_PRESETS.find((p) => p.id === 'duo-claude-codex')!.config.enabledModelIds);
-    expect(selectLeadFallbacks(duo, opus, paseo).map((m) => m.id)).toEqual(['claude-sonnet-5-5', 'gpt-6.3-astra']);
+    expect(selectLeadFallbacks(duo, opus, paseo).map((m) => m.id)).toEqual(['claude-sonnet-5-6', 'gpt-6.3-astra']);
 
     // 4 groupes : non faible autorisé, non faible déconseillé, faible autorisé, faible déconseillé
     const ranked = rankLeadCandidates(duo, paseo);
     expect(ranked.map((m) => m.id)).toEqual([
-      'claude-opus-5-5',
-      'claude-sonnet-5-5',
+      'claude-opus-5-6',
+      'claude-sonnet-5-6',
       'gpt-6.3-astra',
       'gpt-6.2-sol',
       'claude-haiku-5-5',
@@ -1027,13 +1027,13 @@ describe('C3 — harnais déconseillés en Lead : rétrogradés, pas exclus', ()
     const base = CONFIG_PRESETS.find((p) => p.id === 'paseo-team-documented')!.config;
     const onPaseo = compileGuide({ ...base, leadModelId: 'claude-haiku-5-5' }).alerts.find((a) => a.code === 'LEAD_WEAK_ROLE')!;
     expect(onPaseo.remediation).toBe(
-      'Privilégiez claude-opus-5-5 (medium (high archi/sécu/ambigu)), gemini-4-neon (high) ou claude-sonnet-5-5 (high).',
+      'Privilégiez claude-opus-5-6 (medium (high archi/ambigu)), gemini-4-neon (high) ou claude-sonnet-5-6 (high (basculer Opus 5.6 si complexe)).',
     );
     const onTraycer = compileGuide({ ...DEFAULT_CONFIG, leadModelId: 'gpt-6-luna', leadEffort: 'high' }).alerts.find(
       (a) => a.code === 'LEAD_WEAK_ROLE',
     )!;
     expect(onTraycer.remediation).toBe(
-      'Privilégiez claude-opus-5-5 (medium (high archi/sécu/ambigu)), gpt-6.3-astra (medium–high) ou claude-sonnet-5-5 (high).',
+      'Privilégiez claude-opus-5-6 (medium (high archi/ambigu)), gpt-6.3-astra (medium–high) ou claude-sonnet-5-6 (high (basculer Opus 5.6 si complexe)).',
     );
   });
 });
@@ -1146,5 +1146,88 @@ describe('alertes de bugs hors `.md`', () => {
         expect(withBugs.markdown).toBe(without.markdown);
       }
     }
+  });
+});
+
+describe('Presets sur Opus 5.6 et Sonnet 5.6', () => {
+  /** Configuration d’un preset telle qu’elle était partagée avant le passage aux 5.6. */
+  const before56 = (config: (typeof CONFIG_PRESETS)[number]['config']) =>
+    JSON.parse(JSON.stringify(config).replaceAll('opus-5-6', 'opus-5-5').replaceAll('sonnet-5-6', 'sonnet-5-5')) as typeof config;
+
+  it.each(CONFIG_PRESETS)('$id : modèles existants, Lead autorisé, aucune alerte critique', ({ config }) => {
+    for (const id of config.enabledModelIds) expect(getModelById(id), id).toBeDefined();
+    expect(config.enabledModelIds).not.toContain('claude-opus-5-5');
+    expect(config.enabledModelIds).not.toContain('claude-sonnet-5-5');
+    expect(config.enabledModelIds).toContain(config.leadModelId);
+    const result = compileGuide(config);
+    const orch = getOrchestratorById(config.orchestratorId)!;
+    const leadHarness = getEffectiveHarness(result.leadModel!, orch)!;
+    expect(orch.forbiddenLeadHarnesses.map((f) => f.harness)).not.toContain(leadHarness);
+    expect(result.alerts.filter((a) => a.severity === 'critical')).toEqual([]);
+  });
+
+  it('le marqueur inReferencePreset désigne exactement les modèles du preset de référence', () => {
+    const marked = MODELS.filter((m) => m.inReferencePreset).map((m) => m.id);
+    expect(marked.sort()).toEqual([...REFERENCE_TRAYCER_MODEL_IDS].sort());
+  });
+
+  it.each(CONFIG_PRESETS)('$id : un ancien lien ou export en 5.5 garde exactement ses modèles et son Lead', ({ config }) => {
+    const old = before56(config);
+    expect(old.leadModelId).toBe('claude-opus-5-5');
+    const fromLink = decodeConfigFromHash(encodeConfigToHash(old));
+    expect(fromLink.warnings).toEqual([]);
+    expect(fromLink.config).toEqual(old);
+    expect(parseConfigJson(serializeConfig(old))).toEqual(old);
+    expect(compileGuide(fromLink.config!).activeModels.map((m) => m.id).sort()).toEqual([...old.enabledModelIds].sort());
+  });
+
+  // Valeurs relevées sur les presets 5.5, avant le passage aux 5.6 :
+  // replis Lead | familles « principal>repli,repli » | auditeurs « producteur>auditeur,repli » | double avis PR critique.
+  const ROUTING_55: Record<string, string[]> = {
+    'traycer-reference': [
+      'gpt-6.3-astra,claude-sonnet-5-5',
+      'gemini-4-neon>gpt-6.3-astra,claude-sonnet-5-5 gpt-6.3-astra>gemini-4-neon,claude-opus-5-5 claude-sonnet-5-5>claude-opus-5-5,gemini-4-neon gemini-helium>claude-haiku-5-5,gpt-6-luna gemini-4-carbon>gemini-4-neon,gpt-6.3-astra',
+      'claude>gemini-4-neon,gpt-6.3-astra codex>claude-opus-5-5,gemini-4-neon antigravity>gpt-6.3-astra,claude-opus-5-5',
+      'codex>claude-opus-5-5,gemini-4-neon',
+    ],
+    'paseo-team-documented': [
+      'gemini-4-neon,claude-sonnet-5-5',
+      'gemini-4-neon>gpt-6.3-astra,claude-sonnet-5-5 gpt-6.3-astra>gemini-4-neon,claude-opus-5-5 claude-sonnet-5-5>claude-opus-5-5,gemini-4-neon gemini-helium>claude-haiku-5-5,gpt-6-luna gemini-4-carbon>gemini-4-neon,kimi-k3.1-pro',
+      'claude>gemini-4-neon,gpt-6.3-astra codex>claude-opus-5-5,gemini-4-neon antigravity>gpt-6.3-astra,claude-opus-5-5 kimi>gpt-6.3-astra,claude-opus-5-5',
+      'codex>claude-opus-5-5,gemini-4-neon',
+    ],
+    'ao-ci-pipeline': [
+      'gemini-4-neon,gpt-6.3-astra',
+      'gemini-4-neon>gpt-6.3-astra,claude-sonnet-5-5 gpt-6.3-astra>gemini-4-neon,claude-opus-5-5 claude-sonnet-5-5>claude-opus-5-5,gemini-4-neon gemini-helium>claude-haiku-5-5,gpt-6-luna gemini-4-carbon>gemini-4-neon,gpt-6.3-astra',
+      'claude>gemini-4-neon,gpt-6.3-astra codex>claude-opus-5-5,gemini-4-neon antigravity>gpt-6.3-astra,claude-opus-5-5',
+      'codex>claude-opus-5-5,gemini-4-neon',
+    ],
+    'duo-claude-codex': [
+      'gpt-6.3-astra,claude-sonnet-5-5',
+      'gpt-6.3-astra>claude-sonnet-5-5,gpt-6.2-sol gpt-6.3-astra>claude-opus-5-5,gpt-6.2-sol claude-sonnet-5-5>claude-opus-5-5,gpt-6.2-sol claude-haiku-5-5>gpt-6-luna,gpt-6.2-sol gpt-6.3-astra>claude-opus-5-5,gpt-6.2-sol',
+      'claude>gpt-6.3-astra codex>claude-opus-5-5,claude-sonnet-5-5',
+      'codex>claude-opus-5-5',
+    ],
+  };
+
+  it.each(CONFIG_PRESETS)('$id : la configuration 5.5 d’origine garde exactement son routage', ({ id, config }) => {
+    const res = compileGuide(before56(config));
+    const list = (ids: readonly (string | undefined)[]) => ids.filter(Boolean).join(',');
+    expect([
+      list(res.leadFallbacks.map((m) => m.id)),
+      res.routing.map((r) => `${r.primary?.id}>${list(r.fallbacks.map((m) => m.id))}`).join(' '),
+      res.crossReview.pairs.map((p) => `${p.producerHarness}>${list([p.auditor.id, p.fallbackAuditor?.id])}`).join(' '),
+      res.crossReview.criticalPrOverrides.map((o) => `${o.producerHarness}>${list(o.reviewers.map((r) => r.model.id))}`).join(' '),
+    ]).toEqual(ROUTING_55[id]);
+  });
+
+  it.each(ORCHESTRATORS)('$id : les deux Opus cochés ne donnent jamais plus de deux relecteurs de PR critique', (orch) => {
+    const res = compileGuide({
+      ...DEFAULT_CONFIG,
+      orchestratorId: orch.id,
+      enabledModelIds: [...DEFAULT_CONFIG.enabledModelIds, 'claude-opus-5-5'],
+    });
+    const codex = res.crossReview.criticalPrOverrides.find((o) => o.producerHarness === 'codex')!;
+    expect(codex.reviewers.map((r) => r.model.id)).toEqual(['claude-opus-5-6', 'gemini-4-neon']);
   });
 });
