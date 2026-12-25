@@ -1,7 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { BookMarked, Cpu, Layers, X, type LucideIcon } from 'lucide-react';
-import { CATALOG_COUNTS, getCardMeta } from '../data/cards';
-import { ORCHESTRATORS, getModelById, governanceData } from '../data/ssot';
+import { CATALOG_COUNTS, CATALOG_UPDATED_AT, getCardMeta } from '../data/cards';
+import { ORCHESTRATORS, getModelById, governanceData, orchestratorsData } from '../data/ssot';
 import type { HarnessId } from '../types/schema';
 import { ModelCardDialog } from './card/ModelCardDialog';
 import { formatDate } from './catalog/format';
@@ -20,10 +20,18 @@ const KnowledgeBaseTab = lazy(() =>
 export const ENCYCLOPEDIA_SECTIONS = ['models', 'orchestrators', 'reports'] as const;
 export type EncyclopediaSection = (typeof ENCYCLOPEDIA_SECTIONS)[number];
 
-const SECTION_META: Record<EncyclopediaSection, { label: string; icon: LucideIcon }> = {
-  models: { label: `Modèles (${CATALOG_COUNTS.cards})`, icon: Cpu },
-  orchestrators: { label: `Orchestrateurs A2A (${ORCHESTRATORS.length})`, icon: Layers },
-  reports: { label: `Dossiers de fond (${governanceData.reportMeta.length})`, icon: BookMarked },
+const SECTION_META: Record<EncyclopediaSection, { label: string; icon: LucideIcon; updatedAt: string }> = {
+  models: { label: `Modèles (${CATALOG_COUNTS.cards})`, icon: Cpu, updatedAt: CATALOG_UPDATED_AT },
+  orchestrators: {
+    label: `Orchestrateurs A2A (${ORCHESTRATORS.length})`,
+    icon: Layers,
+    updatedAt: orchestratorsData.updatedAt,
+  },
+  reports: {
+    label: `Dossiers de fond (${governanceData.reportMeta.length})`,
+    icon: BookMarked,
+    updatedAt: governanceData.updatedAt,
+  },
 };
 
 const sectionTabId = (id: EncyclopediaSection) => `encyclopedia-tab-${id}`;
@@ -53,7 +61,7 @@ export function EncyclopediaTab({
     <div className="mx-auto max-w-[1520px] px-4 py-5 sm:px-6">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 className="text-2xl font-semibold tracking-tight text-ink">Encyclopédie</h2>
-        <p className="text-[13px] text-ink-muted">Données du {formatDate(governanceData.updatedAt)}</p>
+        <p className="text-[13px] text-ink-muted">Données du {formatDate(SECTION_META[section].updatedAt)}</p>
       </div>
 
       <div

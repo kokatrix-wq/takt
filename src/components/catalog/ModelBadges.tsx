@@ -6,7 +6,7 @@ import type { CardStatus } from './filters';
 import { formatDate, plural } from './format';
 import { HARNESS_META, MAX_COMPARE } from './roles';
 
-const BADGE = 'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium';
+const BADGE = 'inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium';
 
 export const STATUS_LABELS: Record<CardStatus, string> = {
   active: 'Actif',
@@ -35,7 +35,7 @@ export function VerifiedBadge({ date }: { date: string | null }) {
   return date ? (
     <span className={`${BADGE} border-border-strong bg-surface-active text-ink-strong`}>
       <CalendarCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
-      Vérifié le {formatDate(date)}
+      Vérifié le {formatDate(date, 'short')}
     </span>
   ) : (
     <span className={`${BADGE} border-dashed border-border-strong text-ink-muted`}>
@@ -76,20 +76,29 @@ export function OpenBugsBadge({ count }: { count: number }) {
   );
 }
 
-/** Contexte fiable, annoncé et falaise. Un seuil `null` est signalé, jamais ramené à 0. */
-export function ContextSummary({ model }: { model: ModelSpec }) {
+/**
+ * Contexte fiable, annoncé et falaise. Un seuil `null` est signalé, jamais ramené à 0.
+ * `dense` coupe les libellés longs (texte entier au survol et dans la fiche).
+ */
+export function ContextSummary({ model, dense = false }: { model: ModelSpec; dense?: boolean }) {
   return (
     <div className="text-[13px] tabular-nums">
       <div
-        className={
+        title={dense ? model.reliableContextLabel : undefined}
+        className={`${dense ? 'line-clamp-2' : ''} ${
           model.reliableContextK === null
             ? 'border-l-2 border-dashed border-border-strong pl-2 text-ink-secondary'
             : 'text-ink'
-        }
+        }`}
       >
         {model.reliableContextLabel}
       </div>
-      <div className="mt-0.5 text-ink-muted">Annoncé : {model.announcedContextLabel}</div>
+      <div
+        title={dense ? model.announcedContextLabel : undefined}
+        className={`mt-0.5 text-ink-muted ${dense ? 'line-clamp-1' : ''}`}
+      >
+        Annoncé : {model.announcedContextLabel}
+      </div>
       {model.pricingCliffK !== null && (
         <div className="mt-0.5 text-danger-text">Falaise tarifaire &gt;{model.pricingCliffK}K</div>
       )}
@@ -98,7 +107,7 @@ export function ContextSummary({ model }: { model: ModelSpec }) {
 }
 
 const ACTION =
-  'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[13px] font-medium transition';
+  'inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-[13px] font-medium transition';
 
 interface ConfigToggleProps {
   model: ModelSpec;

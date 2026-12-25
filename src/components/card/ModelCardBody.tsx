@@ -1,6 +1,5 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Check, Copy, ExternalLink } from 'lucide-react';
-import { governanceData } from '../../data/ssot';
 import type { ModelCard } from '../../types/model-card.schema';
 import { HarnessTag } from '../catalog/ModelBadges';
 import { UNDOCUMENTED, formatDate, formatUsd } from '../catalog/format';
@@ -527,9 +526,11 @@ function Bugs({ card }: { card: ModelCard }) {
                 <span className="text-ink-secondary max-md:ml-2 md:block">{BUG_SEVERITY[bug.severity]}</span>
               </td>
               <td role="cell" className={cell}>
-                <ExtLink href={bug.url}>
-                  {bug.repo.split('/')[1]}#{bug.issueNumber}
-                </ExtLink>
+                <span className="md:whitespace-nowrap">
+                  <ExtLink href={bug.url}>
+                    {bug.repo.split('/')[1]}#{bug.issueNumber}
+                  </ExtLink>
+                </span>
                 <span className="mt-1 block">
                   {harness ? <HarnessTag harness={harness} label={harness} /> : 'API directe'}
                 </span>
@@ -642,7 +643,7 @@ export function ModelCardBody({ card }: { card: ModelCard }) {
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
       <nav
         aria-label="Blocs de la fiche"
-        className="sticky top-0 z-10 flex gap-1 overflow-x-auto border-b border-border-subtle bg-bg/95 px-3 py-2 backdrop-blur-sm sm:px-5"
+        className="sticky top-0 z-10 flex gap-1 overflow-x-auto [scrollbar-width:none] border-b border-border-subtle bg-bg/95 px-3 py-2 backdrop-blur-sm sm:px-5"
       >
         {SECTIONS.map((s) => (
           <button
@@ -672,7 +673,6 @@ export function ModelCardBody({ card }: { card: ModelCard }) {
         <Section id={domId('regle')} title="Règle injectable et sources">
           <RuleAndSources card={card} />
         </Section>
-        <p className="text-xs text-ink-muted">Données Takt du {formatDate(governanceData.updatedAt)}.</p>
       </div>
     </div>
   );

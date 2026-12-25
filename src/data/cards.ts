@@ -14,6 +14,8 @@ export interface CardMeta {
 }
 
 export const CATALOG_COUNTS = catalogMeta.counts;
+/** Date de la fiche vérifiée le plus récemment. */
+export const CATALOG_UPDATED_AT = catalogMeta.updatedAt;
 
 const META_BY_ID = new Map((catalogMeta.cards as CardMeta[]).map((c) => [c.id, c]));
 

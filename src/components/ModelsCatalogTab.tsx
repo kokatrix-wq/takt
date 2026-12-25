@@ -1,11 +1,10 @@
-import { useId, useMemo, useState } from 'react';
+import { Suspense, lazy, useId, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Compass, GitCompareArrows, LayoutGrid, Layers, Table2 } from 'lucide-react';
 import { CATALOG_COUNTS, TOP_MODELS } from '../data/cards';
 import { MODELS, getModelById } from '../data/ssot';
 import type { HarnessId, ModelSpec, RoleId } from '../types/schema';
 import { BacklogSection } from './catalog/BacklogSection';
 import { CatalogFilterBar } from './catalog/CatalogFilterBar';
-import { ChoiceAssistant } from './catalog/ChoiceAssistant';
 import { CompareDock } from './catalog/CompareDock';
 import { NO_FILTERS, filterModels, sortModels, type SortDir, type SortKey } from './catalog/filters';
 import { plural } from './catalog/format';
@@ -15,6 +14,11 @@ import { ModelCompareModal } from './catalog/ModelCompareModal';
 import { ModelTableView } from './catalog/ModelTableView';
 import { MAX_COMPARE, QUICK_COMPARE_PRESETS, ROLE_COLUMNS } from './catalog/roles';
 import { ScoreCell } from './catalog/ScoreCell';
+import { ChunkErrorBoundary } from './ChunkErrorBoundary';
+
+const ChoiceAssistant = lazy(() =>
+  import('./catalog/ChoiceAssistant').then((m) => ({ default: m.ChoiceAssistant })),
+);
 
 interface ModelsCatalogTabProps {
   enabledModelIds: string[];
@@ -73,15 +77,12 @@ export function ModelsCatalogTab({
     `${matches.length}/${TOP_MODELS.length} modèles` +
     (undocumentedContext.length > 0 ? ` + ${undocumentedContext.length} au seuil non documenté` : '');
 
-  const toggleCompare = (modelId: string) => {
-    if (compareIds.includes(modelId)) {
-      const next = compareIds.filter((id) => id !== modelId);
-      if (next.length < 2) setCompareModalOpen(false);
-      setCompareIds(next);
-    } else if (compareIds.length < MAX_COMPARE) {
-      setCompareIds([...compareIds, modelId]);
-    }
-  };
+  // Le comparateur ne propose le retrait qu'à partir de 3 modèles : il ne descend jamais sous 2.
+  const toggleCompare = (modelId: string) =>
+    setCompareIds((prev) => {
+      if (prev.includes(modelId)) return prev.filter((id) => id !== modelId);
+      return prev.length < MAX_COMPARE ? [...prev, modelId] : prev;
+    });
 
   const applyQuickCompare = (ids: string[]) => {
     const valid = ids.filter((id) => getModelById(id)).slice(0, MAX_COMPARE);
@@ -162,15 +163,23 @@ export function ModelsCatalogTab({
       </div>
 
       {guideOpen && (
-        <ChoiceAssistant
-          id={guidePanelId}
-          selectedTaskRole={selectedTaskRole}
-          onSelectRole={setSelectedTaskRole}
-          onlyActiveFromConfig={onlyActiveFromConfig}
-          enabledSet={enabledSet}
-          onToggleModelInConfig={onToggleModelInConfig}
-          onQuickCompare={applyQuickCompare}
-        />
+        <ChunkErrorBoundary
+          wrapperClassName="mb-5"
+          title="L’assistant n’a pas pu être chargé."
+          advice="Connexion perdue ou nouvelle version de Takt en ligne : rechargez la page."
+        >
+          <Suspense fallback={<p role="status" className="mb-5 text-sm text-ink-muted">Chargement de l’assistant…</p>}>
+            <ChoiceAssistant
+              id={guidePanelId}
+              selectedTaskRole={selectedTaskRole}
+              onSelectRole={setSelectedTaskRole}
+              onlyActiveFromConfig={onlyActiveFromConfig}
+              enabledSet={enabledSet}
+              onToggleModelInConfig={onToggleModelInConfig}
+              onQuickCompare={applyQuickCompare}
+            />
+          </Suspense>
+        </ChunkErrorBoundary>
       )}
 
       <div className="rounded-xl border border-border bg-surface">

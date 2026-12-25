@@ -153,7 +153,7 @@ export function ModelTableView({
                       </td>
                     ))}
                     <td className={`max-w-[230px] px-3 ${cell}`}>
-                      <ContextSummary model={m} />
+                      <ContextSummary model={m} dense />
                     </td>
                     <td className={`px-3 ${cell}`}>
                       <div className="flex flex-col items-start gap-1">
