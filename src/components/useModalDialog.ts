@@ -36,7 +36,9 @@ export function useModalDialog(
     const dialog = dialogRef.current;
     if (!dialog) return undefined;
 
-    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    // `body` : rien n'avait le focus (lien direct vers une fiche), donc aucun élément à qui le rendre.
+    const { activeElement } = document;
+    const trigger = activeElement instanceof HTMLElement && activeElement !== document.body ? activeElement : null;
 
     // Fond figé (sans décalage de la mise en page quand la barre de défilement disparaît).
     const { overflow, paddingRight } = document.body.style;

@@ -2,7 +2,6 @@ import { useRef, type KeyboardEvent } from 'react';
 import {
   BookOpen,
   CalendarClock,
-  Cpu,
   ExternalLink,
   Github,
   SlidersHorizontal,
@@ -12,7 +11,8 @@ import { governanceData } from '../data/ssot';
 import { FreshnessBadge } from './FreshnessBadge';
 import { Logo } from './Logo';
 
-export type AppTab = 'models' | 'configurator' | 'knowledge';
+/** `models` désigne l'Encyclopédie (id conservé). */
+export type AppTab = 'models' | 'configurator';
 
 interface HeaderProps {
   activeTab: AppTab;
@@ -20,9 +20,8 @@ interface HeaderProps {
 }
 
 export const TABS: readonly { id: AppTab; label: string; icon: LucideIcon }[] = [
-  { id: 'models', label: 'Modèles & Capacités', icon: Cpu },
+  { id: 'models', label: 'Encyclopédie', icon: BookOpen },
   { id: 'configurator', label: 'Configurateur .md', icon: SlidersHorizontal },
-  { id: 'knowledge', label: 'Base de Connaissance', icon: BookOpen },
 ];
 
 export function Header({ activeTab, onTabChange }: HeaderProps) {
