@@ -3,12 +3,12 @@
   "lastRadarAt": null,
   "counts": {
     "cards": 20,
-    "verified": 2,
+    "verified": 3,
     "audited": 0,
     "watch": 3,
     "backlog": 2,
-    "issuesTracked": 31,
-    "issuesOpen": 25
+    "issuesTracked": 32,
+    "issuesOpen": 26
   },
   "cards": [
     {
@@ -23,9 +23,9 @@
       "id": "claude-opus-5-5",
       "name": "Claude Opus 5.5",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
-      "openBugs": 2
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "openBugs": 3
     },
     {
       "id": "claude-sonnet-5-6",

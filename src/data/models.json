@@ -190,9 +190,9 @@
         }
       ],
       "announcedContextK": 1000,
-      "announcedContextLabel": "1M (128K out ; tarif plat)",
+      "announcedContextLabel": "1M (~555k mots ; 128K out, 300K Batch API beta ; tarif plat)",
       "reliableContextK": 250,
-      "reliableContextLabel": "150K–250K (Lead / multi-hop) ; 300K–400K (boucle std)",
+      "reliableContextLabel": "150K–250K (multi-hop ; GraphWalks 90,6 % ≤128K -> 66,8 % 256K–1M) ; 400K (plafond boucle std)",
       "pricingCliffK": null,
       "status": "recommended",
       "inReferencePreset": true,
@@ -212,8 +212,8 @@
         "cveSecurity": true,
         "lowHallucination": true
       },
-      "rationale": "Référence Lead & discipline de règles (100 % observance Codi-E) ; #1 debug UI sur captures (70,2 % Vals), 87,1 % BIRD SQL, #1 ProgramBench & Qodo Review oct. (56,8 %) ; recule >250K (66,8 % GraphWalks).",
-      "compactLimit": "opus-5-5 : figer effort (med déf., éviter max), handoff <250K, ≠réécriture historique/reasoning_extraction, périmètre strict (#97117)",
+      "rationale": "Référence Lead & discipline de règles (100 % observance Codi-E) ; #1 debug UI sur captures (70,21 % Vals), 87,13 % BIRD SQL, 54,6 % FrontierCode (medium) & #1 Qodo Review (56,8 % F1) ; recule >250K (66,8 % GraphWalks).",
+      "compactLimit": "opus-5-5 : figer effort (med déf., éviter max), handoff <250K, ≠édition historique/tool_choice forcé, périmètre strict (#97117)",
       "pitfalls": [
         {
           "id": "opus-5-5-thinking-api",
@@ -244,8 +244,8 @@
           "harness": "copilot",
           "severity": "high",
           "status": "open",
-          "symptom": "Thinking adaptatif toujours actif (HTTP 400 sur disabled, tool_choice: any/tool ou historique édité) — Crash HTTP 400 immédiat lors d'un swap de modèle ou d'édition d'historique ; refus reasoning_extraction.",
-          "workaround": "Figer output_config.effort explicitement ; ne jamais réécrire l'historique ni demander l'affichage du raisonnement interne ; utiliser tool_choice=auto.",
+          "symptom": "Via Copilot BYOK / endpoint personnalisé (Azure Foundry, Bedrock, API Claude) sur Opus 5.5, Sonnet 5.5 et Haiku 5.5, une boucle longue d'appels d'outils échoue en cours de tour avec HTTP 400 « Invalid signature in thinking block. The block is bound to a different conversation » (ex. ajout d'outils MCP différés modifiant le préfixe).",
+          "workaround": "Éviter l'activation dynamique d'outils MCP ou toute mutation du préfixe en cours de session ; figer la liste d'outils et les paramètres de thinking avant la boucle.",
           "lastCheckedAt": "2026-12-25"
         },
         {
@@ -255,8 +255,8 @@
           "harness": "copilot",
           "severity": "high",
           "status": "mitigated",
-          "symptom": "Thinking adaptatif toujours actif (HTTP 400 sur disabled, tool_choice: any/tool ou historique édité) — Crash HTTP 400 immédiat lors d'un swap de modèle ou d'édition d'historique ; refus reasoning_extraction.",
-          "workaround": "Figer output_config.effort explicitement ; ne jamais réécrire l'historique ni demander l'affichage du raisonnement interne ; utiliser tool_choice=auto.",
+          "symptom": "Doublon de #341514 sur Copilot BYOK via Amazon Bedrock avec Opus 5.5 : HTTP 400 « Invalid signature in thinking block » après plusieurs appels d'outils dans la même conversation.",
+          "workaround": "Contourner via proxy en injectant anthropic_beta: [\"thinking-binding-controls-2026-08-01\"] et thinking.block_binding.prefix_mismatch_behavior: \"drop_block\" (documenté dans le fil de l'issue).",
           "lastCheckedAt": "2026-12-25"
         },
         {
@@ -266,8 +266,8 @@
           "harness": "claude",
           "severity": "medium",
           "status": "open",
-          "symptom": "Scope creep et dérive hors périmètre signalés en sessions longues — Modifications hors brief et régressions sur le code adjacent ; déclin multi-hop >250K (66,8 % GraphWalks).",
-          "workaround": "Périmètre strict limité aux fichiers du brief ; handoff structuré avant 250K tokens.",
+          "symptom": "Régression de focus et scope creep sévère sur Opus 5.5 vs Opus 4.6 en session longue : sur 5 tâches bornées, le modèle a étendu la file de tâches en continu (3 branches, 2 worktrees, 8+ sous-agents) sans terminer aucune des 5 tâches.",
+          "workaround": "Maintenir l'effort à medium ou inférieur, limiter à une tâche atomique par session (/clear entre tâches) et expliciter les critères d'arrêt et la liste stricte des fichiers autorisés.",
           "lastCheckedAt": "2026-12-25"
         },
         {
@@ -277,8 +277,8 @@
           "harness": "claude",
           "severity": "high",
           "status": "mitigated",
-          "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
-          "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+          "symptom": "Les règles de CLAUDE.md ne sont pas propagées aux sous-agents lancés via l'outil Agent et s'affaiblissent après compaction du contexte (fermée not_planned par inactivité).",
+          "workaround": "Appliquer les interdits d'outils via permissions.deny dans settings.json et réinjecter les invariants via des hooks SubagentStart et PreCompact (additionalContext).",
           "lastCheckedAt": "2026-12-25"
         },
         {
@@ -288,8 +288,19 @@
           "harness": "claude",
           "severity": "high",
           "status": "mitigated",
-          "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
-          "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+          "symptom": "Le contexte et les directives de CLAUDE.md sont perdus après l'exécution de /compact en cours de session (fermée not_planned par inactivité).",
+          "workaround": "Demander explicitement à Claude de relire CLAUDE.md immédiatement après /compact (ou réinjecter les règles critiques via un hook PreCompact).",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "claude-code-111358",
+          "ref": "anthropics/claude-code#111358",
+          "url": "https://github.com/anthropics/claude-code/issues/111358",
+          "harness": "claude",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Bascule silencieuse d'Opus 5.5 vers Opus 5 en milieu de session sans notification dans le transcript après déclenchement du garde-fou switchModelsOnFlag (contenu biologie), la session restant ensuite bloquée sur Opus 5.",
+          "workaround": "Mettre à jour l'app Desktop (≥v18.19841.1 affiche une notice de bascule), vérifier le modèle actif après tout sujet sensible et ouvrir une nouvelle session ou gérer le paramètre switchModelsOnFlag.",
           "lastCheckedAt": "2026-12-25"
         }
       ]

@@ -9,7 +9,7 @@
     "antigravity",
     "api"
   ],
-  "status": "legacy",
+  "status": "active",
   "releaseDate": "2026-09-22",
   "lastVerifiedAt": "2026-12-25",
   "verifiedBy": {
@@ -240,6 +240,13 @@
         "context": "Anthropic, effort max ; devant Claude Fable 5.1 (1735 Elo) et Claude Opus 5 (1708 Elo)",
         "sourceUrl": "https://www.anthropic.com/claude-opus-5-5",
         "date": "2026-09-22"
+      },
+      {
+        "metric": "ProgramBench",
+        "score": "91.2%",
+        "context": "mini-swe-agent, fenêtre 1M unique ; 39 % des tâches épuisent le contexte avant de rendre une réponse, p. 231",
+        "sourceUrl": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card",
+        "date": "2026-12-21"
       }
     ]
   },
@@ -372,7 +379,7 @@
     },
     {
       "surface": "api",
-      "claim": "Les endpoints régionaux et multi-régions (Amazon Bedrock, Google Cloud) ajoutent une surtaxe de +10 % par rapport aux endpoints globaux ; les écritures de cache coûtent 5 $/MTok (5 min) et 8 $/MTok (1 h), minimum 512 tokens.",
+      "claim": "Les endpoints régionaux et multi-régions (Amazon Bedrock, Google Cloud) ajoutent une surtaxe de +10 % par rapport aux endpoints globaux ; les écritures de cache coûtent 5 $/MTok (5 min) et 8 $/MTok (1 h).",
       "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
     },
     {
@@ -646,6 +653,12 @@
       "title": "anthropics/claude-code#111358",
       "url": "https://github.com/anthropics/claude-code/issues/111358",
       "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "System Card: Claude Opus 5.6 & Claude Sonnet 5.6",
+      "url": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card",
+      "type": "system_card",
       "accessedAt": "2026-12-25"
     }
   ],
