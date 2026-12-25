@@ -19,8 +19,8 @@ Figé le 2026-12-25 par le Lead (agent `a6106454`), contexte estimé proche de 2
 | kimi-k3.1-pro | `0663f5e9` | `takt-v3/card-kimi` | pause quota, rien sur disque |
 | deepseek-v4.1-flash-1214 | `c1f03878` | `takt-v3/card-deepseek` | pause quota, rien sur disque |
 | muse-wonder-full-1.0 | `f04537e1` | `takt-v3/card-muse` | pause quota, rien sur disque |
-| Lot 3A | `f4458277` (opus high) | `takt-v3/3a-encyclopedie` | en cours |
-| Lot 3B | `a26b698d` (sonnet high) | `takt-v3/3b-moteur` | en cours |
+| Lot 3A | `f4458277` (opus high) | `takt-v3/3a-encyclopedie` | mergé (`8ae91b2`), passe de finition mobile en cours |
+| Lot 3B | `a26b698d` (sonnet high) | `takt-v3/3b-moteur` | mergé (`fc6ed5f`) |
 
 Reprise Gemini à 13:44 (minuteur `69f13445`). Restent à lancer : mistral-5-flash, qwen4-max, grok-4.7 (worktrees et `<outils>/briefs/<id>.mission.md` prêts). Briefs 3A et 3B : `<outils>/briefs/lot-3a.md` et `lot-3b.md`.
 
