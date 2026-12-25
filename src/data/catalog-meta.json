@@ -3,12 +3,12 @@
   "lastRadarAt": null,
   "counts": {
     "cards": 20,
-    "verified": 11,
+    "verified": 12,
     "audited": 0,
     "watch": 3,
     "backlog": 2,
-    "issuesTracked": 73,
-    "issuesOpen": 67
+    "issuesTracked": 80,
+    "issuesOpen": 75
   },
   "cards": [
     {
@@ -63,9 +63,9 @@
       "id": "gpt-6.3-astra",
       "name": "GPT-6.3 Astra",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
-      "openBugs": 3
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "openBugs": 10
     },
     {
       "id": "gpt-6.2-sol",

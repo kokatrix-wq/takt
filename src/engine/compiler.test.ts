@@ -937,7 +937,7 @@ describe('C3 — harnais déconseillés en Lead : rétrogradés, pas exclus', ()
       enabledHarnesses: ['claude', 'codex'],
       enabledModelIds: ['claude-opus-5-5', 'gpt-6.3-astra', 'gpt-6.2-sol'],
     });
-    expect(guide.markdown).toContain('Repli : gpt-6.3-astra (med–high) -> gpt-6.2-sol (high).');
+    expect(guide.markdown).toContain('Repli : gpt-6.3-astra (med–high) -> gpt-6.2-sol (high (xhigh arbitrage multi-étapes)).');
   });
 
   it('ne change rien sur les orchestrateurs sans harnais déconseillé', () => {

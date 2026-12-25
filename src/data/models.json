@@ -944,7 +944,9 @@
       "provider": "OpenAI",
       "harness": "codex",
       "compatibleHarnesses": [
-        "codex"
+        "codex",
+        "copilot",
+        "opencode"
       ],
       "supportedEfforts": [
         "low",
@@ -956,16 +958,16 @@
       "defaultEffort": "high",
       "recommendedEfforts": {
         "lead": "medium–high",
-        "builders": "high (med std)",
-        "ui_systems": "high (UI) / xhigh (SRE/mig.)",
+        "builders": "high (medium std)",
+        "ui_systems": "high (UI) / xhigh (mig. / rev. eng.)",
         "joker": "xhigh (<250K)",
         "auditor": "high (xhigh critique)"
       },
       "avoidEfforts": [],
       "announcedContextK": 1050,
-      "announcedContextLabel": "1,05M (272K déf. Codex ; falaise API ×2 >272K)",
-      "reliableContextK": 250,
-      "reliableContextLabel": "≤250K–272K (défaut Codex & falaise API 272K ; pas de courbe 1M)",
+      "announcedContextLabel": "1,05M API (922K entrée max, 128K sortie max) ; 272K déf. Codex (jusqu'à 872K via config.toml)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté",
       "pricingCliffK": 272,
       "status": "recommended",
       "inReferencePreset": true,
@@ -985,63 +987,127 @@
         "cveSecurity": true,
         "lowHallucination": false
       },
-      "rationale": "#1 WebDev (1949), Design (1434), ThreeJS (2311), Vals Migration (91,8 %) & SRE-Bench (82,1 %), TB 4.1 seul (68,2 %), #1 Kodus Review (58,8 % R, 74 % high-sev) ; chute à 43,1 % sur capture UI, ignore 29,3 % des warnings, falaise 272K.",
-      "compactLimit": "astra : ≠persistent (sauf sandbox+vérif.), <250K (falaise 272K), ≠captures UI (43,1 %), verrous warnings (29,3 % ignorés)",
+      "rationale": "#1 WebDev (1 938 Elo), HII/DesignArena (62), Vals Migration (91,8 %), SRE Bench reverse eng. (82,1 %), TB 4.1 Vals (71,7 %) & #1 CodeReviewBench (57,6 % R, 74,2 % P, 74 % high-sev) ; chute à 43,1 % sur captures UI, ignore 29,3 % des warnings, 64 % hallucination AA-Omniscience, falaise 272K.",
+      "compactLimit": "astra : high déf. (≠minimal/persistent sans vérif.), <250K (falaise 272K), ≠captures UI (43,1 %), verrous warnings (29,3 %)",
       "pitfalls": [
         {
           "id": "astra-272k-cliff",
           "severity": "critical",
           "category": "api",
-          "summary": "Falaise tarifaire ×2 entrée / ×1,5 sortie à 272K tokens et mode Persistent 3× plus cher",
-          "impact": "+87,6 % à +120 % sur la facture dès 272K tokens ; Persistent (24h) coûte 3× max pour un score AA inférieur (63 vs 64).",
-          "rule": "Compacter ou déclencher HANDOFF.md impérativement avant 250K tokens ; éviter Persistent hors boucle à vérificateur automatisé.",
-          "issueRef": "codex#32486"
+          "summary": "Falaise tarifaire rétroactive ×2 entrée / ×1,5 sortie à 272K tokens et mode Persistent 3× plus cher",
+          "impact": "Toute requête API >272K bascule à $16/$60 par 1M (×2 cache inclus) ; Persistent (24 h) coûte 3× max pour un score AA v5 inférieur (63 vs 64).",
+          "rule": "Compacter ou déclencher HANDOFF.md impérativement avant 250K tokens ; réserver Persistent aux boucles à vérificateur automatisé."
         },
         {
           "id": "astra-warnings-ui-capture",
           "severity": "high",
           "category": "model",
-          "summary": "Ignore 29,3 % des warnings sans confirmation et chute à 43,1 % en debug UI sur captures statiques",
-          "impact": "Actions risquées exécutées malgré avertissements (21,6 % d'omissions de blocages) et mauvais diagnostic sur screenshots brownfield.",
+          "summary": "Ignore 29,3 % des warnings sans confirmation, 64 % d'hallucination AA-Omniscience et chute à 43,1 % sur captures UI",
+          "impact": "Actions risquées exécutées malgré avertissements (21,6 % de Blocker Deception hors prompt Codex) et mauvais diagnostic sur captures statiques brownfield.",
           "rule": "Exiger des verrous outil hors-prompt pour toute action risquée ; confier le debug UI sur captures statiques à claude-opus-5-5."
+        },
+        {
+          "id": "astra-cyber-false-positives",
+          "severity": "high",
+          "category": "bug",
+          "summary": "Blocages faux positifs du garde-fou cybersécurité en Codex sur du développement ordinaire",
+          "impact": "Interruptions répétées en Codex Desktop et CLI headless pouvant rendre un fil entier inaccessible sur des tâches non malveillantes.",
+          "rule": "Scinder/reformuler les invites ambiguës, demander l'accès Daybreak pour le travail sécurité légitime ou prévoir un modèle de repli.",
+          "issueRef": "codex#67708 / #68653"
         }
       ],
       "uncertainFields": [
-        "Pas de courbe GraphWalks 1M publiée"
+        "Aucune courbe de rétention contexte long (GraphWalks / MRCR v2) publiée à 1M",
+        "Multiplicateur de vitesse exact du mode Fast sur GPT-6.3 Astra (1,5× dans Codex Desktop vs 2× dans le catalogue Codex)"
       ],
       "cardStatus": "active",
       "harnessBugs": [
         {
-          "id": "codex-32486",
-          "ref": "openai/codex#32486",
-          "url": "https://github.com/openai/codex/issues/32486",
+          "id": "codex-67708",
+          "ref": "openai/codex#67708",
+          "url": "https://github.com/openai/codex/issues/67708",
           "harness": "codex",
-          "severity": "critical",
+          "severity": "high",
           "status": "open",
-          "symptom": "Falaise tarifaire ×2 entrée / ×1,5 sortie à 272K tokens et mode Persistent 3× plus cher — +87,6 % à +120 % sur la facture dès 272K tokens ; Persistent (24h) coûte 3× max pour un score AA inférieur (63 vs 64).",
-          "workaround": "Compacter ou déclencher HANDOFF.md impérativement avant 250K tokens ; éviter Persistent hors boucle à vérificateur automatisé.",
+          "symptom": "Dans Codex Desktop (Pro 100 Windows et macOS), GPT-6.3 Astra bloque à répétition des tâches de développement ordinaires (outil base de données web, ATS RH) pour motifs « cybersécurité », rendant parfois l'ensemble du fil inaccessible (y compris en mode Persistent).",
+          "workaround": "Scinder ou reformuler la requête hors termes ambigus, demander l'accès Daybreak si le travail implique de la sécurité légitime, ou basculer ponctuellement sur un modèle tiers en cas de faux positif bloquant.",
           "lastCheckedAt": "2026-12-25"
         },
         {
-          "id": "paseo-2231",
-          "ref": "getpaseo/paseo#2231",
-          "url": "https://github.com/getpaseo/paseo/issues/2231",
+          "id": "codex-68653",
+          "ref": "openai/codex#68653",
+          "url": "https://github.com/openai/codex/issues/68653",
           "harness": "codex",
-          "severity": "critical",
-          "status": "fixed",
-          "symptom": "Codex en Plan mode édite du code si appendSystemPrompt global est défini — Perte du confinement lecture seule et éditions non autorisées pendant la planification.",
-          "workaround": "Laisser appendSystemPrompt global vide, porter les règles dans agentProfiles et assigner Claude/Antigravity/OpenCode au Planner.",
+          "severity": "high",
+          "status": "open",
+          "symptom": "En exécution headless Codex CLI (0.178.0, plan Pro) avec gpt-6.3-astra, plusieurs exécutions sont interrompues par « This content was flagged for possible cybersecurity risk » sur des tâches non malveillantes (reproduit par d'autres utilisateurs).",
+          "workaround": "Prévoir une gestion d'interruption dans les pipelines headless, reformuler les invites ou demander l'accès Daybreak pour les dépôts bas-niveau/sécurité.",
           "lastCheckedAt": "2026-12-25"
         },
         {
-          "id": "paseo-9604",
-          "ref": "getpaseo/paseo#9604",
-          "url": "https://github.com/getpaseo/paseo/issues/9604",
+          "id": "codex-67551",
+          "ref": "openai/codex#67551",
+          "url": "https://github.com/openai/codex/issues/67551",
           "harness": "codex",
-          "severity": "critical",
-          "status": "mitigated",
-          "symptom": "Codex en Plan mode édite du code si appendSystemPrompt global est défini — Perte du confinement lecture seule et éditions non autorisées pendant la planification.",
-          "workaround": "Laisser appendSystemPrompt global vide, porter les règles dans agentProfiles et assigner Claude/Antigravity/OpenCode au Planner.",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Consommation inhabituellement élevée de tokens d'entrée en cache et vidage rapide des quotas 5 h et hebdomadaires en sessions agentiques continues GPT-6.3 Astra (ex. 0 % → 100 % du quota 5 h et 16 % du quota hebdomadaire en 24 min sur Plus à effort medium hors Fast ; rapports Plus et Pro 200).",
+          "workaround": "Compacter ou ouvrir un nouveau fil fréquemment pour limiter la ré-ingestion du contexte en cache, et éviter les sessions continues interminables sur des dépôts volumineux.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "codex-70484",
+          "ref": "openai/codex#70484",
+          "url": "https://github.com/openai/codex/issues/70484",
+          "harness": "codex",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Codex Desktop sur macOS autorise encore la sélection de l'effort Minimal pour GPT-6.3 Astra sur les tâches planifiées, qui échouent immédiatement (0 s) avec « Unsupported value: 'minimal' is not supported with the 'gpt-6.3-astra' model ».",
+          "workaround": "Configurer explicitement l'effort de la tâche planifiée sur low (ou supérieur : medium, high, xhigh, max).",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "codex-67573",
+          "ref": "openai/codex#67573",
+          "url": "https://github.com/openai/codex/issues/67573",
+          "harness": "codex",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "En mode Persistent dans Codex Desktop, GPT-6.3 Astra lance des appels shell date -u répétés malgré des rappels d'heure récents du harnais (109 appels autonomes en 4 h 08 min dans la trace consolidée, dont 55 à ≤15 s d'un rappel d'heure).",
+          "workaround": "Utiliser des attentes explicites sur les processus de fond ou des vérificateurs automatisés et éviter le mode Persistent pour des tâches sans boucle de vérification.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "codex-67420",
+          "ref": "openai/codex#67420",
+          "url": "https://github.com/openai/codex/issues/67420",
+          "harness": "codex",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Régression comportementale observée dans Codex Desktop (macOS) : GPT-6.3 Astra délègue rarement de lui-même aux sous-agents et invoque peu les Skills par rapport à GPT-6.2 Astra.",
+          "workaround": "Inclure une consigne explicite dans l'invite ou AGENTS.md ordonnant de déléguer aux sous-agents et d'invoquer les Skills pertinents (confirmé efficace dans le suivi de l'issue).",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "codex-70483",
+          "ref": "openai/codex#70483",
+          "url": "https://github.com/openai/codex/issues/70483",
+          "harness": "codex",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Sous Windows (ChatGPT Desktop / Dots), la délégation locale Codex rejette la sélection de GPT-6.3 Astra Persistent avec invalid arguments (les options s'arrêtent à Ultra), alors que Persistent fonctionne dans un chat Codex local créé manuellement.",
+          "workaround": "Démarrer la session GPT-6.3 Astra Persistent directement dans un chat Codex local plutôt que via la délégation d'un Dot.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "codex-69365",
+          "ref": "openai/codex#69365",
+          "url": "https://github.com/openai/codex/issues/69365",
+          "harness": "codex",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "GPT-6.3 Astra absent du sélecteur /model de Codex CLI sur macOS (v0.179.0/0.180.0) sur certains comptes ChatGPT Pro 100/200 alors qu'il reste disponible sur ChatGPT web/app (même avec --no-daemon).",
+          "workaround": "Vérifier l'abonnement via /status, tester le lancement explicite codex --no-daemon -m gpt-6.3-astra et transmettre l'ID de session via /feedback.",
           "lastCheckedAt": "2026-12-25"
         },
         {
@@ -1051,8 +1117,8 @@
           "harness": "codex",
           "severity": "high",
           "status": "open",
-          "symptom": "Plafond 32 KiB AGENTS.md, récursion fork_context=true (#13491) et JSONL obèses — Troncature des règles, boucles infinies de sous-agents et fichiers JSONL de 700 Mo à 200 Go.",
-          "workaround": "Maintenir AGENTS.md <32 KiB, interdire fork_context=true, isoler les captures dans un worker jetable (max 5 captures).",
+          "symptom": "Des sous-agents lancés avec fork_context: true héritent du contexte d'orchestration du parent et se comportent comme des orchestrateurs (délégation récursive en chaîne brûlant le quota ou passage en implémentation sur des sous-agents censés rester en lecture seule).",
+          "workaround": "Forcer fork_context: false lors du lancement de sous-agents.",
           "lastCheckedAt": "2026-12-25"
         },
         {
@@ -1062,8 +1128,19 @@
           "harness": "codex",
           "severity": "high",
           "status": "open",
-          "symptom": "Plafond 32 KiB AGENTS.md, récursion fork_context=true (#13491) et JSONL obèses — Troncature des règles, boucles infinies de sous-agents et fichiers JSONL de 700 Mo à 200 Go.",
-          "workaround": "Maintenir AGENTS.md <32 KiB, interdire fork_context=true, isoler les captures dans un worker jetable (max 5 captures).",
+          "symptom": "Codex renvoie les payloads image base64 volumineux issus de view_image/captures dans les tours suivants, provoquant une croissance non bornée du contexte (erreurs 400 context_length_exceeded, 403 Forbidden et jusqu'à ~55 Go/jour de trafic sortant).",
+          "workaround": "Isoler les captures et appels view_image dans des fils courts et jetables au lieu de les accumuler dans un fil long.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "paseo-2231",
+          "ref": "getpaseo/paseo#2231",
+          "url": "https://github.com/getpaseo/paseo/issues/2231",
+          "harness": "codex",
+          "severity": "critical",
+          "status": "fixed",
+          "symptom": "Lorsque appendSystemPrompt était configuré au niveau hôte dans Paseo, ce prompt écrasait les instructions intégrées du Plan mode Codex (empêchant le flux d'approbation de plan) et apparaissait en double hors Plan mode ; corrigé dans getpaseo/paseo#9781.",
+          "workaround": "Mettre à jour Paseo vers la version incluant le correctif #9781 (ou laisser appendSystemPrompt hôte vide sur les versions antérieures).",
           "lastCheckedAt": "2026-12-25"
         }
       ]
