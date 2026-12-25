@@ -377,7 +377,7 @@
       "lastCheckedAt": "2026-12-25"
     }
   ],
-  "injectableRule": "grok-4.7 : effort high, <200K en API (×2 au-delà), vérifie le diff réel, filtre le réseau hors du conteneur",
+  "injectableRule": "grok-4.7 : effort high, <200K en API (×2 au-delà), vérifie le diff réel (#33)",
   "fieldNotes": [
     {
       "origin": "community",

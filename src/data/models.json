@@ -3137,18 +3137,19 @@
       ],
       "defaultEffort": "high",
       "recommendedEfforts": {
-        "builders": "medium–high"
+        "lead": "high (défaut)",
+        "builders": "high ; medium si budget serré"
       },
       "avoidEfforts": [
         {
           "effort": "xhigh",
-          "reason": "Verbosité extrême (240M tok sortie sur AA Index à 39,5 tok/s -> 15,35 $/tâche)."
+          "reason": "Intelligence Index AA identique à high (34) pour plus de tokens de sortie (126K contre 108K par tâche) et de temps (32,7 contre 25,3 min)."
         }
       ],
       "announcedContextK": 500,
-      "announcedContextLabel": "500K (256K std Grok Build ; falaise ×2 à 200K API)",
-      "reliableContextK": 200,
-      "reliableContextLabel": "150K–250K (falaise ×2 à 200K API / 256K Grok Build)",
+      "announcedContextLabel": "500K (API) ; 256K standard dans Grok Build, 500K en contexte long",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté",
       "pricingCliffK": 200,
       "status": "specialized",
       "inReferencePreset": false,
@@ -3168,21 +3169,55 @@
         "cveSecurity": false,
         "lowHallucination": false
       },
-      "rationale": "71,0 % DeepSWE 1.1 (xAI), fort en juridique/EEBench ; mais 42 AA Coding Agent Index pour 15,35 $/tâche, lent (39,5 tok/s), contexte limité à 500K et fiabilité multi-heures contestée.",
-      "compactLimit": "grok-4.7 : <200K (falaise ×2), très verbeux/lent (39,5 tok/s), éviter sessions multi-heures",
+      "rationale": "71,0 % DeepSWE v1.1 à high (Datacurve, publié par xAI) et 65,1 % SWE-Together ; mais Intelligence Index AA à 34 (médiane 47), 15,35 $/tâche sur le Coding Agent Index et tarif doublé dès 200K en API.",
+      "compactLimit": "grok-4.7 : effort high, <200K en API (×2 au-delà), vérifie le diff réel (#33)",
       "pitfalls": [
         {
           "id": "grok-verbosity-cliff",
           "severity": "medium",
           "category": "api",
-          "summary": "Verbosité extrême (15,35 $/tâche), débit lent (39,5 tok/s) et falaise ×2 à 200K API",
-          "impact": "Explosion des coûts et latence élevée en boucle agentique.",
-          "rule": "Plafonner sous 200K tokens et éviter xhigh."
+          "summary": "Verbeux et lent (126K tokens de sortie et 32,7 min par tâche AA à xhigh) ; tarif ×2 dès 200K en API",
+          "impact": "Coût et latence élevés en boucle agentique.",
+          "rule": "Rester à high et plafonner sous 200K tokens en API."
         }
       ],
       "uncertainFields": [],
       "cardStatus": "active",
-      "harnessBugs": []
+      "harnessBugs": [
+        {
+          "id": "grok-build-plugin-cc-33",
+          "ref": "xai-org/grok-build-plugin-cc#33",
+          "url": "https://github.com/xai-org/grok-build-plugin-cc/issues/33",
+          "harness": "grok",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Grok Build annonce une modification faite alors qu'aucun outil d'édition n'a été appelé et que les fichiers sont inchangés (observé avec grok-4.6 sur la CLI 1.0.5 ; non confirmé sur grok-4.7).",
+          "workaround": "Vérifier `git diff` après chaque tâche d'écriture ; un hook communautaire qui contrôle les fichiers modifiés est proposé en commentaire.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "grok-build-plugin-cc-73",
+          "ref": "xai-org/grok-build-plugin-cc#73",
+          "url": "https://github.com/xai-org/grok-build-plugin-cc/issues/73",
+          "harness": "grok",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Sous Windows avec une page de codes non UTF-8, les caractères non ASCII de la sortie de l'outil shell arrivent au modèle en U+FFFD (CLI 1.0.92, cp866).",
+          "workaround": "Préfixer la commande par `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8`.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "grok-build-plugin-cc-68",
+          "ref": "xai-org/grok-build-plugin-cc#68",
+          "url": "https://github.com/xai-org/grok-build-plugin-cc/issues/68",
+          "harness": "grok",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Sous Windows, le TUI reste bloqué sur « Waiting for the agent to accept the prompt » dès qu'un 8e serveur MCP stdio est activé (CLI 1.0.77).",
+          "workaround": "Ne pas dépasser 7 serveurs MCP stdio, ou passer des serveurs en HTTP.",
+          "lastCheckedAt": "2026-12-25"
+        }
+      ]
     },
     {
       "id": "mistral-5-flash",

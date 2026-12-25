@@ -3,12 +3,12 @@
   "lastRadarAt": null,
   "counts": {
     "cards": 20,
-    "verified": 18,
+    "verified": 19,
     "audited": 0,
     "watch": 3,
     "backlog": 2,
-    "issuesTracked": 118,
-    "issuesOpen": 113
+    "issuesTracked": 121,
+    "issuesOpen": 116
   },
   "cards": [
     {
@@ -151,9 +151,9 @@
       "id": "grok-4.7",
       "name": "Grok 4.7",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
-      "openBugs": 0
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "openBugs": 3
     },
     {
       "id": "mistral-5-flash",
