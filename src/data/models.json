@@ -1427,6 +1427,7 @@
         "ui_systems": "high–max (UI bornée / captures)",
         "surgeons": "high–xhigh (debug visuel / scan sécu)",
         "data_scouts": "medium (high si multi-sources)",
+        "joker": "max (uniquement)",
         "auditor": "xhigh–max (revue bornée / sécu)"
       },
       "avoidEfforts": [
@@ -1449,10 +1450,10 @@
       "scores": {
         "lead": 2,
         "builders": 2,
-        "ui_systems": 3,
+        "ui_systems": 2,
         "surgeons": 3,
         "data_scouts": 4,
-        "joker": 2,
+        "joker": 3,
         "auditor": 3
       },
       "capabilities": {
@@ -1462,8 +1463,8 @@
         "cveSecurity": true,
         "lowHallucination": false
       },
-      "rationale": "Rapide (>3× Sol/Astra selon OpenAI, 1 $/5 $ MTok), #3 Semgrep sécu (F1 0,360 à ~0,30 $/scan), #4 Kombai Design (62,0 ; 0,102 $/tâche), 76,0 % GraphWalks 256K–1M, 0,045 % incidents Codex ; plafonne en code complexe (50,3 % TB 4.0) et arrêts prématurés dans Codex (#60133, #57693).",
-      "compactLimit": "terra : UI/visuel/scan sécu/extraction bornée (≠code complexe 50,3 % TB 4.0), figer effort ≥medium (≠low/#60133), <272K",
+      "rationale": "Rapide (>3× Sol/Astra selon OpenAI, 1 $/5 $ MTok), #3 Semgrep sécu (F1 0,360 à ~0,30 $/scan), revue de code précise (45,0 % CodeRabbit à high), 76,0 % GraphWalks 256K–1M, 0,045 % incidents Codex ; 22e WebDev (1694 Elo) ; plafonne en code complexe (50,3 % TB 4.0) et arrêts prématurés dans Codex (#60133, #57693).",
+      "compactLimit": "terra : captures/scan sécu/extraction bornée (≠code complexe 50,3 % TB 4.0), figer effort ≥medium (≠low/#60133), <272K",
       "pitfalls": [
         {
           "id": "terra-early-stop-effort",
@@ -1489,7 +1490,7 @@
           "category": "model",
           "summary": "Plafonne en code complexe (50,3 % TB 4.0), faible constance multi-runs et rejeu base64 en contexte",
           "impact": "Résultats incomplets sur refactorings lourds (24,0 % AutomationBench Pass^5), 29,6 % contournement restrictions sans garde-fous et gonflement contexte sur captures.",
-          "rule": "Cantonner gpt-6.1-terra aux tâches UI/visuel/sécu/extraction bornées et isoler les captures dans un thread jetable.",
+          "rule": "Cantonner gpt-6.1-terra aux tâches captures/sécu/extraction bornées et isoler les captures dans un thread jetable.",
           "issueRef": "codex#28316"
         }
       ],

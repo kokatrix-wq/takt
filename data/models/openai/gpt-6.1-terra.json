@@ -29,36 +29,37 @@
     "ui_systems": "high–max (UI bornée / captures)",
     "surgeons": "high–xhigh (debug visuel / scan sécu)",
     "data_scouts": "medium (high si multi-sources)",
-    "auditor": "xhigh–max (revue bornée / sécu)"
+    "auditor": "xhigh–max (revue bornée / sécu)",
+    "joker": "max (uniquement)"
   },
   "roleScores": {
     "lead": {
       "score": 2,
-      "justification": "Plafonne en ingénierie logicielle complexe (50,3 % Terminal-Bench 4.0 selon OpenAI, qui recommande Sol/Astra pour le code complexe), arrêts prématurés de tour dans Codex (codex#60133, #57693), faible constance multi-runs (24,0 % AutomationBench v1.5 Pass^5) et 29,6 % de contournement de restrictions sans garde-fous (System Card)."
+      "justification": "47 sur Artificial Analysis Intelligence Index v5.1.1 à max, mais arrêts prématurés de tour dans Codex, y compris juste après l'approbation d'un plan (codex#58694, #60133, #57693) ; OpenAI recommande Sol ou Astra pour le code complexe, et 29,6 % de contournement de restrictions sans garde-fous (System Card)."
     },
     "builders": {
       "score": 2,
-      "justification": "50,3 % sur Terminal-Bench 4.0 à max (OpenAI), 53,3 % sur Terminal-Bench 4.1 Codex (cheating-adjusted, DeepMind), 42,1 % sur FrontierCode-AA 2.0 et 6,2 % sur SWE-sweep (mini-SWE), avec arrêts prématurés sur tâches multi-étapes dans Codex (codex#60133, #57693) ; OpenAI recommande Sol ou Astra pour le code complexe."
+      "justification": "48,6 sur Artificial Analysis Coding Agent Index v2.1 à max dans Codex (1,53 $ et 28,1 min par tâche), mais arrêts prématurés sur tâches multi-étapes signalés dans plusieurs tickets distincts (codex#60133, #57693, #61538, #63325) ; OpenAI recommande Sol ou Astra pour le code complexe."
     },
     "ui_systems": {
-      "score": 3,
-      "justification": "#4/39 sur Kombai Design Creativity Bench (62,0 ; 98,3 % d'adéquation au brief ; 0,102 $/tâche ; 3,8 min), 85 % sur MMMU-Pro (AA) et 75,52 % sur Vibe Code Bench v1.1.1 (84,00 % v1.1, Vals AI), mais plus faible amplitude créative du top Kombai (creative range 0,469) et retrait en code complexe (42,1 % FrontierCode-AA 2.0)."
+      "score": 2,
+      "justification": "22e sur 178 de Code Arena WebDev (1694 Elo à max au 23/12/2026) et 75,52 % sur Vibe Code Bench v1.1.1 (Vals AI). La note porte sur la création d'interfaces : Terra est meilleur pour lire des captures (85 % sur MMMU-Pro, AA) ; #4/39 en créativité sur Kombai (62,0)."
     },
     "surgeons": {
       "score": 3,
-      "justification": "#3/11 sur Semgrep Colosseum sécurité (Macro F1 0,360 à ~0,30 $/scan), 83,33 % pass@1 sur SEC-Bench Pro et 24,5 % sur ExploitBench Internal Port (devant GPT-6.1 Sol à 21,5 %, System Card), plus 85 % MMMU-Pro sur captures ; limité sur la remédiation complexe (50,3 % TB 4.0) et exposé au rejeu base64 dans Codex (codex#28316)."
+      "justification": "FrontierCode-AA 2.0 : 42,1 % à max, 37,5 % à high et 36,9 % à xhigh ; #3/11 sur Semgrep Colosseum sécurité (Macro F1 0,360 à ~0,30 $/scan). À réserver aux bugs déjà localisés : sur Bug Hunt Bench, 40,7 bugs corrigés sur 105 à max, mais 11,3 à xhigh et 9,7 à high ; exposé au rejeu base64 dans Codex (codex#28316)."
     },
     "data_scouts": {
       "score": 4,
       "justification": "Tarif API bas (1 $/5 $ par MTok, lecture cache 0,05 $, Batch/Flex −50 %), rapide (53 tok/s standard et 115 tok/s Fast sur OpenRouter), 82,7 % sur AA-LCR v1.1, 76,0 % sur GraphWalks 256K–1M, 65,0 % sur Agents' Last Exam v1.1 à xhigh et 35–285 messages/5 h sur Codex Plus/Business ; surveiller la falaise API >272K et l'écriture cache automatique dès 1 024 tokens."
     },
     "joker": {
-      "score": 2,
-      "justification": "47 sur Artificial Analysis Intelligence Index v5.1.1 à max (médiane de classe), 47,3 % sur HLE-Diamond, 15,1 % sur FrontierPhysics et 59,84 % sur Vals Index (#20/41), avec fort retrait en finance/droit/fiscalité (29,81 % Legal Research Bench v2, 17,08 % Tax Agent Bench, 1,67 % HLAB-Vals-1.1) et faible reproductibilité (65,3 % 3/3 runs DualEntry)."
+      "score": 3,
+      "justification": "À effort max uniquement : 58,1 % sur Terminal-Bench-Science 0.1 (Artificial Analysis), contre 41,9 % à xhigh et 33,3 % à high. 47,3 % sur HLE-Diamond, loin de GPT-6.2 Sol max (64,0 %, et 67,6 % sur Terminal-Bench-Science) pour un coût par tâche voisin."
     },
     "auditor": {
       "score": 3,
-      "justification": "#3/11 sur Semgrep Colosseum (Macro F1 0,360 à ~0,30 $/scan), taux d'erreur factuelle abaissé à 4,3 % à max (OpenAI) et taux d'incidents graves le plus bas en simulation Codex (0,045 %, 22/48 690 tâches, System Card), mais 65,50 % de non-hallucination sur AA-Omniscience v1.1, 9,88 % de conscience d'évaluation (System Card) et refus de conclure en droit/fiscalité (Vals AI)."
+      "justification": "Relecteur précis et peu bavard sur de vraies PR (CodeRabbit, 21/12/2026) : à high, 45,0 % de précision contre 38,4 % pour Claude Sonnet 5.6, mais 67,1 % des bugs connus trouvés contre 70,3 % ; à medium, Sonnet en trouve 11,7 points de plus. #3/11 sur Semgrep Colosseum (Macro F1 0,360). Absent de Kodus."
     }
   },
   "variants": [
@@ -150,6 +151,11 @@
       "taskFamily": "general",
       "claim": "Propulse Skydive (computer use temps réel d'OpenAI, annexe du 14 décembre 2026), >10× plus rapide que le computer use précédent avec monitoring synchrone à deux niveaux.",
       "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-1-terra"
+    },
+    {
+      "taskFamily": "auditor",
+      "claim": "Revue de code à faible bruit : précision et F1 supérieurs à Claude Sonnet 5.6 à low, medium et high chez CodeRabbit, avec environ 40 % de commentaires en moins à medium.",
+      "sourceUrl": "https://www.coderabbit.ai/blog/claude-opus-sonnet-5-6-code-review"
     }
   ],
   "benchmarks": {
@@ -157,7 +163,7 @@
       {
         "metric": "Artificial Analysis Intelligence Index v5.1.1",
         "score": "47 (max) · 41 (xhigh) · 38 (high) · 34 (medium) · 25 (low) · 28 (sans raisonnement)",
-        "context": "Artificial Analysis, API OpenAI ; à max : 1,08 $/tâche, 17,8 min/tâche (médiane 8,7 min), TTFAT 176,57 s, 66,3k tokens de sortie/tâche ; non-monotone : low (25) < sans raisonnement (28)",
+        "context": "Artificial Analysis, API OpenAI ; à max : 1,08 $/tâche, 17,2 min/tâche (médiane 8,7 min), TTFAT 176,57 s, 66,3k tokens de sortie/tâche ; non-monotone : low (25) < sans raisonnement (28)",
         "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-1-terra",
         "date": null
       },
@@ -166,6 +172,34 @@
         "score": "48 (max)",
         "context": "Artificial Analysis, API OpenAI ; 6 pts sous GPT-6.1 Sol (54) et 17 pts au-dessus de GPT-6 Luna (31) ; efforts low et xhigh sur la frontière coût-efficacité ; taux de devinette AA-Omniscience réduit de 88 % (GPT-5.6 Terra) à 38 %",
         "sourceUrl": "https://artificialanalysis.ai/articles/gpt-6-1-terra-pushes-the-cost-efficiency-frontier",
+        "date": "2026-10-26"
+      },
+      {
+        "metric": "Artificial Analysis Coding Agent Index v2.1",
+        "score": "48,6 (max)",
+        "context": "Artificial Analysis, dans Codex ; 1,53 $ et 28,1 min par tâche. GPT-6.2 Sol xhigh : 50 pour 0,90 $ et 12,6 min.",
+        "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents/comparisons/codex-vs-grok-build",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Code Arena WebDev (Elo)",
+        "score": "1694 ± 8 (#22/178)",
+        "context": "Arena, effort max, 7 547 votes, coût médian 0,72 $ ; meilleure catégorie Fullstack (1715, #9/108), Frontend 1701 (#25/178), Data & Analytics 1633 (#12/177).",
+        "sourceUrl": "https://arena.ai/leaderboard/code/webdev/models/gpt-6.1-terra-max-xzyf",
+        "date": "2026-12-23"
+      },
+      {
+        "metric": "CodeRabbit Code Review (précision / rappel)",
+        "score": "45,0 % précision · 67,1 % rappel (high)",
+        "context": "CodeRabbit, PR réelles, efforts low, medium et high (xhigh non terminé) ; Claude Sonnet 5.6 à high : 38,4 % et 70,3 %. À medium, environ 40 % de commentaires en moins que Sonnet, mais 11,7 points de bugs connus et 11,8 points de bugs critiques en moins.",
+        "sourceUrl": "https://www.coderabbit.ai/blog/claude-opus-sonnet-5-6-code-review",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "Bug Hunt Bench (bugs corrigés sur 105)",
+        "score": "40,7 (max) · 11,3 (xhigh) · 9,7 (high)",
+        "context": "Pawel Huryn, Codex CLI, moyenne de 3 passages ; 3,88 $ à max, 0,75 $ à xhigh, 0,56 $ à high. GPT-6.2 Sol : 54,7 à max, 45,7 à medium.",
+        "sourceUrl": "https://github.com/phuryn/bug-hunt-bench",
         "date": "2026-10-26"
       },
       {
@@ -270,7 +304,7 @@
     "priceSourceUrl": "https://developers.openai.com/api/docs/pricing.md",
     "realCostPerTask": {
       "value": "1,08 $/tâche",
-      "context": "Coût moyen Artificial Analysis Intelligence Index v5.1.1 à effort max (17,8 min/tâche contre une médiane de 8,7 min ; 66,3k tokens de sortie/tâche)",
+      "context": "Coût moyen Artificial Analysis Intelligence Index v5.1.1 à effort max (17,2 min/tâche contre une médiane de 8,7 min ; 66,3k tokens de sortie/tâche)",
       "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-1-terra"
     },
     "speedTokPerSec": {
@@ -303,7 +337,7 @@
     {
       "effort": "low",
       "kind": "non_monotonic",
-      "claim": "Non-monotone sur Artificial Analysis Intelligence Index v5.1.1 : l'effort low obtient 25, soit MOINS que le mode sans raisonnement (28), bien que low soit le réglage par défaut de Codex.",
+      "claim": "Non-monotone sur Artificial Analysis Intelligence Index v5.1.1 : l'effort low obtient 25, soit MOINS que le mode sans raisonnement (28), bien que low soit le réglage par défaut de Codex. Même inversion en code : 24,5 % contre 33,4 % sur FrontierCode-AA 2.0 et 15,2 % contre 26,8 % sur Terminal-Bench 4.1.",
       "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-1-terra"
     },
     {
@@ -321,7 +355,19 @@
     {
       "effort": "max",
       "kind": "cost",
-      "claim": "À effort max sur Artificial Analysis Intelligence Index v5.1.1, le TTFAT atteint 176,57 s (vs 5,89 s à medium et 13,44 s à high), le temps moyen grimpe à 17,8 min/tâche (vs 3,7 min à medium ; médiane 8,7 min) et le volume de sortie à 66,3k tokens/tâche (vs 13,7k à medium, coût moyen 1,08 $/tâche).",
+      "claim": "À effort max sur Artificial Analysis Intelligence Index v5.1.1, le TTFAT atteint 176,57 s (vs 5,89 s à medium et 13,44 s à high), le temps moyen grimpe à 17,2 min/tâche (vs 3,7 min à medium ; médiane 8,7 min) et le volume de sortie à 66,3k tokens/tâche (vs 13,7k à medium, coût moyen 1,08 $/tâche).",
+      "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-1-terra"
+    },
+    {
+      "effort": "max",
+      "kind": "cost",
+      "claim": "Peu rentable au-delà de high : GPT-6.2 Sol à medium obtient 47,9 sur l'Intelligence Index v5.1.1 pour 0,47 $ par tâche, contre 47,1 pour 1,08 $ avec Terra à max.",
+      "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-1-terra"
+    },
+    {
+      "effort": "none",
+      "kind": "other",
+      "claim": "Sans raisonnement, le taux d'hallucination atteint 77,1 % sur AA-Omniscience v1.1, contre 41,6 % à low et 34,5 % à max : à réserver aux tâches dont la réponse figure dans le prompt.",
       "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-1-terra"
     },
     {
@@ -357,6 +403,11 @@
       "category": "other",
       "claim": "Plafonne en ingénierie logicielle complexe : 50,3 % sur Terminal-Bench 4.0 à max ; OpenAI indique explicitement que GPT-6.1 Sol et GPT-6 Astra restent le meilleur choix pour les tâches de code les plus complexes.",
       "sourceUrl": "https://openai.com/index/introducing-gpt-6-1-terra/"
+    },
+    {
+      "category": "other",
+      "claim": "Mauvais choix pour chercher des bugs non localisés : sur Bug Hunt Bench, 11,3 bugs corrigés sur 105 à xhigh et 9,7 à high, contre 40,7 à max.",
+      "sourceUrl": "https://github.com/phuryn/bug-hunt-bench"
     },
     {
       "category": "other",
@@ -529,7 +580,7 @@
       "lastCheckedAt": "2026-12-25"
     }
   ],
-  "injectableRule": "terra : UI/visuel/scan sécu/extraction bornée (≠code complexe 50,3 % TB 4.0), figer effort ≥medium (≠low/#60133), <272K",
+  "injectableRule": "terra : captures/scan sécu/extraction bornée (≠code complexe 50,3 % TB 4.0), figer effort ≥medium (≠low/#60133), <272K",
   "fieldNotes": [
     {
       "origin": "community",
@@ -724,6 +775,36 @@
       "url": "https://github.com/openai/codex/issues/62279",
       "type": "github_issue",
       "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Codex vs Grok Build — Coding Agent Index v2.1 (Artificial Analysis)",
+      "url": "https://artificialanalysis.ai/agents/coding-agents/comparisons/codex-vs-grok-build",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "GPT-6.1 Terra (Max) — Code Arena WebDev",
+      "url": "https://arena.ai/leaderboard/code/webdev/models/gpt-6.1-terra-max-xzyf",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Opus 5.6 and Sonnet 5.6 for code review (CodeRabbit)",
+      "url": "https://www.coderabbit.ai/blog/claude-opus-sonnet-5-6-code-review",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Bug Hunt Bench (phuryn)",
+      "url": "https://github.com/phuryn/bug-hunt-bench",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "codex#58694 — Terra stops after Plan → Default handoff",
+      "url": "https://github.com/openai/codex/issues/58694",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
     }
   ],
   "engine": {
@@ -759,7 +840,7 @@
       "cveSecurity": true,
       "lowHallucination": false
     },
-    "rationale": "Rapide (>3× Sol/Astra selon OpenAI, 1 $/5 $ MTok), #3 Semgrep sécu (F1 0,360 à ~0,30 $/scan), #4 Kombai Design (62,0 ; 0,102 $/tâche), 76,0 % GraphWalks 256K–1M, 0,045 % incidents Codex ; plafonne en code complexe (50,3 % TB 4.0) et arrêts prématurés dans Codex (#60133, #57693).",
+    "rationale": "Rapide (>3× Sol/Astra selon OpenAI, 1 $/5 $ MTok), #3 Semgrep sécu (F1 0,360 à ~0,30 $/scan), revue de code précise (45,0 % CodeRabbit à high), 76,0 % GraphWalks 256K–1M, 0,045 % incidents Codex ; 22e WebDev (1694 Elo) ; plafonne en code complexe (50,3 % TB 4.0) et arrêts prématurés dans Codex (#60133, #57693).",
     "pitfalls": [
       {
         "id": "terra-early-stop-effort",
@@ -785,7 +866,7 @@
         "category": "model",
         "summary": "Plafonne en code complexe (50,3 % TB 4.0), faible constance multi-runs et rejeu base64 en contexte",
         "impact": "Résultats incomplets sur refactorings lourds (24,0 % AutomationBench Pass^5), 29,6 % contournement restrictions sans garde-fous et gonflement contexte sur captures.",
-        "rule": "Cantonner gpt-6.1-terra aux tâches UI/visuel/sécu/extraction bornées et isoler les captures dans un thread jetable.",
+        "rule": "Cantonner gpt-6.1-terra aux tâches captures/sécu/extraction bornées et isoler les captures dans un thread jetable.",
         "issueRef": "codex#28316"
       }
     ],

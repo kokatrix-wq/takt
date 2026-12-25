@@ -441,6 +441,13 @@ describe('C3 — ranking.ts (M-12, m-17)', () => {
     });
   });
 
+  it('Terra : UI à 2, Joker à 3 réservé à l’effort max (décision utilisateur du 2026-12-25)', () => {
+    // WebDev 1694 Elo (22e sur 178) ; Terminal-Bench-Science 58,1 % à max mais 41,9 % à xhigh.
+    const terra = getModelById('gpt-6.1-terra')!;
+    expect(terra.scores).toMatchObject({ ui_systems: 2, joker: 3 });
+    expect(getRecommendedEffort(terra, 'joker')).toBe('max (uniquement)');
+  });
+
   it('Bâtisseurs : rolePreferences avant le contexte fiable, contexte fiable ensuite pour les non listés', () => {
     const builders = governanceData.rolePreferences.families.builders;
     const sonnet = getModelById('claude-sonnet-5-5')!;
