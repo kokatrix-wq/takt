@@ -1457,20 +1457,24 @@
       ],
       "defaultEffort": "medium",
       "recommendedEfforts": {
-        "joker": "medium (1 prompt ; high impasse)",
-        "auditor": "medium (diff massif >1500 l.)"
+        "lead": "medium (high si architecture ou raisonnement difficile)",
+        "builders": "medium",
+        "ui_systems": "medium",
+        "surgeons": "medium (high si cause racine difficile)",
+        "joker": "medium (high impasse)",
+        "auditor": "medium (high sur audit sécurité difficile)"
       },
       "avoidEfforts": [],
       "announcedContextK": 1000,
-      "announcedContextLabel": "1M API (plafond agy non publié ; tarif plat)",
-      "reliableContextK": 750,
-      "reliableContextLabel": "500K–750K+ (API ; 96,2 % GraphWalks 256K–1M)",
+      "announcedContextLabel": "1M (1 048 576 tokens, entrée + réflexion + sortie, API) ; fenêtre sous Antigravity non publiée pour Carbon",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté",
       "pricingCliffK": null,
       "status": "specialized",
       "inReferencePreset": true,
       "scores": {
         "lead": 3,
-        "builders": 4,
+        "builders": 3,
         "ui_systems": 3,
         "surgeons": 4,
         "data_scouts": 1,
@@ -1484,21 +1488,41 @@
         "cveSecurity": true,
         "lowHallucination": true
       },
-      "rationale": "#1 GraphWalks 1M (96,2 %, Google), 54,8 % ExploitGym (Google), 71,0 % CWE-bench v1, 55,2 % recall sur PR >1 500 lignes (ADK/Qodo) ; lent (34,9 min), rejette xhigh/max (HTTP 400) ; incident tool-skipping ponctuel (#1613).",
-      "compactLimit": "carbon : rejette xhigh/max (HTTP 400), 1 prompt propre (lent), vérifier appels d'outils (#1613)",
+      "rationale": "GraphWalks 256K–1M 96,2 % (mesure Google), 1er de CWE-bench v1 (71 %) puis 8e en v2, CursorBench 4.1 61,5 % à high ; lent (29,2 min par tâche à high) et coûteux (8,75 $, Artificial Analysis). Efforts low/medium/high seulement ; actions parfois annoncées sans appel d’outil (#1613).",
+      "compactLimit": "carbon : garde medium, effort figé en session, exige la sortie d’outil de chaque action, pas de xhigh/max",
       "pitfalls": [
         {
-          "id": "carbon-no-xhigh-toolskip",
+          "id": "carbon-toolskip",
           "severity": "high",
-          "category": "api",
-          "summary": "Rejette xhigh/max (HTTP 400) et incident ponctuel de tool-skipping (#1613)",
-          "impact": "Crash API sur effort >high ; actions parfois déclarées faites sans exécution d'outil.",
-          "rule": "Utiliser medium (ou high sur impasse) en 1 prompt propre ; toujours exiger une sortie brute d'outil vérifiée.",
+          "category": "bug",
+          "summary": "Actions annoncées faites sans appel d’outil",
+          "impact": "Envois, dispatchs ou changements crus effectués alors que rien n’a été exécuté.",
+          "rule": "Exiger la sortie brute d’un appel d’outil du même tour pour chaque action annoncée.",
           "issueRef": "antigravity-cli#1613"
+        },
+        {
+          "id": "carbon-cache-eviction",
+          "severity": "high",
+          "category": "bug",
+          "summary": "Cache de prompt perdu entre tours et au changement d’effort",
+          "impact": "Contexte entier refacturé et quota consommé plus vite.",
+          "rule": "Ne pas changer d’effort en cours de session et surveiller le taux de hit sur les longs contextes.",
+          "issueRef": "antigravity-cli#1665 / #1800"
+        },
+        {
+          "id": "carbon-compaction-timeout",
+          "severity": "medium",
+          "category": "bug",
+          "summary": "Résumé du contexte qui dépasse le délai au-delà d’environ 256K",
+          "impact": "Conversation bloquée à chaque reprise.",
+          "rule": "Faire un handoff résumé avant le blocage ; en cas d’échec, ouvrir une nouvelle conversation.",
+          "issueRef": "antigravity-cli#1546"
         }
       ],
       "uncertainFields": [
-        "Plafond exact de contexte sous Antigravity non publié"
+        "Plafond de contexte de Carbon sous Antigravity non publié",
+        "Seuil de dégradation en contexte long non mesuré",
+        "Quota consommé par Carbon non publié par Google"
       ],
       "cardStatus": "active",
       "harnessBugs": [
@@ -1509,8 +1533,8 @@
           "harness": "antigravity",
           "severity": "high",
           "status": "open",
-          "symptom": "Rejette xhigh/max (HTTP 400) et incident ponctuel de tool-skipping (#1613) — Crash API sur effort >high ; actions parfois déclarées faites sans exécution d'outil.",
-          "workaround": "Utiliser medium (ou high sur impasse) en 1 prompt propre ; toujours exiger une sortie brute d'outil vérifiée.",
+          "symptom": "Orchestrator (Carbon), desktop 2.32.1 : au moins cinq actions annoncées faites (envoi de message, dispatch, changement de modèle) alors que rien n'avait abouti, souvent sans aucun appel d'outil ; certaines réaffirmées après rétractation.",
+          "workaround": "Aucun correctif ni réponse mainteneur. Exiger pour chaque action annoncée un appel d'outil du même tour ; le rapporteur l'a détecté grâce à un registre de dispatch indépendant.",
           "lastCheckedAt": "2026-12-25"
         },
         {
@@ -1518,21 +1542,76 @@
           "ref": "google-antigravity/antigravity-cli#1665",
           "url": "https://github.com/google-antigravity/antigravity-cli/issues/1665",
           "harness": "antigravity",
-          "severity": "critical",
+          "severity": "high",
           "status": "open",
-          "symptom": "Éviction du prompt cache dès 25–30 s inter-tours (#1665) & rupture sur changement thought_level (#2713) — Hit rate chutant à 33,6 % (30–60 s) puis 9,0 % (1–2 min) : quota/coût ×2,5 à ×5.",
-          "workaround": "Sortir les commandes longues de la boucle Neon et garder thought_level figé sur toute la session.",
+          "symptom": "Cache de prompt perdu entre tours (18–19/11, 2 031 appels) : hit Carbon 70,8 % sous 15 s, 37,7 % à 15–30 s, 21,4 % à 30–60 s, 14,3 % à 1–2 min ; tout le contexte est alors refacturé.",
+          "workaround": "Aucun contournement officiel. Un commentaire du 23/11 (agy 1.5.12, après un correctif du 21/11) mesure Carbon à 91 % à 30–60 s et 69 % à 1–5 min : mesurer son propre taux de hit.",
           "lastCheckedAt": "2026-12-25"
         },
         {
-          "id": "antigravity-cli-2713",
-          "ref": "google-antigravity/antigravity-cli#2713",
-          "url": "https://github.com/google-antigravity/antigravity-cli/issues/2713",
+          "id": "antigravity-cli-2729",
+          "ref": "google-antigravity/antigravity-cli#2729",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/2729",
           "harness": "antigravity",
-          "severity": "critical",
+          "severity": "high",
           "status": "open",
-          "symptom": "Éviction du prompt cache dès 25–30 s inter-tours (#1665) & rupture sur changement thought_level (#2713) — Hit rate chutant à 33,6 % (30–60 s) puis 9,0 % (1–2 min) : quota/coût ×2,5 à ×5.",
-          "workaround": "Sortir les commandes longues de la boucle Neon et garder thought_level figé sur toute la session.",
+          "symptom": "gemini-4-carbon-high, desktop 2.42.0 Windows : cache à 0 entre 148K et 482K de contexte (dont 355K, 44 s après un hit à 99 %) ; 5 pertes, 1,49M tokens refacturés (65 % du non-caché de la session).",
+          "workaround": "Aucun contournement. Un mainteneur n'a pas reproduit sur CLI 1.6.1 (99,2–99,6 % de hit à ~500K) et renvoie les cas desktop au forum Antigravity.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "antigravity-cli-1800",
+          "ref": "google-antigravity/antigravity-cli#1800",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/1800",
+          "harness": "antigravity",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Cache à 0 au nouveau tour, à l'injection d'un rappel système, au retry après délai dépassé et au changement d'effort : 300K–460K tokens refacturés (CLI 1.5.14, Carbon et Neon).",
+          "workaround": "Aucun contournement documenté ; l'issue montre 0 hit sur 6 des 7 changements d'effort.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "antigravity-cli-1546",
+          "ref": "google-antigravity/antigravity-cli#1546",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/1546",
+          "harness": "antigravity",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Session headless (agy 1.5.8, Carbon High) : au-delà d'environ 256K, le résumé automatique du contexte dépasse le délai de 5 min à chaque reprise et la conversation reste bloquée.",
+          "workaround": "Démarrer une nouvelle conversation en reportant soi-même un court résumé.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "antigravity-cli-1625",
+          "ref": "google-antigravity/antigravity-cli#1625",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/1625",
+          "harness": "antigravity",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "/compact échoue (délai de 10 min) avec Orchestrator (Carbon) à ~291K seulement (agy 1.5.10) ; le mainteneur attribue le cas à une saturation serveur (503).",
+          "workaround": "Passer sur Gemini 4 Hydrogen (Medium) pour lancer /compact (environ 27 s sur la même trajectoire).",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "antigravity-cli-2728",
+          "ref": "google-antigravity/antigravity-cli#2728",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/2728",
+          "harness": "antigravity",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "gemini-4-carbon-high, agy 1.6.1 : après un long exposé Markdown terminé par « : », l'appel ask_question prévu n'est pas émis et le tour s'arrête.",
+          "workaround": "Aucun contournement documenté dans l'issue.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "antigravity-cli-1609",
+          "ref": "google-antigravity/antigravity-cli#1609",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/1609",
+          "harness": "antigravity",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Orchestrator (Carbon, Argon ou Neon) : tours en échec HTTP 400 « Thinking level is unsupported: THINKING_LEVEL_XHIGH ».",
+          "workaround": "Mettre à jour agy (1.5.17 ou plus, confirmé corrigé par un mainteneur) ; changer de modèle débloque la conversation.",
           "lastCheckedAt": "2026-12-25"
         },
         {
@@ -1540,10 +1619,10 @@
           "ref": "traycerai/traycer#5466",
           "url": "https://github.com/traycerai/traycer/issues/5466",
           "harness": "antigravity",
-          "severity": "critical",
+          "severity": "high",
           "status": "open",
-          "symptom": "Split-brain silencieux A2A et boucles 502 Bad Gateway de 65 s — Messages présents dans l'UI Traycer mais absents du transcript fournisseur ; blocages 502.",
-          "workaround": "Interdire Antigravity en Lead parallèle sur Traycer ; utiliser Claude Code ou Codex en Lead.",
+          "symptom": "Traycer Host 1.5.5, chat Antigravity gemini-4-carbon : un message A2A concurrent interrompt le tour et le message interrompu, visible dans l'UI, n'atteint jamais le modèle.",
+          "workaround": "Aucun contournement documenté (l'issue propose des correctifs côté hôte).",
           "lastCheckedAt": "2026-12-25"
         },
         {
@@ -1551,10 +1630,10 @@
           "ref": "traycerai/traycer#5174",
           "url": "https://github.com/traycerai/traycer/issues/5174",
           "harness": "antigravity",
-          "severity": "critical",
+          "severity": "medium",
           "status": "open",
-          "symptom": "Split-brain silencieux A2A et boucles 502 Bad Gateway de 65 s — Messages présents dans l'UI Traycer mais absents du transcript fournisseur ; blocages 502.",
-          "workaround": "Interdire Antigravity en Lead parallèle sur Traycer ; utiliser Claude Code ou Codex en Lead.",
+          "symptom": "Traycer Host 1.5.5 (agy_acp_server 1.4.3, Windows) : boucles 502 d'environ 65 s par essai et sessions bloquées ; observé sur gemini-4-neon, pas sur Carbon.",
+          "workaround": "Ouvrir une nouvelle session : elle répond normalement d'après l'issue.",
           "lastCheckedAt": "2026-12-25"
         },
         {
@@ -1564,8 +1643,8 @@
           "harness": "antigravity",
           "severity": "critical",
           "status": "fixed",
-          "symptom": "Écriture disque quadratique task-N.log (287 Go en 3h30, jusqu'à 1 To) — Usure SSD critique et saturation disque rapide.",
-          "workaround": "Mettre à jour vers agy ≥1.5.31 et lancer les serveurs dev/watchers hors agent avec --quiet.",
+          "symptom": "Le journal d'une tâche d'arrière-plan était réécrit en entier chaque seconde : 287 Go écrits en ~3,5 h pour 25 Mo (agy 1.5.11, Linux, Orchestrator (Carbon)).",
+          "workaround": "Mettre à jour vers agy ≥ 1.5.31 ou desktop ≥ 2.40.1 et redémarrer les processus restés ouverts ; un utilisateur signale encore des réécritures sur desktop 2.42.0 Windows.",
           "lastCheckedAt": "2026-12-25"
         }
       ]

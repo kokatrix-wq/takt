@@ -23,6 +23,7 @@ import {
   getRecommendedEffort,
   rankModelsForRole,
   isWeakLead,
+  handlesMassiveContext,
   rankLeadCandidates,
   selectLeadFallbacks,
 } from './ranking';
@@ -386,16 +387,28 @@ describe('C3 — ranking.ts (M-12, m-17)', () => {
   it('Bâtisseurs : rolePreferences avant le contexte fiable, contexte fiable ensuite pour les non listés', () => {
     const builders = governanceData.rolePreferences.families.builders;
     const sonnet = getModelById('claude-sonnet-5-5')!;
-    const carbon = getModelById('gemini-4-carbon')!;
-    const helium = getModelById('gemini-helium')!;
+    // Score et contexte imposés : le test porte sur la règle de départage, pas sur les notes des fiches.
+    const withTie = (id: string, reliableContextK: number) => {
+      const model = getModelById(id)!;
+      return { ...model, reliableContextK, scores: { ...model.scores, builders: sonnet.scores.builders } };
+    };
+    const carbon = withTie('gemini-4-carbon', 750);
+    const helium = withTie('gemini-helium', 512);
     expect(builders).toContain(sonnet.id);
     expect(builders).not.toContain(carbon.id);
-    expect(sonnet.scores.builders).toBe(carbon.scores.builders);
-    expect(carbon.reliableContextK!).toBeGreaterThan(sonnet.reliableContextK!);
+    expect(carbon.reliableContextK).toBeGreaterThan(sonnet.reliableContextK!);
     expect(compareModelsForFamily('builders', sonnet, carbon)).toBeLessThan(0);
     // Deux non listés de même score : contexte fiable (Carbon 750K) avant Helium (512K)
     expect(builders).not.toContain(helium.id);
     expect(compareModelsForFamily('builders', carbon, helium)).toBeLessThan(0);
+  });
+
+  it('un seuil de contexte non documenté ne dégrade pas un modèle apte au contexte massif', () => {
+    const carbon = getModelById('gemini-4-carbon')!;
+    expect(handlesMassiveContext({ ...carbon, reliableContextK: null })).toBe(true);
+    expect(handlesMassiveContext({ ...carbon, reliableContextK: 250 })).toBe(false);
+    const incapable = { ...carbon.capabilities, massiveContext250kPlus: false };
+    expect(handlesMassiveContext({ ...carbon, capabilities: incapable })).toBe(false);
   });
 
   it('garde les primaires du preset Traycer', () => {

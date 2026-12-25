@@ -152,8 +152,8 @@
       "wave": 3,
       "path": "data/models/google/gemini-4-carbon.json",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
       "lastCheckedAt": null,
       "openrouterId": "google/gemini-4-carbon",
       "note": null

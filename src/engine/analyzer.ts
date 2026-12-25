@@ -6,7 +6,7 @@ import type {
   ModelSpec,
   Orchestrator,
 } from '../types/schema';
-import { getEffectiveHarness, getRecommendedEffort, isWeakLead, rankLeadCandidates } from './ranking';
+import { getEffectiveHarness, getRecommendedEffort, handlesMassiveContext, isWeakLead, rankLeadCandidates } from './ranking';
 
 export type HealthLevel = 'green' | 'amber' | 'red';
 
@@ -467,9 +467,7 @@ export function analyzeBlindSpots(
   }
 
   // 3. Blind spot: Joker >250K indivisible context
-  const hasMassiveContext = routableModels.some(
-    (m) => m.capabilities.massiveContext250kPlus && (m.reliableContextK ?? 0) >= 300,
-  );
+  const hasMassiveContext = routableModels.some(handlesMassiveContext);
   if (!hasMassiveContext) {
     alerts.push({
       id: 'missing-joker-250k',
@@ -484,9 +482,7 @@ export function analyzeBlindSpots(
   }
 
   // 4. Blind spot: UI Greenfield & Visual UI Debug on screenshots
-  const hasUiGreenfield = routableModels.some(
-    (m) => m.capabilities.uiGreenfield && m.scores.ui_systems >= 4,
-  );
+  const hasUiGreenfield = routableModels.some(handlesMassiveContext);
   const hasVisualDebug = routableModels.some((m) => m.capabilities.visualUiDebug);
 
   if (!hasUiGreenfield) {

@@ -25,7 +25,7 @@
     "builders": "medium",
     "ui_systems": "medium",
     "surgeons": "medium (high si cause racine difficile)",
-    "joker": "high sur impasse (medium sinon)",
+    "joker": "medium (high impasse)",
     "auditor": "medium (high sur audit sécurité difficile)"
   },
   "roleScores": {
@@ -50,8 +50,8 @@
       "justification": "Disproportionné pour l'exploration courante : 70 s avant le premier token à high (7,68 s à low), 4 $/20 $ par million de tokens ; Google oriente ces tâches rapides vers Helium ou Hydrogen."
     },
     "joker": {
-      "score": 4,
-      "justification": "96,2 % sur GraphWalks 256K–1M (mesure Google) et raisonnement poussé avec boucles de vérification ; pas 5 : 10e de CursorBench 4.1 (61,5 %) et blocages signalés sur longues sessions (#1546, #1625)."
+      "score": 5,
+      "justification": "Première place arbitrée pour les impasses à contexte massif : 96,2 % sur GraphWalks 256K–1M (mesure Google), contre 71,8 % pour GPT-6 Astra et 66,8 % pour Opus 5.5. Réserves : 10e de CursorBench 4.1 (61,5 %) et blocages signalés sur longues sessions (#1546, #1625)."
     },
     "auditor": {
       "score": 4,

@@ -3,12 +3,12 @@
   "lastRadarAt": null,
   "counts": {
     "cards": 20,
-    "verified": 4,
+    "verified": 5,
     "audited": 0,
     "watch": 3,
     "backlog": 2,
-    "issuesTracked": 35,
-    "issuesOpen": 29
+    "issuesTracked": 41,
+    "issuesOpen": 35
   },
   "cards": [
     {
@@ -103,9 +103,9 @@
       "id": "gemini-4-carbon",
       "name": "Gemini 4 Carbon",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
-      "openBugs": 5
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "openBugs": 10
     },
     {
       "id": "gemini-helium",

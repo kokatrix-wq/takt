@@ -59,6 +59,11 @@ function compareBoolDesc(a: boolean, b: boolean): number {
 /** Familles où `rolePreferences` passe avant les critères de capacité (décision 2026-12-22). */
 const PREFERENCE_BEFORE_CAPABILITIES: ReadonlySet<TaskFamilyId> = new Set(['builders']);
 
+/** Apte à 256K–1M. Un seuil fiable non documenté (`null`) n'est pas un seuil bas : la capacité de la fiche fait foi. */
+export function handlesMassiveContext(model: ModelSpec): boolean {
+  return model.capabilities.massiveContext250kPlus && (model.reliableContextK ?? Infinity) >= 300;
+}
+
 /** Critères de capacité propres à chaque famille. */
 function compareFamilyCapabilities(familyId: TaskFamilyId, a: ModelSpec, b: ModelSpec): number {
   switch (familyId) {
