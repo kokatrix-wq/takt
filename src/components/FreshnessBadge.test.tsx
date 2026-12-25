@@ -16,8 +16,8 @@ describe('FreshnessBadge', () => {
   });
 
   it('affiche la date du dernier radar et accorde au singulier', () => {
-    const out = text({ lastRadarAt: '2026-01-31', counts: { verified: 1, issuesTracked: 1 } });
-    expect(out).toContain('Radar : 2026-01-31');
+    const out = text({ lastRadarAt: '2026-01-31T13:11:23.599Z', counts: { verified: 1, issuesTracked: 1 } });
+    expect(out).toContain('Radar : 31 janv. 2026');
     expect(out).toContain('1 fiche vérifiée · 1 issue suivie');
   });
 

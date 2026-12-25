@@ -4,7 +4,7 @@ export const UNDOCUMENTED = 'Non documenté';
 export function formatDate(date: string | null, month: 'long' | 'short' = 'long'): string {
   if (!date) return UNDOCUMENTED;
   const hasDay = date.length > 7;
-  return new Date(`${hasDay ? date : `${date}-01`}T00:00:00Z`).toLocaleDateString('fr-FR', {
+  return new Date(`${hasDay ? date.slice(0, 10) : `${date}-01`}T00:00:00Z`).toLocaleDateString('fr-FR', {
     day: hasDay ? 'numeric' : undefined,
     month,
     year: 'numeric',
