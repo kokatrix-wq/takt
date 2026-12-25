@@ -1,6 +1,7 @@
 import { governanceData } from '../data/ssot';
 import { PROJECT_CONTEXT_LIMITS, type GeneratorConfig, type HarnessId } from '../types/schema';
 import { computeDocumentMetrics, sanitizeInlineLabel, type DocumentMetrics } from './analyzer';
+import { compileChantierDocuments, compileLargeSop } from './chantier';
 import { sanitizeDoneChecksCmd, toInlineCode, type CompiledGuideResult } from './compiler';
 import { getEffectiveHarness } from './ranking';
 
@@ -143,14 +144,18 @@ function leadGuideReference(compiled: CompiledGuideResult, sopFileName: string):
 /**
  * Generates the companion Worker SOP file (`AGENTS.md` or `CLAUDE.md`),
  * strictly separated from Lead routing per Report 04 (target <= 60 lines).
+ * `projectScale: 'large'` : la SOP devient les règles communes à tous les agents (`compileLargeSop`).
  */
 export function compileProjectSop(
   config: GeneratorConfig,
   compiled: CompiledGuideResult,
   project: ProjectContextInput,
 ): CompanionDocumentResult {
-  const { projectName: name, stackSummary: stack, keyPaths: paths, nonGoals, sopTarget } =
-    normalizeProjectContext(project);
+  const ctx = normalizeProjectContext(project);
+  if (config.projectScale === 'large') {
+    return compileLargeSop(config, compiled, ctx, config.includeWorktreeIsolation ? describeIsolation(compiled) : null);
+  }
+  const { projectName: name, stackSummary: stack, keyPaths: paths, nonGoals, sopTarget } = ctx;
   const doneCmd = sanitizeDoneChecksCmd(config.customDoneChecksCmd).value;
 
   const isClaudeMd = sopTarget === 'CLAUDE.md';
@@ -308,6 +313,12 @@ export function compileCompanionDocuments(
   project: ProjectContextInput,
 ): CompanionDocument[] {
   const sop = compileProjectSop(config, compiled, project);
+  if (config.projectScale === 'large') {
+    return [
+      { ...sop, id: 'sop', bundlePath: sop.fileName, role: 'Règles communes à tous les agents : rôle, états, preuves, Done Checks' },
+      ...compileChantierDocuments(config, compiled, normalizeProjectContext(project)),
+    ];
+  }
   const handoff = compileHandoffTemplate(config, compiled, project);
   return [
     { ...sop, id: 'sop', bundlePath: sop.fileName, role: 'SOP des workers : stack, Done Checks, Non-Goals' },

@@ -4,14 +4,14 @@ import { PROJECT_CONTEXT_LIMITS, type GeneratorConfig, type HarnessId } from '..
 import { sanitizeDoneChecksCmd, toInlineCode, type CompiledGuideResult } from './compiler';
 import {
   DEFAULT_PROJECT_CONTEXT,
-  compileHandoffTemplate,
-  compileProjectSop,
+  compileCompanionDocuments,
   generateHarnessSnippets,
   normalizeProjectContext,
   sanitizeProjectField,
   type HarnessSnippet,
   type ProjectContextInput,
 } from './companion';
+import { CHANTIER_PATH, SPEC_PATH, STATE_PATH, leadGuideLocation } from './chantierGuide';
 
 /** Un fichier du pack : chemin relatif POSIX (racine du dépôt) + contenu texte UTF-8. */
 export interface InstallPackFile {
@@ -128,6 +128,9 @@ const MERGE_TIPS: Readonly<Record<string, string>> = {
   '.worktreeinclude': 'ajoutez les lignes manquantes, une par fichier, sans jamais de glob.',
   [`${OUT_OF_REPO_DIR}/paseo/agent-profiles.json`]:
     'ajoutez le profil à `daemon.agentProfiles` de `~/.paseo/config.json` ; ne remplacez pas le fichier (clés inconnues rejetées).',
+  [CHANTIER_PATH]: 'intégrez les sections du pack à votre fichier sans supprimer vos règles.',
+  [SPEC_PATH]: 'ne remplacez jamais une spec déjà rédigée : reportez-y les rubriques qui manquent.',
+  [STATE_PATH]: 'ne remplacez jamais un état en cours : conservez-le et reportez-y les rubriques qui manquent.',
 };
 
 function describeDestination(path: string): string {
@@ -218,6 +221,7 @@ function buildInstallMarkdown(
   roles: ReadonlyMap<string, string>,
 ): string {
   const orch = compiled.orchestrator;
+  const large = config.projectScale === 'large';
   const done = sanitizeDoneChecksCmd(config.customDoneChecksCmd);
   const active = new Set<HarnessId>([
     ...config.enabledHarnesses,
@@ -265,7 +269,7 @@ function buildInstallMarkdown(
     'Dézippez le pack dans un dossier temporaire, puis comparez-le à votre dépôt (`git status`, `git diff`). Travaillez sur une branche dédiée.',
   ]);
   steps.push([
-    `Copiez les fichiers du dépôt à leur emplacement (tableau ci-dessus), en **fusionnant** ceux qui existent déjà. SOP des workers : ${toInlineCode(project.sopTarget)} (${project.sopTarget === 'CLAUDE.md' ? 'lue par Claude Code' : 'standard ouvert lu par Codex et la plupart des harnais'}).`,
+    `Copiez les fichiers du dépôt à leur emplacement (tableau ci-dessus), en **fusionnant** ceux qui existent déjà. ${large ? 'Règles communes à tous les agents' : 'SOP des workers'} : ${toInlineCode(project.sopTarget)} (${project.sopTarget === 'CLAUDE.md' ? 'lue par Claude Code' : 'standard ouvert lu par Codex et la plupart des harnais'}).`,
     ...(paths.includes('.codex/config.toml')
       ? ['   - Codex ne lit le `.codex/config.toml` d’un projet que si ce projet est approuvé (*trusted*) ; sinon, fusionnez-le dans `~/.codex/config.toml`.']
       : []),
@@ -284,7 +288,16 @@ function buildInstallMarkdown(
       'Codex lit `AGENTS.md`, pas `CLAUDE.md` : si Codex est actif, choisissez `AGENTS.md` comme SOP (régénérez le pack) ou copiez la SOP sous ce nom.',
     ]);
   }
-  steps.push(['**Chargez le guide du Lead** — ce guide n’est destiné qu’au Lead, jamais aux workers.', ...describeLeadChannel(compiled).map((l) => `   - ${l}`)]);
+  const audience = large
+    ? 'ce guide est destiné au Lead et aux leads de chantier, jamais aux workers.'
+    : 'ce guide n’est destiné qu’au Lead, jamais aux workers.';
+  steps.push([
+    `**Chargez le guide du Lead** — ${audience}`,
+    ...describeLeadChannel(compiled).map((l) => `   - ${l}`),
+    ...(large
+      ? [`   - Les leads de chantier lisent ${toInlineCode(leadGuideLocation(orch))}, chemin indiqué dans ${toInlineCode(CHANTIER_PATH)} : le fichier doit s’y trouver.`]
+      : []),
+  ]);
   const worktree = config.includeWorktreeIsolation ? describeWorktreeStep(compiled, snippets) : [];
   if (worktree.length > 0) steps.push(['**Isolation des worktrees :**', ...worktree.map((l) => `   - ${l}`)]);
   if (hasOutOfRepo) {
@@ -297,10 +310,21 @@ function buildInstallMarkdown(
         : []),
     ]);
   }
+  if (large) {
+    steps.push([
+      '**Gros chantier — démarrage :**',
+      `   - Ouvrez la session Lead en lui parlant directement : il lit ${toInlineCode(CHANTIER_PATH)}. Il n’y a qu’un Lead pour tout le projet ; les briefs qu’il écrit commencent par « Worker » ou « Lead de chantier ».`,
+      `   - Demandez-lui de remplir ${toInlineCode(SPEC_PATH)}, puis validez ce fichier avant tout code.`,
+      `   - ${toInlineCode(STATE_PATH)} est tenu par le Lead seul : c’est lui qui permet de reprendre le projet dans une nouvelle session.`,
+      '   - Projet neuf ou dépôt existant : dites-le au Lead. Sur un dépôt existant, il relève l’état des Done Checks avant de toucher au code.',
+    ]);
+  }
   steps.push([
     '**Vérification finale :**',
     '   - `git status` : seuls les fichiers attendus sont modifiés ; aucun secret (`.env*`) n’est ajouté.',
-    `   - Lancez la commande Done Checks (étape 1) : elle doit se terminer en \`exit 0\`.`,
+    large
+      ? `   - Lancez la commande Done Checks (étape 1) : elle doit se terminer en \`exit 0\` (projet neuf : à la fin du socle ; dépôt existant : notez l’état constaté dans ${toInlineCode(STATE_PATH)}).`
+      : `   - Lancez la commande Done Checks (étape 1) : elle doit se terminer en \`exit 0\`.`,
     '   - Ouvrez une session Lead **neuve** et demandez-lui de résumer sa matrice de routage : elle doit correspondre au guide du pack.',
     ...(active.has('claude') && snippets.some((s) => s.id === 'claude-settings')
       ? [
@@ -325,8 +349,8 @@ function buildInstallMarkdown(
 // ---------------------------------------------------------------------------
 
 /**
- * Assemble le pack d'installation : guide du Lead (`targetFile.bundlePath`), SOP (`AGENTS.md` ou
- * `CLAUDE.md`), `HANDOFF.md`, snippets pertinents (options respectées) à leur chemin exact et `INSTALL.md`.
+ * Assemble le pack d'installation : guide du Lead (`targetFile.bundlePath`), documents compagnons
+ * (`compileCompanionDocuments` : SOP et `HANDOFF.md`, ou les quatre fichiers « Gros chantier »), snippets pertinents (options respectées) à leur chemin exact et `INSTALL.md`.
  *
  * Fonction pure et déterministe (aucune date, aucun hasard). Lève une `Error` française explicite si deux
  * chemins entrent en collision (casse ignorée) ou si un chemin est invalide.
@@ -340,8 +364,7 @@ export function buildInstallPack(
   // l'échapperait deux fois. `ctx` ne sert qu'à ce que ce module écrit lui-même (INSTALL.md).
   const ctx = normalizeProjectContext(project);
   const orch = compiled.orchestrator;
-  const sop = compileProjectSop(config, compiled, project);
-  const handoff = compileHandoffTemplate(config, compiled, project);
+  const documents = compileCompanionDocuments(config, compiled, project);
   const snippets = generateHarnessSnippets(config, compiled, project);
 
   const body: InstallPackFile[] = [];
@@ -351,8 +374,7 @@ export function buildInstallPack(
     roles.set(path, role);
   };
   add(orch.targetFile.bundlePath, compiled.markdown, `Guide du Lead (${orch.shortName}) : matrice de routage et contrat`);
-  add(sop.fileName, sop.markdown, 'SOP des workers : stack, Done Checks, Non-Goals');
-  add(handoff.fileName, handoff.markdown, 'Gabarit de passation entre sessions');
+  for (const doc of documents) add(doc.bundlePath, doc.markdown, doc.role);
   for (const snippet of snippets) {
     if (snippet.bundlePath) add(snippet.bundlePath, snippet.content, snippet.title);
   }
