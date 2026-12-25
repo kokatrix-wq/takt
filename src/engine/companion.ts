@@ -287,6 +287,34 @@ export function compileHandoffTemplate(
   };
 }
 
+/** Identifiant stable d'un document compagnon (onglets du studio, pack ZIP). */
+export type CompanionDocumentId = 'sop' | 'handoff' | 'chantier' | 'spec' | 'state';
+
+export interface CompanionDocument extends CompanionDocumentResult {
+  id: CompanionDocumentId;
+  /** Chemin relatif POSIX dans le dépôt et le pack ZIP (ex. `docs/CHANTIER.md`). */
+  bundlePath: string;
+  /** Rôle du fichier en une phrase (français), affiché dans le studio et dans INSTALL.md. */
+  role: string;
+}
+
+/**
+ * Tous les documents compagnons, dans l'ordre d'affichage.
+ * `simple` (ou absent) : `sop`, `handoff`. `large` : `sop`, `chantier`, `spec`, `state` (STATE.md remplace HANDOFF.md).
+ */
+export function compileCompanionDocuments(
+  config: GeneratorConfig,
+  compiled: CompiledGuideResult,
+  project: ProjectContextInput,
+): CompanionDocument[] {
+  const sop = compileProjectSop(config, compiled, project);
+  const handoff = compileHandoffTemplate(config, compiled, project);
+  return [
+    { ...sop, id: 'sop', bundlePath: sop.fileName, role: 'SOP des workers : stack, Done Checks, Non-Goals' },
+    { ...handoff, id: 'handoff', bundlePath: handoff.fileName, role: 'Gabarit de passation entre sessions' },
+  ];
+}
+
 // ---------------------------------------------------------------------------
 // Snippets natifs
 // ---------------------------------------------------------------------------
