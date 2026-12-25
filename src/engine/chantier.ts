@@ -12,6 +12,7 @@ import {
   CHANTIER_PATH,
   SPEC_PATH,
   STATE_PATH,
+  TOOL_BRANCH_RULE,
   hasChantierLeads,
   leadGuideLocation,
   ofName,
@@ -105,7 +106,7 @@ export function compileLargeSop(
   if (isolation) {
     lines.push(
       tool
-        ? `- **Isolation :** ${isolation} Jamais d’écriture sur la branche principale.`
+        ? `- **Isolation :** ${isolation} ${TOOL_BRANCH_RULE}`
         : `- **Isolation :** 1 worker = 1 worktree dédié (${isolation}). Un worker n’écrit jamais sur la branche principale.`,
     );
   }

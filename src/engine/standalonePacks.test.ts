@@ -80,6 +80,26 @@ describe('packs sans orchestrateur', () => {
     expect(paths.includes('.worktreeinclude')).toBe(ref.targetId !== 'antigravity');
   });
 
+  it.each(PACKS)('$targetId / $size : la règle de branche vise les sous-agents, pas le Lead seul', (ref) => {
+    const files = buildPack(buildPackConfig(ref)).files;
+    const read = (path: string) => files.find((f) => f.path === path)!.content;
+    expect(read('AGENTS.md')).toContain('Les sous-agents n’écrivent jamais sur la branche principale');
+    expect(read('AGENTS.md')).toContain('dépôt neuf : la branche principale convient');
+    expect(read('AGENTS.md')).not.toContain('Jamais d’écriture sur la branche principale');
+    expect(read('INSTALL.md')).toContain('Travaillez sur une branche dédiée si le dépôt a déjà du code.');
+  });
+
+  it.each(PACKS.filter((ref) => ref.size === 'simple'))(
+    '$targetId / $size : un petit changement se fait sans déléguer',
+    (ref) => {
+      for (const density of ['token-golf', 'documented'] as const) {
+        const compiled = compileGuide({ ...buildPackConfig(ref), density });
+        expect(compiled.markdown).toContain('petit changement ou petit projet : le faire soi-même, sans déléguer');
+        expect(compiled.metrics.healthLevel).toBe('green');
+      }
+    },
+  );
+
   it('n’attribue aucune tâche à un modèle d’un autre outil, même coché', () => {
     for (const target of STANDALONE_TARGETS) {
       const compiled = compileGuide({ ...DEFAULT_CONFIG, orchestratorId: target.id });
