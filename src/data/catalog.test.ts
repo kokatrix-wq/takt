@@ -6,10 +6,11 @@ import { RegistrySchema } from '../../research/registry.schema';
 // @ts-expect-error -- plain ESM script, no type declarations
 import * as compilerModule from '../../scripts/compile-catalog.mjs';
 import { ModelCardSchema, type ModelCard } from '../types/model-card.schema';
-import { ModelsDataSchema } from '../types/schema';
+import { ModelsDataSchema, type ModelSpec } from '../types/schema';
 
-const { compileCatalog } = compilerModule as unknown as {
+const { compileCatalog, toModelSpec } = compilerModule as unknown as {
   compileCatalog: (root?: string) => { errors: string[]; outputs: Record<string, string> | null };
+  toModelSpec: (card: ModelCard) => ModelSpec | null;
 };
 
 const ROOT = resolve(process.cwd());
@@ -190,6 +191,32 @@ describe('ModelCardSchema', () => {
   });
 });
 
+describe('toModelSpec — champs lus par l’Onglet 1', () => {
+  it('reprend la règle injectable telle quelle et projette les bugs sur les harnais cochables', () => {
+    const card = enrichedCard();
+    const bug = (n: number, harness: 'claude' | 'muse-code' | 'api') => ({
+      id: `acme-${n}`,
+      repo: 'acme/cli',
+      issueNumber: n,
+      url: `https://github.com/acme/cli/issues/${n}`,
+      harness,
+      severity: 'critical' as const,
+      status: 'open' as const,
+      symptom: `s${n}`,
+      workaround: `w${n}`,
+      lastCheckedAt: '2026-12-25',
+    });
+    card.harnessBugs = [bug(1, 'claude'), bug(2, 'muse-code'), bug(3, 'api')];
+    const spec = toModelSpec(card)!;
+    expect(spec.compactLimit).toBe(card.injectableRule);
+    expect(spec.cardStatus).toBe(card.status);
+    expect(spec.harnessBugs?.map((b) => [b.harness, b.ref, b.symptom, b.workaround])).toEqual([
+      ['claude', 'acme/cli#1', 's1', 'w1'],
+      ['muse', 'acme/cli#2', 's2', 'w2'],
+    ]);
+  });
+});
+
 describe('catalogue réel', () => {
   const { errors, outputs } = compileCatalog();
 
@@ -207,6 +234,17 @@ describe('catalogue réel', () => {
     for (const [file, content] of Object.entries(outputs!)) {
       expect(readFileSync(join(ROOT, file), 'utf8').replace(/\r\n/g, '\n'), file).toBe(content);
     }
+  });
+
+  it('publie dans catalog-meta les chiffres de fraîcheur affichés dans l’en-tête', () => {
+    const meta = JSON.parse(outputs!['src/data/catalog-meta.json']!) as {
+      lastRadarAt: string | null;
+      counts: { cards: number; verified: number; issuesTracked: number };
+      cards: { enrichment: string }[];
+    };
+    expect(meta.lastRadarAt === null || /^\d{4}-\d{2}-\d{2}/.test(meta.lastRadarAt)).toBe(true);
+    expect(meta.counts.verified).toBe(meta.cards.filter((c) => c.enrichment !== 'skeleton').length);
+    expect(meta.counts.issuesTracked).toBeGreaterThanOrEqual(0);
   });
 
   it('projette statut et bugs des fiches dans l’Onglet 1', () => {

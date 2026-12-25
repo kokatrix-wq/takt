@@ -9,6 +9,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { governanceData } from '../data/ssot';
+import { FreshnessBadge } from './FreshnessBadge';
 import { Logo } from './Logo';
 
 export type AppTab = 'models' | 'configurator' | 'knowledge';
@@ -110,8 +111,10 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
         {/* Right Controls: Freshness, Prominent GitHub */}
         <div className="flex shrink-0 items-center gap-2">
           {/* Data Freshness */}
+          {/* Masqué de md à xl : la ligne n'a pas la place (date des rapports : à partir de 2xl). */}
+          <FreshnessBadge className="md:hidden xl:flex" />
           <div
-            className="hidden items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-[13px] text-ink-secondary xl:inline-flex"
+            className="hidden items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-[13px] text-ink-secondary 2xl:inline-flex"
             title={`Date de fraîcheur des ${reportCount} rapports Deep Research et des JSON SSOT`}
           >
             <CalendarClock className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
