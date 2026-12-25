@@ -28,6 +28,34 @@
           "bytes": 205967
         }
       ]
+    },
+    {
+      "id": "gemini-4-carbon",
+      "title": "Gemini 4 Carbon : dossier de fond",
+      "sourceFile": "gemini-4-carbon.zip",
+      "researchedAt": "2026-12-25",
+      "releaseDate": "2026-10-28",
+      "lineCount": 606,
+      "wordCount": 14363,
+      "tableCount": 11,
+      "imageCount": 3,
+      "images": [
+        {
+          "fileName": "image1.png",
+          "publicPath": "/reports/modeles/gemini-4-carbon/image1.png",
+          "bytes": 363589
+        },
+        {
+          "fileName": "image2.png",
+          "publicPath": "/reports/modeles/gemini-4-carbon/image2.png",
+          "bytes": 264168
+        },
+        {
+          "fileName": "image3.png",
+          "publicPath": "/reports/modeles/gemini-4-carbon/image3.png",
+          "bytes": 226194
+        }
+      ]
     }
   ]
 }
