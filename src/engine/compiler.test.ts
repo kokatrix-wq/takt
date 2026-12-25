@@ -11,6 +11,7 @@ import {
   parseConfigJson,
   parseConfigJsonWithWarnings,
   sanitizeDoneChecksCmd,
+  selectModelsForFamily,
   serializeConfig,
   toInlineCode,
 } from './compiler';
@@ -24,6 +25,7 @@ import {
   rankModelsForRole,
   isWeakLead,
   handlesMassiveContext,
+  selectMassiveContextJoker,
   rankLeadCandidates,
   selectLeadFallbacks,
 } from './ranking';
@@ -168,7 +170,42 @@ describe('Takt deterministic compiler engine', () => {
     const result = compileGuide(codexOnly);
     expect(result.alerts.some((a) => a.code === 'NO_JOKER_250K')).toBe(true);
     expect(result.alerts.some((a) => a.code === 'NO_VISUAL_DEBUG')).toBe(true);
-    expect(result.routing.find((r) => r.familyId === 'joker')?.degraded).toBe(true);
+    const joker = result.routing.find((r) => r.familyId === 'joker');
+    expect(joker?.degraded).toBe(true);
+    expect(joker?.massiveContext).toBeNull();
+    expect(joker?.degradationNote).toBe('Dégradé (<250K uniquement)');
+  });
+
+  describe('Joker : le grand contexte est un filtre', () => {
+    const pick = (...ids: string[]) => ids.map((id) => getModelById(id)!);
+
+    it('signale un modèle >250K noté 3 ou moins', () => {
+      const row = selectModelsForFamily('joker', pick('claude-opus-5-6', 'gemini-helium'));
+      expect(row.massiveContext?.model.id).toBe('gemini-helium');
+      expect(row.degradationNote).toBe('Dégradé >250K (score 3/5)');
+    });
+
+    it('ne propose jamais un modèle inapte, même mieux noté', () => {
+      expect(selectMassiveContextJoker(pick('claude-opus-5-6', 'gpt-6.3-astra'))).toBeNull();
+    });
+
+    it('n’ajoute de ligne >250K qu’au Joker', () => {
+      const models = pick('claude-opus-5-6', 'gemini-4-carbon');
+      for (const f of ['builders', 'ui_systems', 'surgeons', 'data_scouts'] as const) {
+        expect(selectModelsForFamily(f, models).massiveContext).toBeNull();
+      }
+    });
+  });
+
+  it('NO_UI_ARCHITECT dépend de l’UI (greenfield et score ≥ 4), pas du grand contexte', () => {
+    const alertFor = (...enabledModelIds: string[]) =>
+      compileGuide({ ...DEFAULT_CONFIG, enabledModelIds }).alerts.some((a) => a.code === 'NO_UI_ARCHITECT');
+    // Grand contexte sans UI greenfield : l'alerte doit apparaître.
+    expect(alertFor('gemini-4-carbon', 'gemini-helium')).toBe(true);
+    // UI greenfield sans grand contexte : pas d'alerte.
+    expect(alertFor('gpt-6.3-astra')).toBe(false);
+    // UI greenfield mais score 3/5 : l'alerte reste.
+    expect(alertFor('gpt-6.2-sol')).toBe(true);
   });
 
   it('produces significantly more compact output in Token-Golf mode than Documented mode', () => {
