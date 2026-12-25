@@ -223,6 +223,20 @@ describe('RoutingScore — partition par harnais', () => {
     expect(cell.text()).toContain('>250K');
   });
 
+  it('Résumé : place le repli sous le modèle principal, avant le Joker >250K', () => {
+    const { config } = CONFIG_PRESETS.find((p) => p.id === 'traycer-reference')!;
+    const html = renderToStaticMarkup(
+      <RoutingSummary compiled={compileGuide(config)} leadEffort={config.leadEffort} includeCrossReview />,
+    );
+    const $ = cheerio.load(html);
+    const joker = $('li')
+      .filter((_, el) => $(el).text().includes('Joker Haute Capacité'))
+      .first()
+      .text();
+    expect(joker).toContain('Repli :');
+    expect(joker.indexOf('Repli :')).toBeLessThan(joker.indexOf('Au-delà de 250K'));
+  });
+
   it('signale une famille dégradée par une icône et une mention textuelle (pas seulement une couleur)', () => {
     const duoPreset = CONFIG_PRESETS.find((p) => p.id === 'duo-claude-codex')!;
     const compiled = compileGuide(duoPreset.config);
