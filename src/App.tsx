@@ -10,7 +10,7 @@ import {
 } from './components/EncyclopediaTab';
 import { Header, TABS, type AppTab } from './components/Header';
 import { Logo, Wordmark } from './components/Logo';
-import { MODELS, ORCHESTRATORS, governanceData } from './data/ssot';
+import { MODELS } from './data/ssot';
 import { DEFAULT_PROJECT_CONTEXT, type ProjectContextInput } from './engine/companion';
 import { CONFIG_PRESETS, DEFAULT_CONFIG, type ConfigPreset } from './engine/presets';
 import { decodeConfigFromHash } from './engine/urlState';
@@ -326,9 +326,6 @@ export function App() {
     }
   };
 
-  const reportCount = governanceData.reportMeta.length;
-  const orchestratorCount = ORCHESTRATORS.length;
-
   return (
     <div className="relative isolate flex min-h-screen flex-col text-ink">
       <div className="takt-bg-halos" aria-hidden="true">
@@ -444,10 +441,6 @@ export function App() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <span className="tabular-nums text-ink-muted">
-              SSOT {governanceData.updatedAt} · {pluralize(reportCount, 'rapport', 'rapports')} ·{' '}
-              {pluralize(orchestratorCount, 'orchestrateur', 'orchestrateurs')}
-            </span>
             <a
               href="https://github.com/kokatrix-wq/takt"
               target="_blank"

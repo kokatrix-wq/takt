@@ -79,6 +79,7 @@ describe('Navigation, page d’accueil et liens partagés', () => {
     const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
     expect(header).not.toContain('github.com/kokatrix-wq/takt');
     expect(footer).toContain('href="https://github.com/kokatrix-wq/takt"');
+    expect(footer).not.toMatch(/SSOT|rapports?\b|orchestrateurs?\b/);
   });
 
   it('ouvre l’Encyclopédie au chargement par défaut et sur une ancre non-config (#source-N)', () => {
