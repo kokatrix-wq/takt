@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "skeleton",
+  "id": "kimi-k3.1-pro",
+  "name": "Kimi K3.1 Pro",
+  "provider": "Moonshot AI",
+  "harnesses": [
+    "kimi",
+    "opencode",
+    "api"
+  ],
+  "status": "active",
+  "releaseDate": null,
+  "lastVerifiedAt": null,
+  "verifiedBy": {
+    "workerModel": null,
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "low",
+    "high",
+    "max"
+  ],
+  "recommendedEffortByRole": {
+    "builders": "high",
+    "joker": "high–max",
+    "auditor": "high–max (#2 Kodus 1,24 $/PR)"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "builders": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "ui_systems": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "surgeons": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "data_scouts": {
+      "score": 2,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "joker": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "auditor": {
+      "score": 5,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    }
+  },
+  "strengths": [],
+  "benchmarks": {
+    "independent": [],
+    "vendor": []
+  },
+  "economics": {
+    "apiInputPerM": null,
+    "apiOutputPerM": null,
+    "apiCacheReadPerM": null,
+    "priceSourceUrl": null,
+    "realCostPerTask": null,
+    "speedTokPerSec": null,
+    "verbosityNote": null
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 1000,
+      "label": "1M (256K sur plan Plus ; tarif plat)",
+      "sourceUrl": null
+    },
+    "reliableThreshold": {
+      "tokensK": 400,
+      "label": "250K–400K (KDA + Gated DSA ; RULER/GraphWalks 1M absents)",
+      "sourceUrl": null
+    },
+    "rotBehavior": null
+  },
+  "effortPitfalls": [],
+  "intrinsicLimits": [],
+  "pricingCliffs": [],
+  "subscriptionConstraints": [],
+  "harnessBugs": [],
+  "injectableRule": "kimi-k3.1-pro : lent hors Highspeed (38–42 min), ≠audits cyber avancés, 256K sur plan Plus",
+  "fieldNotes": [],
+  "sources": [],
+  "engine": {
+    "shortId": "kimi-k3.1-pro",
+    "aliases": [
+      "k3.1-pro",
+      "k3.1-pro-highspeed"
+    ],
+    "harness": "kimi",
+    "compatibleHarnesses": [
+      "kimi",
+      "claude",
+      "opencode"
+    ],
+    "defaultEffort": "high",
+    "avoidEfforts": [],
+    "pricingCliffK": null,
+    "status": "recommended",
+    "inReferencePreset": false,
+    "capabilities": {
+      "visualUiDebug": false,
+      "uiGreenfield": true,
+      "massiveContext250kPlus": true,
+      "cveSecurity": false,
+      "lowHallucination": false
+    },
+    "rationale": "#1 open-weight (47 AA Index v5.0.2), 67,2 % TB 4.0 AA, #2 Kodus Review (51,8 % R, 75,2 % P, 1,24 $/PR) ; lent hors Highspeed (38–42 min) et données cyber bridées en open-weight.",
+    "pitfalls": [
+      {
+        "id": "kimi-latency-cyber",
+        "severity": "medium",
+        "category": "model",
+        "summary": "Latence élevée hors variante Highspeed (38–42 min) et données cyber bridées",
+        "impact": "Timeouts en boucle interactive ; couvertures CVE limitées.",
+        "rule": "Privilégier k3.1-pro-highspeed en interactif et réserver les audits cyber critiques à Carbon/Astra."
+      }
+    ],
+    "uncertainFields": [
+      "Benchmarks RULER / GraphWalks 1M absents"
+    ]
+  }
+}

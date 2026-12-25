@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "skeleton",
+  "id": "claude-opus-5-5",
+  "name": "Claude Opus 5.5",
+  "provider": "Anthropic",
+  "harnesses": [
+    "claude"
+  ],
+  "status": "active",
+  "releaseDate": null,
+  "lastVerifiedAt": null,
+  "verifiedBy": {
+    "workerModel": null,
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+  ],
+  "recommendedEffortByRole": {
+    "lead": "medium (high archi/sécu/ambigu)",
+    "builders": "medium–high",
+    "ui_systems": "medium–high",
+    "surgeons": "medium (high captures UI/sécu)",
+    "auditor": "medium (high sécu/critique)"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 5,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "builders": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "ui_systems": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "surgeons": {
+      "score": 5,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "data_scouts": {
+      "score": 2,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "joker": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "auditor": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    }
+  },
+  "strengths": [],
+  "benchmarks": {
+    "independent": [],
+    "vendor": []
+  },
+  "economics": {
+    "apiInputPerM": null,
+    "apiOutputPerM": null,
+    "apiCacheReadPerM": null,
+    "priceSourceUrl": null,
+    "realCostPerTask": null,
+    "speedTokPerSec": null,
+    "verbosityNote": null
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 1000,
+      "label": "1M (128K out ; tarif plat)",
+      "sourceUrl": null
+    },
+    "reliableThreshold": {
+      "tokensK": 250,
+      "label": "150K–250K (Lead / multi-hop) ; 300K–400K (boucle std)",
+      "sourceUrl": null
+    },
+    "rotBehavior": null
+  },
+  "effortPitfalls": [],
+  "intrinsicLimits": [],
+  "pricingCliffs": [],
+  "subscriptionConstraints": [],
+  "harnessBugs": [
+    {
+      "id": "vscode-341514",
+      "repo": "microsoft/vscode",
+      "issueNumber": 341514,
+      "url": "https://github.com/microsoft/vscode/issues/341514",
+      "harness": "copilot",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Thinking adaptatif toujours actif (HTTP 400 sur disabled, tool_choice: any/tool ou historique édité) — Crash HTTP 400 immédiat lors d'un swap de modèle ou d'édition d'historique ; refus reasoning_extraction.",
+      "workaround": "Figer output_config.effort explicitement ; ne jamais réécrire l'historique ni demander l'affichage du raisonnement interne ; utiliser tool_choice=auto.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "vscode-346260",
+      "repo": "microsoft/vscode",
+      "issueNumber": 346260,
+      "url": "https://github.com/microsoft/vscode/issues/346260",
+      "harness": "copilot",
+      "severity": "high",
+      "status": "mitigated",
+      "symptom": "Thinking adaptatif toujours actif (HTTP 400 sur disabled, tool_choice: any/tool ou historique édité) — Crash HTTP 400 immédiat lors d'un swap de modèle ou d'édition d'historique ; refus reasoning_extraction.",
+      "workaround": "Figer output_config.effort explicitement ; ne jamais réécrire l'historique ni demander l'affichage du raisonnement interne ; utiliser tool_choice=auto.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "claude-code-97117",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 97117,
+      "url": "https://github.com/anthropics/claude-code/issues/97117",
+      "harness": "claude",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Scope creep et dérive hors périmètre signalés en sessions longues — Modifications hors brief et régressions sur le code adjacent ; déclin multi-hop >250K (66,8 % GraphWalks).",
+      "workaround": "Périmètre strict limité aux fichiers du brief ; handoff structuré avant 250K tokens.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "claude-code-59309",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 59309,
+      "url": "https://github.com/anthropics/claude-code/issues/59309",
+      "harness": "claude",
+      "severity": "high",
+      "status": "mitigated",
+      "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
+      "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "claude-code-24460",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 24460,
+      "url": "https://github.com/anthropics/claude-code/issues/24460",
+      "harness": "claude",
+      "severity": "high",
+      "status": "mitigated",
+      "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
+      "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+      "lastCheckedAt": "2026-12-25"
+    }
+  ],
+  "injectableRule": "opus-5-5 : figer effort (med déf., éviter max), handoff <250K, ≠réécriture historique/reasoning_extraction, périmètre strict (#97117)",
+  "fieldNotes": [],
+  "sources": [
+    {
+      "title": "microsoft/vscode#341514",
+      "url": "https://github.com/microsoft/vscode/issues/341514",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "microsoft/vscode#346260",
+      "url": "https://github.com/microsoft/vscode/issues/346260",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#97117",
+      "url": "https://github.com/anthropics/claude-code/issues/97117",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#59309",
+      "url": "https://github.com/anthropics/claude-code/issues/59309",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#24460",
+      "url": "https://github.com/anthropics/claude-code/issues/24460",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    }
+  ],
+  "engine": {
+    "shortId": "claude-opus-5-5",
+    "aliases": [
+      "opus",
+      "opus-5-5"
+    ],
+    "harness": "claude",
+    "compatibleHarnesses": [
+      "claude",
+      "antigravity"
+    ],
+    "defaultEffort": "medium",
+    "avoidEfforts": [
+      {
+        "effort": "max",
+        "reason": "Recule sur ARC-AGI-2 (93,3 % high vs 91,7 % max à 4,5× coût) avec cas de saturation du budget 128K sans sortie."
+      }
+    ],
+    "pricingCliffK": null,
+    "status": "recommended",
+    "inReferencePreset": true,
+    "capabilities": {
+      "visualUiDebug": true,
+      "uiGreenfield": true,
+      "massiveContext250kPlus": false,
+      "cveSecurity": true,
+      "lowHallucination": true
+    },
+    "rationale": "Référence Lead & discipline de règles (100 % observance Codi-E) ; #1 debug UI sur captures (70,2 % Vals), 87,1 % BIRD SQL, #1 ProgramBench & Qodo Review oct. (56,8 %) ; recule >250K (66,8 % GraphWalks).",
+    "pitfalls": [
+      {
+        "id": "opus-5-5-thinking-api",
+        "severity": "high",
+        "category": "api",
+        "summary": "Thinking adaptatif toujours actif (HTTP 400 sur disabled, tool_choice: any/tool ou historique édité)",
+        "impact": "Crash HTTP 400 immédiat lors d'un swap de modèle ou d'édition d'historique ; refus reasoning_extraction.",
+        "rule": "Figer output_config.effort explicitement ; ne jamais réécrire l'historique ni demander l'affichage du raisonnement interne ; utiliser tool_choice=auto.",
+        "issueRef": "vscode#341514 / #346260"
+      },
+      {
+        "id": "opus-5-5-scope-creep",
+        "severity": "medium",
+        "category": "model",
+        "summary": "Scope creep et dérive hors périmètre signalés en sessions longues",
+        "impact": "Modifications hors brief et régressions sur le code adjacent ; déclin multi-hop >250K (66,8 % GraphWalks).",
+        "rule": "Périmètre strict limité aux fichiers du brief ; handoff structuré avant 250K tokens.",
+        "issueRef": "claude-code#97117"
+      }
+    ],
+    "uncertainFields": []
+  }
+}

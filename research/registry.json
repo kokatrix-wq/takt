@@ -1,0 +1,378 @@
+{
+  "version": 1,
+  "lastRadarAt": null,
+  "models": [
+    {
+      "id": "claude-opus-5-6",
+      "provider": "Anthropic",
+      "tier": "top20",
+      "wave": 1,
+      "path": "data/models/anthropic/claude-opus-5-6.json",
+      "status": "watch_j7",
+      "enrichment": "skeleton",
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": "anthropic/claude-opus-5.6",
+      "note": "Absent de la V1 : exclu de l’Onglet 1 tant que la fiche n’est pas enrichie."
+    },
+    {
+      "id": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "tier": "top20",
+      "wave": 1,
+      "path": "data/models/anthropic/claude-opus-5-5.json",
+      "status": "active",
+      "enrichment": "skeleton",
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": "anthropic/claude-opus-5.5",
+      "note": null
+    },
+    {
+      "id": "claude-sonnet-5-6",
+      "provider": "Anthropic",
+      "tier": "top20",
+      "wave": 1,
+      "path": "data/models/anthropic/claude-sonnet-5-6.json",
+      "status": "watch_j7",
+      "enrichment": "skeleton",
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": "anthropic/claude-sonnet-5.6",
+      "note": "Absent de la V1 : exclu de l’Onglet 1 tant que la fiche n’est pas enrichie."
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "tier": "top20",
+      "wave": 2,
+      "path": "data/models/anthropic/claude-sonnet-5-5.json",
+      "status": "active",
+      "enrichment": "skeleton",
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": "anthropic/claude-sonnet-5.5",
+      "note": null
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "provider": "Anthropic",
+      "tier": "top20",
+      "wave": 2,
+      "path": "data/models/anthropic/claude-haiku-5-5.json",
+      "status": "active",
+      "enrichment": "skeleton",
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": "anthropic/claude-haiku-5.5",
+      "note": null
+    },
+    {
+      "id": "claude-fable-5-2",
+      "provider": "Anthropic",
+      "tier": "top20",
+      "wave": 1,
+      "path": "data/models/anthropic/claude-fable-5-2.json",
+      "status": "active",
+      "enrichment": "skeleton",
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": "anthropic/claude-fable-5.2",
+      "note": null
+    },
+    {
+      "id": "gpt-6.3-astra",
+      "provider": "OpenAI",
+      "tier": "top20",
+      "wave": 2,
+      "path": "data/models/openai/gpt-6.3-astra.json",
+      "status": "active",
+      "enrichment": "skeleton",
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": "openai/gpt-6.3-astra",
+      "note": null
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "provider": "OpenAI",
+      "tier": "top20",
+      "wave": 2,
+      "path": "data/models/openai/gpt-6.2-sol.json",
+      "status": "active",
+      "enrichment": "skeleton",
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": "openai/gpt-6.2-sol",
+      "note": null
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "provider": "OpenAI",
+      "tier": "top20",
+      "wave": 3,
+      "path": "data/models/openai/gpt-6.1-terra.json",
+      "status": "active",
+      "enrichment": "skeleton",
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": "openai/gpt-6.1-terra",
+      "note": null
+    },
+    {
+      "id": "gpt-6-luna",
+      "provider": "OpenAI",
+      "tier": "top20",
+      "wave": 3,
+      "path": "data/models/openai/gpt-6-luna.json",
+      "status": "active",
+      "enrichment": "skeleton",
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": "openai/gpt-6-luna",
+      "note": null
+    },
+    {
+      "id": "gemini-4-neon",
+      "provider": "Google",
+      "tier": "top20",
+      "wave": 3,
+      "path": "data/models/google/gemini-4-neon.json",
+      "status": "active",
+      "enrichment": "skeleton",
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": "google/gemini-4-neon",
+      "note": null
+    },
+    {
+      "id": "gemini-4-carbon",
+      "provider": "Google",
+      "tier": "top20",
+      "wave": 3,
+      "path": "data/models/google/gemini-4-carbon.json",
+      "status": "active",
+      "enrichment": "skeleton",
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": "google/gemini-4-carbon",
+      "note": null
+    },
+    {
+      "id": "gemini-helium",
+      "provider": "Google",
+      "tier": "top20",
+      "wave": 4,
+      "path": "data/models/google/gemini-helium.json",
+      "status": "watch_j7",
+      "enrichment": "skeleton",
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": "google/gemini-helium",
+      "note": null
+    },
+    {
+      "id": "gemini-4-hydrogen",
+      "provider": "Google",
+      "tier": "top20",
+      "wave": 4,
+      "path": "data/models/google/gemini-4-hydrogen.json",
+      "status": "active",
+      "enrichment": "skeleton",
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": "google/gemini-4-hydrogen",
+      "note": null
+    },
+    {
+      "id": "muse-wonder-full-1.0",
+      "provider": "Meta",
+      "tier": "top20",
+      "wave": 5,
+      "path": "data/models/meta/muse-wonder-full-1.0.json",
+      "status": "active",
+      "enrichment": "skeleton",
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": "meta/muse-wonder",
+      "note": null
+    },
+    {
+      "id": "muse-ember-1-1",
+      "provider": "Meta",
+      "tier": "backlog",
+      "wave": null,
+      "path": "data/backlog/meta/muse-ember-1-1.json",
+      "status": null,
+      "enrichment": null,
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": "meta/muse-ember-1.1",
+      "note": "Hors Top 20 : données V1 conservées pour la rétrocompatibilité de l’Onglet 1."
+    },
+    {
+      "id": "kimi-k3.1-pro",
+      "provider": "Moonshot AI",
+      "tier": "top20",
+      "wave": 4,
+      "path": "data/models/moonshot/kimi-k3.1-pro.json",
+      "status": "active",
+      "enrichment": "skeleton",
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": "moonshotai/kimi-k3.1-pro",
+      "note": null
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "provider": "DeepSeek",
+      "tier": "top20",
+      "wave": 4,
+      "path": "data/models/deepseek/deepseek-v4.1-flash-1214.json",
+      "status": "active",
+      "enrichment": "skeleton",
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": "deepseek/deepseek-v4.1-flash-1214",
+      "note": null
+    },
+    {
+      "id": "grok-4.7",
+      "provider": "SpaceXAI (xAI)",
+      "tier": "top20",
+      "wave": 5,
+      "path": "data/models/xai/grok-4.7.json",
+      "status": "active",
+      "enrichment": "skeleton",
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": "x-ai/grok-4.7",
+      "note": null
+    },
+    {
+      "id": "mistral-5-flash",
+      "provider": "Mistral AI",
+      "tier": "top20",
+      "wave": 5,
+      "path": "data/models/mistral/mistral-5-flash.json",
+      "status": "active",
+      "enrichment": "skeleton",
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": "mistralai/mistral-5-flash",
+      "note": null
+    },
+    {
+      "id": "qwen4-max",
+      "provider": "Alibaba",
+      "tier": "top20",
+      "wave": 5,
+      "path": "data/models/alibaba/qwen4-max.json",
+      "status": "active",
+      "enrichment": "skeleton",
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": "qwen/qwen4-max",
+      "note": null
+    },
+    {
+      "id": "mai-code-2.1",
+      "provider": "Microsoft",
+      "tier": "backlog",
+      "wave": null,
+      "path": "data/backlog/microsoft/mai-code-2.1.json",
+      "status": null,
+      "enrichment": null,
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": null,
+      "note": "Hors Top 20 : données V1 conservées pour la rétrocompatibilité de l’Onglet 1."
+    }
+  ],
+  "issues": [],
+  "repos": [
+    {
+      "repo": "anthropics/claude-code",
+      "kind": "harness",
+      "latestRelease": null,
+      "lastCheckedAt": null
+    },
+    {
+      "repo": "openai/codex",
+      "kind": "harness",
+      "latestRelease": null,
+      "lastCheckedAt": null
+    },
+    {
+      "repo": "google-antigravity/antigravity-cli",
+      "kind": "harness",
+      "latestRelease": null,
+      "lastCheckedAt": null
+    },
+    {
+      "repo": "MoonshotAI/kimi-cli",
+      "kind": "harness",
+      "latestRelease": null,
+      "lastCheckedAt": null
+    },
+    {
+      "repo": "anomalyco/opencode",
+      "kind": "harness",
+      "latestRelease": null,
+      "lastCheckedAt": null
+    },
+    {
+      "repo": "mistralai/mistral-vibe",
+      "kind": "harness",
+      "latestRelease": null,
+      "lastCheckedAt": null
+    },
+    {
+      "repo": "traycerai/traycer",
+      "kind": "orchestrator",
+      "latestRelease": null,
+      "lastCheckedAt": null
+    },
+    {
+      "repo": "getpaseo/paseo",
+      "kind": "orchestrator",
+      "latestRelease": null,
+      "lastCheckedAt": null
+    },
+    {
+      "repo": "pingdotgg/t3code",
+      "kind": "orchestrator",
+      "latestRelease": null,
+      "lastCheckedAt": null
+    },
+    {
+      "repo": "OrchestratorInc/agent-orchestrator",
+      "kind": "orchestrator",
+      "latestRelease": null,
+      "lastCheckedAt": null
+    },
+    {
+      "repo": "stablyai/orca",
+      "kind": "orchestrator",
+      "latestRelease": null,
+      "lastCheckedAt": null
+    },
+    {
+      "repo": "ParadevAI/Paradev",
+      "kind": "orchestrator",
+      "latestRelease": null,
+      "lastCheckedAt": null
+    },
+    {
+      "repo": "gastownhall/gastown",
+      "kind": "orchestrator",
+      "latestRelease": null,
+      "lastCheckedAt": null
+    }
+  ],
+  "openrouter": {
+    "lastCheckedAt": null,
+    "snapshot": []
+  },
+  "alerts": []
+}

@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "skeleton",
+  "id": "gemini-4-carbon",
+  "name": "Gemini 4 Carbon",
+  "provider": "Google",
+  "harnesses": [
+    "antigravity"
+  ],
+  "status": "active",
+  "releaseDate": null,
+  "lastVerifiedAt": null,
+  "verifiedBy": {
+    "workerModel": null,
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "recommendedEffortByRole": {
+    "joker": "medium (1 prompt ; high impasse)",
+    "auditor": "medium (diff massif >1500 l.)"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "builders": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "ui_systems": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "surgeons": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "data_scouts": {
+      "score": 1,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "joker": {
+      "score": 5,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "auditor": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    }
+  },
+  "strengths": [],
+  "benchmarks": {
+    "independent": [],
+    "vendor": []
+  },
+  "economics": {
+    "apiInputPerM": null,
+    "apiOutputPerM": null,
+    "apiCacheReadPerM": null,
+    "priceSourceUrl": null,
+    "realCostPerTask": null,
+    "speedTokPerSec": null,
+    "verbosityNote": null
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 1000,
+      "label": "1M API (plafond agy non publié ; tarif plat)",
+      "sourceUrl": null
+    },
+    "reliableThreshold": {
+      "tokensK": 750,
+      "label": "500K–750K+ (API ; 96,2 % GraphWalks 256K–1M)",
+      "sourceUrl": null
+    },
+    "rotBehavior": null
+  },
+  "effortPitfalls": [],
+  "intrinsicLimits": [],
+  "pricingCliffs": [],
+  "subscriptionConstraints": [],
+  "harnessBugs": [
+    {
+      "id": "antigravity-cli-1613",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 1613,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1613",
+      "harness": "antigravity",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Rejette xhigh/max (HTTP 400) et incident ponctuel de tool-skipping (#1613) — Crash API sur effort >high ; actions parfois déclarées faites sans exécution d'outil.",
+      "workaround": "Utiliser medium (ou high sur impasse) en 1 prompt propre ; toujours exiger une sortie brute d'outil vérifiée.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-1665",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 1665,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1665",
+      "harness": "antigravity",
+      "severity": "critical",
+      "status": "open",
+      "symptom": "Éviction du prompt cache dès 25–30 s inter-tours (#1665) & rupture sur changement thought_level (#2713) — Hit rate chutant à 33,6 % (30–60 s) puis 9,0 % (1–2 min) : quota/coût ×2,5 à ×5.",
+      "workaround": "Sortir les commandes longues de la boucle Neon et garder thought_level figé sur toute la session.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-2713",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 2713,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2713",
+      "harness": "antigravity",
+      "severity": "critical",
+      "status": "open",
+      "symptom": "Éviction du prompt cache dès 25–30 s inter-tours (#1665) & rupture sur changement thought_level (#2713) — Hit rate chutant à 33,6 % (30–60 s) puis 9,0 % (1–2 min) : quota/coût ×2,5 à ×5.",
+      "workaround": "Sortir les commandes longues de la boucle Neon et garder thought_level figé sur toute la session.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "traycer-5466",
+      "repo": "traycerai/traycer",
+      "issueNumber": 5466,
+      "url": "https://github.com/traycerai/traycer/issues/5466",
+      "harness": "antigravity",
+      "severity": "critical",
+      "status": "open",
+      "symptom": "Split-brain silencieux A2A et boucles 502 Bad Gateway de 65 s — Messages présents dans l'UI Traycer mais absents du transcript fournisseur ; blocages 502.",
+      "workaround": "Interdire Antigravity en Lead parallèle sur Traycer ; utiliser Claude Code ou Codex en Lead.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "traycer-5174",
+      "repo": "traycerai/traycer",
+      "issueNumber": 5174,
+      "url": "https://github.com/traycerai/traycer/issues/5174",
+      "harness": "antigravity",
+      "severity": "critical",
+      "status": "open",
+      "symptom": "Split-brain silencieux A2A et boucles 502 Bad Gateway de 65 s — Messages présents dans l'UI Traycer mais absents du transcript fournisseur ; blocages 502.",
+      "workaround": "Interdire Antigravity en Lead parallèle sur Traycer ; utiliser Claude Code ou Codex en Lead.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-1641",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 1641,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641",
+      "harness": "antigravity",
+      "severity": "critical",
+      "status": "fixed",
+      "symptom": "Écriture disque quadratique task-N.log (287 Go en 3h30, jusqu'à 1 To) — Usure SSD critique et saturation disque rapide.",
+      "workaround": "Mettre à jour vers agy ≥1.5.31 et lancer les serveurs dev/watchers hors agent avec --quiet.",
+      "lastCheckedAt": "2026-12-25"
+    }
+  ],
+  "injectableRule": "carbon : rejette xhigh/max (HTTP 400), 1 prompt propre (lent), vérifier appels d'outils (#1613)",
+  "fieldNotes": [],
+  "sources": [
+    {
+      "title": "google-antigravity/antigravity-cli#1613",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1613",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#1665",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1665",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#2713",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2713",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "traycerai/traycer#5466",
+      "url": "https://github.com/traycerai/traycer/issues/5466",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "traycerai/traycer#5174",
+      "url": "https://github.com/traycerai/traycer/issues/5174",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#1641",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    }
+  ],
+  "engine": {
+    "shortId": "gemini-carbon",
+    "aliases": [
+      "gemini-carbon",
+      "carbon"
+    ],
+    "harness": "antigravity",
+    "compatibleHarnesses": [
+      "antigravity",
+      "opencode"
+    ],
+    "defaultEffort": "medium",
+    "avoidEfforts": [],
+    "pricingCliffK": null,
+    "status": "specialized",
+    "inReferencePreset": true,
+    "capabilities": {
+      "visualUiDebug": false,
+      "uiGreenfield": false,
+      "massiveContext250kPlus": true,
+      "cveSecurity": true,
+      "lowHallucination": true
+    },
+    "rationale": "#1 GraphWalks 1M (96,2 %, Google), 54,8 % ExploitGym (Google), 71,0 % CWE-bench v1, 55,2 % recall sur PR >1 500 lignes (ADK/Qodo) ; lent (34,9 min), rejette xhigh/max (HTTP 400) ; incident tool-skipping ponctuel (#1613).",
+    "pitfalls": [
+      {
+        "id": "carbon-no-xhigh-toolskip",
+        "severity": "high",
+        "category": "api",
+        "summary": "Rejette xhigh/max (HTTP 400) et incident ponctuel de tool-skipping (#1613)",
+        "impact": "Crash API sur effort >high ; actions parfois déclarées faites sans exécution d'outil.",
+        "rule": "Utiliser medium (ou high sur impasse) en 1 prompt propre ; toujours exiger une sortie brute d'outil vérifiée.",
+        "issueRef": "antigravity-cli#1613"
+      }
+    ],
+    "uncertainFields": [
+      "Plafond exact de contexte sous Antigravity non publié"
+    ]
+  }
+}

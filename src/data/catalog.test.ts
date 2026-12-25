@@ -1,0 +1,262 @@
+import { cpSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { RegistrySchema } from '../../research/registry.schema';
+// @ts-expect-error -- plain ESM script, no type declarations
+import * as compilerModule from '../../scripts/compile-catalog.mjs';
+import { ModelCardSchema, type ModelCard } from '../types/model-card.schema';
+import { ModelsDataSchema } from '../types/schema';
+
+const { compileCatalog } = compilerModule as unknown as {
+  compileCatalog: (root?: string) => { errors: string[]; outputs: Record<string, string> | null };
+};
+
+const ROOT = resolve(process.cwd());
+const TOP_20 = [
+  'anthropic/claude-opus-5-6',
+  'anthropic/claude-opus-5-5',
+  'anthropic/claude-fable-5-2',
+  'anthropic/claude-sonnet-5-6',
+  'anthropic/claude-sonnet-5-5',
+  'anthropic/claude-haiku-5-5',
+  'openai/gpt-6.3-astra',
+  'openai/gpt-6.2-sol',
+  'openai/gpt-6.1-terra',
+  'openai/gpt-6-luna',
+  'google/gemini-4-neon',
+  'google/gemini-4-carbon',
+  'google/gemini-helium',
+  'google/gemini-4-hydrogen',
+  'deepseek/deepseek-v4.1-flash-1214',
+  'moonshot/kimi-k3.1-pro',
+  'meta/muse-wonder-full-1.0',
+  'mistral/mistral-5-flash',
+  'alibaba/qwen4-max',
+  'xai/grok-4.7',
+];
+
+const URL_A = 'https://example.com/a';
+
+/** Fiche enquêtée minimale et valide, indépendante du contenu réel du catalogue. */
+function enrichedCard(): ModelCard {
+  const score = { score: 3, justification: 'Fait vérifiable.' };
+  return {
+    schemaVersion: 2,
+    enrichment: 'enriched',
+    id: 'test-model',
+    name: 'Test Model',
+    provider: 'Anthropic',
+    harnesses: ['claude'],
+    status: 'active',
+    releaseDate: '2026-12-01',
+    lastVerifiedAt: '2026-12-25',
+    verifiedBy: { workerModel: 'worker', auditorModel: null },
+    effortsSupported: ['low', 'high'],
+    recommendedEffortByRole: { lead: 'high' },
+    roleScores: {
+      lead: score,
+      builders: score,
+      ui_systems: score,
+      surgeons: score,
+      data_scouts: score,
+      joker: score,
+      auditor: score,
+    },
+    strengths: [{ taskFamily: 'builders', claim: 'Point fort', sourceUrl: URL_A }],
+    benchmarks: { independent: [], vendor: [] },
+    economics: {
+      apiInputPerM: 2,
+      apiOutputPerM: 10,
+      apiCacheReadPerM: null,
+      priceSourceUrl: URL_A,
+      realCostPerTask: null,
+      speedTokPerSec: null,
+      verbosityNote: null,
+    },
+    contextWindow: {
+      advertised: { tokensK: 1000, label: '1M', sourceUrl: URL_A },
+      reliableThreshold: { tokensK: null, label: 'Non documenté', sourceUrl: null },
+      rotBehavior: null,
+    },
+    effortPitfalls: [],
+    intrinsicLimits: [{ category: 'context', claim: 'Limite', sourceUrl: URL_A }],
+    pricingCliffs: [],
+    subscriptionConstraints: [],
+    harnessBugs: [],
+    injectableRule: 'test-model : périmètre strict',
+    fieldNotes: [],
+    sources: [{ title: 'A', url: URL_A, type: 'official_doc', accessedAt: '2026-12-25' }],
+    engine: {
+      shortId: 'test-model',
+      aliases: [],
+      harness: 'claude',
+      compatibleHarnesses: ['claude'],
+      defaultEffort: 'high',
+      avoidEfforts: [],
+      pricingCliffK: null,
+      status: 'recommended',
+      inReferencePreset: false,
+      capabilities: {
+        visualUiDebug: false,
+        uiGreenfield: false,
+        massiveContext250kPlus: false,
+        cveSecurity: false,
+        lowHallucination: false,
+      },
+      rationale: 'Raison',
+      pitfalls: [],
+      uncertainFields: [],
+    },
+  };
+}
+
+const messages = (card: unknown) => {
+  const result = ModelCardSchema.safeParse(card);
+  return result.success ? [] : result.error.issues.map((i) => `${i.path.join('.')} ${i.message}`);
+};
+
+describe('ModelCardSchema', () => {
+  it('accepte une fiche enquêtée complète', () => {
+    expect(messages(enrichedCard())).toEqual([]);
+  });
+
+  it('rejette un champ inconnu', () => {
+    expect(messages({ ...enrichedCard(), surprise: 1 })).not.toEqual([]);
+  });
+
+  it('rejette une métrique dont la source n’est pas listée', () => {
+    const card = enrichedCard();
+    card.benchmarks.vendor.push({
+      metric: 'SWE',
+      score: '80 %',
+      context: 'high',
+      sourceUrl: 'https://example.com/inconnue',
+      date: null,
+    });
+    expect(messages(card).join()).toContain('absente de sources[]');
+  });
+
+  it('rejette un prix ou un seuil de contexte sans source', () => {
+    const card = enrichedCard();
+    card.economics.priceSourceUrl = null;
+    card.contextWindow.reliableThreshold.tokensK = 200;
+    expect(messages(card).join()).toContain('Tout prix doit citer sa source');
+    expect(messages(card).join()).toContain('Seuil chiffré sans source');
+  });
+
+  it('rejette URL malformée, http et date impossible', () => {
+    for (const url of ['pas-une-url', 'http://example.com/a']) {
+      const card = enrichedCard();
+      card.sources[0]!.url = url;
+      expect(messages(card)).not.toEqual([]);
+    }
+    expect(messages({ ...enrichedCard(), releaseDate: '2026-02-30' })).not.toEqual([]);
+  });
+
+  it('rejette une URL d’issue qui ne correspond pas au dépôt et au numéro', () => {
+    const card = enrichedCard();
+    const url = 'https://github.com/anthropics/claude-code/issues/2';
+    card.sources.push({ title: 'Issue', url, type: 'github_issue', accessedAt: '2026-12-25' });
+    const bug = {
+      id: 'claude-code-1',
+      repo: 'anthropics/claude-code',
+      issueNumber: 1,
+      url,
+      harness: 'claude' as const,
+      severity: 'high' as const,
+      status: 'open' as const,
+      symptom: 'x',
+      workaround: 'y',
+      lastCheckedAt: '2026-12-25',
+    };
+    card.harnessBugs.push(bug);
+    expect(messages(card).join()).toContain('URL incohérente');
+    card.harnessBugs[0] = { ...bug, issueNumber: 2 };
+    expect(messages(card)).toEqual([]);
+  });
+
+  it('exige un auditeur pour une fiche auditée et refuse les justifications migrées', () => {
+    const card = enrichedCard();
+    card.enrichment = 'audited';
+    card.roleScores!.lead.justification = 'Note migrée de la V1 (Rapport 02) ; à produire.';
+    expect(messages(card).join()).toContain('auditorModel requis');
+    expect(messages(card).join()).toContain('Justification factuelle à rédiger');
+  });
+
+  it('borne la règle injectable à une ligne courte', () => {
+    expect(messages({ ...enrichedCard(), injectableRule: 'a\nb' })).not.toEqual([]);
+    expect(messages({ ...enrichedCard(), injectableRule: 'a'.repeat(221) })).not.toEqual([]);
+  });
+});
+
+describe('catalogue réel', () => {
+  const { errors, outputs } = compileCatalog();
+
+  it('valide toutes les fiches', () => {
+    expect(errors).toEqual([]);
+  });
+
+  it('contient exactement le Top 20 figé', () => {
+    const registry = RegistrySchema.parse(JSON.parse(outputs!['research/registry.json']!));
+    const top = registry.models.filter((m) => m.tier === 'top20').map((m) => m.path);
+    expect(top.sort()).toEqual(TOP_20.map((p) => `data/models/${p}.json`).sort());
+  });
+
+  it('a des sorties à jour dans le dépôt', () => {
+    for (const [file, content] of Object.entries(outputs!)) {
+      expect(readFileSync(join(ROOT, file), 'utf8').replace(/\r\n/g, '\n'), file).toBe(content);
+    }
+  });
+
+  it('conserve les modèles du backlog dans l’Onglet 1', () => {
+    const ids = ModelsDataSchema.parse(JSON.parse(outputs!['src/data/models.json']!)).models.map((m) => m.id);
+    expect(ids).toEqual(expect.arrayContaining(['muse-ember-1-1', 'mai-code-2.1']));
+  });
+});
+
+describe('compileCatalog — erreurs', () => {
+  let root: string;
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), 'takt-catalog-'));
+    cpSync(join(ROOT, 'data'), join(root, 'data'), { recursive: true });
+    cpSync(join(ROOT, 'research/registry.json'), join(root, 'research/registry.json'));
+  });
+  afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+  const opus = () => join(root, 'data/models/anthropic/claude-opus-5-5.json');
+
+  it('est déterministe', () => {
+    expect(compileCatalog(root).outputs).toEqual(compileCatalog(root).outputs);
+  });
+
+  it('signale un doublon d’id et un fichier mal nommé', () => {
+    cpSync(opus(), join(root, 'data/models/anthropic/copie.json'));
+    const { errors, outputs } = compileCatalog(root);
+    expect(outputs).toBeNull();
+    expect(errors.join()).toContain('déjà défini');
+    expect(errors.join()).toContain('doit être claude-opus-5-5.json');
+  });
+
+  it('signale une fiche hors registre et une fiche manquante', () => {
+    renameSync(opus(), join(root, 'data/models/anthropic/autre.json'));
+    writeFileSync(
+      join(root, 'data/models/anthropic/autre.json'),
+      readFileSync(join(root, 'data/models/anthropic/autre.json'), 'utf8').replace(
+        '"id": "claude-opus-5-5"',
+        '"id": "autre"',
+      ),
+    );
+    const { errors } = compileCatalog(root);
+    expect(errors.join()).toContain('absent de research/registry.json');
+    expect(errors.join()).toContain('introuvable ou invalide pour claude-opus-5-5');
+  });
+
+  it('signale un JSON illisible sans masquer les autres erreurs', () => {
+    writeFileSync(opus(), '{');
+    writeFileSync(join(root, 'data/models/openai/gpt-6-luna.json'), '{}');
+    const { errors } = compileCatalog(root);
+    expect(errors.join()).toContain('JSON illisible');
+    expect(errors.join()).toContain('gpt-6-luna.json');
+  });
+});

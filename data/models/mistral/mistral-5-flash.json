@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "skeleton",
+  "id": "mistral-5-flash",
+  "name": "Mistral 5 Flash",
+  "provider": "Mistral AI",
+  "harnesses": [
+    "mistral-vibe",
+    "opencode",
+    "api"
+  ],
+  "status": "active",
+  "releaseDate": null,
+  "lastVerifiedAt": null,
+  "verifiedBy": {
+    "workerModel": null,
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "low",
+    "high",
+    "max"
+  ],
+  "recommendedEffortByRole": {
+    "data_scouts": "high",
+    "builders": "high"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 2,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "builders": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "ui_systems": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "surgeons": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "data_scouts": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "joker": {
+      "score": 2,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "auditor": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    }
+  },
+  "strengths": [],
+  "benchmarks": {
+    "independent": [],
+    "vendor": []
+  },
+  "economics": {
+    "apiInputPerM": null,
+    "apiOutputPerM": null,
+    "apiCacheReadPerM": null,
+    "priceSourceUrl": null,
+    "realCostPerTask": null,
+    "speedTokPerSec": null,
+    "verbosityNote": null
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 1000,
+      "label": "1M (256K out max ; Public Preview)",
+      "sourceUrl": null
+    },
+    "reliableThreshold": {
+      "tokensK": 250,
+      "label": "150K–250K (Public Preview ; aucune courbe 1M publiée)",
+      "sourceUrl": null
+    },
+    "rotBehavior": null
+  },
+  "effortPitfalls": [],
+  "intrinsicLimits": [],
+  "pricingCliffs": [],
+  "subscriptionConstraints": [],
+  "harnessBugs": [],
+  "injectableRule": "mistral-5-flash : Public Preview (<250K, aucune courbe 1M publiée)",
+  "fieldNotes": [],
+  "sources": [],
+  "engine": {
+    "shortId": "mistral-5-flash",
+    "aliases": [
+      "mistral-5-nano"
+    ],
+    "harness": "mistral",
+    "compatibleHarnesses": [
+      "mistral",
+      "opencode"
+    ],
+    "defaultEffort": "high",
+    "avoidEfforts": [],
+    "pricingCliffK": null,
+    "status": "preview",
+    "inReferencePreset": false,
+    "capabilities": {
+      "visualUiDebug": false,
+      "uiGreenfield": false,
+      "massiveContext250kPlus": false,
+      "cveSecurity": true,
+      "lowHallucination": false
+    },
+    "rationale": "#1 open-weight hors Chine (40 AA Index v5.0.2), 43,1 Coding Agent Index (0,67 $/tâche), 65,0 AA Cyber Index défensif (préliminaire), solide en CAD-QA ; statut Public Preview.",
+    "pitfalls": [
+      {
+        "id": "mistral-preview",
+        "severity": "medium",
+        "category": "model",
+        "summary": "Statut Public Preview sans courbe 1M publiée",
+        "impact": "Stabilité long contexte non vérifiée en production critique.",
+        "rule": "Rester sous 250K tokens et ne pas utiliser en Lead unique critique."
+      }
+    ],
+    "uncertainFields": [
+      "Statut Public Preview",
+      "Aucune courbe 1M publiée"
+    ]
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "skeleton",
+  "id": "grok-4.7",
+  "name": "Grok 4.7",
+  "provider": "SpaceXAI (xAI)",
+  "harnesses": [
+    "grok-build",
+    "api"
+  ],
+  "status": "active",
+  "releaseDate": null,
+  "lastVerifiedAt": null,
+  "verifiedBy": {
+    "workerModel": null,
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "low",
+    "medium",
+    "high",
+    "xhigh"
+  ],
+  "recommendedEffortByRole": {
+    "builders": "medium–high"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 2,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "builders": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "ui_systems": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "surgeons": {
+      "score": 2,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "data_scouts": {
+      "score": 2,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "joker": {
+      "score": 2,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "auditor": {
+      "score": 2,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    }
+  },
+  "strengths": [],
+  "benchmarks": {
+    "independent": [],
+    "vendor": []
+  },
+  "economics": {
+    "apiInputPerM": null,
+    "apiOutputPerM": null,
+    "apiCacheReadPerM": null,
+    "priceSourceUrl": null,
+    "realCostPerTask": null,
+    "speedTokPerSec": null,
+    "verbosityNote": null
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 500,
+      "label": "500K (256K std Grok Build ; falaise ×2 à 200K API)",
+      "sourceUrl": null
+    },
+    "reliableThreshold": {
+      "tokensK": 200,
+      "label": "150K–250K (falaise ×2 à 200K API / 256K Grok Build)",
+      "sourceUrl": null
+    },
+    "rotBehavior": null
+  },
+  "effortPitfalls": [],
+  "intrinsicLimits": [],
+  "pricingCliffs": [],
+  "subscriptionConstraints": [],
+  "harnessBugs": [],
+  "injectableRule": "grok-4.7 : <200K (falaise ×2), très verbeux/lent (39,5 tok/s), éviter sessions multi-heures",
+  "fieldNotes": [],
+  "sources": [],
+  "engine": {
+    "shortId": "grok-4.7",
+    "aliases": [
+      "grok"
+    ],
+    "harness": "grok",
+    "compatibleHarnesses": [
+      "grok"
+    ],
+    "defaultEffort": "high",
+    "avoidEfforts": [
+      {
+        "effort": "xhigh",
+        "reason": "Verbosité extrême (240M tok sortie sur AA Index à 39,5 tok/s -> 15,35 $/tâche)."
+      }
+    ],
+    "pricingCliffK": 200,
+    "status": "specialized",
+    "inReferencePreset": false,
+    "capabilities": {
+      "visualUiDebug": false,
+      "uiGreenfield": false,
+      "massiveContext250kPlus": false,
+      "cveSecurity": false,
+      "lowHallucination": false
+    },
+    "rationale": "71,0 % DeepSWE 1.1 (xAI), fort en juridique/EEBench ; mais 42 AA Coding Agent Index pour 15,35 $/tâche, lent (39,5 tok/s), contexte limité à 500K et fiabilité multi-heures contestée.",
+    "pitfalls": [
+      {
+        "id": "grok-verbosity-cliff",
+        "severity": "medium",
+        "category": "api",
+        "summary": "Verbosité extrême (15,35 $/tâche), débit lent (39,5 tok/s) et falaise ×2 à 200K API",
+        "impact": "Explosion des coûts et latence élevée en boucle agentique.",
+        "rule": "Plafonner sous 200K tokens et éviter xhigh."
+      }
+    ],
+    "uncertainFields": []
+  }
+}

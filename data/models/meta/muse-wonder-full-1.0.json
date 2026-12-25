@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "skeleton",
+  "id": "muse-wonder-full-1.0",
+  "name": "Muse Wonder Full 1.0",
+  "provider": "Meta",
+  "harnesses": [
+    "muse-code"
+  ],
+  "status": "active",
+  "releaseDate": null,
+  "lastVerifiedAt": null,
+  "verifiedBy": {
+    "workerModel": null,
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "minimal",
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+  ],
+  "recommendedEffortByRole": {
+    "lead": "high",
+    "builders": "high",
+    "ui_systems": "high (hors 3D/spatial)"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "builders": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "ui_systems": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "surgeons": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "data_scouts": {
+      "score": 2,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "joker": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "auditor": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    }
+  },
+  "strengths": [],
+  "benchmarks": {
+    "independent": [],
+    "vendor": []
+  },
+  "economics": {
+    "apiInputPerM": null,
+    "apiOutputPerM": null,
+    "apiCacheReadPerM": null,
+    "priceSourceUrl": null,
+    "realCostPerTask": null,
+    "speedTokPerSec": null,
+    "verbosityNote": null
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 1000,
+      "label": "1M (1 048 576, tarif plat)",
+      "sourceUrl": null
+    },
+    "reliableThreshold": {
+      "tokensK": 400,
+      "label": "250K–400K (85,5 % MemoryBench 64K–100K ; 1M non publié)",
+      "sourceUrl": null
+    },
+    "rotBehavior": null
+  },
+  "effortPitfalls": [],
+  "intrinsicLimits": [],
+  "pricingCliffs": [],
+  "subscriptionConstraints": [],
+  "harnessBugs": [],
+  "injectableRule": "muse-wonder : rejette effort=none (HTTP 400), faible en 3D/spatial, Full verrouillé Muse Code",
+  "fieldNotes": [],
+  "sources": [],
+  "engine": {
+    "shortId": "muse-wonder-full",
+    "aliases": [
+      "muse-wonder-1.0",
+      "muse-wonder"
+    ],
+    "harness": "muse",
+    "compatibleHarnesses": [
+      "muse"
+    ],
+    "defaultEffort": "high",
+    "avoidEfforts": [],
+    "pricingCliffK": null,
+    "status": "recommended",
+    "inReferencePreset": false,
+    "capabilities": {
+      "visualUiDebug": false,
+      "uiGreenfield": true,
+      "massiveContext250kPlus": true,
+      "cveSecurity": false,
+      "lowHallucination": false
+    },
+    "rationale": "#1 DeepSWE 1.1 (79,0 %) & SWE-Marathon (57,5 %), 54 AA Coding Agent Index, #3 Code Arena ; verrouillé à Muse Code (50 $/m+), faible en 3D/spatial ; variante API 1.0 en retrait (−4 pts).",
+    "pitfalls": [
+      {
+        "id": "muse-wonder-none-3d",
+        "severity": "medium",
+        "category": "api",
+        "summary": "Rejette reasoning_effort=none (HTTP 400) et faiblesse documentée en 3D/spatial",
+        "impact": "Erreur 400 sur none ; résultats en retrait sur rendus 3D/WebGPU et revue brownfield non benchmarkée.",
+        "rule": "Utiliser ≥minimal (high conseillé) et exclure Muse Wonder des tâches 3D/spatial."
+      }
+    ],
+    "uncertainFields": [
+      "Courbe 1M non publiée",
+      "Absence de benchmark public de revue brownfield"
+    ]
+  }
+}

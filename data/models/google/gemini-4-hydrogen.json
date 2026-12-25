@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "skeleton",
+  "id": "gemini-4-hydrogen",
+  "name": "Gemini 4 Hydrogen",
+  "provider": "Google",
+  "harnesses": [
+    "antigravity"
+  ],
+  "status": "active",
+  "releaseDate": null,
+  "lastVerifiedAt": null,
+  "verifiedBy": {
+    "workerModel": null,
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "low",
+    "medium",
+    "high",
+    "xhigh"
+  ],
+  "recommendedEffortByRole": {
+    "data_scouts": "medium–high (≠xhigh)"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 2,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "builders": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "ui_systems": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "surgeons": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "data_scouts": {
+      "score": 5,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "joker": {
+      "score": 1,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "auditor": {
+      "score": 2,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    }
+  },
+  "strengths": [],
+  "benchmarks": {
+    "independent": [],
+    "vendor": []
+  },
+  "economics": {
+    "apiInputPerM": null,
+    "apiOutputPerM": null,
+    "apiCacheReadPerM": null,
+    "priceSourceUrl": null,
+    "realCostPerTask": null,
+    "speedTokPerSec": null,
+    "verbosityNote": null
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 1000,
+      "label": "1M API (plafond agy non publié ; tarif plat)",
+      "sourceUrl": null
+    },
+    "reliableThreshold": {
+      "tokensK": 250,
+      "label": "150K–250K (chute à 58,5 % GraphWalks >256K)",
+      "sourceUrl": null
+    },
+    "rotBehavior": null
+  },
+  "effortPitfalls": [],
+  "intrinsicLimits": [],
+  "pricingCliffs": [],
+  "subscriptionConstraints": [],
+  "harnessBugs": [
+    {
+      "id": "antigravity-cli-2712",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 2712,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2712",
+      "harness": "antigravity",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Sur-réflexion xhigh Hydrogen (3–5×), anomalies EOS (\\x0c) et cache Helium 5 min — Explosion de coût sans gain, chute GraphWalks à 58,5 % (Hydrogen >256K), hallucinations 30–59 % (Helium low/minimal).",
+      "workaround": "Interdire xhigh sur Hydrogen (<250K), garder Helium ≥high, appliquer Quote-to-Verify.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "traycer-5466",
+      "repo": "traycerai/traycer",
+      "issueNumber": 5466,
+      "url": "https://github.com/traycerai/traycer/issues/5466",
+      "harness": "antigravity",
+      "severity": "critical",
+      "status": "open",
+      "symptom": "Split-brain silencieux A2A et boucles 502 Bad Gateway de 65 s — Messages présents dans l'UI Traycer mais absents du transcript fournisseur ; blocages 502.",
+      "workaround": "Interdire Antigravity en Lead parallèle sur Traycer ; utiliser Claude Code ou Codex en Lead.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "traycer-5174",
+      "repo": "traycerai/traycer",
+      "issueNumber": 5174,
+      "url": "https://github.com/traycerai/traycer/issues/5174",
+      "harness": "antigravity",
+      "severity": "critical",
+      "status": "open",
+      "symptom": "Split-brain silencieux A2A et boucles 502 Bad Gateway de 65 s — Messages présents dans l'UI Traycer mais absents du transcript fournisseur ; blocages 502.",
+      "workaround": "Interdire Antigravity en Lead parallèle sur Traycer ; utiliser Claude Code ou Codex en Lead.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-1641",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 1641,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641",
+      "harness": "antigravity",
+      "severity": "critical",
+      "status": "fixed",
+      "symptom": "Écriture disque quadratique task-N.log (287 Go en 3h30, jusqu'à 1 To) — Usure SSD critique et saturation disque rapide.",
+      "workaround": "Mettre à jour vers agy ≥1.5.31 et lancer les serveurs dev/watchers hors agent avec --quiet.",
+      "lastCheckedAt": "2026-12-25"
+    }
+  ],
+  "injectableRule": "hydrogen : ≠xhigh (3–5× tokens inutiles), <250K (chute 58,5 % >256K), Quote-to-Verify & stopper sur \\x0c/stall",
+  "fieldNotes": [],
+  "sources": [
+    {
+      "title": "google-antigravity/antigravity-cli#2712",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2712",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "traycerai/traycer#5466",
+      "url": "https://github.com/traycerai/traycer/issues/5466",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "traycerai/traycer#5174",
+      "url": "https://github.com/traycerai/traycer/issues/5174",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#1641",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    }
+  ],
+  "engine": {
+    "shortId": "gemini-hydrogen",
+    "aliases": [
+      "gemini-hydrogen",
+      "hydrogen"
+    ],
+    "harness": "antigravity",
+    "compatibleHarnesses": [
+      "antigravity",
+      "copilot"
+    ],
+    "defaultEffort": "medium",
+    "avoidEfforts": [
+      {
+        "effort": "xhigh",
+        "reason": "Consomme 3× à 5× plus de tokens de pensée (+69 % coût, +77 % latence) sans gain réel ; déconseillé par Google."
+      }
+    ],
+    "pricingCliffK": null,
+    "status": "recommended",
+    "inReferencePreset": true,
+    "capabilities": {
+      "visualUiDebug": false,
+      "uiGreenfield": false,
+      "massiveContext250kPlus": false,
+      "cveSecurity": false,
+      "lowHallucination": true
+    },
+    "rationale": "Exécuteur SQL/scripts stable (67,3 % Vals Index, 8 % hallucination, 1,87 $/tâche high) ; s'effondre >256K (58,5 % GraphWalks) et proscrire xhigh (transition progressive vers Helium).",
+    "pitfalls": [
+      {
+        "id": "hydrogen-xhigh-eos",
+        "severity": "high",
+        "category": "bug",
+        "summary": "Sur-consommation 3–5× en xhigh, effondrement >256K et anomalies EOS (\\x0c, stall 6 min)",
+        "impact": "Latence/coût explosés en xhigh, perte de contexte >256K et faux résumés 'strictly completed'.",
+        "rule": "Interdire xhigh sur Hydrogen, plafonner <250K, exiger Quote-to-Verify et couper la session au 1er jeton \\x0c ou stall."
+      }
+    ],
+    "uncertainFields": [
+      "Plafond exact de contexte sous Antigravity non publié"
+    ]
+  }
+}

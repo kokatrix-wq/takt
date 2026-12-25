@@ -137,6 +137,20 @@ export const ModelPitfallSchema = z.object({
   issueRef: z.string().optional(),
 });
 
+/** Bug harnais × modèle projeté depuis une fiche atomique (`data/models/**`). */
+export const ModelHarnessBugSchema = z.object({
+  id: z.string().min(1),
+  ref: z.string().min(1),
+  url: z.url({ protocol: /^https$/ }),
+  harness: HarnessIdSchema,
+  severity: z.enum(['critical', 'high', 'medium', 'low']),
+  status: z.enum(['open', 'mitigated', 'fixed']),
+  symptom: z.string().min(1),
+  workaround: z.string().min(1),
+  lastCheckedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+export type ModelHarnessBug = z.infer<typeof ModelHarnessBugSchema>;
+
 export const ModelSchema = z.object({
   id: z.string().min(1),
   shortId: z.string().min(1),

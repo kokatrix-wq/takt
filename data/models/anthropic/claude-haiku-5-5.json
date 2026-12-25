@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "skeleton",
+  "id": "claude-haiku-5-5",
+  "name": "Claude Haiku 5.5",
+  "provider": "Anthropic",
+  "harnesses": [
+    "claude"
+  ],
+  "status": "active",
+  "releaseDate": null,
+  "lastVerifiedAt": null,
+  "verifiedBy": {
+    "workerModel": null,
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+  ],
+  "recommendedEffortByRole": {
+    "data_scouts": "medium (≤100K)"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 1,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "builders": {
+      "score": 2,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "ui_systems": {
+      "score": 1,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "surgeons": {
+      "score": 2,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "data_scouts": {
+      "score": 5,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "joker": {
+      "score": 1,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "auditor": {
+      "score": 2,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    }
+  },
+  "strengths": [],
+  "benchmarks": {
+    "independent": [],
+    "vendor": []
+  },
+  "economics": {
+    "apiInputPerM": null,
+    "apiOutputPerM": null,
+    "apiCacheReadPerM": null,
+    "priceSourceUrl": null,
+    "realCostPerTask": null,
+    "speedTokPerSec": null,
+    "verbosityNote": null
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 1000,
+      "label": "1M (128K out ; surtaxe ×5 >100K)",
+      "sourceUrl": null
+    },
+    "reliableThreshold": {
+      "tokensK": 100,
+      "label": "≤100K (compaction recommandée & falaise ×5 >100K)",
+      "sourceUrl": null
+    },
+    "rotBehavior": null
+  },
+  "effortPitfalls": [],
+  "intrinsicLimits": [],
+  "pricingCliffs": [],
+  "subscriptionConstraints": [],
+  "harnessBugs": [
+    {
+      "id": "claude-code-59309",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 59309,
+      "url": "https://github.com/anthropics/claude-code/issues/59309",
+      "harness": "claude",
+      "severity": "high",
+      "status": "mitigated",
+      "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
+      "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "claude-code-24460",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 24460,
+      "url": "https://github.com/anthropics/claude-code/issues/24460",
+      "harness": "claude",
+      "severity": "high",
+      "status": "mitigated",
+      "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
+      "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+      "lastCheckedAt": "2026-12-25"
+    }
+  ],
+  "injectableRule": "haiku-5-5 : ≤100K strict (falaise ×5 >100K), ≠max, explore/triage seuls",
+  "fieldNotes": [],
+  "sources": [
+    {
+      "title": "anthropics/claude-code#59309",
+      "url": "https://github.com/anthropics/claude-code/issues/59309",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#24460",
+      "url": "https://github.com/anthropics/claude-code/issues/24460",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    }
+  ],
+  "engine": {
+    "shortId": "claude-haiku-5-5",
+    "aliases": [
+      "haiku",
+      "haiku-5-5"
+    ],
+    "harness": "claude",
+    "compatibleHarnesses": [
+      "claude",
+      "opencode"
+    ],
+    "defaultEffort": "medium",
+    "avoidEfforts": [
+      {
+        "effort": "max",
+        "reason": "Très verbeux (2,28 $/tâche et 18,2 min sur AA Index pour score 34, soit 2× le coût de gpt-6.2-sol max)."
+      }
+    ],
+    "pricingCliffK": 100,
+    "status": "recommended",
+    "inReferencePreset": true,
+    "capabilities": {
+      "visualUiDebug": false,
+      "uiGreenfield": false,
+      "massiveContext250kPlus": false,
+      "cveSecurity": false,
+      "lowHallucination": false
+    },
+    "rationale": "Éclaireur CLI rapide (235–259 tok/s, 0,10 $/0,50 $ ≤100K), 40 % TB 4.1 ; inadapté >100K (surtaxe ×5) et très verbeux en max.",
+    "pitfalls": [
+      {
+        "id": "haiku-5-5-cliff-100k",
+        "severity": "high",
+        "category": "api",
+        "summary": "Falaise tarifaire ×5 dès 100K tokens et verbosité excessive en max",
+        "impact": "Tarif quintuplé >100K et 2,28 $/tâche en max pour des performances d'éclaireur.",
+        "rule": "Limiter Haiku 5.5 à ≤100K tokens en medium ; basculer sur gpt-6-luna pour l'extraction 100K–272K."
+      }
+    ],
+    "uncertainFields": []
+  }
+}

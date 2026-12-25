@@ -1,0 +1,252 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "skeleton",
+  "id": "gpt-6.2-sol",
+  "name": "GPT-6.2 Sol",
+  "provider": "OpenAI",
+  "harnesses": [
+    "codex"
+  ],
+  "status": "active",
+  "releaseDate": null,
+  "lastVerifiedAt": null,
+  "verifiedBy": {
+    "workerModel": null,
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+  ],
+  "recommendedEffortByRole": {
+    "lead": "high",
+    "builders": "high",
+    "ui_systems": "high",
+    "surgeons": "high (scan sécu/tests cadrés)",
+    "data_scouts": "medium"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "builders": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "ui_systems": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "surgeons": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "data_scouts": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "joker": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "auditor": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    }
+  },
+  "strengths": [],
+  "benchmarks": {
+    "independent": [],
+    "vendor": []
+  },
+  "economics": {
+    "apiInputPerM": null,
+    "apiOutputPerM": null,
+    "apiCacheReadPerM": null,
+    "priceSourceUrl": null,
+    "realCostPerTask": null,
+    "speedTokPerSec": null,
+    "verbosityNote": null
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 1050,
+      "label": "1,05M (272K déf. Codex ; falaise 272K)",
+      "sourceUrl": null
+    },
+    "reliableThreshold": {
+      "tokensK": 250,
+      "label": "≤200K–272K (80,1 % GraphWalks ; falaise API 272K)",
+      "sourceUrl": null
+    },
+    "rotBehavior": null
+  },
+  "effortPitfalls": [],
+  "intrinsicLimits": [],
+  "pricingCliffs": [],
+  "subscriptionConstraints": [],
+  "harnessBugs": [
+    {
+      "id": "codex-63466",
+      "repo": "openai/codex",
+      "issueNumber": 63466,
+      "url": "https://github.com/openai/codex/issues/63466",
+      "harness": "codex",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Retours d'over-engineering, omissions silencieuses et bruit en revue PR (12,7 % précision Qodex) — Réécritures non sollicitées en brownfield (#63466) et nombreux faux positifs si utilisé en relecteur principal.",
+      "workaround": "Cadrer les cibles autorisées et exiger le signalement des obstacles ; ne pas utiliser none ni max par défaut ; préférer Astra/Opus/Neon en revue PR.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-32486",
+      "repo": "openai/codex",
+      "issueNumber": 32486,
+      "url": "https://github.com/openai/codex/issues/32486",
+      "harness": "codex",
+      "severity": "critical",
+      "status": "open",
+      "symptom": "Falaise tarifaire rétroactive ×2 entrée / ×1,5 sortie à 272K tokens — +87,6 % à +120 % de coût sur toute la requête et vidage accéléré des quotas Codex.",
+      "workaround": "Fixer model_auto_compact_token_limit = 270000 et déclencher HANDOFF.md avant 250K tokens.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "paseo-2231",
+      "repo": "getpaseo/paseo",
+      "issueNumber": 2231,
+      "url": "https://github.com/getpaseo/paseo/issues/2231",
+      "harness": "codex",
+      "severity": "critical",
+      "status": "fixed",
+      "symptom": "Codex en Plan mode édite du code si appendSystemPrompt global est défini — Perte du confinement lecture seule et éditions non autorisées pendant la planification.",
+      "workaround": "Laisser appendSystemPrompt global vide, porter les règles dans agentProfiles et assigner Claude/Antigravity/OpenCode au Planner.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "paseo-9604",
+      "repo": "getpaseo/paseo",
+      "issueNumber": 9604,
+      "url": "https://github.com/getpaseo/paseo/issues/9604",
+      "harness": "codex",
+      "severity": "critical",
+      "status": "mitigated",
+      "symptom": "Codex en Plan mode édite du code si appendSystemPrompt global est défini — Perte du confinement lecture seule et éditions non autorisées pendant la planification.",
+      "workaround": "Laisser appendSystemPrompt global vide, porter les règles dans agentProfiles et assigner Claude/Antigravity/OpenCode au Planner.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-13491",
+      "repo": "openai/codex",
+      "issueNumber": 13491,
+      "url": "https://github.com/openai/codex/issues/13491",
+      "harness": "codex",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Plafond 32 KiB AGENTS.md, récursion fork_context=true (#13491) et JSONL obèses — Troncature des règles, boucles infinies de sous-agents et fichiers JSONL de 700 Mo à 200 Go.",
+      "workaround": "Maintenir AGENTS.md <32 KiB, interdire fork_context=true, isoler les captures dans un worker jetable (max 5 captures).",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-28316",
+      "repo": "openai/codex",
+      "issueNumber": 28316,
+      "url": "https://github.com/openai/codex/issues/28316",
+      "harness": "codex",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Plafond 32 KiB AGENTS.md, récursion fork_context=true (#13491) et JSONL obèses — Troncature des règles, boucles infinies de sous-agents et fichiers JSONL de 700 Mo à 200 Go.",
+      "workaround": "Maintenir AGENTS.md <32 KiB, interdire fork_context=true, isoler les captures dans un worker jetable (max 5 captures).",
+      "lastCheckedAt": "2026-12-25"
+    }
+  ],
+  "injectableRule": "sol : <250K, ≠none/max, signaler obstacles/omissions (#63466), bruyant en revue PR (12,7 % P Qodex)",
+  "fieldNotes": [],
+  "sources": [
+    {
+      "title": "openai/codex#63466",
+      "url": "https://github.com/openai/codex/issues/63466",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#32486",
+      "url": "https://github.com/openai/codex/issues/32486",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "getpaseo/paseo#2231",
+      "url": "https://github.com/getpaseo/paseo/issues/2231",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "getpaseo/paseo#9604",
+      "url": "https://github.com/getpaseo/paseo/issues/9604",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#13491",
+      "url": "https://github.com/openai/codex/issues/13491",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#28316",
+      "url": "https://github.com/openai/codex/issues/28316",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    }
+  ],
+  "engine": {
+    "shortId": "gpt-6.2-sol",
+    "aliases": [
+      "sol",
+      "sol-6.2"
+    ],
+    "harness": "codex",
+    "compatibleHarnesses": [
+      "codex",
+      "copilot"
+    ],
+    "defaultEffort": "medium",
+    "avoidEfforts": [
+      {
+        "effort": "none",
+        "reason": "Rejeté ou moins bon et plus cher que low en boucle agentique."
+      },
+      {
+        "effort": "max",
+        "reason": "Coût proche d'Opus 5.5 medium pour un score de code inférieur."
+      }
+    ],
+    "pricingCliffK": 272,
+    "status": "recommended",
+    "inReferencePreset": true,
+    "capabilities": {
+      "visualUiDebug": false,
+      "uiGreenfield": true,
+      "massiveContext250kPlus": false,
+      "cveSecurity": true,
+      "lowHallucination": false
+    },
+    "rationale": "Meilleur Q/P TB 4.1 (61,5 %) et #1 Semgrep Colosseum sécu (0,620 F1, 93,4 % P) ; 80,1 % GraphWalks ; bruyant sur PR réelles Qodex (12,7 % P) et retours d'over-engineering/omissions (#63466).",
+    "pitfalls": [
+      {
+        "id": "sol-63466-overengineering",
+        "severity": "medium",
+        "category": "model",
+        "summary": "Retours d'over-engineering, omissions silencieuses et bruit en revue PR (12,7 % précision Qodex)",
+        "impact": "Réécritures non sollicitées en brownfield (#63466) et nombreux faux positifs si utilisé en relecteur principal.",
+        "rule": "Cadrer les cibles autorisées et exiger le signalement des obstacles ; ne pas utiliser none ni max par défaut ; préférer Astra/Opus/Neon en revue PR.",
+        "issueRef": "codex#63466"
+      }
+    ],
+    "uncertainFields": []
+  }
+}

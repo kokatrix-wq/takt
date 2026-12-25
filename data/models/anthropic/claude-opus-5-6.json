@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "skeleton",
+  "id": "claude-opus-5-6",
+  "name": "Claude Opus 5.6",
+  "provider": "Anthropic",
+  "harnesses": [
+    "claude"
+  ],
+  "status": "watch_j7",
+  "releaseDate": null,
+  "lastVerifiedAt": null,
+  "verifiedBy": {
+    "workerModel": null,
+    "auditorModel": null
+  },
+  "effortsSupported": [],
+  "recommendedEffortByRole": {},
+  "roleScores": null,
+  "strengths": [],
+  "benchmarks": {
+    "independent": [],
+    "vendor": []
+  },
+  "economics": {
+    "apiInputPerM": null,
+    "apiOutputPerM": null,
+    "apiCacheReadPerM": null,
+    "priceSourceUrl": null,
+    "realCostPerTask": null,
+    "speedTokPerSec": null,
+    "verbosityNote": null
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": null,
+      "label": "Non documenté",
+      "sourceUrl": null
+    },
+    "reliableThreshold": {
+      "tokensK": null,
+      "label": "Non documenté",
+      "sourceUrl": null
+    },
+    "rotBehavior": null
+  },
+  "effortPitfalls": [],
+  "intrinsicLimits": [],
+  "pricingCliffs": [],
+  "subscriptionConstraints": [],
+  "harnessBugs": [],
+  "injectableRule": null,
+  "fieldNotes": [],
+  "sources": [],
+  "engine": null
+}

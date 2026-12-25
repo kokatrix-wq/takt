@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "skeleton",
+  "id": "claude-sonnet-5-5",
+  "name": "Claude Sonnet 5.5",
+  "provider": "Anthropic",
+  "harnesses": [
+    "claude"
+  ],
+  "status": "active",
+  "releaseDate": null,
+  "lastVerifiedAt": null,
+  "verifiedBy": {
+    "workerModel": null,
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+  ],
+  "recommendedEffortByRole": {
+    "lead": "high",
+    "builders": "high",
+    "surgeons": "high (≤high)",
+    "data_scouts": "medium",
+    "auditor": "high (faible bruit)"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "builders": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "ui_systems": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "surgeons": {
+      "score": 5,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "data_scouts": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "joker": {
+      "score": 2,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "auditor": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    }
+  },
+  "strengths": [],
+  "benchmarks": {
+    "independent": [],
+    "vendor": []
+  },
+  "economics": {
+    "apiInputPerM": null,
+    "apiOutputPerM": null,
+    "apiCacheReadPerM": null,
+    "priceSourceUrl": null,
+    "realCostPerTask": null,
+    "speedTokPerSec": null,
+    "verbosityNote": null
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 1000,
+      "label": "1M (128K out ; tarif plat)",
+      "sourceUrl": null
+    },
+    "reliableThreshold": {
+      "tokensK": 150,
+      "label": "≤150K (chirurgie) ; ~250K–300K (général ; 77,9 % GraphWalks)",
+      "sourceUrl": null
+    },
+    "rotBehavior": null
+  },
+  "effortPitfalls": [],
+  "intrinsicLimits": [],
+  "pricingCliffs": [],
+  "subscriptionConstraints": [],
+  "harnessBugs": [
+    {
+      "id": "claude-code-59309",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 59309,
+      "url": "https://github.com/anthropics/claude-code/issues/59309",
+      "harness": "claude",
+      "severity": "high",
+      "status": "mitigated",
+      "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
+      "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "claude-code-24460",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 24460,
+      "url": "https://github.com/anthropics/claude-code/issues/24460",
+      "harness": "claude",
+      "severity": "high",
+      "status": "mitigated",
+      "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
+      "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+      "lastCheckedAt": "2026-12-25"
+    }
+  ],
+  "injectableRule": "sonnet-5-5 : ≤high strict (max interdit → basculer Opus), chirurgie <150K",
+  "fieldNotes": [],
+  "sources": [
+    {
+      "title": "anthropics/claude-code#59309",
+      "url": "https://github.com/anthropics/claude-code/issues/59309",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#24460",
+      "url": "https://github.com/anthropics/claude-code/issues/24460",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    }
+  ],
+  "engine": {
+    "shortId": "claude-sonnet-5-5",
+    "aliases": [
+      "sonnet",
+      "sonnet-5-5"
+    ],
+    "harness": "claude",
+    "compatibleHarnesses": [
+      "claude",
+      "antigravity"
+    ],
+    "defaultEffort": "medium",
+    "avoidEfforts": [
+      {
+        "effort": "max",
+        "reason": "Contre-productif : chute de 52,1 % (xhigh) à 46,2 % (max) sur FrontierCode 1.1 et coût TB 4.0 supérieur à Opus 5.5 max (22,22 $ vs 14,30 $)."
+      },
+      {
+        "effort": "xhigh",
+        "reason": "Recommandation Anthropic : limiter Sonnet 5.5 à ≤high et basculer sur Opus 5.5 au-delà."
+      }
+    ],
+    "pricingCliffK": null,
+    "status": "recommended",
+    "inReferencePreset": true,
+    "capabilities": {
+      "visualUiDebug": true,
+      "uiGreenfield": false,
+      "massiveContext250kPlus": false,
+      "cveSecurity": true,
+      "lowHallucination": true
+    },
+    "rationale": "Chirurgien brownfield <150K : 86,9 % Vals Code Migration, 84,2 % BIRD SQL, 90,3 % SWE-Multilingual (Anthropic), 83,5 % précision Kodus, 149 tok/s ; rester ≤high.",
+    "pitfalls": [
+      {
+        "id": "sonnet-5-5-max-inversion",
+        "severity": "high",
+        "category": "model",
+        "summary": "Inversion qualité/coût à l'effort max (plus cher et moins bon qu'Opus 5.5)",
+        "impact": "Chute de 52,1 % à 46,2 % sur FrontierCode 1.1 et 22,22 $/run TB 4.0 vs 14,30 $ pour Opus 5.5 ; éditions hors périmètre.",
+        "rule": "Plafonner Sonnet 5.5 à medium/high (max interdit) ; basculer sur Opus 5.5 plutôt que monter l'effort."
+      }
+    ],
+    "uncertainFields": []
+  }
+}

@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "skeleton",
+  "id": "claude-fable-5-2",
+  "name": "Claude Fable 5.2",
+  "provider": "Anthropic",
+  "harnesses": [
+    "claude"
+  ],
+  "status": "active",
+  "releaseDate": null,
+  "lastVerifiedAt": null,
+  "verifiedBy": {
+    "workerModel": null,
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+  ],
+  "recommendedEffortByRole": {
+    "lead": "medium–high",
+    "ui_systems": "high–xhigh",
+    "joker": "xhigh (≠max)"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 5,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "builders": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "ui_systems": {
+      "score": 5,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "surgeons": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "data_scouts": {
+      "score": 1,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "joker": {
+      "score": 5,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "auditor": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    }
+  },
+  "strengths": [],
+  "benchmarks": {
+    "independent": [],
+    "vendor": []
+  },
+  "economics": {
+    "apiInputPerM": null,
+    "apiOutputPerM": null,
+    "apiCacheReadPerM": null,
+    "priceSourceUrl": null,
+    "realCostPerTask": null,
+    "speedTokPerSec": null,
+    "verbosityNote": null
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 1000,
+      "label": "1M (128K out ; tarif plat)",
+      "sourceUrl": null
+    },
+    "reliableThreshold": {
+      "tokensK": 400,
+      "label": "250K–400K (auto-compact ~400K CLI ; pas de GraphWalks 1M publié)",
+      "sourceUrl": null
+    },
+    "rotBehavior": null
+  },
+  "effortPitfalls": [],
+  "intrinsicLimits": [],
+  "pricingCliffs": [],
+  "subscriptionConstraints": [],
+  "harnessBugs": [
+    {
+      "id": "claude-code-117597",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 117597,
+      "url": "https://github.com/anthropics/claude-code/issues/117597",
+      "harness": "claude",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Régression en max, cap 50 % pool hebdo et dérive autonome de sous-agents — Coût ×3 en max (44,70 $/tâche + timeouts) et risque de spawn massif de sous-agents (#117597) ; requêtes cyber basculées sur Opus 4.8.",
+      "workaround": "Plafonner à xhigh (jamais max), fixer max_subagents=3 et réserver aux impasses algorithmiques hors sécurité offensive.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "vscode-341514",
+      "repo": "microsoft/vscode",
+      "issueNumber": 341514,
+      "url": "https://github.com/microsoft/vscode/issues/341514",
+      "harness": "copilot",
+      "severity": "critical",
+      "status": "open",
+      "symptom": "Thinking adaptatif toujours actif (HTTP 400 sur disabled ou historique édité) — Crash HTTP 400 immédiat ; refus reasoning_extraction sans retry serveur.",
+      "workaround": "Figer output_config.effort explicitement, utiliser tool_choice=auto et interdire la réécriture d'historique.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "vscode-346260",
+      "repo": "microsoft/vscode",
+      "issueNumber": 346260,
+      "url": "https://github.com/microsoft/vscode/issues/346260",
+      "harness": "copilot",
+      "severity": "critical",
+      "status": "mitigated",
+      "symptom": "Thinking adaptatif toujours actif (HTTP 400 sur disabled ou historique édité) — Crash HTTP 400 immédiat ; refus reasoning_extraction sans retry serveur.",
+      "workaround": "Figer output_config.effort explicitement, utiliser tool_choice=auto et interdire la réécriture d'historique.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "claude-code-59309",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 59309,
+      "url": "https://github.com/anthropics/claude-code/issues/59309",
+      "harness": "claude",
+      "severity": "high",
+      "status": "mitigated",
+      "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
+      "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "claude-code-24460",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 24460,
+      "url": "https://github.com/anthropics/claude-code/issues/24460",
+      "harness": "claude",
+      "severity": "high",
+      "status": "mitigated",
+      "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
+      "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+      "lastCheckedAt": "2026-12-25"
+    }
+  ],
+  "injectableRule": "fable-5-2 : pic xhigh (≠max), cap 50 % pool hebdo, max_subagents=3 (#117597), refus cyber (bascule Opus 4.8)",
+  "fieldNotes": [],
+  "sources": [
+    {
+      "title": "anthropics/claude-code#117597",
+      "url": "https://github.com/anthropics/claude-code/issues/117597",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "microsoft/vscode#341514",
+      "url": "https://github.com/microsoft/vscode/issues/341514",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "microsoft/vscode#346260",
+      "url": "https://github.com/microsoft/vscode/issues/346260",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#59309",
+      "url": "https://github.com/anthropics/claude-code/issues/59309",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#24460",
+      "url": "https://github.com/anthropics/claude-code/issues/24460",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    }
+  ],
+  "engine": {
+    "shortId": "claude-fable-5-2",
+    "aliases": [
+      "fable",
+      "fable-5-2"
+    ],
+    "harness": "claude",
+    "compatibleHarnesses": [
+      "claude"
+    ],
+    "defaultEffort": "medium",
+    "avoidEfforts": [
+      {
+        "effort": "max",
+        "reason": "Régresse de 49,1 % (xhigh, 14,19 $) à 45,7 % (max, 44,70 $ avec 22 timeouts) sur FrontierCode 2.0."
+      }
+    ],
+    "pricingCliffK": null,
+    "status": "specialized",
+    "inReferencePreset": false,
+    "capabilities": {
+      "visualUiDebug": true,
+      "uiGreenfield": true,
+      "massiveContext250kPlus": true,
+      "cveSecurity": true,
+      "lowHallucination": true
+    },
+    "rationale": "#1 AA Index (65 v5.0.2 / 62 v5.1), #1 Agent Arena (1431), 93,0 % SWE-Pro & 69,9 % FrontierSWE v2 (Anthropic), 75,0 % CWE-bench v2 ; freiné par coût (15–33 $/tâche), cap 50 % pool hebdo et classifieurs cyber.",
+    "pitfalls": [
+      {
+        "id": "fable-5-2-overthinking-cap",
+        "severity": "high",
+        "category": "model",
+        "summary": "Régression en max, cap 50 % pool hebdo et dérive autonome de sous-agents",
+        "impact": "Coût ×3 en max (44,70 $/tâche + timeouts) et risque de spawn massif de sous-agents (#117597) ; requêtes cyber basculées sur Opus 4.8.",
+        "rule": "Plafonner à xhigh (jamais max), fixer max_subagents=3 et réserver aux impasses algorithmiques hors sécurité offensive.",
+        "issueRef": "claude-code#117597"
+      }
+    ],
+    "uncertainFields": [
+      "Pas de courbe GraphWalks 1M publiée"
+    ]
+  }
+}

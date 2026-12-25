@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "skeleton",
+  "id": "gemini-helium",
+  "name": "Gemini Helium",
+  "provider": "Google",
+  "harnesses": [
+    "antigravity"
+  ],
+  "status": "watch_j7",
+  "releaseDate": null,
+  "lastVerifiedAt": null,
+  "verifiedBy": {
+    "workerModel": null,
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "minimal",
+    "low",
+    "medium",
+    "high",
+    "xhigh"
+  ],
+  "recommendedEffortByRole": {
+    "builders": "high–xhigh",
+    "data_scouts": "high (med scripts courts)"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 2,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "builders": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "ui_systems": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "surgeons": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "data_scouts": {
+      "score": 5,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "joker": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "auditor": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    }
+  },
+  "strengths": [],
+  "benchmarks": {
+    "independent": [],
+    "vendor": []
+  },
+  "economics": {
+    "apiInputPerM": null,
+    "apiOutputPerM": null,
+    "apiCacheReadPerM": null,
+    "priceSourceUrl": null,
+    "realCostPerTask": null,
+    "speedTokPerSec": null,
+    "verbosityNote": null
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 1000,
+      "label": "1M API / 512K Antigravity (tarif plat)",
+      "sourceUrl": null
+    },
+    "reliableThreshold": {
+      "tokensK": 512,
+      "label": "300K–512K (86,8 % GraphWalks 256K–1M)",
+      "sourceUrl": null
+    },
+    "rotBehavior": null
+  },
+  "effortPitfalls": [],
+  "intrinsicLimits": [],
+  "pricingCliffs": [],
+  "subscriptionConstraints": [],
+  "harnessBugs": [
+    {
+      "id": "antigravity-cli-2712",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 2712,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2712",
+      "harness": "antigravity",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Chute de 15 pts sous high (hallucinations 30–59 %) et cache tombant à 0 % après 5 min — Code peu fiable en low/minimal et ré-ingestion complète après pause >5 min.",
+      "workaround": "Exécuter Helium à high/xhigh sur le code et privilégier des tâches atomiques rapides (/swarm).",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "traycer-5466",
+      "repo": "traycerai/traycer",
+      "issueNumber": 5466,
+      "url": "https://github.com/traycerai/traycer/issues/5466",
+      "harness": "antigravity",
+      "severity": "critical",
+      "status": "open",
+      "symptom": "Split-brain silencieux A2A et boucles 502 Bad Gateway de 65 s — Messages présents dans l'UI Traycer mais absents du transcript fournisseur ; blocages 502.",
+      "workaround": "Interdire Antigravity en Lead parallèle sur Traycer ; utiliser Claude Code ou Codex en Lead.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "traycer-5174",
+      "repo": "traycerai/traycer",
+      "issueNumber": 5174,
+      "url": "https://github.com/traycerai/traycer/issues/5174",
+      "harness": "antigravity",
+      "severity": "critical",
+      "status": "open",
+      "symptom": "Split-brain silencieux A2A et boucles 502 Bad Gateway de 65 s — Messages présents dans l'UI Traycer mais absents du transcript fournisseur ; blocages 502.",
+      "workaround": "Interdire Antigravity en Lead parallèle sur Traycer ; utiliser Claude Code ou Codex en Lead.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-1641",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 1641,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641",
+      "harness": "antigravity",
+      "severity": "critical",
+      "status": "fixed",
+      "symptom": "Écriture disque quadratique task-N.log (287 Go en 3h30, jusqu'à 1 To) — Usure SSD critique et saturation disque rapide.",
+      "workaround": "Mettre à jour vers agy ≥1.5.31 et lancer les serveurs dev/watchers hors agent avec --quiet.",
+      "lastCheckedAt": "2026-12-25"
+    }
+  ],
+  "injectableRule": "helium : garder ≥high en code (chute/hallucinations sous high), cache tombe à 0 % après 5 min (#2712)",
+  "fieldNotes": [],
+  "sources": [
+    {
+      "title": "google-antigravity/antigravity-cli#2712",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2712",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "traycerai/traycer#5466",
+      "url": "https://github.com/traycerai/traycer/issues/5466",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "traycerai/traycer#5174",
+      "url": "https://github.com/traycerai/traycer/issues/5174",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#1641",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    }
+  ],
+  "engine": {
+    "shortId": "gemini-helium",
+    "aliases": [
+      "helium"
+    ],
+    "harness": "antigravity",
+    "compatibleHarnesses": [
+      "antigravity"
+    ],
+    "defaultEffort": "high",
+    "avoidEfforts": [
+      {
+        "effort": "minimal",
+        "reason": "Taux d'hallucination AA-Omniscience bondissant à 59 % en minimal (30 % low vs 18 % xhigh)."
+      },
+      {
+        "effort": "low",
+        "reason": "Chute de 15 points sous high et hausse forte des hallucinations (30 %)."
+      }
+    ],
+    "pricingCliffK": null,
+    "status": "recommended",
+    "inReferencePreset": true,
+    "capabilities": {
+      "visualUiDebug": false,
+      "uiGreenfield": false,
+      "massiveContext250kPlus": true,
+      "cveSecurity": false,
+      "lowHallucination": false
+    },
+    "rationale": "Sorti 18 déc. : 55 AA Index (xhigh) au niveau d'Opus 5.5 à 1/3 du coût, 86,8 % GraphWalks (Google), 251–266 tok/s, −40 % reverts vs Hydrogen (Google), conçu pour /swarm ; chute sous high et 18 % hallucination.",
+    "pitfalls": [
+      {
+        "id": "helium-low-effort-cache",
+        "severity": "medium",
+        "category": "model",
+        "summary": "Chute de 15 pts sous high (hallucinations 30–59 %) et cache tombant à 0 % après 5 min",
+        "impact": "Code peu fiable en low/minimal et ré-ingestion complète après pause >5 min.",
+        "rule": "Exécuter Helium à high/xhigh sur le code et privilégier des tâches atomiques rapides (/swarm).",
+        "issueRef": "antigravity-cli#2712"
+      }
+    ],
+    "uncertainFields": []
+  }
+}

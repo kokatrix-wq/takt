@@ -5,11 +5,23 @@
     {
       "id": "claude-opus-5-5",
       "shortId": "claude-opus-5-5",
-      "aliases": ["opus", "opus-5-5"],
+      "aliases": [
+        "opus",
+        "opus-5-5"
+      ],
       "provider": "Anthropic",
       "harness": "claude",
-      "compatibleHarnesses": ["claude", "antigravity"],
-      "supportedEfforts": ["low", "medium", "high", "xhigh", "max"],
+      "compatibleHarnesses": [
+        "claude",
+        "antigravity"
+      ],
+      "supportedEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
       "defaultEffort": "medium",
       "recommendedEfforts": {
         "lead": "medium (high archi/sécu/ambigu)",
@@ -74,11 +86,23 @@
     {
       "id": "claude-sonnet-5-5",
       "shortId": "claude-sonnet-5-5",
-      "aliases": ["sonnet", "sonnet-5-5"],
+      "aliases": [
+        "sonnet",
+        "sonnet-5-5"
+      ],
       "provider": "Anthropic",
       "harness": "claude",
-      "compatibleHarnesses": ["claude", "antigravity"],
-      "supportedEfforts": ["low", "medium", "high", "xhigh", "max"],
+      "compatibleHarnesses": [
+        "claude",
+        "antigravity"
+      ],
+      "supportedEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
       "defaultEffort": "medium",
       "recommendedEfforts": {
         "lead": "high",
@@ -137,11 +161,23 @@
     {
       "id": "claude-haiku-5-5",
       "shortId": "claude-haiku-5-5",
-      "aliases": ["haiku", "haiku-5-5"],
+      "aliases": [
+        "haiku",
+        "haiku-5-5"
+      ],
       "provider": "Anthropic",
       "harness": "claude",
-      "compatibleHarnesses": ["claude", "opencode"],
-      "supportedEfforts": ["low", "medium", "high", "xhigh", "max"],
+      "compatibleHarnesses": [
+        "claude",
+        "opencode"
+      ],
+      "supportedEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
       "defaultEffort": "medium",
       "recommendedEfforts": {
         "data_scouts": "medium (≤100K)"
@@ -192,11 +228,22 @@
     {
       "id": "claude-fable-5-2",
       "shortId": "claude-fable-5-2",
-      "aliases": ["fable", "fable-5-2"],
+      "aliases": [
+        "fable",
+        "fable-5-2"
+      ],
       "provider": "Anthropic",
       "harness": "claude",
-      "compatibleHarnesses": ["claude"],
-      "supportedEfforts": ["low", "medium", "high", "xhigh", "max"],
+      "compatibleHarnesses": [
+        "claude"
+      ],
+      "supportedEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
       "defaultEffort": "medium",
       "recommendedEfforts": {
         "lead": "medium–high",
@@ -245,16 +292,29 @@
           "issueRef": "claude-code#117597"
         }
       ],
-      "uncertainFields": ["Pas de courbe GraphWalks 1M publiée"]
+      "uncertainFields": [
+        "Pas de courbe GraphWalks 1M publiée"
+      ]
     },
     {
       "id": "gpt-6.3-astra",
       "shortId": "gpt-6.3-astra",
-      "aliases": ["astra", "astra-6.3"],
+      "aliases": [
+        "astra",
+        "astra-6.3"
+      ],
       "provider": "OpenAI",
       "harness": "codex",
-      "compatibleHarnesses": ["codex"],
-      "supportedEfforts": ["low", "medium", "high", "xhigh", "max"],
+      "compatibleHarnesses": [
+        "codex"
+      ],
+      "supportedEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
       "defaultEffort": "high",
       "recommendedEfforts": {
         "lead": "medium–high",
@@ -308,16 +368,30 @@
           "rule": "Exiger des verrous outil hors-prompt pour toute action risquée ; confier le debug UI sur captures statiques à claude-opus-5-5."
         }
       ],
-      "uncertainFields": ["Pas de courbe GraphWalks 1M publiée"]
+      "uncertainFields": [
+        "Pas de courbe GraphWalks 1M publiée"
+      ]
     },
     {
       "id": "gpt-6.2-sol",
       "shortId": "gpt-6.2-sol",
-      "aliases": ["sol", "sol-6.2"],
+      "aliases": [
+        "sol",
+        "sol-6.2"
+      ],
       "provider": "OpenAI",
       "harness": "codex",
-      "compatibleHarnesses": ["codex", "copilot"],
-      "supportedEfforts": ["low", "medium", "high", "xhigh", "max"],
+      "compatibleHarnesses": [
+        "codex",
+        "copilot"
+      ],
+      "supportedEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
       "defaultEffort": "medium",
       "recommendedEfforts": {
         "lead": "high",
@@ -377,11 +451,23 @@
     {
       "id": "gpt-6.1-terra",
       "shortId": "gpt-6.1-terra",
-      "aliases": ["terra", "terra-6.1"],
+      "aliases": [
+        "terra",
+        "terra-6.1"
+      ],
       "provider": "OpenAI",
       "harness": "codex",
-      "compatibleHarnesses": ["codex"],
-      "supportedEfforts": ["none", "low", "medium", "high", "xhigh", "max"],
+      "compatibleHarnesses": [
+        "codex"
+      ],
+      "supportedEfforts": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
       "defaultEffort": "medium",
       "recommendedEfforts": {
         "ui_systems": "high–max (UI bornée)",
@@ -429,11 +515,23 @@
     {
       "id": "gpt-6-luna",
       "shortId": "gpt-6-luna",
-      "aliases": ["luna"],
+      "aliases": [
+        "luna"
+      ],
       "provider": "OpenAI",
       "harness": "codex",
-      "compatibleHarnesses": ["codex", "opencode"],
-      "supportedEfforts": ["none", "low", "medium", "high", "xhigh", "max"],
+      "compatibleHarnesses": [
+        "codex",
+        "opencode"
+      ],
+      "supportedEfforts": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
       "defaultEffort": "high",
       "recommendedEfforts": {
         "data_scouts": "high (100K–272K extraction/lint)"
@@ -479,11 +577,22 @@
     {
       "id": "gemini-4-neon",
       "shortId": "gemini-neon",
-      "aliases": ["gemini-neon", "neon"],
+      "aliases": [
+        "gemini-neon",
+        "neon"
+      ],
       "provider": "Google",
       "harness": "antigravity",
-      "compatibleHarnesses": ["antigravity", "opencode"],
-      "supportedEfforts": ["low", "medium", "high", "xhigh"],
+      "compatibleHarnesses": [
+        "antigravity",
+        "opencode"
+      ],
+      "supportedEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
       "defaultEffort": "high",
       "recommendedEfforts": {
         "lead": "high",
@@ -544,11 +653,21 @@
     {
       "id": "gemini-4-carbon",
       "shortId": "gemini-carbon",
-      "aliases": ["gemini-carbon", "carbon"],
+      "aliases": [
+        "gemini-carbon",
+        "carbon"
+      ],
       "provider": "Google",
       "harness": "antigravity",
-      "compatibleHarnesses": ["antigravity", "opencode"],
-      "supportedEfforts": ["low", "medium", "high"],
+      "compatibleHarnesses": [
+        "antigravity",
+        "opencode"
+      ],
+      "supportedEfforts": [
+        "low",
+        "medium",
+        "high"
+      ],
       "defaultEffort": "medium",
       "recommendedEfforts": {
         "joker": "medium (1 prompt ; high impasse)",
@@ -591,16 +710,28 @@
           "issueRef": "antigravity-cli#1613"
         }
       ],
-      "uncertainFields": ["Plafond exact de contexte sous Antigravity non publié"]
+      "uncertainFields": [
+        "Plafond exact de contexte sous Antigravity non publié"
+      ]
     },
     {
       "id": "gemini-helium",
       "shortId": "gemini-helium",
-      "aliases": ["helium"],
+      "aliases": [
+        "helium"
+      ],
       "provider": "Google",
       "harness": "antigravity",
-      "compatibleHarnesses": ["antigravity"],
-      "supportedEfforts": ["minimal", "low", "medium", "high", "xhigh"],
+      "compatibleHarnesses": [
+        "antigravity"
+      ],
+      "supportedEfforts": [
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
       "defaultEffort": "high",
       "recommendedEfforts": {
         "builders": "high–xhigh",
@@ -657,11 +788,22 @@
     {
       "id": "gemini-4-hydrogen",
       "shortId": "gemini-hydrogen",
-      "aliases": ["gemini-hydrogen", "hydrogen"],
+      "aliases": [
+        "gemini-hydrogen",
+        "hydrogen"
+      ],
       "provider": "Google",
       "harness": "antigravity",
-      "compatibleHarnesses": ["antigravity", "copilot"],
-      "supportedEfforts": ["low", "medium", "high", "xhigh"],
+      "compatibleHarnesses": [
+        "antigravity",
+        "copilot"
+      ],
+      "supportedEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
       "defaultEffort": "medium",
       "recommendedEfforts": {
         "data_scouts": "medium–high (≠xhigh)"
@@ -707,16 +849,30 @@
           "rule": "Interdire xhigh sur Hydrogen, plafonner <250K, exiger Quote-to-Verify et couper la session au 1er jeton \\x0c ou stall."
         }
       ],
-      "uncertainFields": ["Plafond exact de contexte sous Antigravity non publié"]
+      "uncertainFields": [
+        "Plafond exact de contexte sous Antigravity non publié"
+      ]
     },
     {
       "id": "muse-wonder-full-1.0",
       "shortId": "muse-wonder-full",
-      "aliases": ["muse-wonder-1.0", "muse-wonder"],
+      "aliases": [
+        "muse-wonder-1.0",
+        "muse-wonder"
+      ],
       "provider": "Meta",
       "harness": "muse",
-      "compatibleHarnesses": ["muse"],
-      "supportedEfforts": ["minimal", "low", "medium", "high", "xhigh", "max"],
+      "compatibleHarnesses": [
+        "muse"
+      ],
+      "supportedEfforts": [
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
       "defaultEffort": "high",
       "recommendedEfforts": {
         "lead": "high",
@@ -759,16 +915,31 @@
           "rule": "Utiliser ≥minimal (high conseillé) et exclure Muse Wonder des tâches 3D/spatial."
         }
       ],
-      "uncertainFields": ["Courbe 1M non publiée", "Absence de benchmark public de revue brownfield"]
+      "uncertainFields": [
+        "Courbe 1M non publiée",
+        "Absence de benchmark public de revue brownfield"
+      ]
     },
     {
       "id": "muse-ember-1-1",
       "shortId": "muse-ember-1-1",
-      "aliases": ["ember", "muse-ember"],
+      "aliases": [
+        "ember",
+        "muse-ember"
+      ],
       "provider": "Meta",
       "harness": "muse",
-      "compatibleHarnesses": ["muse"],
-      "supportedEfforts": ["minimal", "low", "medium", "high", "xhigh", "max"],
+      "compatibleHarnesses": [
+        "muse"
+      ],
+      "supportedEfforts": [
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
       "defaultEffort": "max",
       "recommendedEfforts": {
         "data_scouts": "high",
@@ -810,16 +981,29 @@
           "rule": "Cantonner au pré-filtre CI et aux tâches subagents cadrées <250K."
         }
       ],
-      "uncertainFields": ["Fiabilité >250K non documentée"]
+      "uncertainFields": [
+        "Fiabilité >250K non documentée"
+      ]
     },
     {
       "id": "kimi-k3.1-pro",
       "shortId": "kimi-k3.1-pro",
-      "aliases": ["k3.1-pro", "k3.1-pro-highspeed"],
+      "aliases": [
+        "k3.1-pro",
+        "k3.1-pro-highspeed"
+      ],
       "provider": "Moonshot AI",
       "harness": "kimi",
-      "compatibleHarnesses": ["kimi", "claude", "opencode"],
-      "supportedEfforts": ["low", "high", "max"],
+      "compatibleHarnesses": [
+        "kimi",
+        "claude",
+        "opencode"
+      ],
+      "supportedEfforts": [
+        "low",
+        "high",
+        "max"
+      ],
       "defaultEffort": "high",
       "recommendedEfforts": {
         "builders": "high",
@@ -862,16 +1046,31 @@
           "rule": "Privilégier k3.1-pro-highspeed en interactif et réserver les audits cyber critiques à Carbon/Astra."
         }
       ],
-      "uncertainFields": ["Benchmarks RULER / GraphWalks 1M absents"]
+      "uncertainFields": [
+        "Benchmarks RULER / GraphWalks 1M absents"
+      ]
     },
     {
       "id": "deepseek-v4.1-flash-1214",
       "shortId": "deepseek-flash",
-      "aliases": ["deepseek-flash"],
+      "aliases": [
+        "deepseek-flash"
+      ],
       "provider": "DeepSeek",
       "harness": "deepseek",
-      "compatibleHarnesses": ["deepseek", "claude", "codex", "opencode"],
-      "supportedEfforts": ["none", "low", "high", "xhigh", "max"],
+      "compatibleHarnesses": [
+        "deepseek",
+        "claude",
+        "codex",
+        "opencode"
+      ],
+      "supportedEfforts": [
+        "none",
+        "low",
+        "high",
+        "xhigh",
+        "max"
+      ],
       "defaultEffort": "high",
       "recommendedEfforts": {
         "builders": "high",
@@ -914,16 +1113,27 @@
           "rule": "Écarter DeepSeek V4.1 Flash du SQL critique (préférer Opus 5.5 / Sonnet 5.5 / Hydrogen)."
         }
       ],
-      "uncertainFields": ["GraphWalks 1M non publié"]
+      "uncertainFields": [
+        "GraphWalks 1M non publié"
+      ]
     },
     {
       "id": "grok-4.7",
       "shortId": "grok-4.7",
-      "aliases": ["grok"],
+      "aliases": [
+        "grok"
+      ],
       "provider": "SpaceXAI (xAI)",
       "harness": "grok",
-      "compatibleHarnesses": ["grok"],
-      "supportedEfforts": ["low", "medium", "high", "xhigh"],
+      "compatibleHarnesses": [
+        "grok"
+      ],
+      "supportedEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
       "defaultEffort": "high",
       "recommendedEfforts": {
         "builders": "medium–high"
@@ -974,15 +1184,24 @@
     {
       "id": "mistral-5-flash",
       "shortId": "mistral-5-flash",
-      "aliases": ["mistral-5-nano"],
+      "aliases": [
+        "mistral-5-nano"
+      ],
       "provider": "Mistral AI",
       "harness": "mistral",
-      "compatibleHarnesses": ["mistral", "opencode"],
-      "supportedEfforts": ["low", "high", "max"],
+      "compatibleHarnesses": [
+        "mistral",
+        "opencode"
+      ],
+      "supportedEfforts": [
+        "low",
+        "high",
+        "max"
+      ],
       "defaultEffort": "high",
       "recommendedEfforts": {
-        "data_scouts": "high",
-        "builders": "high"
+        "builders": "high",
+        "data_scouts": "high"
       },
       "avoidEfforts": [],
       "announcedContextK": 1000,
@@ -1020,16 +1239,27 @@
           "rule": "Rester sous 250K tokens et ne pas utiliser en Lead unique critique."
         }
       ],
-      "uncertainFields": ["Statut Public Preview", "Aucune courbe 1M publiée"]
+      "uncertainFields": [
+        "Statut Public Preview",
+        "Aucune courbe 1M publiée"
+      ]
     },
     {
       "id": "qwen4-max",
       "shortId": "qwen4-max",
-      "aliases": ["qwen4"],
+      "aliases": [
+        "qwen4"
+      ],
       "provider": "Alibaba",
       "harness": "opencode",
-      "compatibleHarnesses": ["opencode"],
-      "supportedEfforts": ["low", "high", "xhigh"],
+      "compatibleHarnesses": [
+        "opencode"
+      ],
+      "supportedEfforts": [
+        "low",
+        "high",
+        "xhigh"
+      ],
       "defaultEffort": "high",
       "recommendedEfforts": {
         "builders": "high"
@@ -1070,16 +1300,24 @@
           "rule": "Découper les gros lots et vérifier le plafond de sortie de la route OpenCode."
         }
       ],
-      "uncertainFields": ["Données 1M indépendantes absentes"]
+      "uncertainFields": [
+        "Données 1M indépendantes absentes"
+      ]
     },
     {
       "id": "mai-code-2.1",
       "shortId": "mai-code-2.1",
-      "aliases": ["mai-code"],
+      "aliases": [
+        "mai-code"
+      ],
       "provider": "Microsoft",
       "harness": "copilot",
-      "compatibleHarnesses": ["copilot"],
-      "supportedEfforts": ["max"],
+      "compatibleHarnesses": [
+        "copilot"
+      ],
+      "supportedEfforts": [
+        "max"
+      ],
       "defaultEffort": "max",
       "recommendedEfforts": {
         "builders": "max (piloté par Copilot CLI)",
@@ -1121,7 +1359,10 @@
           "rule": "Utiliser comme worker terminal sous Copilot CLI ; auditer par un autre harnais."
         }
       ],
-      "uncertainFields": ["Contexte fiable non documenté", "Aucun benchmark indépendant de revue ou d'UI"]
+      "uncertainFields": [
+        "Contexte fiable non documenté",
+        "Aucun benchmark indépendant de revue ou d'UI"
+      ]
     }
   ]
 }

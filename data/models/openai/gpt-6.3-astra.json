@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "skeleton",
+  "id": "gpt-6.3-astra",
+  "name": "GPT-6.3 Astra",
+  "provider": "OpenAI",
+  "harnesses": [
+    "codex"
+  ],
+  "status": "active",
+  "releaseDate": null,
+  "lastVerifiedAt": null,
+  "verifiedBy": {
+    "workerModel": null,
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+  ],
+  "recommendedEffortByRole": {
+    "lead": "medium–high",
+    "builders": "high (med std)",
+    "ui_systems": "high (UI) / xhigh (SRE/mig.)",
+    "joker": "xhigh (<250K)",
+    "auditor": "high (xhigh critique)"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "builders": {
+      "score": 5,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "ui_systems": {
+      "score": 5,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "surgeons": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "data_scouts": {
+      "score": 2,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "joker": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "auditor": {
+      "score": 5,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    }
+  },
+  "strengths": [],
+  "benchmarks": {
+    "independent": [],
+    "vendor": []
+  },
+  "economics": {
+    "apiInputPerM": null,
+    "apiOutputPerM": null,
+    "apiCacheReadPerM": null,
+    "priceSourceUrl": null,
+    "realCostPerTask": null,
+    "speedTokPerSec": null,
+    "verbosityNote": null
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 1050,
+      "label": "1,05M (272K déf. Codex ; falaise API ×2 >272K)",
+      "sourceUrl": null
+    },
+    "reliableThreshold": {
+      "tokensK": 250,
+      "label": "≤250K–272K (défaut Codex & falaise API 272K ; pas de courbe 1M)",
+      "sourceUrl": null
+    },
+    "rotBehavior": null
+  },
+  "effortPitfalls": [],
+  "intrinsicLimits": [],
+  "pricingCliffs": [],
+  "subscriptionConstraints": [],
+  "harnessBugs": [
+    {
+      "id": "codex-32486",
+      "repo": "openai/codex",
+      "issueNumber": 32486,
+      "url": "https://github.com/openai/codex/issues/32486",
+      "harness": "codex",
+      "severity": "critical",
+      "status": "open",
+      "symptom": "Falaise tarifaire ×2 entrée / ×1,5 sortie à 272K tokens et mode Persistent 3× plus cher — +87,6 % à +120 % sur la facture dès 272K tokens ; Persistent (24h) coûte 3× max pour un score AA inférieur (63 vs 64).",
+      "workaround": "Compacter ou déclencher HANDOFF.md impérativement avant 250K tokens ; éviter Persistent hors boucle à vérificateur automatisé.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "paseo-2231",
+      "repo": "getpaseo/paseo",
+      "issueNumber": 2231,
+      "url": "https://github.com/getpaseo/paseo/issues/2231",
+      "harness": "codex",
+      "severity": "critical",
+      "status": "fixed",
+      "symptom": "Codex en Plan mode édite du code si appendSystemPrompt global est défini — Perte du confinement lecture seule et éditions non autorisées pendant la planification.",
+      "workaround": "Laisser appendSystemPrompt global vide, porter les règles dans agentProfiles et assigner Claude/Antigravity/OpenCode au Planner.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "paseo-9604",
+      "repo": "getpaseo/paseo",
+      "issueNumber": 9604,
+      "url": "https://github.com/getpaseo/paseo/issues/9604",
+      "harness": "codex",
+      "severity": "critical",
+      "status": "mitigated",
+      "symptom": "Codex en Plan mode édite du code si appendSystemPrompt global est défini — Perte du confinement lecture seule et éditions non autorisées pendant la planification.",
+      "workaround": "Laisser appendSystemPrompt global vide, porter les règles dans agentProfiles et assigner Claude/Antigravity/OpenCode au Planner.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-13491",
+      "repo": "openai/codex",
+      "issueNumber": 13491,
+      "url": "https://github.com/openai/codex/issues/13491",
+      "harness": "codex",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Plafond 32 KiB AGENTS.md, récursion fork_context=true (#13491) et JSONL obèses — Troncature des règles, boucles infinies de sous-agents et fichiers JSONL de 700 Mo à 200 Go.",
+      "workaround": "Maintenir AGENTS.md <32 KiB, interdire fork_context=true, isoler les captures dans un worker jetable (max 5 captures).",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-28316",
+      "repo": "openai/codex",
+      "issueNumber": 28316,
+      "url": "https://github.com/openai/codex/issues/28316",
+      "harness": "codex",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Plafond 32 KiB AGENTS.md, récursion fork_context=true (#13491) et JSONL obèses — Troncature des règles, boucles infinies de sous-agents et fichiers JSONL de 700 Mo à 200 Go.",
+      "workaround": "Maintenir AGENTS.md <32 KiB, interdire fork_context=true, isoler les captures dans un worker jetable (max 5 captures).",
+      "lastCheckedAt": "2026-12-25"
+    }
+  ],
+  "injectableRule": "astra : ≠persistent (sauf sandbox+vérif.), <250K (falaise 272K), ≠captures UI (43,1 %), verrous warnings (29,3 % ignorés)",
+  "fieldNotes": [],
+  "sources": [
+    {
+      "title": "openai/codex#32486",
+      "url": "https://github.com/openai/codex/issues/32486",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "getpaseo/paseo#2231",
+      "url": "https://github.com/getpaseo/paseo/issues/2231",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "getpaseo/paseo#9604",
+      "url": "https://github.com/getpaseo/paseo/issues/9604",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#13491",
+      "url": "https://github.com/openai/codex/issues/13491",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#28316",
+      "url": "https://github.com/openai/codex/issues/28316",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    }
+  ],
+  "engine": {
+    "shortId": "gpt-6.3-astra",
+    "aliases": [
+      "astra",
+      "astra-6.3"
+    ],
+    "harness": "codex",
+    "compatibleHarnesses": [
+      "codex"
+    ],
+    "defaultEffort": "high",
+    "avoidEfforts": [],
+    "pricingCliffK": 272,
+    "status": "recommended",
+    "inReferencePreset": true,
+    "capabilities": {
+      "visualUiDebug": false,
+      "uiGreenfield": true,
+      "massiveContext250kPlus": false,
+      "cveSecurity": true,
+      "lowHallucination": false
+    },
+    "rationale": "#1 WebDev (1949), Design (1434), ThreeJS (2311), Vals Migration (91,8 %) & SRE-Bench (82,1 %), TB 4.1 seul (68,2 %), #1 Kodus Review (58,8 % R, 74 % high-sev) ; chute à 43,1 % sur capture UI, ignore 29,3 % des warnings, falaise 272K.",
+    "pitfalls": [
+      {
+        "id": "astra-272k-cliff",
+        "severity": "critical",
+        "category": "api",
+        "summary": "Falaise tarifaire ×2 entrée / ×1,5 sortie à 272K tokens et mode Persistent 3× plus cher",
+        "impact": "+87,6 % à +120 % sur la facture dès 272K tokens ; Persistent (24h) coûte 3× max pour un score AA inférieur (63 vs 64).",
+        "rule": "Compacter ou déclencher HANDOFF.md impérativement avant 250K tokens ; éviter Persistent hors boucle à vérificateur automatisé.",
+        "issueRef": "codex#32486"
+      },
+      {
+        "id": "astra-warnings-ui-capture",
+        "severity": "high",
+        "category": "model",
+        "summary": "Ignore 29,3 % des warnings sans confirmation et chute à 43,1 % en debug UI sur captures statiques",
+        "impact": "Actions risquées exécutées malgré avertissements (21,6 % d'omissions de blocages) et mauvais diagnostic sur screenshots brownfield.",
+        "rule": "Exiger des verrous outil hors-prompt pour toute action risquée ; confier le debug UI sur captures statiques à claude-opus-5-5."
+      }
+    ],
+    "uncertainFields": [
+      "Pas de courbe GraphWalks 1M publiée"
+    ]
+  }
+}

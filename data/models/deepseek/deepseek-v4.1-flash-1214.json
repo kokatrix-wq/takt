@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "skeleton",
+  "id": "deepseek-v4.1-flash-1214",
+  "name": "DeepSeek V4.1 Flash 1214",
+  "provider": "DeepSeek",
+  "harnesses": [
+    "opencode",
+    "api"
+  ],
+  "status": "active",
+  "releaseDate": null,
+  "lastVerifiedAt": null,
+  "verifiedBy": {
+    "workerModel": null,
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "none",
+    "low",
+    "high",
+    "xhigh",
+    "max"
+  ],
+  "recommendedEffortByRole": {
+    "builders": "high",
+    "data_scouts": "high",
+    "auditor": "high (pré-filtre 0,14 $/PR)"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 2,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "builders": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "ui_systems": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "surgeons": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "data_scouts": {
+      "score": 5,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "joker": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "auditor": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    }
+  },
+  "strengths": [],
+  "benchmarks": {
+    "independent": [],
+    "vendor": []
+  },
+  "economics": {
+    "apiInputPerM": null,
+    "apiOutputPerM": null,
+    "apiCacheReadPerM": null,
+    "priceSourceUrl": null,
+    "realCostPerTask": null,
+    "speedTokPerSec": null,
+    "verbosityNote": null
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 1000,
+      "label": "1M (384K out max ; 200K OpenCode free)",
+      "sourceUrl": null
+    },
+    "reliableThreshold": {
+      "tokensK": 300,
+      "label": "200K–300K (GraphWalks non publié)",
+      "sourceUrl": null
+    },
+    "rotBehavior": null
+  },
+  "effortPitfalls": [],
+  "intrinsicLimits": [],
+  "pricingCliffs": [],
+  "subscriptionConstraints": [],
+  "harnessBugs": [],
+  "injectableRule": "deepseek-flash : ≠SQL critique (59,7 % BIRD), 200K sur OpenCode free",
+  "fieldNotes": [],
+  "sources": [],
+  "engine": {
+    "shortId": "deepseek-flash",
+    "aliases": [
+      "deepseek-flash"
+    ],
+    "harness": "deepseek",
+    "compatibleHarnesses": [
+      "deepseek",
+      "claude",
+      "codex",
+      "opencode"
+    ],
+    "defaultEffort": "high",
+    "avoidEfforts": [],
+    "pricingCliffK": null,
+    "status": "recommended",
+    "inReferencePreset": false,
+    "capabilities": {
+      "visualUiDebug": false,
+      "uiGreenfield": false,
+      "massiveContext250kPlus": false,
+      "cveSecurity": false,
+      "lowHallucination": false
+    },
+    "rationale": "Meilleur Q/P agentique : 49 AA Coding Agent Index à 0,43 $/tâche (19,4 min), 57,0 % TB 4.1, 384K sortie max, outils parallèles, #4 Kodus Review (0,14 $/PR) ; faible en SQL BIRD (59,7 %).",
+    "pitfalls": [
+      {
+        "id": "deepseek-sql-weak",
+        "severity": "medium",
+        "category": "model",
+        "summary": "Score faible en SQL critique (59,7 % sur BIRD Mini-Dev)",
+        "impact": "Risque élevé de requêtes SQL erronées sur schémas complexes.",
+        "rule": "Écarter DeepSeek V4.1 Flash du SQL critique (préférer Opus 5.5 / Sonnet 5.5 / Hydrogen)."
+      }
+    ],
+    "uncertainFields": [
+      "GraphWalks 1M non publié"
+    ]
+  }
+}
