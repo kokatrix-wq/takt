@@ -5,6 +5,7 @@
   "name": "Qwen4 Max",
   "provider": "Alibaba",
   "harnesses": [
+    "qwen-code",
     "opencode",
     "claude",
     "codex",
@@ -335,7 +336,7 @@
       "repo": "QwenLM/qwen-code",
       "issueNumber": 21121,
       "url": "https://github.com/QwenLM/qwen-code/issues/21121",
-      "harness": "api",
+      "harness": "qwen-code",
       "severity": "high",
       "status": "fixed",
       "symptom": "Qwen Code 0.30.5 : au-delà de l'effort low, l'auto-compaction envoyait le thinking_budget avec une sortie limitée à 20 000 tokens (HTTP 400 sans repli) ; son seuil, 850 000 tokens sur 1M, laissait l'historique grossir et consommer le quota.",
@@ -347,7 +348,7 @@
       "repo": "QwenLM/qwen-code",
       "issueNumber": 22078,
       "url": "https://github.com/QwenLM/qwen-code/issues/22078",
-      "harness": "api",
+      "harness": "qwen-code",
       "severity": "medium",
       "status": "fixed",
       "symptom": "Qwen Code : l'erreur amont « Malformed Qwen4 tool call: text outside a parameter » interrompait sans reprise les exécutions non interactives (code de sortie 1).",
@@ -359,7 +360,7 @@
       "repo": "QwenLM/qwen-code",
       "issueNumber": 17402,
       "url": "https://github.com/QwenLM/qwen-code/issues/17402",
-      "harness": "api",
+      "harness": "qwen-code",
       "severity": "medium",
       "status": "open",
       "symptom": "Qwen Code 1.0.0-preview.1 : read_file sur un PNG ne transmet qu'un texte de substitution, le modèle ne voit pas l'image et peut en inventer le contenu.",
@@ -371,7 +372,7 @@
       "repo": "QwenLM/qwen-code",
       "issueNumber": 21290,
       "url": "https://github.com/QwenLM/qwen-code/issues/21290",
-      "harness": "api",
+      "harness": "qwen-code",
       "severity": "medium",
       "status": "open",
       "symptom": "Qwen Code 0.29.10 avec qwen4-max : HTTP 400 data_inspection_failed (modération côté serveur) répété, qui empêche de reprendre un Goal existant.",
@@ -515,8 +516,9 @@
     "aliases": [
       "qwen4"
     ],
-    "harness": "opencode",
+    "harness": "qwen",
     "compatibleHarnesses": [
+      "qwen",
       "opencode"
     ],
     "defaultEffort": "high",

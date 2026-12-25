@@ -106,7 +106,9 @@ describe('RoutingScore — partition par harnais', () => {
   });
 
   it('gère le cas 10 harnais actifs et exécutables (tous les noms affichés)', () => {
-    const allHarnesses: HarnessId[] = governanceData.harnesses.map((h) => h.id);
+    // OpenCode, multi-modèles, n'a aucun modèle natif : il n'a pas de ligne à lui.
+    const withModels = governanceData.harnesses.filter((h) => MODELS.some((m) => m.harness === h.id));
+    const allHarnesses: HarnessId[] = withModels.map((h) => h.id);
     const oneModelPerHarness = allHarnesses.map(
       (h) => MODELS.find((m) => m.harness === h)!.id,
     );
@@ -122,7 +124,7 @@ describe('RoutingScore — partition par harnais', () => {
     const rowHeaders = $('tbody th[scope="row"]');
     expect(rowHeaders.length).toBe(10);
     const renderedNames = rowHeaders.map((_, el) => $(el).text().trim()).get();
-    expect(renderedNames).toEqual(governanceData.harnesses.map((h) => h.name));
+    expect(renderedNames).toEqual(withModels.map((h) => h.name));
   });
 
   it('place un modèle sur son harnais effectif différent du harnais natif et garde son point fournisseur et son identifiant long entier', () => {

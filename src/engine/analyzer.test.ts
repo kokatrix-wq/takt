@@ -206,10 +206,31 @@ describe('analyzeBlindSpots — bugs ouverts des couples harnais × modèle (HAR
   it.each([
     ['fixed', { status: 'fixed' }],
     ['mitigated', { status: 'mitigated' }],
-    ['medium', { severity: 'medium' }],
     ['low', { severity: 'low' }],
   ] as const)('bug %s : aucune alerte', (_label, patch) => {
     expect(bugAlerts([makeModel('m-a', [makeBug(1, patch)])])).toEqual([]);
+  });
+
+  it('bugs modérés : affichés en `info` seulement si le couple n’a aucun bug grave', () => {
+    const medium = makeBug(1, { severity: 'medium' });
+    const [alert, ...rest] = bugAlerts([makeModel('m-a', [medium])]);
+    expect(rest).toEqual([]);
+    expect(alert!.severity).toBe('info');
+    expect(alert!.detail).toContain('[modéré] acme/cli#1');
+    const [serious] = bugAlerts([makeModel('m-a', [medium, makeBug(2)])]);
+    expect(serious!.title).toContain('1 bug ouvert');
+    expect(serious!.detail).not.toContain('acme/cli#1');
+  });
+
+  it('Qwen Code : outil natif de qwen4-max, ses bugs ouverts apparaissent une fois coché', () => {
+    const cfg: GeneratorConfig = {
+      ...DEFAULT_CONFIG,
+      enabledHarnesses: [...DEFAULT_CONFIG.enabledHarnesses, 'qwen'],
+      enabledModelIds: [...DEFAULT_CONFIG.enabledModelIds, 'qwen4-max'],
+    };
+    const open = MODELS.find((m) => m.id === 'qwen4-max')!.harnessBugs!.filter((b) => b.status === 'open');
+    const alert = compileGuide(cfg).alerts.find((a) => a.id === 'harness-bug-qwen-qwen4-max');
+    expect(alert !== undefined).toBe(open.some((b) => b.harness === 'qwen' && b.severity !== 'low'));
   });
 
   it('regroupe tous les bugs d’un couple en une alerte, critiques d’abord', () => {

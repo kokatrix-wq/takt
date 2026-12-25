@@ -9,6 +9,7 @@ export const HarnessIdSchema = z.enum([
   'deepseek',
   'grok',
   'mistral',
+  'qwen',
   'opencode',
   'copilot',
 ]);
