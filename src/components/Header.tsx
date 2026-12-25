@@ -66,8 +66,11 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
           </div>
         </div>
 
-        {/* Navigation Tabs */}
-        <nav aria-label="Navigation principale" className="min-w-0 max-w-full lg:shrink-0">
+        {/* Navigation Tabs : sous `md`, seconde ligne pleine largeur */}
+        <nav
+          aria-label="Navigation principale"
+          className="min-w-0 max-w-full max-md:order-last max-md:w-full lg:shrink-0"
+        >
           <div
             role="tablist"
             aria-label="Sections de Takt"
@@ -90,7 +93,7 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
                   aria-controls={selected ? `takt-panel-${tab.id}` : undefined}
                   tabIndex={selected ? 0 : -1}
                   onClick={() => onTabChange(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap transition max-md:flex-1 max-md:justify-center ${
                     selected
                       ? 'bg-action-surface text-ink shadow-xs ring-1 ring-action/45'
                       : 'text-ink-muted hover:text-ink'
@@ -114,10 +117,10 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
           <FreshnessBadge className="md:hidden xl:flex" />
           <div
             className="hidden items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-[13px] text-ink-secondary 2xl:inline-flex"
-            title={`Date de fraîcheur des ${reportCount} rapports Deep Research et des JSON SSOT`}
+            title={`Date des ${reportCount} rapports Deep Research et des JSON SSOT, distincte de la fraîcheur du catalogue`}
           >
             <CalendarClock className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-            <span className="tabular-nums">{governanceData.updatedAt}</span>
+            <span className="whitespace-nowrap tabular-nums">Rapports : {governanceData.updatedAt}</span>
           </div>
 
           {/* Prominent GitHub Link */}
@@ -132,7 +135,7 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
             <Github className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline 2xl:hidden">GitHub</span>
             <span className="hidden font-mono text-[13px] 2xl:inline">kokatrix-wq/takt</span>
-            <ExternalLink className="h-3 w-3 shrink-0 opacity-75" aria-hidden="true" />
+            <ExternalLink className="h-3 w-3 shrink-0 opacity-75 max-sm:hidden" aria-hidden="true" />
           </a>
         </div>
       </div>

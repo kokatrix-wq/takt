@@ -9,8 +9,9 @@ import { encodeConfigToHash } from '../engine/urlState';
 import { CARD_TO_ENGINE_HARNESS } from '../types/model-card.schema';
 import { CARD_HARNESS } from './card/labels';
 import { ModelCardBody } from './card/ModelCardBody';
-import { NO_FILTERS, filterModels, sortModels } from './catalog/filters';
+import { NO_FILTERS, countPanelFilters, filterModels, sortModels } from './catalog/filters';
 import { UNDOCUMENTED, formatDate, formatUsd } from './catalog/format';
+import { CAPABILITY_BADGES } from './catalog/roles';
 import { OrchestratorsTab } from './OrchestratorsTab';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -69,6 +70,19 @@ describe('filtres du catalogue', () => {
     expect(without.every((m) => getCardMeta(m.id)!.openBugs === 0)).toBe(true);
   });
 
+  it('compte les filtres que le panneau replié cache, sans la recherche', () => {
+    expect(countPanelFilters(NO_FILTERS)).toBe(0);
+    expect(countPanelFilters({ ...NO_FILTERS, search: 'opus' })).toBe(0);
+    expect(
+      countPanelFilters({
+        ...NO_FILTERS,
+        provider: 'Google',
+        minContextK: 200,
+        capabilities: [CAPABILITY_BADGES[0]!.key, CAPABILITY_BADGES[1]!.key],
+      }),
+    ).toBe(4);
+  });
+
   it('cherche sans tenir compte des accents ni de l’ordre des mots, jusqu’aux issues', () => {
     const search = (text: string) => ids(filterModels(TOP_MODELS, { ...NO_FILTERS, search: text }).matches);
     expect(search('ASTRA gpt')).toContain('gpt-6.3-astra');
@@ -107,6 +121,29 @@ describe('fiches', () => {
     expect(card.enrichment).toBe('skeleton');
     expect(html).toContain('Fiche pas encore enquêtée');
     expect(html.split(UNDOCUMENTED).length).toBeGreaterThan(10);
+  });
+
+  it('ne montre le contre-audit et l’effort par rôle que s’ils existent', async () => {
+    const card = await loadCard('gpt-6.3-astra');
+    const roles = Object.keys(card.roleScores!) as (keyof typeof card.recommendedEffortByRole)[];
+    const render = (auditorModel: string | null, effort: 'high' | null) =>
+      renderToStaticMarkup(
+        <ModelCardBody
+          card={{
+            ...card,
+            verifiedBy: { ...card.verifiedBy, auditorModel },
+            recommendedEffortByRole: Object.fromEntries(
+              roles.map((r) => [r, effort]),
+            ) as typeof card.recommendedEffortByRole,
+          }}
+        />,
+      );
+    const without = render(null, null);
+    expect(without).not.toContain('Contre-audit');
+    expect(without).not.toContain('· effort');
+    const withBoth = render('auditeur-test', 'high');
+    expect(withBoth).toContain('Contre-audit : auditeur-test');
+    expect(withBoth.split('· effort high')).toHaveLength(roles.length + 1);
   });
 
   it('reprend la table de correspondance des harnais du schéma', () => {

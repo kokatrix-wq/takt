@@ -33,6 +33,14 @@ export const NO_FILTERS: CatalogFilters = {
   capabilities: [],
 };
 
+/** Filtres actifs hors recherche : ceux que le panneau replié cache sur mobile. */
+export function countPanelFilters(filters: CatalogFilters): number {
+  const active = (Object.keys(NO_FILTERS) as (keyof CatalogFilters)[]).filter(
+    (key) => key !== 'search' && key !== 'capabilities' && filters[key] !== NO_FILTERS[key],
+  );
+  return active.length + filters.capabilities.length;
+}
+
 export interface FilterResult {
   matches: ModelSpec[];
   /**

@@ -189,7 +189,7 @@ describe('Encyclopédie des modèles', () => {
     const html = renderToStaticMarkup(
       <ModelsCatalogTab enabledModelIds={[]} onToggleModelInConfig={noop} />,
     );
-    const [start, end] = [html.indexOf('Notes (Rapport 02)'), html.indexOf('Affichage du catalogue')];
+    const [start, end] = [html.indexOf('Notes par rôle'), html.indexOf('Affichage du catalogue')];
     expect(start).toBeGreaterThan(-1);
     expect(end).toBeGreaterThan(start);
     const legend = html.slice(start, end);
