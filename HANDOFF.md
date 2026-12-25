@@ -29,6 +29,13 @@ Ils répondent à l'ancien Lead : lire leur branche et leur transcript (`traycer
 | gpt-6.3-astra | `3dbefadd` (gemini-neon high) | `takt-v3/card-astra` | créé, **brief non envoyé** |
 | gpt-6.2-sol | aucun | `takt-v3/card-sol` | worktree prêt |
 
+### Quota Gemini épuisé jusqu'à 08:42 (2026-12-25)
+
+- claude-sonnet-5-5 : arrêtée en cours de route, fiche modifiée mais **non commitée** dans son worktree. Ne pas nettoyer ce worktree.
+- claude-haiku-5-5 : aucune modification sur disque à 04:21.
+- L'ancien Lead a un minuteur à 08:47 : il relance ces deux agents, sur le même modèle, seulement s'ils n'ont pas repris seuls. Il ne pilote rien d'autre.
+- D'ici là, seules les fiches confiées à `sonnet` peuvent avancer : gemini-helium et gemini-4-hydrogen.
+
 ### À trancher en mergeant gemini-4-neon
 
 - Le worker baisse `builders` de 5 à 4. Neon est le Bâtisseur principal du preset Traycer et de l'ordre arbitré : regarder l'effet sur les tests de classement avant d'accepter.
