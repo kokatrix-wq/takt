@@ -1458,7 +1458,7 @@
       },
       "capabilities": {
         "visualUiDebug": true,
-        "uiGreenfield": true,
+        "uiGreenfield": false,
         "massiveContext250kPlus": false,
         "cveSecurity": true,
         "lowHallucination": false
