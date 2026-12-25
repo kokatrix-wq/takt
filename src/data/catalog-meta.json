@@ -3,12 +3,12 @@
   "lastRadarAt": null,
   "counts": {
     "cards": 20,
-    "verified": 12,
+    "verified": 13,
     "audited": 0,
     "watch": 3,
     "backlog": 2,
-    "issuesTracked": 80,
-    "issuesOpen": 75
+    "issuesTracked": 84,
+    "issuesOpen": 79
   },
   "cards": [
     {
@@ -79,9 +79,9 @@
       "id": "gpt-6.1-terra",
       "name": "GPT-6.1 Terra",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
-      "openBugs": 3
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "openBugs": 7
     },
     {
       "id": "gpt-6-luna",

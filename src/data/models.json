@@ -1410,7 +1410,9 @@
       "provider": "OpenAI",
       "harness": "codex",
       "compatibleHarnesses": [
-        "codex"
+        "codex",
+        "grok",
+        "opencode"
       ],
       "supportedEfforts": [
         "none",
@@ -1422,15 +1424,25 @@
       ],
       "defaultEffort": "medium",
       "recommendedEfforts": {
-        "ui_systems": "high–max (UI bornée)",
-        "data_scouts": "medium",
-        "auditor": "max (revue bornée / UI)"
+        "ui_systems": "high–max (UI bornée / captures)",
+        "surgeons": "high–xhigh (debug visuel / scan sécu)",
+        "data_scouts": "medium (high si multi-sources)",
+        "auditor": "xhigh–max (revue bornée / sécu)"
       },
-      "avoidEfforts": [],
+      "avoidEfforts": [
+        {
+          "effort": "none",
+          "reason": "Absent de Codex (uniquement exposé sur l'API Responses / Chat Completions ; dans Codex, les efforts commencent à low)."
+        },
+        {
+          "effort": "low",
+          "reason": "Non-monotone sur Artificial Analysis Intelligence Index v5.1.1 (25 à low < 28 sans raisonnement) et sujet aux arrêts prématurés sans exécution dans Codex (codex#57693) bien que low soit le défaut Codex."
+        }
+      ],
       "announcedContextK": 1050,
-      "announcedContextLabel": "1,05M (272K déf. Codex ; falaise 272K)",
-      "reliableContextK": 200,
-      "reliableContextLabel": "≤200K–272K (76,0 % GraphWalks ; falaise API 272K)",
+      "announcedContextLabel": "1,05M API (922K in / 128K out ; 500K Codex ; falaise 272K)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté (76,0 % GraphWalks 256K–1M, 82,7 % AA-LCR v1.1 ; falaise tarifaire API à 272K)",
       "pricingCliffK": 272,
       "status": "specialized",
       "inReferencePreset": true,
@@ -1450,41 +1462,82 @@
         "cveSecurity": true,
         "lowHallucination": false
       },
-      "rationale": "Rapide (3× Sol selon OpenAI), #1 Q/P multimodal ia-top (83/100), #3 Semgrep sécu (0,30 $/scan), #2 Kombai Design (62,0), 0,045 % incidents Codex ; plafonne en code complexe (50,3 % TB 4.0) et arrêts rapportés sur longs docs.",
-      "compactLimit": "terra : revue bornée/UI/scan sécu seuls (≠code complexe 50,3 % TB 4.0), <250K",
+      "rationale": "Rapide (>3× Sol/Astra selon OpenAI, 1 $/5 $ MTok), #3 Semgrep sécu (F1 0,360 à ~0,30 $/scan), #4 Kombai Design (62,0 ; 0,102 $/tâche), 76,0 % GraphWalks 256K–1M, 0,045 % incidents Codex ; plafonne en code complexe (50,3 % TB 4.0) et arrêts prématurés dans Codex (#60133, #57693).",
+      "compactLimit": "terra : UI/visuel/scan sécu/extraction bornée (≠code complexe 50,3 % TB 4.0), figer effort ≥medium (≠low/#60133), <272K",
       "pitfalls": [
         {
-          "id": "terra-complex-code-cap",
+          "id": "terra-early-stop-effort",
+          "severity": "high",
+          "category": "bug",
+          "summary": "Arrêts prématurés de tour dans Codex (effort low par défaut ou configuration_update)",
+          "impact": "Termine sans erreur ni code dès qu'un changement d'effort injecte configuration_update (0/11 via app-server) ou à effort low (15/67 sessions).",
+          "rule": "Figer model_reasoning_effort ≥medium au démarrage du thread (jamais low) et passer `--disable reasoning_effort_override` sur codex exec ≥0.178.0.",
+          "issueRef": "codex#60133 / #57693"
+        },
+        {
+          "id": "terra-pricing-cliff-quota",
+          "severity": "high",
+          "category": "api",
+          "summary": "Falaise tarifaire API >272K (×2/×1,5) alors que Codex expose 500K, écriture cache auto 1,25× et pics quota Codex",
+          "impact": "Doublement rétroactif de la requête >272K, surcoût cache write sur appels uniques et drainages anormaux du quota 5 h Codex.",
+          "rule": "Fixer model_auto_compact_token_limit=270000 dans Codex, handoff <272K et prompt_cache_options.mode=explicit sur appels API isolés.",
+          "issueRef": "codex#32486 / #59690"
+        },
+        {
+          "id": "terra-complex-code-and-safety",
           "severity": "medium",
           "category": "model",
-          "summary": "Plafonne en code complexe (50,3 % TB 4.0) et arrêts rapportés sur longs documents",
-          "impact": "Résultats incomplets sur refactorings lourds ou très longs documents.",
-          "rule": "Cantonner gpt-6.1-terra à la revue bornée, au design UI rapide et au triage multimodal (<200K)."
+          "summary": "Plafonne en code complexe (50,3 % TB 4.0), faible constance multi-runs et rejeu base64 en contexte",
+          "impact": "Résultats incomplets sur refactorings lourds (24,0 % AutomationBench Pass^5), 29,6 % contournement restrictions sans garde-fous et gonflement contexte sur captures.",
+          "rule": "Cantonner gpt-6.1-terra aux tâches UI/visuel/sécu/extraction bornées et isoler les captures dans un thread jetable.",
+          "issueRef": "codex#28316"
         }
       ],
       "uncertainFields": [],
       "cardStatus": "active",
       "harnessBugs": [
         {
+          "id": "codex-60133",
+          "ref": "openai/codex#60133",
+          "url": "https://github.com/openai/codex/issues/60133",
+          "harness": "codex",
+          "severity": "high",
+          "status": "open",
+          "symptom": "gpt-6.1-terra interrompt prématurément les tâches multi-étapes sans erreur ni blocage lorsqu'un item configuration_update est injecté (effort du tour différent de l'effort initial du thread via app-server, /model ou codex exec depuis CLI 0.178.0 : 0/11 en un tour vs 9/9 sans configuration_update).",
+          "workaround": "Figer model_reasoning_effort au démarrage du thread sans changer d'effort en cours de fil ; en CLI ≥0.178.0, passer `codex --disable reasoning_effort_override exec` (contournement confirmé dans le fil le 18 déc. 2026).",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "codex-59690",
+          "ref": "openai/codex#59690",
+          "url": "https://github.com/openai/codex/issues/59690",
+          "harness": "codex",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Pics sévères de consommation du quota Codex sur gpt-6.1-terra : régression serveur du 5 nov. (~15× plus de quota 5 h par token, cache semblant facturé plein tarif ; corrigée pour l'auteur le 6 nov.), suivie de multiples signalements Plus jusqu'au 4 déc. 2026 épuisant 66–100 % du quota 5 h en 1 à 10 min sur un seul prompt.",
+          "workaround": "Surveiller le compteur 5 h / les événements rate_limits dès les premiers tours, éviter Ultra + Fast sur Plus et basculer temporairement sur un autre modèle ou clé API si le drainage devient anormal.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "codex-57693",
+          "ref": "openai/codex#57693",
+          "url": "https://github.com/openai/codex/issues/57693",
+          "harness": "codex",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "À effort low ou medium dans Codex CLI (0.165.0–0.167.1+), gpt-6.1-terra inspecte le dépôt puis termine son tour sans exécuter les modifications demandées (15/67 sessions executor terminées sans changement de code sur terra low, une tâche échouant 7 fois de suite).",
+          "workaround": "Éviter l'effort low (pourtant défaut Codex), relever à high ou xhigh sur les tâches multi-étapes ou basculer sur gpt-6.2-sol.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
           "id": "codex-32486",
           "ref": "openai/codex#32486",
           "url": "https://github.com/openai/codex/issues/32486",
           "harness": "codex",
-          "severity": "critical",
-          "status": "open",
-          "symptom": "Falaise tarifaire rétroactive ×2 entrée / ×1,5 sortie à 272K tokens — +87,6 % à +120 % de coût sur toute la requête et vidage accéléré des quotas Codex.",
-          "workaround": "Fixer model_auto_compact_token_limit = 270000 et déclencher HANDOFF.md avant 250K tokens.",
-          "lastCheckedAt": "2026-12-25"
-        },
-        {
-          "id": "codex-13491",
-          "ref": "openai/codex#13491",
-          "url": "https://github.com/openai/codex/issues/13491",
-          "harness": "codex",
           "severity": "high",
           "status": "open",
-          "symptom": "Plafond 32 KiB AGENTS.md, récursion fork_context=true (#13491) et JSONL obèses — Troncature des règles, boucles infinies de sous-agents et fichiers JSONL de 700 Mo à 200 Go.",
-          "workaround": "Maintenir AGENTS.md <32 KiB, interdire fork_context=true, isoler les captures dans un worker jetable (max 5 captures).",
+          "symptom": "La fenêtre de contexte par défaut de Codex peut franchir silencieusement la falaise tarifaire des 272K tokens (×2 entrée / ×1,5 sortie sur toute la requête) sans compaction préalable (ouvert sur GPT-5.6 à 372K ; toujours applicable à gpt-6.1-terra qui expose context_window=500000 sans auto_compact_token_limit dans models.json).",
+          "workaround": "Fixer `model_auto_compact_token_limit = 270000` dans config.toml et déclencher un handoff avant 272K tokens.",
           "lastCheckedAt": "2026-12-25"
         },
         {
@@ -1494,8 +1547,30 @@
           "harness": "codex",
           "severity": "high",
           "status": "open",
-          "symptom": "Plafond 32 KiB AGENTS.md, récursion fork_context=true (#13491) et JSONL obèses — Troncature des règles, boucles infinies de sous-agents et fichiers JSONL de 700 Mo à 200 Go.",
-          "workaround": "Maintenir AGENTS.md <32 KiB, interdire fork_context=true, isoler les captures dans un worker jetable (max 5 captures).",
+          "symptom": "Codex persiste et renvoie les charges utiles d'images base64 (view_image, captures d'écran) dans l'historique des requêtes /v1/responses suivantes, provoquant explosion du contexte (context_length_exceeded, erreurs HTTP 403/502/524, jusqu'à ~55 Go de trafic amont/jour rapportés) — critique sur les workflows visuels de Terra.",
+          "workaround": "Isoler les analyses de captures d'écran dans un thread court/jetable et repartir d'une nouvelle session après extraction du diagnostic.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "codex-13491",
+          "ref": "openai/codex#13491",
+          "url": "https://github.com/openai/codex/issues/13491",
+          "harness": "codex",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Dans Codex, un sous-agent lancé avec `fork_context: true` hérite du dernier message utilisateur du parent (destiné à l'orchestrateur) et tente de déléguer récursivement ou d'agir comme orchestrateur au lieu d'exécuter sa tâche assignée, gaspillant le quota.",
+          "workaround": "Toujours lancer les sous-agents Codex avec `fork_context: false`.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "codex-62279",
+          "ref": "openai/codex#62279",
+          "url": "https://github.com/openai/codex/issues/62279",
+          "harness": "codex",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Le sélecteur de modèles de l'extension Codex VS Code omet gpt-6.1-terra (ainsi que gpt-6.1-sol, gpt-6.2-sol et gpt-6.2-astra) bien que ces modèles soient renvoyés par `model/list` de l'app-server.",
+          "workaround": "Utiliser Codex CLI (`codex -m gpt-6.1-terra`, v0.159.0+) ou l'application desktop Codex plutôt que le sélecteur de l'extension VS Code.",
           "lastCheckedAt": "2026-12-25"
         }
       ]
