@@ -3,12 +3,12 @@
   "lastRadarAt": null,
   "counts": {
     "cards": 20,
-    "verified": 15,
+    "verified": 16,
     "audited": 0,
     "watch": 3,
     "backlog": 2,
-    "issuesTracked": 97,
-    "issuesOpen": 92
+    "issuesTracked": 105,
+    "issuesOpen": 100
   },
   "cards": [
     {
@@ -135,9 +135,9 @@
       "id": "kimi-k3.1-pro",
       "name": "Kimi K3.1 Pro",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
-      "openBugs": 0
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "openBugs": 8
     },
     {
       "id": "deepseek-v4.1-flash-1214",

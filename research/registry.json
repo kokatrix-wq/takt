@@ -217,8 +217,8 @@
       "wave": 4,
       "path": "data/models/moonshot/kimi-k3.1-pro.json",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
       "lastCheckedAt": null,
       "openrouterId": "moonshotai/kimi-k3.1-pro",
       "note": null
