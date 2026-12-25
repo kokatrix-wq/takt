@@ -396,7 +396,7 @@ describe('C3 — ranking.ts (M-12, m-17)', () => {
     const helium = withTie('gemini-helium', 512);
     expect(builders).toContain(sonnet.id);
     expect(builders).not.toContain(carbon.id);
-    expect(carbon.reliableContextK).toBeGreaterThan(sonnet.reliableContextK!);
+    expect(carbon.reliableContextK).toBeGreaterThan(sonnet.reliableContextK ?? 0);
     expect(compareModelsForFamily('builders', sonnet, carbon)).toBeLessThan(0);
     // Deux non listés de même score : contexte fiable (Carbon 750K) avant Helium (512K)
     expect(builders).not.toContain(helium.id);

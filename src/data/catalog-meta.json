@@ -3,12 +3,12 @@
   "lastRadarAt": null,
   "counts": {
     "cards": 20,
-    "verified": 5,
+    "verified": 6,
     "audited": 0,
     "watch": 3,
     "backlog": 2,
-    "issuesTracked": 41,
-    "issuesOpen": 35
+    "issuesTracked": 46,
+    "issuesOpen": 40
   },
   "cards": [
     {
@@ -39,9 +39,9 @@
       "id": "claude-sonnet-5-5",
       "name": "Claude Sonnet 5.5",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
-      "openBugs": 0
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "openBugs": 6
     },
     {
       "id": "claude-haiku-5-5",

@@ -464,14 +464,15 @@
       "id": "claude-sonnet-5-5",
       "shortId": "claude-sonnet-5-5",
       "aliases": [
-        "sonnet",
         "sonnet-5-5"
       ],
       "provider": "Anthropic",
       "harness": "claude",
       "compatibleHarnesses": [
         "claude",
-        "antigravity"
+        "antigravity",
+        "copilot",
+        "opencode"
       ],
       "supportedEfforts": [
         "low",
@@ -483,25 +484,27 @@
       "defaultEffort": "medium",
       "recommendedEfforts": {
         "lead": "high",
-        "builders": "high",
-        "surgeons": "high (≤high)",
+        "builders": "medium–high",
+        "ui_systems": "high (avec outils crop/zoom)",
+        "surgeons": "high",
         "data_scouts": "medium",
-        "auditor": "high (faible bruit)"
+        "joker": "high (basculer Opus 5.6 au-delà)",
+        "auditor": "high (faible bruit / meilleur F1)"
       },
       "avoidEfforts": [
         {
           "effort": "max",
-          "reason": "Contre-productif : chute de 52,1 % (xhigh) à 46,2 % (max) sur FrontierCode 1.1 et coût TB 4.0 supérieur à Opus 5.5 max (22,22 $ vs 14,30 $)."
+          "reason": "Contre-productif : score inférieur à xhigh sur FrontierCode (timeouts et éditions hors périmètre) et 12,24 $/tâche, 37,5 min/tâche, 349k tokens de sortie sur AA Index v5.1.1."
         },
         {
           "effort": "xhigh",
-          "reason": "Recommandation Anthropic : limiter Sonnet 5.5 à ≤high et basculer sur Opus 5.5 au-delà."
+          "reason": "Anthropic recommande de rester à high ou moins pour le travail courant (18,1 min et 152k tokens de sortie/tâche sur AA Index, ajouts/revues non demandés, absent d'Antigravity) ; basculer sur Sonnet 5.6 ou Opus 5.6 au-delà."
         }
       ],
       "announcedContextK": 1000,
-      "announcedContextLabel": "1M (128K out ; tarif plat)",
-      "reliableContextK": 150,
-      "reliableContextLabel": "≤150K (chirurgie) ; ~250K–300K (général ; 77,9 % GraphWalks)",
+      "announcedContextLabel": "1M (128K out ; 300K Batch beta ; tarif plat)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté",
       "pricingCliffK": null,
       "status": "recommended",
       "inReferencePreset": true,
@@ -512,50 +515,114 @@
         "surgeons": 5,
         "data_scouts": 3,
         "joker": 2,
-        "auditor": 4
+        "auditor": 3
       },
       "capabilities": {
         "visualUiDebug": true,
         "uiGreenfield": false,
         "massiveContext250kPlus": false,
-        "cveSecurity": true,
-        "lowHallucination": true
+        "cveSecurity": false,
+        "lowHallucination": false
       },
-      "rationale": "Chirurgien brownfield <150K : 86,9 % Vals Code Migration, 84,2 % BIRD SQL, 90,3 % SWE-Multilingual (Anthropic), 83,5 % précision Kodus, 149 tok/s ; rester ≤high.",
-      "compactLimit": "sonnet-5-5 : ≤high strict (max interdit → basculer Opus), chirurgie <150K",
+      "rationale": "Chirurgien brownfield borné (2 $/10 $/M, tarif plat sur 1M ; classé « Active (legacy) » par Anthropic depuis Sonnet 5.6) : 86,88 % Vals Code Migration v1.1, 84,20 % BIRD SQL, 83,5 % précision Kodus Balanced, 1804 Elo AA-Briefcase, 98–113 tok/s ; utile surtout pour ZDR, revue PR à faible bruit et repli filtres bio/crypto de Sonnet 5.6 ; rester à medium/high.",
+      "compactLimit": "sonnet-5-5 : effort medium/high (xhigh et max exclus), max_tokens 128K, nommer l'outil Bash avec sa casse exacte (#118550)",
       "pitfalls": [
         {
           "id": "sonnet-5-5-max-inversion",
           "severity": "high",
           "category": "model",
-          "summary": "Inversion qualité/coût à l'effort max (plus cher et moins bon qu'Opus 5.5)",
-          "impact": "Chute de 52,1 % à 46,2 % sur FrontierCode 1.1 et 22,22 $/run TB 4.0 vs 14,30 $ pour Opus 5.5 ; éditions hors périmètre.",
-          "rule": "Plafonner Sonnet 5.5 à medium/high (max interdit) ; basculer sur Opus 5.5 plutôt que monter l'effort."
+          "summary": "Inversion non monotone à effort max sur FrontierCode et explosion coût/latence",
+          "impact": "Score inférieur à xhigh sur FrontierCode (timeouts et éditions hors périmètre) et 12,24 $/tâche, 37,5 min/tâche, 349k tokens de sortie à max sur AA Index v5.1.1 (18,1 min / 152k à xhigh).",
+          "rule": "Plafonner Sonnet 5.5 à medium/high ; basculer sur Sonnet 5.6 ou Opus 5.6 plutôt que monter à xhigh/max."
+        },
+        {
+          "id": "sonnet-5-5-api-preserved-thinking",
+          "severity": "high",
+          "category": "api",
+          "summary": "Ruptures API strictes (thinking/sampling, préfixe lié au compte) et cache miss sous claude -p",
+          "impact": "HTTP 400 sur thinking.type=disabled, temperature/top_p/top_k, between_tools à xhigh/max ou édition de préfixe ; claude -p manque le cache après un tour sans réflexion.",
+          "rule": "Utiliser adaptive thinking (ou between_tools ≤high), max_tokens à 128 000 en code agentique, ne pas modifier le préfixe et limiter les forks claude -p après des tours sans réflexion.",
+          "issueRef": "claude-code#100065"
+        },
+        {
+          "id": "sonnet-5-5-tool-casing-safeguards",
+          "severity": "high",
+          "category": "bug",
+          "summary": "Erreurs de casse d'outils en sous-agents et faux positifs du classifieur reasoning_extraction / cyber",
+          "impact": "Appels bash au lieu de Bash provoquant des réessais, 28 blocages reasoning_extraction relevés sur Sonnet 5.5 et forte chute CyberBench/SRE Bench due aux replis sécurité.",
+          "rule": "Rappeler ou tolérer la casse des noms d'outils côté harnais et éviter de demander la restitution du raisonnement interne.",
+          "issueRef": "claude-code#118550 / #111336"
         }
       ],
-      "uncertainFields": [],
+      "uncertainFields": [
+        "contextWindow.reliableThreshold"
+      ],
       "cardStatus": "active",
       "harnessBugs": [
         {
-          "id": "claude-code-59309",
-          "ref": "anthropics/claude-code#59309",
-          "url": "https://github.com/anthropics/claude-code/issues/59309",
+          "id": "claude-code-118550",
+          "ref": "anthropics/claude-code#118550",
+          "url": "https://github.com/anthropics/claude-code/issues/118550",
           "harness": "claude",
-          "severity": "high",
-          "status": "mitigated",
-          "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
-          "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Les sous-agents Claude Sonnet 5.5 invoquent fréquemment les outils en minuscules (« bash » 102 fois, « bash_placeholder » 23 fois sur 18+ sessions), déclenchant des erreurs d'outil sensible à la casse et des réessais coûteux.",
+          "workaround": "Rappeler explicitement la casse exacte des outils (Bash) dans les instructions des sous-agents ou tolérer la casse côté harnais.",
           "lastCheckedAt": "2026-12-25"
         },
         {
-          "id": "claude-code-24460",
-          "ref": "anthropics/claude-code#24460",
-          "url": "https://github.com/anthropics/claude-code/issues/24460",
+          "id": "claude-code-111336",
+          "ref": "anthropics/claude-code#111336",
+          "url": "https://github.com/anthropics/claude-code/issues/111336",
           "harness": "claude",
           "severity": "high",
-          "status": "mitigated",
-          "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
-          "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+          "status": "open",
+          "symptom": "Faux positifs récurrents du classifieur [reasoning_extraction] sur du développement logiciel courant (78 requêtes bloquées sur Fable 5.2, Opus 5.5 et Sonnet 5.5, dont 28 sur Sonnet 5.5).",
+          "workaround": "Éviter les formulations demandant d'exposer le raisonnement interne étape par étape ; relancer dans une nouvelle session si le blocage persiste.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "claude-code-100065",
+          "ref": "anthropics/claude-code#100065",
+          "url": "https://github.com/anthropics/claude-code/issues/100065",
+          "harness": "claude",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "En mode non interactif (claude -p), le cache de prompt échoue pour les messages du tour précédent dès qu'un tour n'a produit aucun bloc thinking (affecte Opus 5.5, Fable 5.1 et Sonnet 5.5), provoquant une réécriture cache à la reprise ou au fork.",
+          "workaround": "Limiter les reprises/forks multi-tours via claude -p après des tours sans réflexion ou privilégier une session continue.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "claude-code-120258",
+          "ref": "anthropics/claude-code#120258",
+          "url": "https://github.com/anthropics/claude-code/issues/120258",
+          "harness": "claude",
+          "severity": "low",
+          "status": "open",
+          "symptom": "Sur Claude Code 2.1.358, la fenêtre d'auto-compaction en mode auto s'affiche à 1M au lieu des 400K documentés (constaté sur Opus/Sonnet 5.5 et 5.6).",
+          "workaround": "Définir explicitement le seuil avec /autocompact 400k ou autoCompactWindow dans settings.json.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "antigravity-cli-2134",
+          "ref": "google-antigravity/antigravity-cli#2134",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/2134",
+          "harness": "antigravity",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "swarm(action=\"models\") rapporte quota_remaining: \"100%\" pour les modèles tiers Claude 5.5 (claude-sonnet-5-5-*, claude-opus-5-5-*) même lorsque le quota hebdomadaire tiers est épuisé, entraînant un 429 RESOURCE_EXHAUSTED immédiat à swarm(action=\"add\").",
+          "workaround": "Ne pas se fier au champ quota_remaining pour les modèles Claude 5.5 dans Antigravity et prévoir un repli sur un modèle Gemini first-party en cas de 429.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "opencode-71199",
+          "ref": "anomalyco/opencode#71199",
+          "url": "https://github.com/anomalyco/opencode/issues/71199",
+          "harness": "opencode",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Changer la variante d'effort en cours de session sur les modèles Claude derrière une passerelle rejetant output_config par message corrompt définitivement la session (Extra inputs are not permitted).",
+          "workaround": "Fixer l'effort avant le début de session ou configurer compatibility.supportsEffortUpdates: false dans OpenCode.",
           "lastCheckedAt": "2026-12-25"
         }
       ]

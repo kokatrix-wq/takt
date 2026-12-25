@@ -11,7 +11,7 @@
     "opencode",
     "api"
   ],
-  "status": "legacy",
+  "status": "active",
   "releaseDate": "2026-09-28",
   "lastVerifiedAt": "2026-12-25",
   "verifiedBy": {
@@ -37,7 +37,7 @@
   "roleScores": {
     "lead": {
       "score": 3,
-      "justification": "AA Intelligence Index v5.1.1 à 52 à effort max (38 à high, 28 à medium) et AA Coding Agent Index à 56 dans Claude Code, dépassé par Sonnet 5.6 (59 max / 49 medium) et Opus 5.5/5.6 ; Anthropic recommande un modèle Opus pour les travaux ouverts complexes nécessitant un jugement soutenu."
+      "justification": "AA Intelligence Index v5.1.1 à 52 à effort max (38 à high, 28 à medium) et AA Coding Agent Index un point sous Sonnet 5.6 dans Claude Code, dépassé par Sonnet 5.6 (59 max / 49 medium) et Opus 5.5/5.6 ; Anthropic recommande un modèle Opus pour les travaux ouverts complexes nécessitant un jugement soutenu."
     },
     "builders": {
       "score": 4,
@@ -48,8 +48,8 @@
       "justification": "Bon niveau sur les interfaces applicatives (80,88 % sur Vibe Code Bench v1.1.1, #1 sur v1.1 à 92,39 %, et 58,33 % sur SWE-bench Multimodal), mais les graphiques et schémas techniques denses requièrent des outils crop/zoom et Sonnet 5.6 corrige 34 % de bugs design supplémentaires."
     },
     "surgeons": {
-      "score": 4,
-      "justification": "Très efficace en migration et refactoring ciblé (86,88 % Vals Code Migration v1.1, 84,20 % BIRD Mini-Dev SQL, 83,5 % de précision Kodus Balanced à 0,542 $/PR), mais rappel modéré en détection de bugs (26,4 % Kodus Balanced ; 34,7 % à low → 60,8 % à xhigh sur CodeRabbit) et dépassé par Sonnet 5.6 (70,3 % dès low)."
+      "score": 5,
+      "justification": "Migration et refactoring ciblés : 86,88 % sur Vals Code Migration v1.1, 84,20 % sur BIRD Mini-Dev SQL, 83,5 % de précision Kodus Balanced à 0,542 $/PR. À réserver aux changements bornés : son rappel de bugs en revue reste modéré (26,4 % Kodus ; 34,7 % à low sur CodeRabbit, contre 70,3 % pour Sonnet 5.6)."
     },
     "data_scouts": {
       "score": 3,
@@ -122,8 +122,8 @@
       },
       {
         "metric": "AA Coding Agent Index",
-        "score": "56",
-        "context": "effort max dans Claude Code (1 pt sous Sonnet 5.6 max à 57)",
+        "score": "1 point sous Sonnet 5.6 (max, 57)",
+        "context": "effort max dans Claude Code ; Artificial Analysis publie l'écart, pas le score de Sonnet 5.5",
         "sourceUrl": "https://artificialanalysis.ai/articles/claude-opus-5-6-and-sonnet-5-6",
         "date": "2026-12-21"
       },
@@ -521,7 +521,7 @@
       "lastCheckedAt": "2026-12-25"
     }
   ],
-  "injectableRule": "sonnet-5-5 : legacy (repli ZDR/filtres 5.6), rester med/high (max/xhigh exclus), max_tokens 128K, casse outils (#118550)",
+  "injectableRule": "sonnet-5-5 : effort medium/high (xhigh et max exclus), max_tokens 128K, nommer l'outil Bash avec sa casse exacte (#118550)",
   "fieldNotes": [
     {
       "origin": "community",
@@ -706,8 +706,8 @@
       }
     ],
     "pricingCliffK": null,
-    "status": "specialized",
-    "inReferencePreset": false,
+    "status": "recommended",
+    "inReferencePreset": true,
     "capabilities": {
       "visualUiDebug": true,
       "uiGreenfield": false,
@@ -715,7 +715,7 @@
       "cveSecurity": false,
       "lowHallucination": false
     },
-    "rationale": "Modèle legacy (28 sept. 2026, remplacé par Sonnet 5.6 au même tarif plat 2 $/10 $/M sur 1M) : 86,88 % Vals Code Migration v1.1, 84,20 % BIRD SQL, 83,5 % précision Kodus Balanced, 1804 Elo AA-Briefcase, 98–113 tok/s ; utile surtout pour ZDR, revue PR à faible bruit et repli filtres bio/crypto de Sonnet 5.6 ; rester à medium/high.",
+    "rationale": "Chirurgien brownfield borné (2 $/10 $/M, tarif plat sur 1M ; classé « Active (legacy) » par Anthropic depuis Sonnet 5.6) : 86,88 % Vals Code Migration v1.1, 84,20 % BIRD SQL, 83,5 % précision Kodus Balanced, 1804 Elo AA-Briefcase, 98–113 tok/s ; utile surtout pour ZDR, revue PR à faible bruit et repli filtres bio/crypto de Sonnet 5.6 ; rester à medium/high.",
     "pitfalls": [
       {
         "id": "sonnet-5-5-max-inversion",
