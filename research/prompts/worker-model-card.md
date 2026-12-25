@@ -54,7 +54,7 @@ La fiche peut contenir des données « V1 » migrées sans preuve : traite-les c
 | --- | --- |
 | `id`, `name`, `provider`, `schemaVersion` | Ne pas changer. |
 | `harnesses` | Harnais où le modèle est réellement proposé. Valeurs : voir `CardHarnessIdSchema` (`api` = accès direct par API). |
-| `status` | `active`, `watch_j7`, `legacy`. Ne le change que sur preuve (dépréciation, retrait) et signale-le. |
+| `status` | `active`, `watch_j7`, `legacy`. En revue J+7 (`watch_j7`), **ne le change pas** dans la fiche : propose dans ta réponse le statut recommandé (`active`, prolonger `watch_j7`, ou corriger), la décision reste humaine. Hors revue J+7, ne le change que sur preuve (dépréciation, retrait) et signale-le. |
 | `releaseDate` | `YYYY-MM-DD` annoncé par l'éditeur, sinon `null`. |
 | `effortsSupported` | Niveaux d'effort réellement acceptés : `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`. |
 | `recommendedEffortByRole` | Texte court par rôle (`lead`, `builders`, `ui_systems`, `surgeons`, `data_scouts`, `joker`, `auditor`). Omettre un rôle sans base. |
@@ -190,5 +190,5 @@ Termine en renvoyant à celui qui t'a confié la tâche :
 1. le SHA du commit ;
 2. la sortie brute de `npm run build:catalog` ;
 3. les champs laissés vides et pourquoi ;
-4. les écarts avec la V1 (notes, contexte, efforts, prix, bugs retirés ou ajoutés) ;
+4. les écarts avec la V1 (notes, contexte, efforts, prix, bugs retirés ou ajoutés) et, en revue J+7, le statut proposé ;
 5. les URL que tu n'as pas pu ouvrir et ce que l'auto-vérification a corrigé.

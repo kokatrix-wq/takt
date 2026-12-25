@@ -18,7 +18,7 @@ const NOW = '2026-12-25T03:00:00.000Z';
 const RUN = 'research/runs/2026-12-25';
 const ALPHA_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'];
 
-function card(id: string, harnesses: ModelCard['harnesses']): ModelCard {
+function card(id: string, harnesses: ModelCard['harnesses'], overrides: Partial<ModelCard> = {}): ModelCard {
   const unknown = { tokensK: null, label: 'Non documenté', sourceUrl: null };
   return ModelCardSchema.parse({
     schemaVersion: 2,
@@ -55,6 +55,7 @@ function card(id: string, harnesses: ModelCard['harnesses']): ModelCard {
     fieldNotes: [],
     sources: [],
     engine: null,
+    ...overrides,
   });
 }
 
@@ -94,6 +95,8 @@ const emptyDelta: Delta = {
   model_changes: [],
   closed_issues: [],
   stale_cards: [],
+  reviews_due: [],
+  stale_rules: [],
   harness_releases: [],
   errors: [],
 };
@@ -112,6 +115,7 @@ function fullDelta(): Delta {
         stateReason: 'COMPLETED',
         closedAt: NOW,
         modelIds: ['m1', 'old'],
+        ruleRefs: [],
       },
     ],
     stale_cards: ['m1', 'm2', 'm3', 'm4', 'm5'].map(stale),
@@ -254,5 +258,86 @@ describe('factory:plan', () => {
     expect(run()).toBe(1);
     expect(errors.join()).toContain('{{INCONNU}}');
     expect(runFiles()).toEqual([]);
+  });
+
+  it('reviews_due déclenche un brief worker demandant de proposer le statut sans le changer', () => {
+    write('data/models/anthropic/m1.json', card('m1', ['claude'], { status: 'watch_j7', releaseDate: '2026-12-18' }));
+    write('data/models/anthropic/m2.json', card('m2', ['codex'], { status: 'watch_j7', releaseDate: null }));
+    write('research/delta.json', {
+      ...emptyDelta,
+      reviews_due: [
+        { modelId: 'm1', releaseDate: '2026-12-18', dueAt: '2026-12-25', reason: 'due' },
+        { modelId: 'm2', releaseDate: null, dueAt: null, reason: 'missing_release_date' },
+      ],
+    });
+
+    expect(run()).toBe(0);
+    expect(runFiles()).toEqual(['plan.md', 'worker-m1.md', 'worker-m2.md']);
+
+    const brief1 = read(`${RUN}/worker-m1.md`);
+    expect(brief1).toContain('Revue J+7 due');
+    expect(brief1).toContain('2026-12-18');
+    expect(brief1).toContain('2026-12-25');
+    expect(brief1).toContain('proposer');
+    expect(brief1).toContain('décision reste humaine');
+    expect(brief1).toContain('ne change pas `status`');
+    expect(brief1).toContain('En revue J+7 (`watch_j7`), **ne le change pas**');
+
+    const brief2 = read(`${RUN}/worker-m2.md`);
+    expect(brief2).toContain('`releaseDate` manquante');
+    expect(brief2).toContain('décision reste humaine');
+  });
+
+  it('stale_rules et issues de règles fermées vont dans la décision humaine de plan.md sans lancer aucun brief de fiche', () => {
+    write('research/delta.json', {
+      ...emptyDelta,
+      stale_rules: [{ file: 'src/data/governance.json', updatedAt: '2026-11-01', ageDays: 54 }],
+      closed_issues: [
+        {
+          key: 'getpaseo/paseo#4000',
+          url: 'https://github.com/getpaseo/paseo/issues/4000',
+          stateReason: 'COMPLETED',
+          closedAt: NOW,
+          modelIds: [],
+          ruleRefs: ['governance:reg-paseo', 'orchestrator:paseo'],
+        },
+      ],
+    });
+
+    expect(run()).toBe(0);
+    expect(runFiles()).toEqual(['plan.md']);
+
+    const plan = read(`${RUN}/plan.md`);
+    expect(plan).toContain('## Modèles à relancer (0)');
+    expect(plan).toContain('## Règles et outils suivis : décision humaine');
+    expect(plan).toContain('`src/data/governance.json` : mis à jour le 2026-11-01 (54 jours, seuil : 45).');
+    expect(plan).toContain('getpaseo/paseo#4000');
+    expect(plan).toContain('`governance:reg-paseo`, `orchestrator:paseo`');
+    expect(plan).not.toContain('## Signalé sans brief');
+  });
+
+  it('compatibilité : un ancien delta.json sans reviews_due, stale_rules ni ruleRefs est lu correctement', () => {
+    write('research/delta.json', {
+      version: 1,
+      generatedAt: NOW,
+      offline: false,
+      new_models: [],
+      model_changes: [],
+      closed_issues: [
+        {
+          key: 'openai/codex#12',
+          url: 'https://github.com/openai/codex/issues/12',
+          stateReason: 'COMPLETED',
+          closedAt: NOW,
+          modelIds: ['m1'],
+        },
+      ],
+      stale_cards: [],
+      harness_releases: [],
+      errors: [],
+    });
+
+    expect(run()).toBe(0);
+    expect(runFiles()).toEqual(['plan.md', 'worker-m1.md']);
   });
 });

@@ -32,11 +32,13 @@ jobs:
       - name: Run radar
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/radar.mjs --summary "$RUNNER_TEMP/radar-summary.md"
+          RADAR_ALERT_OWNER: ${{ github.repository_owner }}
+        run: node scripts/radar.mjs --summary "$RUNNER_TEMP/radar-summary.md" --alert "$RUNNER_TEMP/radar-alert.md"
 
       - name: Create or update weekly radar issue
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO_FULL: ${{ github.repository }}
           ISSUE_TITLE: Takt Radar — Delta hebdomadaire
         run: |
           set -euo pipefail
@@ -48,8 +50,51 @@ jobs:
                 if (match) process.stdout.write(String(match.number));
               '
           )"
+          CREATED=0
           if [ -n "$ISSUE_NUMBER" ]; then
             gh issue edit "$ISSUE_NUMBER" --body-file "$RUNNER_TEMP/radar-summary.md"
           else
-            gh issue create --title "$ISSUE_TITLE" --body-file "$RUNNER_TEMP/radar-summary.md"
+            CREATED_URL="$(gh issue create --title "$ISSUE_TITLE" --body-file "$RUNNER_TEMP/radar-summary.md")"
+            ISSUE_NUMBER="${CREATED_URL##*/}"
+            ISSUE_NUMBER="${ISSUE_NUMBER//$'\r'/}"
+            if ! [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then
+              echo "Impossible d'extraire le numéro de l'issue créée : $CREATED_URL" >&2
+              exit 1
+            fi
+            CREATED=1
+          fi
+
+          ALERT_FILE="$RUNNER_TEMP/radar-alert.md"
+          if [ ! -f "$ALERT_FILE" ]; then
+            exit 0
+          fi
+
+          SHOULD_POST=1
+          if [ "$CREATED" -eq 0 ]; then
+            COMMENTS_JSON="$(gh api --paginate --slurp "repos/$REPO_FULL/issues/$ISSUE_NUMBER/comments")"
+            SHOULD_POST="$(
+              printf '%s' "$COMMENTS_JSON" | ALERT_FILE="$ALERT_FILE" node -e '
+                const fs = require("node:fs");
+                const fpRe = /<!--\s*takt-radar-fingerprint:([a-f0-9]{16})\s*-->/;
+                const alertBody = fs.readFileSync(process.env.ALERT_FILE, "utf8");
+                const nextFp = alertBody.match(fpRe)?.[1] ?? null;
+                const pages = JSON.parse(fs.readFileSync(0, "utf8"));
+                const comments = Array.isArray(pages[0]) ? pages.flat() : pages;
+                let lastBotFp = null;
+                for (let i = comments.length - 1; i >= 0; i -= 1) {
+                  const c = comments[i];
+                  if (c?.user?.login !== "github-actions[bot]") continue;
+                  const match = typeof c.body === "string" ? c.body.match(fpRe) : null;
+                  if (match) {
+                    lastBotFp = match[1];
+                    break;
+                  }
+                }
+                process.stdout.write(nextFp && lastBotFp === nextFp ? "0" : "1");
+              '
+            )"
+          fi
+
+          if [ "$SHOULD_POST" = "1" ]; then
+            gh issue comment "$ISSUE_NUMBER" --body-file "$ALERT_FILE"
           fi

@@ -1,24 +1,30 @@
 /**
  * Radar déterministe de Takt :
  *   - lit les issues `harnessBugs[]` dans `data/models/**\/*.json` via `gh api`
+ *   - lit les issues GitHub citées par `src/data/governance.json` (`issueUrls` / `pitfallsRegistry`) et `src/data/orchestrators.json` (`issueRef`)
  *   - lit les dernières releases des dépôts de `research/registry.json` via `gh api`
  *   - lit le catalogue public OpenRouter (sans clé ni en-tête identifiant)
  *   - détecte les fiches Top 20 obsolètes (> STALE_AFTER_DAYS jours ou jamais vérifiées)
+ *   - détecte les revues J+7 dues (`watch_j7` dont `releaseDate` + 7 jours <= date du passage UTC, ou sans `releaseDate`)
+ *   - détecte l'obsolescence de `src/data/governance.json` et `src/data/orchestrators.json` (> STALE_AFTER_DAYS jours)
  *   - produit `research/delta.json` et met à jour `research/registry.json` (hors `--dry-run`)
  *
  * Options :
- *   --dry-run            aucune écriture sur disque, affiche le résumé
- *   --offline            aucun appel réseau (obsolescence des fiches uniquement)
- *   --update-issues      met à jour `lastCheckedAt` (et `open` -> `fixed` si `completed`) dans les fiches
- *   --summary <fichier>  écrit le résumé Markdown du delta dans <fichier> (hors `--dry-run`)
+ *   --dry-run                aucune écriture sur disque, affiche le résumé
+ *   --offline                aucun appel réseau (obsolescence fiches/règles et revues J+7 uniquement)
+ *   --update-issues          met à jour `lastCheckedAt` (et `open` -> `fixed` si `completed`) dans les fiches
+ *   --summary <fichier>      écrit le résumé Markdown du delta dans <fichier> (hors `--dry-run`)
+ *   --alert <fichier>        écrit un commentaire court d'alerte dans <fichier> seulement s'il y a matière à traiter
+ *   --alert-owner <login>    login GitHub à mentionner dans `--alert` (sinon `RADAR_ALERT_OWNER`)
  */
 import { execFile } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { DeltaSchema, RegistrySchema, STALE_AFTER_DAYS } from '../research/registry.schema.ts';
-import { HttpsUrlSchema, ModelCardSchema } from '../src/types/model-card.schema.ts';
+import { DeltaSchema, RegistrySchema, STALE_AFTER_DAYS, WATCH_J7_DAYS } from '../research/registry.schema.ts';
+import { HttpsUrlSchema, IsoDateSchema, ModelCardSchema } from '../src/types/model-card.schema.ts';
 
 const execFileAsync = promisify(execFile);
 
@@ -28,6 +34,12 @@ const OPENROUTER_TIMEOUT_MS = 20_000;
 const GH_TIMEOUT_MS = 20_000;
 const MAX_GH_CONCURRENCY = 6;
 const DAY_MS = 86_400_000;
+
+const TRACKED_RULE_FILES = ['src/data/governance.json', 'src/data/orchestrators.json'];
+const GITHUB_ISSUE_URL_RE = /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/issues\/(\d+)$/;
+const GITHUB_ISSUE_KEY_RE = /^([\w.-]+\/[\w.-]+)#(\d+)$/;
+const GITHUB_LOGIN_RE = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/;
+const ALERT_FINGERPRINT_RE = /<!--\s*takt-radar-fingerprint:([a-f0-9]{16})\s*-->/;
 
 const posix = (p) => p.replace(/\\/g, '/');
 const stringify = (value) => `${JSON.stringify(value, null, 2)}\n`;
@@ -65,6 +77,10 @@ function toIsoDateTimeOrNull(value) {
 function parseUtcDayMs(isoDate) {
   const [year, month, day] = isoDate.split('-').map(Number);
   return Date.UTC(year, month - 1, day);
+}
+
+function addUtcDays(isoDate, days) {
+  return new Date(parseUtcDayMs(isoDate) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
 function toUsdPerM(raw) {
@@ -116,6 +132,51 @@ function isGoneError(error) {
   if (error && typeof error === 'object' && (error.status === 410 || error.statusCode === 410)) return true;
   const text = errorText(error);
   return /\bHTTP 410\b|\bGone\b|"status"\s*:\s*"?410"?/i.test(text);
+}
+
+/** Parse une URL d'issue GitHub stricte ; retourne `null` pour toute autre URL (NVD, advisory, discussion…). */
+export function parseGithubIssueUrl(url) {
+  if (typeof url !== 'string') return null;
+  const trimmed = url.trim();
+  const match = GITHUB_ISSUE_URL_RE.exec(trimmed);
+  if (!match) return null;
+  const repo = match[1];
+  const issueNumber = Number(match[2]);
+  if (!Number.isSafeInteger(issueNumber) || issueNumber <= 0) return null;
+  return { repo, issueNumber, key: `${repo}#${issueNumber}`, url: trimmed };
+}
+
+function parseGithubIssueRef(refValue, issueUrlsLookup) {
+  if (typeof refValue !== 'string' || refValue.trim() === '') return [];
+  const trimmed = refValue.trim();
+  const resolved = [];
+
+  const directUrl = parseGithubIssueUrl(trimmed);
+  if (directUrl) {
+    resolved.push(directUrl);
+    return resolved;
+  }
+
+  const directKey = GITHUB_ISSUE_KEY_RE.exec(trimmed);
+  if (directKey) {
+    const repo = directKey[1];
+    const issueNumber = Number(directKey[2]);
+    if (Number.isSafeInteger(issueNumber) && issueNumber > 0) {
+      resolved.push({
+        repo,
+        issueNumber,
+        key: `${repo}#${issueNumber}`,
+        url: `https://github.com/${repo}/issues/${issueNumber}`,
+      });
+      return resolved;
+    }
+  }
+
+  const entries = issueUrlsLookup.get(trimmed);
+  if (entries) {
+    for (const item of entries) resolved.push(item);
+  }
+  return resolved;
 }
 
 async function defaultExecGh(args) {
@@ -200,8 +261,143 @@ function formatPrice(value) {
   return value === null || value === undefined ? '—' : `$${value}`;
 }
 
+/** Retourne vrai si le delta contient au moins un signal à traiter ou une erreur. */
+export function hasActionableDelta(delta) {
+  return (
+    delta.closed_issues.length > 0 ||
+    delta.harness_releases.length > 0 ||
+    delta.new_models.length > 0 ||
+    delta.model_changes.length > 0 ||
+    delta.stale_cards.length > 0 ||
+    (delta.reviews_due?.length ?? 0) > 0 ||
+    (delta.stale_rules?.length ?? 0) > 0 ||
+    delta.errors.length > 0
+  );
+}
+
+/** Clé de semaine ISO 8601 UTC (`YYYY-Www`). */
+export function isoWeekKey(isoDateTime) {
+  const date = new Date(isoDateTime);
+  const utc = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  const dayNum = utc.getUTCDay() || 7;
+  utc.setUTCDate(utc.getUTCDate() + 4 - dayNum);
+  const yearStart = Date.UTC(utc.getUTCFullYear(), 0, 1);
+  const weekNo = Math.ceil(((utc.getTime() - yearStart) / DAY_MS + 1) / 7);
+  return `${utc.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
+/**
+ * Empreinte stable (16 car. hex) du contenu à traiter :
+ * - exclut `generatedAt`, `offline` et `ageDays` pour éviter les doublons d'une semaine sur l'autre ;
+ * - inclut la semaine ISO UTC lorsque `reviews_due` est non vide afin d'autoriser un rappel hebdomadaire J+7.
+ */
+export function computeAlertFingerprint(delta) {
+  const reviewsDue = delta.reviews_due ?? [];
+  const staleRules = delta.stale_rules ?? [];
+  const canonical = {
+    closed_issues: [...delta.closed_issues]
+      .map((i) => ({
+        key: i.key,
+        stateReason: i.stateReason,
+        modelIds: [...i.modelIds].sort(),
+        ruleRefs: [...(i.ruleRefs ?? [])].sort(),
+      }))
+      .sort((a, b) => a.key.localeCompare(b.key)),
+    harness_releases: [...delta.harness_releases]
+      .map((r) => ({ repo: r.repo, previousTag: r.previousTag, tag: r.tag }))
+      .sort((a, b) => a.repo.localeCompare(b.repo)),
+    new_models: [...delta.new_models].map((m) => m.id).sort(),
+    model_changes: [...delta.model_changes]
+      .map((c) => ({
+        modelId: c.modelId,
+        openrouterId: c.openrouterId,
+        field: c.field,
+        before: c.before,
+        after: c.after,
+      }))
+      .sort((a, b) => `${a.modelId}:${a.field}`.localeCompare(`${b.modelId}:${b.field}`)),
+    stale_cards: [...delta.stale_cards]
+      .map((s) => ({ modelId: s.modelId, lastVerifiedAt: s.lastVerifiedAt, reason: s.reason }))
+      .sort((a, b) => a.modelId.localeCompare(b.modelId)),
+    reviews_due: [...reviewsDue]
+      .map((r) => ({ modelId: r.modelId, releaseDate: r.releaseDate, dueAt: r.dueAt, reason: r.reason }))
+      .sort((a, b) => a.modelId.localeCompare(b.modelId)),
+    reviews_due_week: reviewsDue.length > 0 ? isoWeekKey(delta.generatedAt) : null,
+    stale_rules: [...staleRules]
+      .map((s) => ({ file: s.file, updatedAt: s.updatedAt }))
+      .sort((a, b) => a.file.localeCompare(b.file)),
+    errors: [...delta.errors]
+      .map((e) => ({ target: e.target, message: e.message }))
+      .sort((a, b) => `${a.target}:${a.message}`.localeCompare(`${b.target}:${b.message}`)),
+  };
+  return createHash('sha256').update(JSON.stringify(canonical)).digest('hex').slice(0, 16);
+}
+
+/** Extrait l'empreinte cachée d'un commentaire d'alerte, ou `null`. */
+export function extractAlertFingerprint(commentBody) {
+  if (typeof commentBody !== 'string') return null;
+  const match = ALERT_FINGERPRINT_RE.exec(commentBody);
+  return match ? match[1] : null;
+}
+
+/**
+ * Détermine si un nouveau commentaire d'alerte doit être posté au vu des commentaires précédents du bot.
+ * Ignore les commentaires qui ne portent pas d'empreinte radar.
+ */
+export function shouldPostAlertComment(alertBody, previousBotCommentBodies = []) {
+  if (typeof alertBody !== 'string' || alertBody.trim() === '') return false;
+  const nextFp = extractAlertFingerprint(alertBody);
+  if (!nextFp) return true;
+  for (let i = previousBotCommentBodies.length - 1; i >= 0; i -= 1) {
+    const prevFp = extractAlertFingerprint(previousBotCommentBodies[i]);
+    if (prevFp !== null) {
+      return prevFp !== nextFp;
+    }
+  }
+  return true;
+}
+
+/**
+ * Construit un commentaire court de notification GitHub (`--alert`), ou `null` si rien n'est à traiter.
+ * N'inclut jamais de titres, noms de modèles/dépôts, URL ou messages venus de l'extérieur.
+ */
+export function renderAlertComment(delta, { owner } = {}) {
+  if (!hasActionableDelta(delta)) return null;
+  if (typeof owner !== 'string' || !GITHUB_LOGIN_RE.test(owner.trim())) {
+    throw new Error('Login GitHub invalide pour --alert-owner / RADAR_ALERT_OWNER.');
+  }
+  const cleanOwner = owner.trim();
+  const reviewsDue = delta.reviews_due ?? [];
+  const staleRules = delta.stale_rules ?? [];
+
+  const counts = [
+    ['Revues J+7 dues', reviewsDue.length],
+    ['Issues fermées', delta.closed_issues.length],
+    ['Nouvelles releases harnais / orchestrateurs', delta.harness_releases.length],
+    ['Nouveaux modèles OpenRouter', delta.new_models.length],
+    ['Changements OpenRouter', delta.model_changes.length],
+    ['Fiches Top 20 obsolètes', delta.stale_cards.length],
+    ['Règles et outils obsolètes', staleRules.length],
+    ['Erreurs de vérification', delta.errors.length],
+  ].filter(([, count]) => count > 0);
+
+  const fingerprint = computeAlertFingerprint(delta);
+  const lines = [
+    `@${cleanOwner} — Takt Radar signale des éléments à traiter :`,
+    '',
+    ...counts.map(([label, count]) => `- ${label} : ${count}`),
+    '',
+    "Voir le détail dans la description de l'issue ci-dessus.",
+    '',
+    `<!-- takt-radar-fingerprint:${fingerprint} -->`,
+  ];
+  return `${lines.join('\n')}\n`;
+}
+
 /** Rend le résumé Markdown destiné à l'issue hebdomadaire GitHub (`--summary`). */
 export function renderMarkdownSummary(delta, registry) {
+  const reviewsDue = delta.reviews_due ?? [];
+  const staleRules = delta.stale_rules ?? [];
   const lines = [];
   lines.push('# Takt Radar — Delta hebdomadaire');
   lines.push('');
@@ -221,7 +417,9 @@ export function renderMarkdownSummary(delta, registry) {
     delta.harness_releases.length +
     delta.new_models.length +
     delta.model_changes.length +
-    delta.stale_cards.length;
+    delta.stale_cards.length +
+    reviewsDue.length +
+    staleRules.length;
 
   if (delta.errors.length > 0) {
     lines.push(
@@ -235,11 +433,13 @@ export function renderMarkdownSummary(delta, registry) {
 
   lines.push('| Catégorie | Nombre |');
   lines.push('| --- | ---: |');
-  lines.push(`| Issues fermées (encore \`open\` dans les fiches) | ${delta.closed_issues.length} |`);
+  lines.push(`| Revues J+7 dues (\`watch_j7\`, ≥ ${WATCH_J7_DAYS} j ou sans \`releaseDate\`) | ${reviewsDue.length} |`);
+  lines.push(`| Issues fermées (fiches \`open\` ou règles/outils suivis) | ${delta.closed_issues.length} |`);
   lines.push(`| Nouvelles releases harnais / orchestrateurs | ${delta.harness_releases.length} |`);
   lines.push(`| Nouveaux modèles OpenRouter | ${delta.new_models.length} |`);
   lines.push(`| Changements OpenRouter (modèles suivis) | ${delta.model_changes.length} |`);
   lines.push(`| Fiches Top 20 obsolètes (> ${STALE_AFTER_DAYS} j ou jamais vérifiées) | ${delta.stale_cards.length} |`);
+  lines.push(`| Règles et outils obsolètes (> ${STALE_AFTER_DAYS} j) | ${staleRules.length} |`);
   lines.push(`| Erreurs de vérification | ${delta.errors.length} |`);
   lines.push('');
 
@@ -254,15 +454,52 @@ export function renderMarkdownSummary(delta, registry) {
     lines.push('');
   }
 
+  if (reviewsDue.length > 0) {
+    lines.push('## Revues J+7 dues');
+    lines.push('');
+    lines.push(
+      '> Décision humaine attendue pour chaque fiche `watch_j7` : passer en `active`, prolonger `watch_j7`, ou corriger la fiche (compléter `releaseDate` si absente).',
+    );
+    lines.push('');
+    lines.push('| Fiche | Date de sortie | Échéance J+7 | Motif |');
+    lines.push('| --- | --- | --- | --- |');
+    for (const review of reviewsDue) {
+      const reasonLabel =
+        review.reason === 'missing_release_date' ? '`releaseDate` manquante' : 'Échéance atteinte';
+      lines.push(
+        `| \`${escapeMdCell(review.modelId)}\` | ${escapeMdCell(review.releaseDate ?? '—')} | ${escapeMdCell(review.dueAt ?? '—')} | ${reasonLabel} |`,
+      );
+    }
+    lines.push('');
+  }
+
   if (delta.closed_issues.length > 0) {
     lines.push('## Issues fermées');
     lines.push('');
-    lines.push('| Issue | Motif | Fermée le | Fiches concernées |');
-    lines.push('| --- | --- | --- | --- |');
+    lines.push('| Issue | Motif | Fermée le | Fiches concernées | Règles / outils |');
+    lines.push('| --- | --- | --- | --- | --- |');
     for (const issue of delta.closed_issues) {
+      const modelsCol = issue.modelIds.length > 0 ? escapeMdCell(issue.modelIds.join(', ')) : '—';
+      const ruleRefs = issue.ruleRefs ?? [];
+      const rulesCol = ruleRefs.length > 0 ? escapeMdCell(ruleRefs.join(', ')) : '—';
       lines.push(
-        `| [${escapeMdCell(issue.key)}](${issue.url}) | ${escapeMdCell(issue.stateReason ?? '—')} | ${escapeMdCell(issue.closedAt ?? '—')} | ${escapeMdCell(issue.modelIds.join(', '))} |`,
+        `| [${escapeMdCell(issue.key)}](${issue.url}) | ${escapeMdCell(issue.stateReason ?? '—')} | ${escapeMdCell(issue.closedAt ?? '—')} | ${modelsCol} | ${rulesCol} |`,
       );
+    }
+    lines.push('');
+  }
+
+  if (staleRules.length > 0) {
+    lines.push('## Règles et outils obsolètes');
+    lines.push('');
+    lines.push(
+      `> Fichiers de gouvernance ou d'orchestrateurs non revus depuis plus de ${STALE_AFTER_DAYS} jours : décision humaine attendue (aucun brief de fiche modèle).`,
+    );
+    lines.push('');
+    lines.push('| Fichier | Dernière mise à jour | Âge (jours) |');
+    lines.push('| --- | --- | ---: |');
+    for (const rule of staleRules) {
+      lines.push(`| \`${escapeMdCell(rule.file)}\` | ${escapeMdCell(rule.updatedAt)} | ${rule.ageDays} |`);
     }
     lines.push('');
   }
@@ -325,6 +562,8 @@ export function renderMarkdownSummary(delta, registry) {
 
 /** Résumé concis pour la sortie CLI. */
 export function formatCliSummary(delta, options = {}) {
+  const reviewsDue = delta.reviews_due ?? [];
+  const staleRules = delta.stale_rules ?? [];
   const modeTags = [];
   if (options.dryRun) modeTags.push('dry-run');
   if (options.offline) modeTags.push('offline');
@@ -333,23 +572,19 @@ export function formatCliSummary(delta, options = {}) {
 
   const lines = [
     `Takt Radar${tagStr} (${delta.generatedAt})`,
+    `  reviews_due: ${reviewsDue.length}`,
     `  closed_issues: ${delta.closed_issues.length}`,
     `  harness_releases: ${delta.harness_releases.length}`,
     `  new_models: ${delta.new_models.length}`,
     `  model_changes: ${delta.model_changes.length}`,
     `  stale_cards: ${delta.stale_cards.length}`,
+    `  stale_rules: ${staleRules.length}`,
     `  errors: ${delta.errors.length}`,
   ];
   if (delta.errors.length > 0) {
     lines.push('  ATTENTION : des vérifications ont échoué (ne pas assimiler à « rien à signaler ») :');
     for (const err of delta.errors) lines.push(`    - ${err.target} : ${err.message}`);
-  } else if (
-    delta.closed_issues.length === 0 &&
-    delta.harness_releases.length === 0 &&
-    delta.new_models.length === 0 &&
-    delta.model_changes.length === 0 &&
-    delta.stale_cards.length === 0
-  ) {
+  } else if (!hasActionableDelta(delta)) {
     lines.push('  Aucun delta à traiter.');
   }
   return lines.join('\n');
@@ -405,6 +640,115 @@ function loadCards(root, deltaErrors) {
   return cardEntries;
 }
 
+/**
+ * Charge `src/data/governance.json` et `src/data/orchestrators.json` s'ils existent.
+ * Extrait leurs dates `updatedAt` ainsi que toutes les issues GitHub citées (en ignorant les URL hors périmètre).
+ */
+function loadTrackedRuleFiles(root, deltaErrors) {
+  const ruleDates = [];
+  const parsedFiles = new Map();
+
+  for (const relPath of TRACKED_RULE_FILES) {
+    const fullPath = join(root, relPath);
+    if (!existsSync(fullPath)) continue;
+    let raw;
+    try {
+      raw = JSON.parse(readFileSync(fullPath, 'utf8'));
+    } catch (error) {
+      deltaErrors.push({ target: relPath, message: sanitizeMessage(`JSON illisible : ${error.message}`) });
+      continue;
+    }
+    parsedFiles.set(relPath, raw);
+    const updatedAt = IsoDateSchema.safeParse(raw?.updatedAt);
+    if (!updatedAt.success) {
+      deltaErrors.push({
+        target: relPath,
+        message: 'Champ updatedAt manquant ou invalide (attendu YYYY-MM-DD).',
+      });
+    } else {
+      ruleDates.push({ file: relPath, updatedAt: updatedAt.data });
+    }
+  }
+
+  const governance = parsedFiles.get('src/data/governance.json') ?? null;
+  const orchestratorsData = parsedFiles.get('src/data/orchestrators.json') ?? null;
+
+  // Dictionnaire issueRef -> issues GitHub parsées (les URL non-issue GitHub sont ignorées sans erreur)
+  const issueUrlsLookup = new Map();
+  const allGovernanceUrlIssues = new Map(); // key -> parsed issue
+  if (governance && governance.issueUrls && typeof governance.issueUrls === 'object') {
+    for (const [refKey, entries] of Object.entries(governance.issueUrls)) {
+      if (!Array.isArray(entries)) continue;
+      const matched = [];
+      for (const item of entries) {
+        const parsed = parseGithubIssueUrl(item?.url);
+        if (!parsed) continue;
+        matched.push(parsed);
+        if (!allGovernanceUrlIssues.has(parsed.key)) {
+          allGovernanceUrlIssues.set(parsed.key, parsed);
+        }
+      }
+      if (matched.length > 0) {
+        issueUrlsLookup.set(refKey.trim(), matched);
+      }
+    }
+  }
+
+  /** @type {Map<string, { repo: string, issueNumber: number, key: string, url: string, ruleRefsSet: Set<string> }>} */
+  const ruleIssues = new Map();
+  const addRuleIssue = (parsed, ruleRef) => {
+    let entry = ruleIssues.get(parsed.key);
+    if (!entry) {
+      entry = { ...parsed, ruleRefsSet: new Set() };
+      ruleIssues.set(parsed.key, entry);
+    }
+    entry.ruleRefsSet.add(ruleRef);
+  };
+
+  if (governance && Array.isArray(governance.pitfallsRegistry)) {
+    for (const pitfall of governance.pitfallsRegistry) {
+      if (!pitfall || typeof pitfall.issueRef !== 'string') continue;
+      const refId = typeof pitfall.id === 'string' && pitfall.id.trim() !== '' ? pitfall.id.trim() : 'pitfallsRegistry';
+      for (const parsed of parseGithubIssueRef(pitfall.issueRef, issueUrlsLookup)) {
+        addRuleIssue(parsed, `governance:${refId}`);
+      }
+    }
+  }
+
+  if (orchestratorsData && Array.isArray(orchestratorsData.orchestrators)) {
+    for (const orch of orchestratorsData.orchestrators) {
+      if (!orch || typeof orch !== 'object') continue;
+      const orchId = typeof orch.id === 'string' && orch.id.trim() !== '' ? orch.id.trim() : 'orchestrators';
+      const refLabel = `orchestrator:${orchId}`;
+      if (Array.isArray(orch.forbiddenLeadHarnesses)) {
+        for (const item of orch.forbiddenLeadHarnesses) {
+          if (!item || typeof item.issueRef !== 'string') continue;
+          for (const parsed of parseGithubIssueRef(item.issueRef, issueUrlsLookup)) {
+            addRuleIssue(parsed, refLabel);
+          }
+        }
+      }
+      if (Array.isArray(orch.knownPitfalls)) {
+        for (const pitfall of orch.knownPitfalls) {
+          if (!pitfall || typeof pitfall.issueRef !== 'string') continue;
+          for (const parsed of parseGithubIssueRef(pitfall.issueRef, issueUrlsLookup)) {
+            addRuleIssue(parsed, refLabel);
+          }
+        }
+      }
+    }
+  }
+
+  // Issues GitHub présentes dans governance.issueUrls sans entrée spécifique dans pitfallsRegistry ou orchestrators
+  for (const [key, parsed] of allGovernanceUrlIssues.entries()) {
+    if (!ruleIssues.has(key)) {
+      addRuleIssue(parsed, 'governance:issueUrls');
+    }
+  }
+
+  return { ruleDates, ruleIssues };
+}
+
 /** Exécute une passe complète du radar (injectable pour les tests). */
 export async function runRadar({
   root = ROOT,
@@ -412,6 +756,8 @@ export async function runRadar({
   offline = false,
   updateIssues = false,
   summaryPath = null,
+  alertPath = null,
+  alertOwner = null,
   now = () => new Date(),
   execGh = defaultExecGh,
   fetchFn = globalThis.fetch,
@@ -422,6 +768,29 @@ export async function runRadar({
   const todayIso = nowIso.slice(0, 10);
   const todayUtcMs = parseUtcDayMs(todayIso);
 
+  if (alertPath !== null && (typeof alertOwner !== 'string' || !GITHUB_LOGIN_RE.test(alertOwner.trim()))) {
+    return {
+      exitCode: 1,
+      registry: null,
+      delta: null,
+      fatalErrors: ['Option --alert exige un login GitHub valide via --alert-owner ou RADAR_ALERT_OWNER.'],
+      updatedCards: [],
+      summaryMarkdown: null,
+      alertMarkdown: null,
+    };
+  }
+  if (alertOwner !== null && (typeof alertOwner !== 'string' || !GITHUB_LOGIN_RE.test(alertOwner.trim()))) {
+    return {
+      exitCode: 1,
+      registry: null,
+      delta: null,
+      fatalErrors: ['Login GitHub invalide pour --alert-owner / RADAR_ALERT_OWNER.'],
+      updatedCards: [],
+      summaryMarkdown: null,
+      alertMarkdown: null,
+    };
+  }
+
   const loadedRegistry = loadRegistry(root);
   if (!loadedRegistry.registry) {
     return {
@@ -431,6 +800,7 @@ export async function runRadar({
       fatalErrors: loadedRegistry.errors,
       updatedCards: [],
       summaryMarkdown: null,
+      alertMarkdown: null,
     };
   }
 
@@ -439,26 +809,40 @@ export async function runRadar({
   const cardEntries = loadCards(root, deltaErrors);
   const cardById = new Map(cardEntries.map((entry) => [entry.card.id, entry]));
   const modelOrder = new Map(prevRegistry.models.map((m, i) => [m.id, i]));
+  const { ruleDates, ruleIssues } = loadTrackedRuleFiles(root, deltaErrors);
 
-  // 1. Collecter et dédoublonner les issues des fiches data/models/**/*.json
+  // 1. Collecter et dédoublonner les issues des fiches data/models/**/*.json + règles/orchestrateurs
   const issueMap = new Map();
+  const ensureIssue = ({ key, repo, issueNumber, url }) => {
+    let entry = issueMap.get(key);
+    if (!entry) {
+      entry = {
+        key,
+        repo,
+        issueNumber,
+        url,
+        modelRefsSet: new Set(),
+        openInModelsSet: new Set(),
+        ruleRefsSet: new Set(),
+      };
+      issueMap.set(key, entry);
+    }
+    return entry;
+  };
+
   for (const { card } of cardEntries) {
     for (const bug of card.harnessBugs) {
       const key = `${bug.repo}#${bug.issueNumber}`;
-      let entry = issueMap.get(key);
-      if (!entry) {
-        entry = {
-          key,
-          repo: bug.repo,
-          issueNumber: bug.issueNumber,
-          url: bug.url,
-          referencedBySet: new Set(),
-          openInModelsSet: new Set(),
-        };
-        issueMap.set(key, entry);
-      }
-      entry.referencedBySet.add(card.id);
+      const entry = ensureIssue({ key, repo: bug.repo, issueNumber: bug.issueNumber, url: bug.url });
+      entry.modelRefsSet.add(card.id);
       if (bug.status === 'open') entry.openInModelsSet.add(card.id);
+    }
+  }
+
+  for (const ruleIssue of ruleIssues.values()) {
+    const entry = ensureIssue(ruleIssue);
+    for (const ref of ruleIssue.ruleRefsSet) {
+      entry.ruleRefsSet.add(ref);
     }
   }
 
@@ -470,22 +854,28 @@ export async function runRadar({
     });
 
   const uniqueIssues = [...issueMap.values()]
-    .map((entry) => ({
-      key: entry.key,
-      repo: entry.repo,
-      issueNumber: entry.issueNumber,
-      url: entry.url,
-      referencedBy: sortModelIds(entry.referencedBySet),
-      openInModels: sortModelIds(entry.openInModelsSet),
-    }))
+    .map((entry) => {
+      const modelRefs = sortModelIds(entry.modelRefsSet);
+      const ruleRefs = [...entry.ruleRefsSet].sort((a, b) => a.localeCompare(b));
+      return {
+        key: entry.key,
+        repo: entry.repo,
+        issueNumber: entry.issueNumber,
+        url: entry.url,
+        referencedBy: [...modelRefs, ...ruleRefs],
+        openInModels: sortModelIds(entry.openInModelsSet),
+        ruleRefs,
+      };
+    })
     .sort((a, b) => a.key.localeCompare(b.key));
 
   const prevIssuesByKey = new Map(prevRegistry.issues.map((issue) => [issue.key, issue]));
   const prevAlertsByKey = new Map(prevRegistry.alerts.map((alert) => [`${alert.type}:${alert.target}`, alert]));
   const sinceFor = (type, target) => prevAlertsByKey.get(`${type}:${target}`)?.since ?? todayIso;
 
-  // 2. Obsolescence des fiches Top 20 (en ligne ET hors-ligne)
+  // 2a. Obsolescence des fiches Top 20 et revues J+7 dues (en ligne ET hors-ligne)
   const staleCards = [];
+  const reviewsDue = [];
   for (const model of prevRegistry.models) {
     if (model.tier !== 'top20') continue;
     const cardEntry = cardById.get(model.id);
@@ -507,6 +897,38 @@ export async function runRadar({
           reason: 'older_than_threshold',
         });
       }
+    }
+
+    const status = cardEntry ? cardEntry.card.status : model.status;
+    if (status === 'watch_j7') {
+      const releaseDate = cardEntry ? cardEntry.card.releaseDate : null;
+      if (releaseDate === null) {
+        reviewsDue.push({
+          modelId: model.id,
+          releaseDate: null,
+          dueAt: null,
+          reason: 'missing_release_date',
+        });
+      } else {
+        const dueUtcMs = parseUtcDayMs(releaseDate) + WATCH_J7_DAYS * DAY_MS;
+        if (dueUtcMs <= todayUtcMs) {
+          reviewsDue.push({
+            modelId: model.id,
+            releaseDate,
+            dueAt: addUtcDays(releaseDate, WATCH_J7_DAYS),
+            reason: 'due',
+          });
+        }
+      }
+    }
+  }
+
+  // 2b. Obsolescence des fichiers de règles et orchestrateurs (en ligne ET hors-ligne)
+  const staleRules = [];
+  for (const { file, updatedAt } of ruleDates) {
+    const ageDays = Math.floor((todayUtcMs - parseUtcDayMs(updatedAt)) / DAY_MS);
+    if (ageDays > STALE_AFTER_DAYS) {
+      staleRules.push({ file, updatedAt, ageDays });
     }
   }
 
@@ -780,22 +1202,27 @@ export async function runRadar({
       });
     }
 
-    // closed_issues du delta : issue CLOSED alors qu'au moins une fiche la déclare `open`
+    // closed_issues du delta : issue CLOSED encore `open` dans une fiche, ou issue de règle/orchestrateur nouvellement fermée
     const openModelsBeforeUpdate = new Map(uniqueIssues.map((i) => [i.key, i.openInModels]));
+    const ruleRefsByKey = new Map(uniqueIssues.map((i) => [i.key, i.ruleRefs]));
     for (const issue of nextIssues) {
       if (issue.state !== 'CLOSED') continue;
       const openIds = openModelsBeforeUpdate.get(issue.key) ?? [];
-      if (openIds.length === 0) continue;
+      const ruleRefs = ruleRefsByKey.get(issue.key) ?? [];
+      const prevState = prevIssuesByKey.get(issue.key)?.state ?? null;
+      const ruleNewlyClosed = ruleRefs.length > 0 && prevState !== 'CLOSED';
+      if (openIds.length === 0 && !ruleNewlyClosed) continue;
       closedIssues.push({
         key: issue.key,
         url: issue.url,
         stateReason: issue.stateReason,
         closedAt: issue.closedAt,
         modelIds: openIds,
+        ruleRefs: ruleNewlyClosed ? ruleRefs : [],
       });
     }
 
-    // --update-issues : mise à jour des fiches pour les issues réellement lues
+    // --update-issues : mise à jour des fiches pour les issues réellement lues (jamais governance.json ni orchestrators.json)
     const postUpdateOpenByKey = new Map(
       uniqueIssues.map((i) => [i.key, new Set(i.openInModels)]),
     );
@@ -969,6 +1396,8 @@ export async function runRadar({
     model_changes: modelChanges,
     closed_issues: closedIssues,
     stale_cards: staleCards,
+    reviews_due: reviewsDue,
+    stale_rules: staleRules,
     harness_releases: harnessReleases,
     errors: deltaErrors,
   };
@@ -996,16 +1425,26 @@ export async function runRadar({
       fatalErrors,
       updatedCards,
       summaryMarkdown: null,
+      alertMarkdown: null,
     };
   }
 
   const summaryMarkdown = renderMarkdownSummary(validatedDelta.data, validatedRegistry.data);
+  const alertMarkdown = alertOwner ? renderAlertComment(validatedDelta.data, { owner: alertOwner }) : null;
 
   if (!dryRun) {
     writeAtomicIfChanged(join(root, 'research/registry.json'), stringify(validatedRegistry.data));
     writeAtomic(join(root, 'research/delta.json'), stringify(validatedDelta.data));
     if (summaryPath) {
       writeAtomic(resolve(root, summaryPath), summaryMarkdown);
+    }
+    if (alertPath) {
+      const resolvedAlert = resolve(root, alertPath);
+      if (alertMarkdown !== null) {
+        writeAtomic(resolvedAlert, alertMarkdown);
+      } else if (existsSync(resolvedAlert)) {
+        rmSync(resolvedAlert, { force: true });
+      }
     }
   }
 
@@ -1016,6 +1455,7 @@ export async function runRadar({
     fatalErrors: [],
     updatedCards,
     summaryMarkdown,
+    alertMarkdown,
   };
 }
 
@@ -1024,6 +1464,8 @@ function parseCliArgs(argv) {
   let offline = false;
   let updateIssues = false;
   let summaryPath = null;
+  let alertPath = null;
+  let alertOwner = null;
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -1044,11 +1486,36 @@ function parseCliArgs(argv) {
       const value = arg.slice('--summary='.length);
       if (!value) throw new Error('Option --summary exige un chemin de fichier.');
       summaryPath = value;
+    } else if (arg === '--alert') {
+      const next = argv[i + 1];
+      if (!next || next.startsWith('--')) {
+        throw new Error('Option --alert exige un chemin de fichier.');
+      }
+      alertPath = next;
+      i += 1;
+    } else if (arg.startsWith('--alert=')) {
+      const value = arg.slice('--alert='.length);
+      if (!value) throw new Error('Option --alert exige un chemin de fichier.');
+      alertPath = value;
+    } else if (arg === '--alert-owner') {
+      const next = argv[i + 1];
+      if (!next || next.startsWith('--')) {
+        throw new Error('Option --alert-owner exige un login GitHub.');
+      }
+      alertOwner = next;
+      i += 1;
+    } else if (arg.startsWith('--alert-owner=')) {
+      const value = arg.slice('--alert-owner='.length);
+      if (!value) throw new Error('Option --alert-owner exige un login GitHub.');
+      alertOwner = value;
     } else {
       throw new Error(`Option inconnue : ${arg}`);
     }
   }
-  return { dryRun, offline, updateIssues, summaryPath };
+  if (alertPath !== null && alertOwner === null && process.env.RADAR_ALERT_OWNER) {
+    alertOwner = process.env.RADAR_ALERT_OWNER;
+  }
+  return { dryRun, offline, updateIssues, summaryPath, alertPath, alertOwner };
 }
 
 async function main() {

@@ -6,8 +6,10 @@ export const IsoDateTimeSchema = z.iso.datetime();
 const RepoSchema = z.string().regex(/^[\w.-]+\/[\w.-]+$/);
 const UsdPerMSchema = z.number().nonnegative().nullable();
 
-/** Une fiche non revérifiée depuis plus de 45 jours est obsolète. */
+/** Une fiche ou un fichier de règles non revérifié depuis plus de 45 jours est obsolète. */
 export const STALE_AFTER_DAYS = 45;
+/** Une fiche `watch_j7` est due pour revue 7 jours après sa `releaseDate` (UTC, jour inclus). */
+export const WATCH_J7_DAYS = 7;
 
 export const RegistryModelSchema = z
   .strictObject({
@@ -96,7 +98,30 @@ export const RegistrySchema = z
   });
 export type Registry = z.infer<typeof RegistrySchema>;
 
-/** `research/delta.json` : uniquement ce qui exige une passe agentique. */
+export const ReviewDueSchema = z
+  .strictObject({
+    modelId: z.string().min(1),
+    releaseDate: IsoDateSchema.nullable(),
+    dueAt: IsoDateSchema.nullable(),
+    reason: z.enum(['due', 'missing_release_date']),
+  })
+  .refine(
+    (entry) =>
+      entry.reason === 'missing_release_date'
+        ? entry.releaseDate === null && entry.dueAt === null
+        : entry.releaseDate !== null && entry.dueAt !== null,
+    { message: 'missing_release_date exige releaseDate et dueAt nuls ; due exige les deux dates.' },
+  );
+export type ReviewDue = z.infer<typeof ReviewDueSchema>;
+
+export const StaleRuleSchema = z.strictObject({
+  file: z.string().min(1),
+  updatedAt: IsoDateSchema,
+  ageDays: z.number().int().nonnegative(),
+});
+export type StaleRule = z.infer<typeof StaleRuleSchema>;
+
+/** `research/delta.json` : uniquement ce qui exige une passe agentique ou une décision humaine. */
 export const DeltaSchema = z.strictObject({
   version: z.literal(1),
   generatedAt: IsoDateTimeSchema,
@@ -118,6 +143,7 @@ export const DeltaSchema = z.strictObject({
       stateReason: z.string().nullable(),
       closedAt: IsoDateTimeSchema.nullable(),
       modelIds: z.array(z.string().min(1)),
+      ruleRefs: z.array(z.string().min(1)).default([]),
     }),
   ),
   stale_cards: z.array(
@@ -128,6 +154,8 @@ export const DeltaSchema = z.strictObject({
       reason: z.enum(['never_verified', 'older_than_threshold']),
     }),
   ),
+  reviews_due: z.array(ReviewDueSchema).default([]),
+  stale_rules: z.array(StaleRuleSchema).default([]),
   harness_releases: z.array(
     z.strictObject({
       repo: RepoSchema,
