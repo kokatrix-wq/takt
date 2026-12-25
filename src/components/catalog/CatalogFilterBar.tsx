@@ -9,7 +9,6 @@ import { STATUS_LABELS } from './ModelBadges';
 import { CAPABILITY_BADGES, ROLE_COLUMNS } from './roles';
 
 const EFFORTS: readonly EffortLevel[] = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'];
-const CONTEXT_STEPS_K = [200, 250, 300, 400];
 const PROVIDERS = [...new Set(TOP_MODELS.map((m) => m.provider))];
 
 interface FilterSelectProps {
@@ -146,17 +145,11 @@ export function CatalogFilterBar({
               </option>
             ))}
           </FilterSelect>
-          <FilterSelect
-            label="Contexte fiable min."
-            value={filters.minContextK === null ? 'all' : String(filters.minContextK)}
-            onChange={(v) => onChange({ ...filters, minContextK: v === 'all' ? null : Number(v) })}
-          >
-            <option value="all">Indifférent</option>
-            {CONTEXT_STEPS_K.map((k) => (
-              <option key={k} value={k}>
-                ≥ {k}K
-              </option>
-            ))}
+          <FilterSelect label="Contexte" value={filters.context} onChange={set('context')}>
+            <option value="all">Tous</option>
+            <option value="reliable-documented">Seuil fiable documenté</option>
+            <option value="no-pricing-cliff">Aucun palier de prix connu</option>
+            <option value="announced-1m-plus">Annoncé ≥ 1M</option>
           </FilterSelect>
           <FilterSelect label="Bugs ouverts" value={filters.openBugs} onChange={set('openBugs')}>
             <option value="all">Indifférent</option>

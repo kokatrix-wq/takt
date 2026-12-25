@@ -172,10 +172,3 @@ export interface ModelListProps extends CompareControls {
   enabledSet: ReadonlySet<string>;
   onToggleModelInConfig: (modelId: string, harness: HarnessId) => void;
 }
-
-/** Lot de modèles affichés ensemble ; `notice` explique pourquoi le lot est à part. */
-export interface ModelGroup {
-  id: string;
-  notice: string | null;
-  models: ModelSpec[];
-}

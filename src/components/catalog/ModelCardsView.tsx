@@ -12,7 +12,6 @@ import {
   VerifiedBadge,
   cardTriggerId,
   modelName,
-  type ModelGroup,
   type ModelListProps,
 } from './ModelBadges';
 import { ROLE_COLUMNS } from './roles';
@@ -87,26 +86,17 @@ function ModelCardTile({
 }
 
 export function ModelCardsView({
-  groups,
+  models,
   highlightedRole,
   ...list
-}: ModelListProps & { groups: ModelGroup[]; highlightedRole: RoleId | null }) {
+}: ModelListProps & { models: readonly ModelSpec[]; highlightedRole: RoleId | null }) {
   return (
-    <div className="space-y-5 p-3 sm:p-4">
-      {groups.map((group) => (
-        <div key={group.id}>
-          {group.notice && (
-            <p className="mb-3 border-l-2 border-dashed border-warning/60 pl-3 text-sm text-ink-secondary">
-              {group.notice}
-            </p>
-          )}
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {group.models.map((m) => (
-              <ModelCardTile key={m.id} model={m} highlightedRole={highlightedRole} {...list} />
-            ))}
-          </div>
-        </div>
-      ))}
+    <div className="p-3 sm:p-4">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {models.map((m) => (
+          <ModelCardTile key={m.id} model={m} highlightedRole={highlightedRole} {...list} />
+        ))}
+      </div>
     </div>
   );
 }

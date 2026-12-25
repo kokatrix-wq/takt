@@ -10,6 +10,7 @@ import { CARD_TO_ENGINE_HARNESS, ModelCardSchema } from '../types/model-card.sch
 import skeletonCard from './__fixtures__/skeleton-card.json';
 import { CARD_HARNESS } from './card/labels';
 import { ModelCardBody } from './card/ModelCardBody';
+import { CatalogFilterBar } from './catalog/CatalogFilterBar';
 import { NO_FILTERS, countPanelFilters, filterModels, sortModels } from './catalog/filters';
 import { UNDOCUMENTED, formatDate, formatUsd } from './catalog/format';
 import { CAPABILITY_BADGES } from './catalog/roles';
@@ -27,18 +28,46 @@ function renderAppAt(hash: string) {
 describe('filtres du catalogue', () => {
   const undocumented = TOP_MODELS.filter((m) => m.reliableContextK === null);
 
-  it('rend visibles les seuils non documentés au lieu de les traiter comme 0K', () => {
-    const { matches, undocumentedContext } = filterModels(TOP_MODELS, { ...NO_FILTERS, minContextK: 250 });
-    expect(undocumented.length).toBeGreaterThan(0);
-    expect(ids(undocumentedContext)).toEqual(ids(undocumented));
-    expect(matches.length).toBeGreaterThan(0);
-    expect(matches.every((m) => m.reliableContextK !== null && m.reliableContextK >= 250)).toBe(true);
+  it('filtre par chaque option du sélecteur Contexte sans inventer de valeur zéro', () => {
+    const all = filterModels(TOP_MODELS, { ...NO_FILTERS, context: 'all' });
+    expect(all).toHaveLength(TOP_MODELS.length);
+
+    const documented = filterModels(TOP_MODELS, { ...NO_FILTERS, context: 'reliable-documented' });
+    expect(documented.length).toBeGreaterThan(0);
+    expect(documented.length).toBeLessThan(TOP_MODELS.length);
+    expect(documented.every((m) => m.reliableContextK !== null)).toBe(true);
+    expect(ids(documented)).toEqual(ids(TOP_MODELS.filter((m) => m.reliableContextK !== null)));
+
+    const noCliff = filterModels(TOP_MODELS, { ...NO_FILTERS, context: 'no-pricing-cliff' });
+    expect(noCliff.length).toBeGreaterThan(0);
+    expect(noCliff.length).toBeLessThan(TOP_MODELS.length);
+    expect(noCliff.every((m) => m.pricingCliffK === null)).toBe(true);
+    expect(ids(noCliff)).toEqual(ids(TOP_MODELS.filter((m) => m.pricingCliffK === null)));
+
+    const announced1M = filterModels(TOP_MODELS, { ...NO_FILTERS, context: 'announced-1m-plus' });
+    expect(announced1M.length).toBeGreaterThan(0);
+    expect(announced1M.every((m) => m.announcedContextK >= 1000)).toBe(true);
+    expect(ids(announced1M)).toEqual(ids(TOP_MODELS.filter((m) => m.announcedContextK >= 1000)));
   });
 
-  it('sans minimum demandé, tous les modèles sont dans une seule liste', () => {
-    const { matches, undocumentedContext } = filterModels(TOP_MODELS, NO_FILTERS);
-    expect(matches).toHaveLength(TOP_MODELS.length);
-    expect(undocumentedContext).toEqual([]);
+  it('affiche les quatre options exactes du sélecteur « Contexte » dans la barre de filtres', () => {
+    const html = renderToStaticMarkup(
+      <CatalogFilterBar
+        filters={NO_FILTERS}
+        onChange={() => undefined}
+        onReset={null}
+        resultText="20/20 modèles"
+        panelOpen
+        onTogglePanel={() => undefined}
+        panelIds={['p1', 'p2']}
+      />,
+    );
+    expect(html).toContain('>Contexte</span>');
+    expect(html).not.toContain('Contexte fiable min.');
+    expect(html).toContain('<option value="all" selected="">Tous</option>');
+    expect(html).toContain('<option value="reliable-documented">Seuil fiable documenté</option>');
+    expect(html).toContain('<option value="no-pricing-cliff">Aucun palier de prix connu</option>');
+    expect(html).toContain('<option value="announced-1m-plus">Annoncé ≥ 1M</option>');
   });
 
   it('trie par contexte fiable en gardant les seuils non documentés à la fin dans les deux sens', () => {
@@ -51,7 +80,7 @@ describe('filtres du catalogue', () => {
   });
 
   it('combine fournisseur, harnais compatible, famille, statut et bugs ouverts', () => {
-    const { matches } = filterModels(TOP_MODELS, {
+    const matches = filterModels(TOP_MODELS, {
       ...NO_FILTERS,
       provider: 'Anthropic',
       harness: 'copilot',
@@ -67,7 +96,7 @@ describe('filtres du catalogue', () => {
       expect(m.scores.builders).toBeGreaterThanOrEqual(4);
       expect(getCardMeta(m.id)!.openBugs).toBeGreaterThan(0);
     }
-    const without = filterModels(TOP_MODELS, { ...NO_FILTERS, openBugs: 'without' }).matches;
+    const without = filterModels(TOP_MODELS, { ...NO_FILTERS, openBugs: 'without' });
     expect(without.every((m) => getCardMeta(m.id)!.openBugs === 0)).toBe(true);
   });
 
@@ -78,14 +107,14 @@ describe('filtres du catalogue', () => {
       countPanelFilters({
         ...NO_FILTERS,
         provider: 'Google',
-        minContextK: 200,
+        context: 'reliable-documented',
         capabilities: [CAPABILITY_BADGES[0]!.key, CAPABILITY_BADGES[1]!.key],
       }),
     ).toBe(4);
   });
 
   it('cherche sans tenir compte des accents ni de l’ordre des mots, jusqu’aux issues', () => {
-    const search = (text: string) => ids(filterModels(TOP_MODELS, { ...NO_FILTERS, search: text }).matches);
+    const search = (text: string) => ids(filterModels(TOP_MODELS, { ...NO_FILTERS, search: text }));
     expect(search('ASTRA gpt')).toContain('gpt-6.3-astra');
     expect(search('antigravity-cli#2010')).toContain('gemini-4-hydrogen');
     expect(search('dépôt')).toEqual(search('depot'));
