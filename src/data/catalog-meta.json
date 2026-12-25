@@ -3,12 +3,12 @@
   "lastRadarAt": null,
   "counts": {
     "cards": 20,
-    "verified": 3,
+    "verified": 4,
     "audited": 0,
     "watch": 3,
     "backlog": 2,
-    "issuesTracked": 32,
-    "issuesOpen": 26
+    "issuesTracked": 35,
+    "issuesOpen": 29
   },
   "cards": [
     {
@@ -55,9 +55,9 @@
       "id": "claude-fable-5-2",
       "name": "Claude Fable 5.2",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
-      "openBugs": 2
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "openBugs": 5
     },
     {
       "id": "gpt-6.3-astra",

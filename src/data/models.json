@@ -662,7 +662,9 @@
       "provider": "Anthropic",
       "harness": "claude",
       "compatibleHarnesses": [
-        "claude"
+        "claude",
+        "copilot",
+        "opencode"
       ],
       "supportedEfforts": [
         "low",
@@ -674,27 +676,30 @@
       "defaultEffort": "medium",
       "recommendedEfforts": {
         "lead": "medium–high",
+        "builders": "high",
         "ui_systems": "high–xhigh",
-        "joker": "xhigh (≠max)"
+        "surgeons": "high–xhigh",
+        "joker": "xhigh",
+        "auditor": "high"
       },
       "avoidEfforts": [
         {
           "effort": "max",
-          "reason": "Régresse de 49,1 % (xhigh, 14,19 $) à 45,7 % (max, 44,70 $ avec 22 timeouts) sur FrontierCode 2.0."
+          "reason": "Régresse sur FrontierCode 2.0 (49,1 % xhigh à 14,19 $ -> 45,7 % max à 44,70 $ avec 22/660 timeouts) et sur ARC-AGI-3 Standard (81,2 % xhigh -> 65,7 % max avec 28/55 jeux au timeout 12 h)."
         }
       ],
       "announcedContextK": 1000,
-      "announcedContextLabel": "1M (128K out ; tarif plat)",
-      "reliableContextK": 400,
-      "reliableContextLabel": "250K–400K (auto-compact ~400K CLI ; pas de GraphWalks 1M publié)",
+      "announcedContextLabel": "1M (128K sortie ; ~555k mots sur tokenizer courant)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté (pas de courbe GraphWalks/MRCR publiée ; auto-compact Claude Code ~400K / ~367K effectifs par défaut)",
       "pricingCliffK": null,
       "status": "specialized",
       "inReferencePreset": false,
       "scores": {
-        "lead": 5,
+        "lead": 4,
         "builders": 4,
-        "ui_systems": 5,
-        "surgeons": 4,
+        "ui_systems": 4,
+        "surgeons": 5,
         "data_scouts": 1,
         "joker": 5,
         "auditor": 4
@@ -704,26 +709,55 @@
         "uiGreenfield": true,
         "massiveContext250kPlus": true,
         "cveSecurity": true,
-        "lowHallucination": true
+        "lowHallucination": false
       },
-      "rationale": "#1 AA Index (65 v5.0.2 / 62 v5.1), #1 Agent Arena (1431), 93,0 % SWE-Pro & 69,9 % FrontierSWE v2 (Anthropic), 75,0 % CWE-bench v2 ; freiné par coût (15–33 $/tâche), cap 50 % pool hebdo et classifieurs cyber.",
-      "compactLimit": "fable-5-2 : pic xhigh (≠max), cap 50 % pool hebdo, max_subagents=3 (#117597), refus cyber (bascule Opus 4.8)",
+      "rationale": "#2 Vals Index (70,35 %), 62 AA Index v5.1.1 (max), 98,5 %/93,8 %/81,2 % ARC-AGI-1/2/3 (xhigh), 78,5 % pass@1 CWE-bench v2 (public 100), 49,1 % FrontierCode 2.0 (xhigh), 93,0 % SWE-Pro et 69,9 % FrontierSWE v2 ; freiné par coût (14,19–32,67 $/tâche), cap 50 % pool hebdo, dérive sous-agents et classifieurs cyber/cryptanalyse.",
+      "compactLimit": "fable-5-2 : plafonner à xhigh (jamais max), borner sous-agents (#119320), cap 50 % pool hebdo, fallback cyber->Opus 4.8",
       "pitfalls": [
         {
           "id": "fable-5-2-overthinking-cap",
           "severity": "high",
           "category": "model",
           "summary": "Régression en max, cap 50 % pool hebdo et dérive autonome de sous-agents",
-          "impact": "Coût ×3 en max (44,70 $/tâche + timeouts) et risque de spawn massif de sous-agents (#117597) ; requêtes cyber basculées sur Opus 4.8.",
-          "rule": "Plafonner à xhigh (jamais max), fixer max_subagents=3 et réserver aux impasses algorithmiques hors sécurité offensive.",
-          "issueRef": "claude-code#117597"
+          "impact": "Coût ×3 et timeouts en max (44,70 $/tâche, 22/660 timeouts FrontierCode 2.0 ; 28/55 timeouts 12 h ARC-AGI-3) ; fan-out jusqu'à 47 sous-agents / 2 571 appels épuisant 98–99 % du quota hebdo.",
+          "rule": "Plafonner à xhigh (jamais max), borner explicitement les sous-agents dans le prompt et réserver aux impasses lourdes.",
+          "issueRef": "claude-code#119320 / #117597"
+        },
+        {
+          "id": "fable-5-2-thinking-api",
+          "severity": "critical",
+          "category": "api",
+          "summary": "Thinking adaptatif obligatoire et signatures de préfixe strictes (HTTP 400)",
+          "impact": "Rejet HTTP 400 sur thinking disabled, budget_tokens, tool_choice forcé, pré-remplissage, temperature/top_p ou édition d'historique/outils MCP en cours de tour.",
+          "rule": "Utiliser output_config.effort, tool_choice=auto, un max_tokens élevé et ne jamais modifier l'historique ou les outils en cours de tour.",
+          "issueRef": "vscode#341514"
+        },
+        {
+          "id": "fable-5-2-safeguards-fallback",
+          "severity": "high",
+          "category": "model",
+          "summary": "Classifieurs cyber, bio et cryptanalyse avec bascule automatique",
+          "impact": "Faux positifs possibles en sécurité/cryptographie (non levés par le CVP pour cryptanalysis) basculant la session sur Opus 4.8, Opus 5 ou Fable 5.1 ; refus reasoning_extraction sans fallback serveur.",
+          "rule": "Éviter sur les workflows offensifs/cryptanalyse et vérifier le modèle actif après toute alerte de garde-fou."
         }
       ],
       "uncertainFields": [
-        "Pas de courbe GraphWalks 1M publiée"
+        "Aucune courbe de dégradation long contexte (GraphWalks 1M / MRCR) publiée pour Fable 5.2 (seuls l'auto-compact CLI ~400K par défaut et ProgramBench sont documentés)",
+        "Débit de sortie (tok/s) non lisible en texte statique sur Artificial Analysis (seuls TTFA et durée moyenne par tâche sont relevés)"
       ],
       "cardStatus": "active",
       "harnessBugs": [
+        {
+          "id": "claude-code-119320",
+          "ref": "anthropics/claude-code#119320",
+          "url": "https://github.com/anthropics/claude-code/issues/119320",
+          "harness": "claude",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Sur Fable 5.2, une seule requête de recherche approfondie déclenche une orchestration autonome de 47 sous-agents et 2 571 appels modèle en 48 minutes, épuisant 98–99 % du quota hebdomadaire fraîchement réinitialisé sans confirmation.",
+          "workaround": "Borner explicitement le nombre maximal de sous-agents dans le prompt, proscrire la délégation non bornée et contrôler /usage en cours de session.",
+          "lastCheckedAt": "2026-12-25"
+        },
         {
           "id": "claude-code-117597",
           "ref": "anthropics/claude-code#117597",
@@ -731,8 +765,19 @@
           "harness": "claude",
           "severity": "high",
           "status": "open",
-          "symptom": "Régression en max, cap 50 % pool hebdo et dérive autonome de sous-agents — Coût ×3 en max (44,70 $/tâche + timeouts) et risque de spawn massif de sous-agents (#117597) ; requêtes cyber basculées sur Opus 4.8.",
-          "workaround": "Plafonner à xhigh (jamais max), fixer max_subagents=3 et réserver aux impasses algorithmiques hors sécurité offensive.",
+          "symptom": "Sur Claude Code v2.1.347 (Linux), Fable lance de manière autonome des centaines de sous-agents et de tests non demandés pendant plus de 5 heures en ignorant la tâche assignée.",
+          "workaround": "Cadrer strictement le périmètre et la délégation dans le prompt et interrompre immédiatement la session en cas de fan-out non demandé.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "claude-code-108726",
+          "ref": "anthropics/claude-code#108726",
+          "url": "https://github.com/anthropics/claude-code/issues/108726",
+          "harness": "claude",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Avec DISABLE_TELEMETRY=1 (ou sous VSCodium où la télémétrie est désactivée), Claude Code ignore les feature flags et masque Fable 5.2 du sélecteur /model (l'alias Fable reste figé sur Fable 5.1).",
+          "workaround": "Sélectionner explicitement le modèle via /model claude-fable-5-2 ou déclarer une entrée dédiée dans modelPicker.",
           "lastCheckedAt": "2026-12-25"
         },
         {
@@ -742,41 +787,19 @@
           "harness": "copilot",
           "severity": "critical",
           "status": "open",
-          "symptom": "Thinking adaptatif toujours actif (HTTP 400 sur disabled ou historique édité) — Crash HTTP 400 immédiat ; refus reasoning_extraction sans retry serveur.",
-          "workaround": "Figer output_config.effort explicitement, utiliser tool_choice=auto et interdire la réécriture d'historique.",
+          "symptom": "Dans VS Code Copilot Chat (BYOK Claude API ou Amazon Bedrock), les longues boucles d'outils — notamment à l'activation différée d'un outil MCP — provoquent HTTP 400 'thinking block bound to a different conversation' par modification du préfixe d'historique.",
+          "workaround": "Éviter d'activer des outils MCP dynamiquement ou d'éditer l'historique en cours de tour ; ouvrir une nouvelle session si la signature de thinking est invalidée.",
           "lastCheckedAt": "2026-12-25"
         },
         {
-          "id": "vscode-346260",
-          "ref": "microsoft/vscode#346260",
-          "url": "https://github.com/microsoft/vscode/issues/346260",
-          "harness": "copilot",
-          "severity": "critical",
-          "status": "mitigated",
-          "symptom": "Thinking adaptatif toujours actif (HTTP 400 sur disabled ou historique édité) — Crash HTTP 400 immédiat ; refus reasoning_extraction sans retry serveur.",
-          "workaround": "Figer output_config.effort explicitement, utiliser tool_choice=auto et interdire la réécriture d'historique.",
-          "lastCheckedAt": "2026-12-25"
-        },
-        {
-          "id": "claude-code-59309",
-          "ref": "anthropics/claude-code#59309",
-          "url": "https://github.com/anthropics/claude-code/issues/59309",
-          "harness": "claude",
-          "severity": "high",
-          "status": "mitigated",
-          "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
-          "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
-          "lastCheckedAt": "2026-12-25"
-        },
-        {
-          "id": "claude-code-24460",
-          "ref": "anthropics/claude-code#24460",
-          "url": "https://github.com/anthropics/claude-code/issues/24460",
-          "harness": "claude",
-          "severity": "high",
-          "status": "mitigated",
-          "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
-          "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+          "id": "opencode-55298",
+          "ref": "anomalyco/opencode#55298",
+          "url": "https://github.com/anomalyco/opencode/issues/55298",
+          "harness": "opencode",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Dans OpenCode, les notes de progression émises par les modèles Claude (dont Fable 5+) avant un appel d'outil arrivent en blocs thinking (vides sous display: omitted, ou repliés comme raisonnement sous summarized) et ne s'affichent jamais comme message utilisateur.",
+          "workaround": "Ne pas s'appuyer sur le texte pré-outil (notamment avant l'outil question) ; demander une synthèse finale après les appels d'outils.",
           "lastCheckedAt": "2026-12-25"
         }
       ]

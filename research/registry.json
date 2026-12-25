@@ -74,8 +74,8 @@
       "wave": 1,
       "path": "data/models/anthropic/claude-fable-5-2.json",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
       "lastCheckedAt": null,
       "openrouterId": "anthropic/claude-fable-5.2",
       "note": null

@@ -375,7 +375,8 @@ describe('C3 — ranking.ts (M-12, m-17)', () => {
       lead: ['claude-opus-5-5', 'claude-fable-5-2', 'gemini-4-neon', 'gpt-6.3-astra'],
       builders: ['gemini-4-neon', 'gpt-6.3-astra', 'claude-sonnet-5-5', 'gpt-6.2-sol'],
       ui_systems: ['gpt-6.3-astra', 'claude-fable-5-2', 'gemini-4-neon', 'claude-opus-5-5'],
-      surgeons: ['claude-sonnet-5-5', 'claude-opus-5-5', 'gemini-4-neon', 'gpt-6.2-sol'],
+      // Fable 5.2 : chirurgiens 4 -> 5 (fiche V2 : FrontierCode 2.0, FrontierSWE v2, CWE-bench v2).
+      surgeons: ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-2', 'gemini-4-neon'],
       data_scouts: ['gemini-helium', 'claude-haiku-5-5', 'gpt-6-luna', 'gemini-4-hydrogen'],
       joker: ['gemini-4-carbon', 'claude-fable-5-2', 'gemini-4-neon', 'kimi-k3.1-pro'],
       auditor: ['gpt-6.3-astra', 'gemini-4-neon', 'kimi-k3.1-pro', 'claude-opus-5-5'],
