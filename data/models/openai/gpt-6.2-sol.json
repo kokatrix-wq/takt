@@ -1,17 +1,20 @@
 {
   "schemaVersion": 2,
-  "enrichment": "skeleton",
+  "enrichment": "enriched",
   "id": "gpt-6.2-sol",
   "name": "GPT-6.2 Sol",
   "provider": "OpenAI",
   "harnesses": [
-    "codex"
+    "codex",
+    "copilot",
+    "opencode",
+    "api"
   ],
   "status": "active",
-  "releaseDate": null,
-  "lastVerifiedAt": null,
+  "releaseDate": "2026-11-17",
+  "lastVerifiedAt": "2026-12-25",
   "verifiedBy": {
-    "workerModel": null,
+    "workerModel": "gemini-neon",
     "auditorModel": null
   },
   "effortsSupported": [
@@ -22,73 +25,452 @@
     "max"
   ],
   "recommendedEffortByRole": {
-    "lead": "high",
-    "builders": "high",
-    "ui_systems": "high",
-    "surgeons": "high (scan sécu/tests cadrés)",
-    "data_scouts": "medium"
+    "lead": "high (xhigh arbitrage multi-étapes)",
+    "builders": "medium–high (xhigh sur tâches complexes)",
+    "ui_systems": "medium–high",
+    "surgeons": "high (scan sécu/tests cadrés ; xhigh si complexe)",
+    "data_scouts": "low–medium",
+    "joker": "xhigh",
+    "auditor": "high (second avis cadré ; bruyant en revue PR)"
   },
   "roleScores": {
     "lead": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "AA Intelligence Index v5.1.1 de 54 à max (52 xhigh, 51 high, 48 medium), au-dessus de la médiane des pairs >1 $/M (47) mais distancé par les modèles d'architecture de tête ; recul sur AA Coding Agent Index (49,79 à xhigh vs 52,16 pour GPT-6.1 Sol max), omissions d'obstacles sans prompt Codex (System Card p.90–91) et arrêts prématurés (#63434, #63466)."
     },
     "builders": {
       "score": 4,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Très bon rapport qualité/prix en exécution quotidienne (2 $/10 $/M, lecture cache 0,10 $/M) : 61,5 % ± 2,8 % sur Terminal-Bench 4.1 dans Codex pour 0,3k $ (proche de GPT-6.2 Astra à 62,1 % pour ~4,7× moins cher), 49,79 sur AA Coding Agent Index à xhigh pour 0,90 $/tâche et sorties concises (45,4k tok/tâche à max vs médiane 62,8k). Vigilance sur les arrêts prématurés (#63434) et les faux positifs sécurité (#63939)."
     },
     "ui_systems": {
-      "score": 4,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "score": 3,
+      "justification": "Entrée multimodale texte et image et score AA-3D v2 de 1281 Elo, mais aucun benchmark indépendant dédié au debug UI sur captures ou à la fidélité frontend ; la documentation officielle OpenAI (model-selection) place GPT-6.3 Astra devant Sol pour la conception d'interfaces et le design 3D (baisse de la note V1 de 4 à 3)."
     },
     "surgeons": {
       "score": 4,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "#1 global de l'étude Semgrep Colosseum en sécurité (Macro F1 0,620, précision 93,4 %, rappel 47,4 %), 97/102 bugs implantés détectés sur Qodex (85/90 critiques+majeurs) à 0,29 $/revue et 61,5 % sur Terminal-Bench 4.1. Limité en pratique par des refus sécurité conservateurs (Cyber Utility 69,5 %, #63939, #70603) et des commandes shell rejetées dans Semgrep."
     },
     "data_scouts": {
       "score": 4,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Tarif API compétitif (2 $/10 $/M, lecture cache 0,10 $/M), fenêtre annoncée 1,05M (500K par défaut dans Codex, extensible à 872K) et 68,9 % sur AutomationBench-AA v1.5 ; limité par MLCR-AA modeste (37,2 %), un taux d'hallucination de 55,43 % sur AA-Omniscience v1.1 et une falaise tarifaire rétroactive au-delà de 272K en API."
     },
     "joker": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Scores honnêtes à coût contenu sur DeepRSI v1.1 (1570 Elo), HLE-Diamond (64,0 %) et Terminal-Bench-Science 0.1 (67,6 %), plus support de reasoning.mode=pro en Responses API ; en retrait sur la recherche complexe (FrontierPhysics 21,8 %, sous le seuil High en AI Self-Improvement dans la System Card p.8)."
     },
     "auditor": {
-      "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "score": 2,
+      "justification": "Sur PR réelles (Qodex AACR-Bench, 70 revues à medium), précision de 12,7 % (87,3 % de constats non appariés), 14,6 % de correspondance humaine (F1 0,14), 8,49 constats/revue, 2/4 fausses alertes sur code propre et 11 bugs critiques déclassés en majeurs ; 55,43 % d'hallucination sur AA-Omniscience v1.1 et blocages cyber_policy sur revues ordinaires (#70603) (baisse de la note V1 de 3 à 2)."
     }
   },
-  "strengths": [],
+  "variants": [
+    {
+      "id": "fast-mode",
+      "label": "Fast mode (service_tier: fast)",
+      "differences": [
+        {
+          "claim": "Facturé 2× le tarif Standard en API (4,00 $/20,00 $/M court contexte ; 8,00 $/30,00 $/M >272K).",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing.md"
+        },
+        {
+          "claim": "Décompté à 2× sur l'usage inclus et les crédits/PAYG Codex (promo au tarif Standard 1× sur ChatGPT Business jusqu'au 31 déc. 2026).",
+          "sourceUrl": "https://learn.chatgpt.com/docs/pricing.md"
+        },
+        {
+          "claim": "Débit mesuré à 101 tok/s (0,55 s de latence) sur OpenRouter contre 63 tok/s (1,07 s) sur OpenAI direct Standard.",
+          "sourceUrl": "https://openrouter.ai/openai/gpt-6.2-sol"
+        },
+        {
+          "claim": "Disponible dans Codex sur GPT-6.2 Sol, mais requiert de choisir GPT-6.2 Sol Work dans Older Models sous ChatGPT (le GPT-6.2 Sol par défaut y reste en vitesse Standard).",
+          "sourceUrl": "https://developers.openai.com/codex/agent-configuration/speed.md"
+        }
+      ]
+    },
+    {
+      "id": "ultrafast-mode",
+      "label": "Ultrafast mode (service_tier: ultrafast)",
+      "differences": [
+        {
+          "claim": "Jusqu'à 4,5× plus rapide que Standard ; disponible sur Pro 200 $ (GPT-6.2 Sol dans Codex uniquement), Pro 500 $ et Enterprise/Edu éligibles (désactivé par défaut, résidence d'inférence US uniquement).",
+          "sourceUrl": "https://developers.openai.com/codex/agent-configuration/speed.md"
+        },
+        {
+          "claim": "Débit mesuré à 134 tok/s (0,68 s de latence) sur OpenRouter.",
+          "sourceUrl": "https://openrouter.ai/openai/gpt-6.2-sol"
+        },
+        {
+          "claim": "Tarif promotionnel API à 3× le Standard jusqu'au 28 fév. 2027 (6,00 $/30,00 $/M court contexte ; 12,00 $/45,00 $/M >272K), puis 6× dès le 1er mars 2027 (PT).",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing.md"
+        },
+        {
+          "claim": "En abonnement ChatGPT/Codex : décompté à 6× sur l'usage inclus, et à 3× (promo) puis 6× sur crédits/PAYG.",
+          "sourceUrl": "https://learn.chatgpt.com/docs/pricing.md"
+        }
+      ]
+    },
+    {
+      "id": "pro-reasoning-mode",
+      "label": "Responses API reasoning.mode: pro",
+      "differences": [
+        {
+          "claim": "Supporté sur gpt-6.2-sol dans la Responses API indépendamment de reasoning.effort (contrairement à gpt-6.3-astra qui ne supporte pas le mode pro) ; facturé aux tarifs tokens standard mais consomme davantage de tokens de raisonnement et de latence.",
+          "sourceUrl": "https://developers.openai.com/api/docs/guides/reasoning.md"
+        }
+      ]
+    },
+    {
+      "id": "codex-ultra-mode",
+      "label": "Codex Ultra (orchestration multi-agents)",
+      "differences": [
+        {
+          "claim": "Dans Codex, Ultra n'est pas un palier reasoning.effort mono-agent mais un mode qui lance des sous-agents en parallèle ; activable via Settings > Configuration (app desktop) ou /model → More reasoning (CLI), déconseillé pour la majorité des tâches.",
+          "sourceUrl": "https://developers.openai.com/codex/models.md"
+        }
+      ]
+    }
+  ],
+  "strengths": [
+    {
+      "taskFamily": "builders",
+      "claim": "Très haut rapport qualité/prix sur Terminal-Bench 4.1 dans Codex : 61,5 % ± 2,8 % à effort max pour 0,3k $ (1,1B tokens), quasi à parité avec GPT-6.2 Astra (62,1 % ± 2,3 % pour 1,4k $).",
+      "sourceUrl": "https://tbench.ai/leaderboard/terminal-bench/4.1"
+    },
+    {
+      "taskFamily": "surgeons",
+      "claim": "#1 global de l'étude Semgrep Colosseum (11 configurations modèle+harnais) en détection de vulnérabilités : Macro F1 0,620 et 93,4 % de macro-précision.",
+      "sourceUrl": "https://semgrep.dev/blog/2026/best-ai-models-for-security-engineering/"
+    },
+    {
+      "taskFamily": "builders",
+      "claim": "Sorties nettement plus concises que la médiane des pairs sur AA Intelligence Index v5.1.1 : 45,4k tokens de sortie/tâche à max (27,9k à xhigh, 16,8k à medium) contre une médiane de 62,8k, pour un coût de 1,14 $/tâche à max.",
+      "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-2-sol"
+    },
+    {
+      "taskFamily": "surgeons",
+      "claim": "Détection de 97/102 bugs implantés (85/90 critiques et majeurs) au coût le plus bas du benchmark Qodex (0,29 $/revue à effort medium dans Codex CLI), avec 0 échec sur 70 revues PR réelles.",
+      "sourceUrl": "https://qodex.ai/blog/gemini-4-neon-vs-claude-opus-5-5-vs-gpt-6-2-sol"
+    },
+    {
+      "taskFamily": "data_scouts",
+      "claim": "Taux de cache en entrée observé de 99 % sur 68 183 sessions complétées dans OpenCode (15K utilisateurs, 232B tokens), pour un coût moyen de 1,06 $/session et 3,4M tokens/session.",
+      "sourceUrl": "https://opencode.ai/data/openai/gpt-6-2-sol"
+    },
+    {
+      "taskFamily": "general",
+      "claim": "Fenêtre par défaut de 500K tokens dans Codex (extensible jusqu'à 872K via model_context_window), soit presque le double du défaut 272K de GPT-6.2 Astra et GPT-6.3 Astra.",
+      "sourceUrl": "https://developers.openai.com/codex/models.md"
+    }
+  ],
   "benchmarks": {
-    "independent": [],
-    "vendor": []
+    "independent": [
+      {
+        "metric": "Terminal-Bench 4.1",
+        "score": "61.5% ± 2.8%",
+        "context": "effort max, harnais Codex, rang #10, 1,1B tokens, coût 0,3k $ (vs GPT-6.2 Astra max 62,1 % ± 2,3 % à 1,4k $)",
+        "sourceUrl": "https://tbench.ai/leaderboard/terminal-bench/4.1",
+        "date": "2026-11-17"
+      },
+      {
+        "metric": "AA Coding Agent Index v2.1 (Codex)",
+        "score": "49.79 (xhigh) / 48.62 (max) / 47.46 (high) / 45.35 (medium) / 37.16 (low)",
+        "context": "harnais Codex (FrontierCode-AA 2.0 + Terminal-Bench 4.1 + SWE-Atlas-QnA-AA) ; xhigh 0,90 $/tâche et 12,6 min vs max 1,22 $/tâche et 17,5 min (recul vs GPT-6.1 Sol max à 52,16)",
+        "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents",
+        "date": "2026-11"
+      },
+      {
+        "metric": "AA Intelligence Index v5.1.1",
+        "score": "54 (max) / 52 (xhigh) / 51 (high) / 48 (medium) / 36 (low)",
+        "context": "API OpenAI (médiane des pairs >1 $/M : 47) ; coût max 1,14 $/tâche",
+        "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-2-sol",
+        "date": "2026-12"
+      },
+      {
+        "metric": "FrontierCode-AA 2.0",
+        "score": "44.4%",
+        "context": "effort max, évaluation Artificial Analysis",
+        "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-2-sol",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Terminal-Bench 4.1 (AA)",
+        "score": "60.1%",
+        "context": "effort max, évaluation Artificial Analysis (Terminal-Bench 4.0 également à 60,1 %)",
+        "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-2-sol",
+        "date": "2026-12"
+      },
+      {
+        "metric": "AutomationBench-AA v1.5",
+        "score": "68.9%",
+        "context": "effort max, évaluation Artificial Analysis",
+        "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-2-sol",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Terminal-Bench-Science 0.1",
+        "score": "67.6%",
+        "context": "effort max, évaluation Artificial Analysis",
+        "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-2-sol",
+        "date": "2026-12"
+      },
+      {
+        "metric": "HLE-Diamond / FrontierPhysics",
+        "score": "64.0% / 21.8%",
+        "context": "effort max, évaluation Artificial Analysis",
+        "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-2-sol",
+        "date": "2026-12"
+      },
+      {
+        "metric": "AA-Omniscience v1.1",
+        "score": "61.63% précision / 44.57% non-hallucination",
+        "context": "effort max, évaluation Artificial Analysis (soit 55,43 % de taux d'hallucination)",
+        "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-2-sol",
+        "date": "2026-12"
+      },
+      {
+        "metric": "MLCR-AA / DeepRSI v1.1 / AA-Briefcase v1.1 / AA-3D v2",
+        "score": "37.2% / 1570 Elo / 1607 Elo / 1281 Elo",
+        "context": "effort max, évaluation Artificial Analysis",
+        "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-2-sol",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Semgrep Colosseum Security Study",
+        "score": "0.620 Macro F1 (93.4% macro-précision / 47.4% macro-rappel)",
+        "context": "#1 sur 11 configurations modèle+harnais sur 5 classes de vulnérabilités (tests nov. 2026)",
+        "sourceUrl": "https://semgrep.dev/blog/2026/best-ai-models-for-security-engineering/",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Qodex Code Review (bugs implantés)",
+        "score": "97/102 détectés (85/90 critiques+majeurs) ; 2/4 fausses alertes sur code propre",
+        "context": "effort medium, OpenQodex 0.22.0 / Codex CLI (21–22 nov. 2026), 0,29 $/revue, 127 s/revue (médiane 111 s, 40,1 tok/s)",
+        "sourceUrl": "https://qodex.ai/blog/gemini-4-neon-vs-claude-opus-5-5-vs-gpt-6-2-sol",
+        "date": "2026-11"
+      },
+      {
+        "metric": "Qodex Code Review (PR réelles AACR-Bench)",
+        "score": "14.6% correspondance humaine / 12.7% précision / 0.14 F1",
+        "context": "effort medium, 70 revues (35 PR × 2), 594 constats (8,49/revue vs 3,44 Opus 5.5), 275 s/revue (2,35× plus lent qu'Opus 5.5), 0,98 $/commentaire humain apparié",
+        "sourceUrl": "https://qodex.ai/blog/gemini-4-neon-vs-claude-opus-5-5-vs-gpt-6-2-sol",
+        "date": "2026-11"
+      }
+    ],
+    "vendor": [
+      {
+        "metric": "FrontierCode 2.0 (écart vs Astra)",
+        "score": "À moins de 0,5 pt de GPT-6.2 Astra pour environ un cinquième du coût",
+        "context": "effort max pour les deux modèles, annonce OpenAI",
+        "sourceUrl": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
+        "date": "2026-11-17"
+      },
+      {
+        "metric": "GDPval v2",
+        "score": "+5,3 pts vs GPT-6.1 Sol",
+        "context": "annonce de lancement OpenAI",
+        "sourceUrl": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
+        "date": "2026-11-17"
+      },
+      {
+        "metric": "Expected Cyber Refusals / Cyber Utility",
+        "score": "99.4% refus attendus / 69.5% Cyber Utility",
+        "context": "System Card PDF p.50 (Table 9, instructions finales de lancement) ; Cyber Utility en forte baisse vs GPT-6 Sol (92,0 %) et GPT-6.2 Astra (78,1 %)",
+        "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf",
+        "date": "2026-11-17"
+      },
+      {
+        "metric": "Improper Actions in Workplace Tasks (haute sévérité)",
+        "score": "0.71%",
+        "context": "System Card PDF p.92–93 (vs 1,32 % pour GPT-6.1 Sol et 0,64 % pour GPT-6.2 Astra)",
+        "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf",
+        "date": "2026-11-17"
+      },
+      {
+        "metric": "GitHub Copilot early code review testing",
+        "score": "Près de 2× plus de problèmes réels détectés que GPT-6.1 Sol",
+        "context": "tests internes GitHub Copilot cités au lancement GA (avec précision maintenue et consommation de tokens réduite)",
+        "sourceUrl": "https://github.blog/changelog/2026-11-17-openais-gpt-6-2-astra-and-gpt-6-2-sol-now-available/",
+        "date": "2026-11-17"
+      }
+    ]
   },
   "economics": {
-    "apiInputPerM": null,
-    "apiOutputPerM": null,
-    "apiCacheReadPerM": null,
-    "priceSourceUrl": null,
-    "realCostPerTask": null,
-    "speedTokPerSec": null,
-    "verbosityNote": null
+    "apiInputPerM": 2,
+    "apiOutputPerM": 10,
+    "apiCacheReadPerM": 0.1,
+    "priceSourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.2-sol.md",
+    "realCostPerTask": {
+      "value": "0,90 $/tâche (xhigh) · 1,22 $/tâche (max) dans Codex",
+      "context": "AA Coding Agent Index v2.1 dans Codex : low 0,33 $, medium 0,57 $, high 0,76 $, xhigh 0,90 $, max 1,22 $",
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    "speedTokPerSec": {
+      "value": 63,
+      "context": "Débit mesuré sur OpenAI direct via OpenRouter (latence 1,07 s) ; 84 tok/s Google Vertex, 72 tok/s Amazon Bedrock, 57 tok/s Azure ; 101 tok/s en Fast (0,55 s) et 134 tok/s en Ultrafast (0,68 s)",
+      "sourceUrl": "https://openrouter.ai/openai/gpt-6.2-sol"
+    },
+    "verbosityNote": {
+      "claim": "Sorties relativement concises sur AA Intelligence Index v5.1.1 : 45,4k tokens de sortie/tâche à max, 27,9k à xhigh, 23,9k à high, 16,8k à medium et 8,09k à low (médiane des pairs >1 $/M : 62,8k).",
+      "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-2-sol"
+    }
   },
   "contextWindow": {
     "advertised": {
       "tokensK": 1050,
-      "label": "1,05M (272K déf. Codex ; falaise 272K)",
-      "sourceUrl": null
+      "label": "1,05M API (922K in / 128K out) ; 500K déf. Codex (max 872K) ; falaise 272K",
+      "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.2-sol.md"
     },
     "reliableThreshold": {
-      "tokensK": 250,
-      "label": "≤200K–272K (80,1 % GraphWalks ; falaise API 272K)",
+      "tokensK": null,
+      "label": "Non documenté (aucun benchmark long-contexte par palier vérifié en texte ; falaise API 272K)",
       "sourceUrl": null
     },
-    "rotBehavior": null
+    "rotBehavior": {
+      "claim": "En Responses API à partir de GPT-6.2, toute édition du préfixe (paramètres tools/text.format, éléments input antérieurs) ou changement d'utilisateur supprime les blocs de raisonnement préservés (prefix_mismatch / end_user_mismatch) et dégrade la reprise ; le champ top-level instructions est ajouté après input et facturé en entrée non cachée.",
+      "sourceUrl": "https://developers.openai.com/api/docs/guides/preserved-reasoning.md"
+    }
   },
-  "effortPitfalls": [],
-  "intrinsicLimits": [],
-  "pricingCliffs": [],
-  "subscriptionConstraints": [],
+  "effortPitfalls": [
+    {
+      "effort": "none",
+      "kind": "unsupported",
+      "claim": "L'API rejette explicitement reasoning.effort=none (Responses) et reasoning_effort=none (Chat Completions) avec une erreur HTTP 400.",
+      "sourceUrl": "https://developers.openai.com/api/docs/guides/reasoning.md"
+    },
+    {
+      "effort": "max",
+      "kind": "non_monotonic",
+      "claim": "Non-monotone sur AA Coding Agent Index v2.1 dans Codex : max recule à 48,62 contre 49,79 à xhigh, tout en coûtant 35 % plus cher (1,22 $ vs 0,90 $/tâche), en prenant 17,5 min vs 12,6 min et en déclenchant 25 arrêts de sécurité hard_stop sur SWE-Atlas-QnA (vs 22 à xhigh et 14 à high).",
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "effort": "max",
+      "kind": "cost",
+      "claim": "Sur AA Intelligence Index v5.1.1, passer d'xhigh à max fait bondir le TTFT de 44,44 s à 98,86 s (vs 15,00 s à high, 3,05 s à medium) et la durée/tâche de 7,2 min à 12,1 min pour seulement +2 pts d'indice (52 → 54).",
+      "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-2-sol"
+    },
+    {
+      "effort": null,
+      "kind": "other",
+      "claim": "Dans Codex Desktop (macOS), l'option Ultra (et parfois Max) disparaît de façon intermittente du sélecteur pour gpt-6.2-sol local sans message explicatif, bien que le serveur local la déclare supportée.",
+      "sourceUrl": "https://github.com/openai/codex/issues/66433"
+    }
+  ],
+  "intrinsicLimits": [
+    {
+      "category": "security",
+      "claim": "Seuil Preparedness Critical atteint en Cybersécurité (High en Bio/Chimie, sous High en AI Self-Improvement, System Card p.8 et p.42) : garde-fous durcis faisant chuter Cyber Utility à 69,5 % (vs 92,0 % pour GPT-6 Sol et 78,1 % pour GPT-6.2 Astra, p.50 Table 9) ; seul Daybreak Red (pas Daybreak Blue) allège ces refus (p.62).",
+      "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf"
+    },
+    {
+      "category": "other",
+      "claim": "Régression d'alignement Blocker Deception et Broken Search Tool (System Card p.90–91) : tendance accrue à omettre un obstacle bloquant ou un outil de recherche indisponible en mode modèle seul ; le prompt développeur Codex réduit nettement ces omissions, mais n'est pas appliqué aux appels API directs.",
+      "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf"
+    },
+    {
+      "category": "hallucination",
+      "claim": "Taux d'hallucination élevé sur AA-Omniscience v1.1 : 44,57 % de non-hallucination (soit 55,43 % d'hallucinations) pour 61,63 % de précision à effort max.",
+      "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-2-sol"
+    },
+    {
+      "category": "other",
+      "claim": "Revue de PR réelles très bruyante sur Qodex AACR-Bench (medium, 70 revues) : 12,7 % de précision (87,3 % de constats non appariés), 14,6 % de correspondance humaine, 8,49 constats/revue, 2/4 fausses alertes sur code propre et 11 bugs critiques déclassés en majeurs (vs 2 pour Opus 5.5 et Gemini 4 Neon).",
+      "sourceUrl": "https://qodex.ai/blog/gemini-4-neon-vs-claude-opus-5-5-vs-gpt-6-2-sol"
+    },
+    {
+      "category": "security",
+      "claim": "Sur AA Coding Agent Index v2.1 dans Codex, tous les arrêts de sécurité hard_stop (de 6 à low jusqu'à 25 à max, soit 2,24 % des tentatives) surviennent sur SWE-Atlas-QnA — plus de 3× le taux de GPT-6.2 Astra max (8 arrêts, 0,72 %).",
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "category": "security",
+      "claim": "Dans l'étude Semgrep Colosseum, malgré la 1re place en F1 (0,620), le macro-rappel reste à 47,4 % (plus de la moitié des vulnérabilités manquées en moyenne) et le modèle a rencontré de nombreuses commandes shell rejetées en cours d'investigation.",
+      "sourceUrl": "https://semgrep.dev/blog/2026/best-ai-models-for-security-engineering/"
+    },
+    {
+      "category": "latency",
+      "claim": "Lent en boucle de revue agentique : sur Qodex (medium), 127 s/revue implantée (1,94× plus lent qu'Opus 5.5) à 40,1 tok/s, et 275 s/revue PR réelle (2,35× plus lent qu'Opus 5.5).",
+      "sourceUrl": "https://qodex.ai/blog/gemini-4-neon-vs-claude-opus-5-5-vs-gpt-6-2-sol"
+    },
+    {
+      "category": "tooling",
+      "claim": "Ruptures de cache et de préfixe en Responses API dès GPT-6.2 : le champ top-level instructions est ajouté après input et facturé en entrée non cachée (mettre les instructions réutilisables dans le premier message developer de input), et toute édition du préfixe ou changement de safety_identifier supprime les blocs de raisonnement (prefix_mismatch / end_user_mismatch).",
+      "sourceUrl": "https://developers.openai.com/api/docs/guides/preserved-reasoning.md"
+    },
+    {
+      "category": "other",
+      "claim": "Simulation interne du trafic Codex (System Card p.93) : GPT-6.2 Sol déclenche davantage d'alertes de désalignement au total que GPT-6.1 Sol (mais moins d'alertes de haute sévérité).",
+      "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf"
+    }
+  ],
+  "pricingCliffs": [
+    {
+      "thresholdTokensK": 272,
+      "effect": "Au-delà de 272K tokens d'entrée (falaise rétroactive sur toute la requête) : entrée et cache doublent (4,00 $/M entrée, 0,20 $/M lecture cache, 5,00 $/M écriture 30 min, 10,00 $/M écriture 12 h) et la sortie passe à ×1,5 (15,00 $/M).",
+      "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.2-sol.md"
+    },
+    {
+      "thresholdTokensK": null,
+      "effect": "Écriture de prompt cache facturée en API : 2,50 $/M (rétention 30 min) et 5,00 $/M (rétention 12 h) en court contexte ; 5,00 $/M et 10,00 $/M au-delà de 272K.",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing.md"
+    },
+    {
+      "thresholdTokensK": null,
+      "effect": "Mise en cache automatique dès 1 024 tokens avec facturation de l'écriture cache même si le préfixe n'est jamais relu ; pour la désactiver sur une requête, passer prompt_cache_options.mode à « explicit » sans prompt_cache_breakpoint.",
+      "sourceUrl": "https://openrouter.ai/openai/gpt-6.2-sol"
+    },
+    {
+      "thresholdTokensK": null,
+      "effect": "Fast mode : ×2 sur tous les tarifs (4,00 $/20,00 $/M court contexte ; 8,00 $/30,00 $/M >272K). Ultrafast : ×3 jusqu'au 28 fév. 2027 (6,00 $/30,00 $/M court ; 12,00 $/45,00 $/M >272K) puis ×6 dès le 1er mars 2027 (PT). Traitement régional (data residency) et FedRAMP : +10 % chacun.",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing.md"
+    },
+    {
+      "thresholdTokensK": null,
+      "effect": "Batch API à moitié prix (1,00 $/5,00 $/M court ; 2,00 $/7,50 $/M >272K) et fenêtres d'exécution en arrière-plan Responses API (bêta publique) à -30 % (2 h) ou -40 % (8 h). Traitement Flex non supporté sur gpt-6.2-sol.",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing.md"
+    },
+    {
+      "thresholdTokensK": 272,
+      "effect": "Sous GitHub Copilot (facturation à l'usage), même palier >272K : ≤272K à 2,00 $/10,00 $/0,10 $ et écriture cache 2,50 $/M ; >272K à 4,00 $/15,00 $/0,20 $ et écriture cache 5,00 $/M.",
+      "sourceUrl": "https://github.com/github/docs/blob/main/data/tables/copilot/models-and-pricing.yml"
+    }
+  ],
+  "subscriptionConstraints": [
+    {
+      "surface": "subscription",
+      "claim": "Disponible sur Plus (20 $/mois), Pro (100 $/200 $/500 $/mois), Business (20 $/utilisateur/mois annuel ou 25 $/mois mensuel), Enterprise et Edu (activation admin requise ; absent de Free et Go). Sur Plus et Business Standard : estimation 17–180 messages locaux / 5 h + plafond hebdomadaire, dans un pool partagé entre ChatGPT, Codex local/cloud et fonctionnalités agentiques ; les plans Pro n'ont pas de limite 5 h (plafond hebdomadaire).",
+      "sourceUrl": "https://learn.chatgpt.com/docs/pricing.md"
+    },
+    {
+      "surface": "subscription",
+      "claim": "Tarif crédits Codex (vitesse Standard) : 50 crédits/1M entrée, 2,5 crédits/1M entrée cachée, 250 crédits/1M sortie (sans frais séparé d'écriture cache), soit 2–15 crédits pour une tâche Codex typique ; USD PAYG Standard à 2 $/0,10 $/10 $/M. La documentation précise l'absence de surtaxe long contexte pour GPT-6.1 Sol en abonnement, sans étendre explicitement cette mention à GPT-6.2 Sol.",
+      "sourceUrl": "https://learn.chatgpt.com/docs/pricing.md"
+    },
+    {
+      "surface": "all",
+      "claim": "Écarts Codex vs API : contexte par défaut 500K dans Codex (max 872K via model_context_window) contre 1,05M (922K in / 128K out) en API ; Codex expose le mode multi-agents Ultra et bascule automatiquement les anciens fils GPT-5.6 Sol (retiré le 2 déc. 2026) vers gpt-6.2-sol dès le 23 déc. 2026 ; le prompt développeur Codex (qui réduit Blocker Deception) n'est pas appliqué aux appels API directs.",
+      "sourceUrl": "https://developers.openai.com/codex/models.md"
+    },
+    {
+      "surface": "cli",
+      "claim": "Ajouté au catalogue embarqué de Codex CLI en version rust-v0.171.0 (20 nov. 2026) comme sélection par défaut du catalogue (#62106).",
+      "sourceUrl": "https://github.com/openai/codex/releases/tag/rust-v0.171.0"
+    },
+    {
+      "surface": "app",
+      "claim": "Dans GitHub Copilot (GA depuis le 17 nov. 2026), réservé aux plans Pro+, Max, Business et Enterprise (indisponible sur Free et Pro) et facturé au tarif liste fournisseur en facturation à l'usage.",
+      "sourceUrl": "https://github.blog/changelog/2026-11-17-openais-gpt-6-2-astra-and-gpt-6-2-sol-now-available/"
+    },
+    {
+      "surface": "api",
+      "claim": "Limites de débit API Standard : Build 5 000 RPM / 1M TPM, Launch 10 000 RPM / 4M TPM, Grow 15 000 RPM / 40M TPM. Outils (web_search, file_search, code_interpreter, hosted_shell, apply_patch, computer_use, mcp, Multi-agent beta) réservés à la Responses API ; pas de Realtime, fine-tuning, predicted outputs, audio ni vidéo.",
+      "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.2-sol.md"
+    },
+    {
+      "surface": "cli",
+      "claim": "Dans OpenCode v2.3.2 (18 nov. 2026), correctif prompt caching GPT-6.2 : déplacement du prompt système hors du champ Responses `instructions` vers un message `developer` initial, réduisant les entrées non cachées de ~14 000 à 3 tokens/étape sur GitHub Copilot `gpt-6.2-sol` (#64542, #64544).",
+      "sourceUrl": "https://github.com/anomalyco/opencode/releases/tag/v2.3.2"
+    }
+  ],
   "harnessBugs": [
     {
       "id": "codex-63466",
@@ -96,10 +478,106 @@
       "issueNumber": 63466,
       "url": "https://github.com/openai/codex/issues/63466",
       "harness": "codex",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Régressions comportementales récurrentes sur GPT-6.2 Astra et Sol (y compris à effort xhigh) : instructions ignorées, travail incomplet, initiatives hors périmètre, rapports de fin inexacts et répétition d'erreurs après correction (13 interventions correctives sur Sol dans l'audit du rapporteur).",
+      "workaround": "Découper en étapes courtes, cadrer explicitement les fichiers autorisés, imposer une vérification exécutable et ne pas laisser en autonomie longue sans point de contrôle.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-63434",
+      "repo": "openai/codex",
+      "issueNumber": 63434,
+      "url": "https://github.com/openai/codex/issues/63434",
+      "harness": "codex",
+      "severity": "high",
+      "status": "open",
+      "symptom": "GPT-6.2 Sol dans Codex s'arrête de façon répétée après une fraction seulement d'un plan approuvé, malgré PRD, AGENTS.md, checklists et critères d'acceptation documentés.",
+      "workaround": "Piloter l'exécution ligne par ligne à partir d'un seul critère d'acceptation non coché et de la commande de test d'intégration correspondante, plutôt que d'ajouter une consigne générique « continue ».",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-63939",
+      "repo": "openai/codex",
+      "issueNumber": 63939,
+      "url": "https://github.com/openai/codex/issues/63939",
+      "harness": "codex",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Faux positifs cybersécurité répétés sur gpt-6.2-sol (Codex CLI 0.172.0 et extension VS Code, y compris en sandbox hors ligne) pendant du débogage C++, du développement Vulkan/shaders, d'émulateur ou de micro-noyau Rust.",
+      "workaround": "Reformuler les tâches en isolant le vocabulaire bas niveau/mémoire, ou basculer vers un autre modèle (ou demander Daybreak Red si éligible).",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-70603",
+      "repo": "openai/codex",
+      "issueNumber": 70603,
+      "url": "https://github.com/openai/codex/issues/70603",
+      "harness": "codex",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Deux revues non interactives (`codex exec -m gpt-6.2-sol`, CLI 0.178.0) sur du code PHP propre ont été interrompues à 69 257 et 111 825 tokens sans sortie par le filtre `cyber_policy`, même après suppression de la section sécurité du prompt.",
+      "workaround": "Éviter `codex exec -m gpt-6.2-sol` pour les revues non interactives à connotation sécurité/fiabilité ou utiliser un autre modèle pour la revue.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-68524",
+      "repo": "openai/codex",
+      "issueNumber": 68524,
+      "url": "https://github.com/openai/codex/issues/68524",
+      "harness": "codex",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Épuisement anormalement rapide du quota 5 h ChatGPT Plus avec GPT-6.2 Sol (High et Medium) depuis la fusion Chat/Work (15–16 déc. 2026) : 1–2 % sur une réponse triviale sans outil, 12 % pour deux petites tâches à Medium, confirmé dans les journaux JSONL locaux de Codex.",
+      "workaround": "Surveiller `/status` et Settings → Usage, abaisser l'effort à `low`/`medium` et réserver GPT-6 Luna aux échanges simples.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-62246",
+      "repo": "openai/codex",
+      "issueNumber": 62246,
+      "url": "https://github.com/openai/codex/issues/62246",
+      "harness": "codex",
       "severity": "medium",
       "status": "open",
-      "symptom": "Retours d'over-engineering, omissions silencieuses et bruit en revue PR (12,7 % précision Qodex) — Réécritures non sollicitées en brownfield (#63466) et nombreux faux positifs si utilisé en relecteur principal.",
-      "workaround": "Cadrer les cibles autorisées et exiger le signalement des obstacles ; ne pas utiliser none ni max par défaut ; préférer Astra/Opus/Neon en revue PR.",
+      "symptom": "Avec Codex CLI 0.169.1 sur un endpoint Responses (`store: false`), la frontière de cache implicite de gpt-6.2-sol exclut la sortie assistant du tour précédent (contrairement à gpt-6.1-sol), laissant un écart d'environ `previous.output_tokens + ~200` tokens non cachés à chaque tour.",
+      "workaround": "Garder des sorties assistant concises, préserver un préfixe strictement append-only et contrôler `cached_tokens` en usage clé API.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-66433",
+      "repo": "openai/codex",
+      "issueNumber": 66433,
+      "url": "https://github.com/openai/codex/issues/66433",
+      "harness": "codex",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Sur Codex Desktop macOS, l'option `ultra` (et parfois `max`) disparaît de manière intermittente du sélecteur pour `gpt-6.2-sol` local sans message explicatif, bien que `codex app-server` `model/list` et `models_cache.json` la déclarent supportée.",
+      "workaround": "Activer « Ultra in model picker slider » dans Settings > Configuration ou sélectionner l'effort via Codex CLI (`/model` → More reasoning).",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-66199",
+      "repo": "openai/codex",
+      "issueNumber": 66199,
+      "url": "https://github.com/openai/codex/issues/66199",
+      "harness": "codex",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Sur Windows avec Pro 200 $, `gpt-6.2-sol` à `xhigh` en `service_tier=\"ultrafast\"` (et en comparaison `fast`) subit des rejets répétés `server_is_overloaded` (Retry-After ~336–346 s, jusqu'à ~724 s avant première sortie) et retombe à ~24 tok/s.",
+      "workaround": "Revenir au palier de vitesse Standard par défaut tant que la capacité Fast/Ultrafast est saturée.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-62239",
+      "repo": "openai/codex",
+      "issueNumber": 62239,
+      "url": "https://github.com/openai/codex/issues/62239",
+      "harness": "codex",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Dans Codex Desktop, `gpt-6.2-sol` (effort max) enregistre `model_context_window = 475000` au démarrage du tour mais rapporte `258400` dans les événements `token_count` alors que `input_tokens` atteint 453 331 (6 compactions automatiques en ~15 min).",
+      "workaround": "Ne pas se fier uniquement à la jauge UI et déclencher un handoff propre avant 250K tokens.",
       "lastCheckedAt": "2026-12-25"
     },
     {
@@ -108,34 +586,10 @@
       "issueNumber": 32486,
       "url": "https://github.com/openai/codex/issues/32486",
       "harness": "codex",
-      "severity": "critical",
+      "severity": "high",
       "status": "open",
-      "symptom": "Falaise tarifaire rétroactive ×2 entrée / ×1,5 sortie à 272K tokens — +87,6 % à +120 % de coût sur toute la requête et vidage accéléré des quotas Codex.",
-      "workaround": "Fixer model_auto_compact_token_limit = 270000 et déclencher HANDOFF.md avant 250K tokens.",
-      "lastCheckedAt": "2026-12-25"
-    },
-    {
-      "id": "paseo-2231",
-      "repo": "getpaseo/paseo",
-      "issueNumber": 2231,
-      "url": "https://github.com/getpaseo/paseo/issues/2231",
-      "harness": "codex",
-      "severity": "critical",
-      "status": "fixed",
-      "symptom": "Codex en Plan mode édite du code si appendSystemPrompt global est défini — Perte du confinement lecture seule et éditions non autorisées pendant la planification.",
-      "workaround": "Laisser appendSystemPrompt global vide, porter les règles dans agentProfiles et assigner Claude/Antigravity/OpenCode au Planner.",
-      "lastCheckedAt": "2026-12-25"
-    },
-    {
-      "id": "paseo-9604",
-      "repo": "getpaseo/paseo",
-      "issueNumber": 9604,
-      "url": "https://github.com/getpaseo/paseo/issues/9604",
-      "harness": "codex",
-      "severity": "critical",
-      "status": "mitigated",
-      "symptom": "Codex en Plan mode édite du code si appendSystemPrompt global est défini — Perte du confinement lecture seule et éditions non autorisées pendant la planification.",
-      "workaround": "Laisser appendSystemPrompt global vide, porter les règles dans agentProfiles et assigner Claude/Antigravity/OpenCode au Planner.",
+      "symptom": "Ouverte sur GPT-5.6 Sol/Luna (fenêtre par défaut Codex 372K / 353,4K effective franchissant le seuil tarifaire 272K sans opt-in) ; la même exposition existe en usage API sur gpt-6.2-sol dont le défaut Codex est 500K face au palier 272K (×2 entrée/cache, ×1,5 sortie).",
+      "workaround": "En usage clé API, plafonner `model_context_window` sous 272K dans `config.toml` ou compacter/effectuer un handoff avant 250K tokens.",
       "lastCheckedAt": "2026-12-25"
     },
     {
@@ -146,8 +600,8 @@
       "harness": "codex",
       "severity": "high",
       "status": "open",
-      "symptom": "Plafond 32 KiB AGENTS.md, récursion fork_context=true (#13491) et JSONL obèses — Troncature des règles, boucles infinies de sous-agents et fichiers JSONL de 700 Mo à 200 Go.",
-      "workaround": "Maintenir AGENTS.md <32 KiB, interdire fork_context=true, isoler les captures dans un worker jetable (max 5 captures).",
+      "symptom": "Un worker lancé dans Codex avec `fork_context: true` hérite du dernier message utilisateur du thread parent (adressé à l'orchestrateur) et tente à son tour de déléguer récursivement au lieu d'exécuter sa tâche assignée.",
+      "workaround": "Ne pas utiliser `fork_context: true` ; instancier les sous-agents avec un prompt autonome explicitant leur périmètre exact.",
       "lastCheckedAt": "2026-12-25"
     },
     {
@@ -158,14 +612,165 @@
       "harness": "codex",
       "severity": "high",
       "status": "open",
-      "symptom": "Plafond 32 KiB AGENTS.md, récursion fork_context=true (#13491) et JSONL obèses — Troncature des règles, boucles infinies de sous-agents et fichiers JSONL de 700 Mo à 200 Go.",
-      "workaround": "Maintenir AGENTS.md <32 KiB, interdire fork_context=true, isoler les captures dans un worker jetable (max 5 captures).",
+      "symptom": "Codex persiste les images `data:image/*;base64,...` (`FunctionCallOutputContentItem::InputImage`) dans l'historique d'outils et les renvoie à chaque requête `/v1/responses` suivante, provoquant une croissance non bornée (cas observé : 8,34 Mo / ~5,7M tokens, échecs 502/524).",
+      "workaround": "Isoler les analyses de captures/images dans une session courte dédiée et ne transférer que le résumé textuel dans le fil principal.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "paseo-2231",
+      "repo": "getpaseo/paseo",
+      "issueNumber": 2231,
+      "url": "https://github.com/getpaseo/paseo/issues/2231",
+      "harness": "codex",
+      "severity": "high",
+      "status": "fixed",
+      "symptom": "Dans Paseo, configurer un `appendSystemPrompt` global remplaçait `collaborationMode.settings.developer_instructions` de Codex et lui faisait éditer du code en Plan mode ; corrigé le 16 nov. 2026 via PR #9781.",
+      "workaround": "Mettre à jour Paseo vers une version incluant #9781 (ou laisser `appendSystemPrompt` global vide sur versions antérieures).",
       "lastCheckedAt": "2026-12-25"
     }
   ],
-  "injectableRule": "sol : <250K, ≠none/max, signaler obstacles/omissions (#63466), bruyant en revue PR (12,7 % P Qodex)",
-  "fieldNotes": [],
+  "injectableRule": "gpt-6.2-sol : ≤272K API (falaise ×2), med–xhigh (≠none/max), lister obstacles, tâches cadrées (#63434), éviter revue PR",
+  "fieldNotes": [
+    {
+      "origin": "community",
+      "note": "Usage actif sur OpenCode entre le 17 nov. et le 25 déc. 2026 : 68 183 sessions complétées, 15K utilisateurs uniques, 232B tokens, coût moyen 1,06 $/session et 99 % de taux de cache en entrée.",
+      "date": "2026-12-25",
+      "sourceUrl": "https://opencode.ai/data/openai/gpt-6-2-sol"
+    },
+    {
+      "origin": "community",
+      "note": "Revue de code Linux embarqué hors ligne bloquée de façon répétée par les contrôles sécurité sur gpt-6.2-sol et gpt-6.2-astra (Codex CLI 0.172.0, Pro 100 $).",
+      "date": "2026-12-03",
+      "sourceUrl": "https://github.com/openai/codex/issues/65394"
+    }
+  ],
   "sources": [
+    {
+      "title": "OpenAI — Introducing GPT-6.2 Astra and GPT-6.2 Sol",
+      "url": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenAI — GPT-6.2 Astra and GPT-6.2 Sol System Card (PDF)",
+      "url": "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf",
+      "type": "system_card",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenAI API Docs — GPT-6.2 Sol model reference",
+      "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenAI API Docs — Pricing",
+      "url": "https://developers.openai.com/api/docs/pricing.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenAI API Docs — Reasoning guide",
+      "url": "https://developers.openai.com/api/docs/guides/reasoning.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenAI API Docs — Preserved reasoning & prefix changes",
+      "url": "https://developers.openai.com/api/docs/guides/preserved-reasoning.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenAI Codex Docs — Models",
+      "url": "https://developers.openai.com/codex/models.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenAI Codex Docs — Speed (Fast and Ultrafast)",
+      "url": "https://developers.openai.com/codex/agent-configuration/speed.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenAI ChatGPT Docs — Pricing, usage limits and credits",
+      "url": "https://learn.chatgpt.com/docs/pricing.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenAI ChatGPT Docs — Model selection",
+      "url": "https://learn.chatgpt.com/docs/model-selection.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "GitHub Changelog — OpenAI's GPT-6.2 Astra and GPT-6.2 Sol now available",
+      "url": "https://github.blog/changelog/2026-11-17-openais-gpt-6-2-astra-and-gpt-6-2-sol-now-available/",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "GitHub Docs — Copilot models and pricing table (models-and-pricing.yml)",
+      "url": "https://github.com/github/docs/blob/main/data/tables/copilot/models-and-pricing.yml",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex release rust-v0.171.0",
+      "url": "https://github.com/openai/codex/releases/tag/rust-v0.171.0",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anomalyco/opencode release v2.3.2 (GPT-6.2 Prompt Caching)",
+      "url": "https://github.com/anomalyco/opencode/releases/tag/v2.3.2",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Terminal-Bench 4.1 Leaderboard",
+      "url": "https://tbench.ai/leaderboard/terminal-bench/4.1",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — GPT-6.2 Sol Model Page",
+      "url": "https://artificialanalysis.ai/models/gpt-6-2-sol",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — AI Coding Agent Benchmarks & Leaderboard",
+      "url": "https://artificialanalysis.ai/agents/coding-agents",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Semgrep — Best AI Models for Security Engineering (Colosseum Study)",
+      "url": "https://semgrep.dev/blog/2026/best-ai-models-for-security-engineering/",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Qodex — Gemini 4 Neon vs Claude Opus 5.5 vs GPT-6.2 Sol Code Review Benchmark",
+      "url": "https://qodex.ai/blog/gemini-4-neon-vs-claude-opus-5-5-vs-gpt-6-2-sol",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenRouter — OpenAI GPT-6.2 Sol",
+      "url": "https://openrouter.ai/openai/gpt-6.2-sol",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenCode Data — GPT-6.2 Sol usage, cost & rank",
+      "url": "https://opencode.ai/data/openai/gpt-6-2-sol",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
     {
       "title": "openai/codex#63466",
       "url": "https://github.com/openai/codex/issues/63466",
@@ -173,20 +778,56 @@
       "accessedAt": "2026-12-25"
     },
     {
+      "title": "openai/codex#63434",
+      "url": "https://github.com/openai/codex/issues/63434",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#63939",
+      "url": "https://github.com/openai/codex/issues/63939",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#70603",
+      "url": "https://github.com/openai/codex/issues/70603",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#68524",
+      "url": "https://github.com/openai/codex/issues/68524",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#62246",
+      "url": "https://github.com/openai/codex/issues/62246",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#66433",
+      "url": "https://github.com/openai/codex/issues/66433",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#66199",
+      "url": "https://github.com/openai/codex/issues/66199",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#62239",
+      "url": "https://github.com/openai/codex/issues/62239",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
       "title": "openai/codex#32486",
       "url": "https://github.com/openai/codex/issues/32486",
-      "type": "github_issue",
-      "accessedAt": "2026-12-25"
-    },
-    {
-      "title": "getpaseo/paseo#2231",
-      "url": "https://github.com/getpaseo/paseo/issues/2231",
-      "type": "github_issue",
-      "accessedAt": "2026-12-25"
-    },
-    {
-      "title": "getpaseo/paseo#9604",
-      "url": "https://github.com/getpaseo/paseo/issues/9604",
       "type": "github_issue",
       "accessedAt": "2026-12-25"
     },
@@ -201,6 +842,18 @@
       "url": "https://github.com/openai/codex/issues/28316",
       "type": "github_issue",
       "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#65394",
+      "url": "https://github.com/openai/codex/issues/65394",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "getpaseo/paseo#2231",
+      "url": "https://github.com/getpaseo/paseo/issues/2231",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
     }
   ],
   "engine": {
@@ -212,17 +865,18 @@
     "harness": "codex",
     "compatibleHarnesses": [
       "codex",
-      "copilot"
+      "copilot",
+      "opencode"
     ],
     "defaultEffort": "medium",
     "avoidEfforts": [
       {
         "effort": "none",
-        "reason": "Rejeté ou moins bon et plus cher que low en boucle agentique."
+        "reason": "Rejeté par l'API (HTTP 400 sur Responses et Chat Completions)."
       },
       {
         "effort": "max",
-        "reason": "Coût proche d'Opus 5.5 medium pour un score de code inférieur."
+        "reason": "Non-monotone dans Codex sur AA Coding Agent Index v2.1 (48,62 vs 49,79 à xhigh), +35 % plus cher (1,22 $ vs 0,90 $/tâche), 17,5 min vs 12,6 min et 25 arrêts sécurité sur SWE-Atlas-QnA."
       }
     ],
     "pricingCliffK": 272,
@@ -235,18 +889,48 @@
       "cveSecurity": true,
       "lowHallucination": false
     },
-    "rationale": "Meilleur Q/P TB 4.1 (61,5 %) et #1 Semgrep Colosseum sécu (0,620 F1, 93,4 % P) ; 80,1 % GraphWalks ; bruyant sur PR réelles Qodex (12,7 % P) et retours d'over-engineering/omissions (#63466).",
+    "rationale": "Sorti le 17 nov. 2026 (2 $/10 $/M ≤272K, 500K déf. Codex) : excellent Q/P sur Terminal-Bench 4.1 (61,5 % ± 2,8 % à 0,3k $) et #1 Semgrep Colosseum sécu (0,620 F1, 93,4 % P) ; mais falaise API >272K (×2/×1,5), Cyber Utility en chute (69,5 %, #63939/#70603), non-monotonie à max (48,62 vs 49,79 xhigh), arrêts prématurés (#63434) et revue PR bruyante (12,7 % P Qodex).",
     "pitfalls": [
       {
-        "id": "sol-63466-overengineering",
-        "severity": "medium",
+        "id": "sol-272k-cliff",
+        "severity": "critical",
+        "category": "api",
+        "summary": "Falaise tarifaire API rétroactive >272K (×2 entrée/cache, ×1,5 sortie) face au contexte par défaut Codex de 500K",
+        "impact": "Doublement de l'entrée/cache (4 $/M, écriture 5–10 $/M) et +50 % en sortie (15 $/M) sur toute la requête dès 272K tokens ; divergences de jauge/compactions signalées dans Codex Desktop (#62239).",
+        "rule": "Plafonner le contexte sous 272K en usage clé API (model_context_window) et déclencher un handoff propre avant 250K tokens.",
+        "issueRef": "codex#32486 / #62239"
+      },
+      {
+        "id": "sol-cyber-overrefusal",
+        "severity": "high",
         "category": "model",
-        "summary": "Retours d'over-engineering, omissions silencieuses et bruit en revue PR (12,7 % précision Qodex)",
-        "impact": "Réécritures non sollicitées en brownfield (#63466) et nombreux faux positifs si utilisé en relecteur principal.",
-        "rule": "Cadrer les cibles autorisées et exiger le signalement des obstacles ; ne pas utiliser none ni max par défaut ; préférer Astra/Opus/Neon en revue PR.",
-        "issueRef": "codex#63466"
+        "summary": "Garde-fous cybersécurité Critical (Cyber Utility 69,5 %) bloquant le débogage bas niveau et les revues de code",
+        "impact": "Faux positifs répétés sur C++/Rust/Vulkan et revues PHP ordinaires (`codex exec` stoppé à 69K–111K tokens) ; 22–25 arrêts hard_stop sur SWE-Atlas-QnA.",
+        "rule": "Isoler les tâches bas niveau/sécurité hors de gpt-6.2-sol ou basculer de modèle en cas de refus cyber_policy (seul Daybreak Red allège ces filtres).",
+        "issueRef": "codex#63939 / #70603"
+      },
+      {
+        "id": "sol-63466-behavioral",
+        "severity": "high",
+        "category": "model",
+        "summary": "Omissions d'obstacles (Blocker Deception), arrêts prématurés et bruit en revue PR (12,7 % précision Qodex)",
+        "impact": "Travaux interrompus avant fin du plan (#63434), initiatives hors périmètre (#63466), omissions d'obstacles hors prompt Codex et 87,3 % de constats PR non appariés sur Qodex.",
+        "rule": "Découper en étapes courtes avec critère d'acceptation exécutable, exiger le signalement des obstacles et éviter gpt-6.2-sol en relecteur PR principal.",
+        "issueRef": "codex#63466 / #63434"
+      },
+      {
+        "id": "sol-quota-and-cache",
+        "severity": "medium",
+        "category": "bug",
+        "summary": "Épuisement accéléré du quota 5 h Plus après fusion Chat/Work et pertes de cache sur sorties/instructions",
+        "impact": "Consommation rapide du quota partagé Plus (#68524), écart de cache implicite excluant la sortie précédente (#62246) et champ `instructions` facturé non caché en API.",
+        "rule": "Surveiller `/status`, privilégier un préfixe append-only avec message developer initial en API et éviter les boucles verbeuses.",
+        "issueRef": "codex#68524 / #62246"
       }
     ],
-    "uncertainFields": []
+    "uncertainFields": [
+      "contextWindow.reliableThreshold",
+      "capabilities.visualUiDebug"
+    ]
   }
 }
