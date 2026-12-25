@@ -11,6 +11,7 @@ import {
   parseConfigJson,
   parseConfigJsonWithWarnings,
   sanitizeDoneChecksCmd,
+  selectModelsForFamily,
   serializeConfig,
   toInlineCode,
 } from './compiler';
@@ -24,6 +25,7 @@ import {
   rankModelsForRole,
   isWeakLead,
   handlesMassiveContext,
+  selectMassiveContextJoker,
   rankLeadCandidates,
   selectLeadFallbacks,
 } from './ranking';
@@ -71,7 +73,9 @@ describe('Takt deterministic compiler engine', () => {
     expect(result.routing.find((r) => r.familyId === 'ui_systems')?.primary?.id).toBe('gpt-6.3-astra');
     expect(result.routing.find((r) => r.familyId === 'surgeons')?.primary?.id).toBe('claude-sonnet-5-6');
     expect(result.routing.find((r) => r.familyId === 'data_scouts')?.primary?.id).toBe('gemini-helium');
-    expect(result.routing.find((r) => r.familyId === 'joker')?.primary?.id).toBe('gemini-4-carbon');
+    const joker = result.routing.find((r) => r.familyId === 'joker');
+    expect(joker?.primary?.id).toBe('claude-opus-5-6');
+    expect(joker?.massiveContext?.model.id).toBe('gemini-4-carbon');
 
     expect(result.markdown).toContain('$traycer-review');
     expect(result.markdown).toContain('accord explicite utilisateur obligatoire');
@@ -168,7 +172,56 @@ describe('Takt deterministic compiler engine', () => {
     const result = compileGuide(codexOnly);
     expect(result.alerts.some((a) => a.code === 'NO_JOKER_250K')).toBe(true);
     expect(result.alerts.some((a) => a.code === 'NO_VISUAL_DEBUG')).toBe(true);
-    expect(result.routing.find((r) => r.familyId === 'joker')?.degraded).toBe(true);
+    const joker = result.routing.find((r) => r.familyId === 'joker');
+    expect(joker?.degraded).toBe(true);
+    expect(joker?.massiveContext).toBeNull();
+    expect(joker?.degradationNote).toBe('Dégradé (<250K uniquement)');
+  });
+
+  describe('Joker : le grand contexte est un filtre', () => {
+    const pick = (...ids: string[]) => ids.map((id) => getModelById(id)!);
+
+    it('réserve le >250K au meilleur modèle apte quand le premier choix ne l’est pas', () => {
+      const row = selectModelsForFamily('joker', pick('claude-opus-5-6', 'gemini-4-carbon', 'gemini-helium'));
+      expect(row.primary?.id).toBe('claude-opus-5-6');
+      expect(row.massiveContext?.model.id).toBe('gemini-4-carbon');
+      expect(row.degraded).toBe(false);
+    });
+
+    it('n’ajoute rien quand le premier choix est déjà apte', () => {
+      const row = selectModelsForFamily('joker', pick('claude-fable-5-2', 'claude-opus-5-6', 'gemini-4-carbon'));
+      expect(row.primary?.id).toBe('claude-fable-5-2');
+      expect(row.massiveContext).toBeNull();
+      expect(row.degraded).toBe(false);
+    });
+
+    it('signale un modèle >250K noté 3 ou moins', () => {
+      const row = selectModelsForFamily('joker', pick('claude-opus-5-6', 'gemini-helium'));
+      expect(row.massiveContext?.model.id).toBe('gemini-helium');
+      expect(row.degradationNote).toBe('Dégradé >250K (score 3/5)');
+    });
+
+    it('ne propose jamais un modèle inapte, même mieux noté', () => {
+      expect(selectMassiveContextJoker(pick('claude-opus-5-6', 'gpt-6.3-astra'))).toBeNull();
+    });
+
+    it('n’ajoute de ligne >250K qu’au Joker', () => {
+      const models = pick('claude-opus-5-6', 'gemini-4-carbon');
+      for (const f of ['builders', 'ui_systems', 'surgeons', 'data_scouts'] as const) {
+        expect(selectModelsForFamily(f, models).massiveContext).toBeNull();
+      }
+    });
+  });
+
+  it('NO_UI_ARCHITECT dépend de l’UI (greenfield et score ≥ 4), pas du grand contexte', () => {
+    const alertFor = (...enabledModelIds: string[]) =>
+      compileGuide({ ...DEFAULT_CONFIG, enabledModelIds }).alerts.some((a) => a.code === 'NO_UI_ARCHITECT');
+    // Grand contexte sans UI greenfield : l'alerte doit apparaître.
+    expect(alertFor('gemini-4-carbon', 'gemini-helium')).toBe(true);
+    // UI greenfield sans grand contexte : pas d'alerte.
+    expect(alertFor('gpt-6.3-astra')).toBe(false);
+    // UI greenfield mais score 3/5 : l'alerte reste.
+    expect(alertFor('gpt-6.2-sol')).toBe(true);
   });
 
   it('produces significantly more compact output in Token-Golf mode than Documented mode', () => {
@@ -381,7 +434,8 @@ describe('C3 — ranking.ts (M-12, m-17)', () => {
       // Hydrogen : éclaireur 5 -> 3 (fiche V2 : Helium lui succède au même prix, GraphWalks 58,5 % contre 86,8 %).
       // DeepSeek 5 -> 4 (décision utilisateur du 2026-12-25) : 64 % d’hallucinations, aucun seuil de contexte mesuré.
       data_scouts: ['gemini-helium', 'claude-haiku-5-5', 'gpt-6-luna', 'muse-ember-1-1'],
-      joker: ['gemini-4-carbon', 'claude-fable-5-2', 'gemini-4-neon', 'kimi-k3.1-pro'],
+      // Carbon 5 -> 4 (décision utilisateur du 2026-12-25) : Terminal-Bench-Science 65,7 %, derrière Fable 5.2.
+      joker: ['claude-fable-5-2', 'gemini-4-carbon', 'gemini-4-neon', 'kimi-k3.1-pro'],
       // Kimi 5 -> 4 (décision utilisateur du 2026-12-25) : données cyber retirées, vérification prétendue sans exécution.
       auditor: ['gpt-6.3-astra', 'gemini-4-neon', 'claude-opus-5-5', 'kimi-k3.1-pro'],
     });
@@ -426,8 +480,9 @@ describe('C3 — ranking.ts (M-12, m-17)', () => {
       ui_systems: 'gpt-6.3-astra',
       surgeons: 'claude-sonnet-5-6',
       data_scouts: 'gemini-helium',
-      joker: 'gemini-4-carbon',
+      joker: 'claude-opus-5-6',
     });
+    expect(selectMassiveContextJoker(traycerModels)?.id).toBe('gemini-4-carbon');
     expect(rankModelsForRole('lead', traycerModels)[0]!.id).toBe('claude-opus-5-6');
     expect(rankModelsForRole('auditor', traycerModels)[0]!.id).toBe('gpt-6.3-astra');
   });

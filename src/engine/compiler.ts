@@ -36,6 +36,7 @@ import {
   rankAuditorsForProducer,
   rankModelsForRole,
   selectLeadFallbacks,
+  selectMassiveContextJoker,
 } from './ranking';
 
 export interface FamilyRoutingAssignment {
@@ -45,6 +46,8 @@ export interface FamilyRoutingAssignment {
   primary: ModelSpec | null;
   primaryEffort: string;
   fallbacks: ModelSpec[];
+  /** Joker réservé aux contextes >250K, renseigné seulement quand `primary` n'y est pas apte. */
+  massiveContext: { model: ModelSpec; effort: string } | null;
   degraded: boolean;
   degradationNote?: string;
 }
@@ -235,6 +238,7 @@ export function selectModelsForFamily(
       primary: null,
       primaryEffort: '—',
       fallbacks: [],
+      massiveContext: null,
       degraded: true,
       degradationNote: 'Aucun modèle actif',
     };
@@ -243,6 +247,8 @@ export function selectModelsForFamily(
   const ranked = rankModelsForRole(familyId, activeModels);
   const primary = ranked[0]!;
   const fallbacks = ranked.slice(1, 3);
+  const needsMassiveJoker = familyId === 'joker' && !handlesMassiveContext(primary);
+  const massiveModel = needsMassiveJoker ? selectMassiveContextJoker(activeModels) : null;
 
   let degraded = false;
   let degradationNote: string | undefined;
@@ -250,12 +256,12 @@ export function selectModelsForFamily(
   if (primary.scores[familyId] <= 3) {
     degraded = true;
     degradationNote = `Dégradé (score ${primary.scores[familyId]}/5)`;
-  } else if (
-    familyId === 'joker' &&
-    !handlesMassiveContext(primary)
-  ) {
+  } else if (needsMassiveJoker && !massiveModel) {
     degraded = true;
     degradationNote = 'Dégradé (<250K uniquement)';
+  } else if (massiveModel && massiveModel.scores.joker <= 3) {
+    degraded = true;
+    degradationNote = `Dégradé >250K (score ${massiveModel.scores.joker}/5)`;
   } else if (familyId === 'ui_systems' && !primary.capabilities.uiGreenfield) {
     degraded = true;
     degradationNote = 'Dégradé (hors UI greenfield dédié)';
@@ -268,6 +274,9 @@ export function selectModelsForFamily(
     primary,
     primaryEffort: getRecommendedEffort(primary, familyId),
     fallbacks,
+    massiveContext: massiveModel
+      ? { model: massiveModel, effort: getRecommendedEffort(massiveModel, familyId) }
+      : null,
     degraded,
     degradationNote,
   };
@@ -615,7 +624,7 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
 
   for (const row of routing) {
     const primaryCell = row.primary
-      ? `${codeLabel(row.primary)} (${fx(row.primaryEffort)})${row.degraded ? ` ⚠️ ${row.degradationNote}` : ''}`
+      ? `${codeLabel(row.primary)} (${fx(row.primaryEffort)})${row.massiveContext ? ` · **>250K :** ${codeLabel(row.massiveContext.model)} (${fx(row.massiveContext.effort)})` : ''}${row.degraded ? ` ⚠️ ${row.degradationNote}` : ''}`
       : `⚠️ ${row.degradationNote ?? 'Aucun modèle actif'}`;
     const fallbackCell =
       row.fallbacks.length > 0

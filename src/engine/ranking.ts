@@ -133,6 +133,14 @@ export function rankModelsForRole(role: RoleId, models: readonly ModelSpec[]): M
 }
 
 /**
+ * Joker des contextes de plus de 250K : l'aptitude est un filtre, pas un départage. Un modèle inapte
+ * n'est jamais proposé, même mieux noté ; `null` si aucun modèle n'est apte.
+ */
+export function selectMassiveContextJoker(models: readonly ModelSpec[]): ModelSpec | null {
+  return rankModelsForRole('joker', models.filter(handlesMassiveContext))[0] ?? null;
+}
+
+/**
  * Classe les auditeurs candidats pour un harnais producteur :
  * `rolePreferences.auditorByProducer[producer]` d'abord (dans l'ordre), puis `compareAuditors`.
  * Ne filtre rien : le filtrage (harnais, score minimal) relève de l'appelant.

@@ -2020,7 +2020,7 @@
       },
       "avoidEfforts": [],
       "announcedContextK": 1000,
-      "announcedContextLabel": "1M (1 048 576 tokens, entrée + réflexion + sortie, API) ; fenêtre sous Antigravity non publiée pour Carbon",
+      "announcedContextLabel": "1M (1 048 576 tokens, entrée + réflexion + sortie, API) ; sous Antigravity, compaction automatique vers 512K",
       "reliableContextK": null,
       "reliableContextLabel": "Non documenté",
       "pricingCliffK": null,
@@ -2030,9 +2030,9 @@
         "lead": 3,
         "builders": 3,
         "ui_systems": 3,
-        "surgeons": 4,
-        "data_scouts": 1,
-        "joker": 5,
+        "surgeons": 3,
+        "data_scouts": 2,
+        "joker": 4,
         "auditor": 4
       },
       "capabilities": {
@@ -2042,7 +2042,7 @@
         "cveSecurity": true,
         "lowHallucination": true
       },
-      "rationale": "GraphWalks 256K–1M 96,2 % (mesure Google), 1er de CWE-bench v1 (71 %) puis 8e en v2, CursorBench 4.1 61,5 % à high ; lent (29,2 min par tâche à high) et coûteux (8,75 $, Artificial Analysis). Efforts low/medium/high seulement ; actions parfois annoncées sans appel d’outil (#1613).",
+      "rationale": "Terminal-Bench-Science 65,7 % à high (Artificial Analysis) ; GraphWalks 256K–1M 96,2 % (mesure Google) ; 1er de CWE-bench v1 (71 %) puis 8e en v2 ; lent (29,2 min par tâche à high) et coûteux (8,75 $, Artificial Analysis). Efforts low/medium/high seulement ; actions parfois annoncées sans appel d’outil (#1613).",
       "compactLimit": "carbon : garde medium, effort figé en session, exige la sortie d’outil de chaque action, pas de xhigh/max",
       "pitfalls": [
         {
@@ -2074,7 +2074,7 @@
         }
       ],
       "uncertainFields": [
-        "Plafond de contexte de Carbon sous Antigravity non publié",
+        "Compaction Antigravity vers 512K : seuil non configurable, susceptible de changer selon la version",
         "Seuil de dégradation en contexte long non mesuré",
         "Quota consommé par Carbon non publié par Google"
       ],

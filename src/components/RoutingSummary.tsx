@@ -61,6 +61,13 @@ export function RoutingSummary({ compiled, leadEffort, includeCrossReview }: Rou
                 ) : (
                   <p className="text-sm font-semibold text-danger-text">Aucun modèle</p>
                 )}
+                {row.massiveContext && (
+                  <div className="pt-1">
+                    <p className="text-[13px] text-ink-secondary">Au-delà de 250K de contexte :</p>
+                    <ModelName model={row.massiveContext.model} />
+                    <p className="text-[13px] text-ink-secondary">Effort : {row.massiveContext.effort}</p>
+                  </div>
+                )}
                 {row.fallbacks.length > 0 && (
                   <p className="text-[13px] text-ink-muted">
                     Repli : {row.fallbacks.map((m) => m.id).join(', ')}

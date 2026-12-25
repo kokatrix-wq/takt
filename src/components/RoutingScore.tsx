@@ -49,6 +49,9 @@ export function RoutingScore({ compiled }: RoutingScoreProps) {
     (a, b) => HARNESS_ORDER.indexOf(a) - HARNESS_ORDER.indexOf(b),
   );
 
+  const massiveHarnessOf = (row: (typeof routing)[number]) =>
+    row.massiveContext ? getEffectiveHarness(row.massiveContext.model, orchestrator) : null;
+
   const primaryHarnessByFamily = new Map<string, HarnessId | null>(
     routing.map((row) => [
       row.familyId,
@@ -171,6 +174,30 @@ export function RoutingScore({ compiled }: RoutingScoreProps) {
                         .filter(Boolean)
                         .join(' ');
 
+                      const massiveModel =
+                        massiveHarnessOf(row) === harnessId ? row.massiveContext!.model : null;
+                      const massiveBlock = massiveModel && (
+                        <div className="flex w-full min-w-0 flex-col gap-0.5 rounded-md border border-border bg-surface-active px-1 py-1.5">
+                          <span className="block min-w-0 font-mono text-xs font-semibold leading-snug text-ink [overflow-wrap:anywhere]">
+                            <span
+                              className={`mr-1 inline-block h-2 w-2 align-middle rounded-full ${HARNESS_STYLES[massiveModel.harness].dot}`}
+                              aria-hidden="true"
+                            />
+                            <wbr />
+                            {renderHyphenWrapped(massiveModel.id)}
+                          </span>
+                          <span className="block text-xs leading-snug text-ink-muted">&gt;250K</span>
+                        </div>
+                      );
+
+                      if (massiveBlock && !assignedHere) {
+                        return (
+                          <td key={row.familyId} className={`p-1 align-middle ${borderClasses}`}>
+                            {massiveBlock}
+                          </td>
+                        );
+                      }
+
                       if (!assignedHere || !row.primary) {
                         return (
                           <td key={row.familyId} className={`p-1 align-middle ${borderClasses}`}>
@@ -219,6 +246,7 @@ export function RoutingScore({ compiled }: RoutingScoreProps) {
                               </span>
                             )}
                           </div>
+                          {massiveBlock && <div className="mt-1">{massiveBlock}</div>}
                         </td>
                       );
                     })}

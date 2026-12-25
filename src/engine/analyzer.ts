@@ -612,7 +612,9 @@ export function analyzeBlindSpots(
   }
 
   // 4. Blind spot: UI Greenfield & Visual UI Debug on screenshots
-  const hasUiGreenfield = routableModels.some(handlesMassiveContext);
+  const hasUiGreenfield = routableModels.some(
+    (m) => m.capabilities.uiGreenfield && m.scores.ui_systems >= 4,
+  );
   const hasVisualDebug = routableModels.some((m) => m.capabilities.visualUiDebug);
 
   if (!hasUiGreenfield) {

@@ -3,7 +3,13 @@ import { Check, GitCompareArrows, Plus, ShieldCheck } from 'lucide-react';
 import { cardHref } from '../../cardLink';
 import { getCardMeta } from '../../data/cards';
 import { MODELS, governanceData } from '../../data/ssot';
-import { getRecommendedEffort, rankAuditorsForProducer, rankModelsForRole } from '../../engine/ranking';
+import {
+  getRecommendedEffort,
+  handlesMassiveContext,
+  rankAuditorsForProducer,
+  rankModelsForRole,
+  selectMassiveContextJoker,
+} from '../../engine/ranking';
 import type { HarnessId, ModelSpec, RoleId } from '../../types/schema';
 import { backlogEntryId } from './BacklogSection';
 import { UNDOCUMENTED } from './format';
@@ -64,7 +70,12 @@ export function ChoiceAssistant({
       suggestedAuditor = rankAuditorsForProducer(primary.harness, candidates)[0] ?? null;
     }
 
-    return { primary, secondary, fallbacks, suggestedAuditor };
+    const massiveJoker =
+      selectedTaskRole === 'joker' && primary && !handlesMassiveContext(primary)
+        ? selectMassiveContextJoker(guidePool)
+        : null;
+
+    return { primary, secondary, fallbacks, suggestedAuditor, massiveJoker };
   }, [guidePool, selectedTaskRole]);
 
   return (
@@ -239,6 +250,20 @@ export function ChoiceAssistant({
               </p>
             )}
           </div>
+
+          {taskRecommendations.massiveJoker && (
+            <div className="border-t border-border-subtle pt-3 text-sm">
+              <h4 className="font-semibold text-ink">Au-delà de 250K de contexte</h4>
+              <p className="mt-1 flex justify-between gap-2 text-ink-secondary">
+                <span className="font-mono text-[13px] [overflow-wrap:anywhere]">
+                  {taskRecommendations.massiveJoker.id}
+                </span>
+                <span className="shrink-0 tabular-nums text-ink-muted">
+                  {taskRecommendations.massiveJoker.scores.joker}/5
+                </span>
+              </p>
+            </div>
+          )}
 
           {taskRecommendations.fallbacks.length > 0 && (
             <div className="border-t border-border-subtle pt-3 text-sm">

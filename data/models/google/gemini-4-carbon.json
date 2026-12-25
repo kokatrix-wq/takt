@@ -31,27 +31,27 @@
   "roleScores": {
     "lead": {
       "score": 3,
-      "justification": "Google le recommande comme coordinateur et pour l'architecture, et mesure 80 % de pauses à bon escient sur tâches ambiguës (Argon 70 %). Pas plus : 29,2 min par tâche à high (Artificial Analysis) et actions annoncées sans appel d'outil en Orchestrator (Carbon) (#1613)."
+      "justification": "Artificial Analysis Intelligence Index 55 à high, mais environ 7,50 $ par tâche à medium et 28 à 29 min à high. Google le recommande comme coordinateur ; en Orchestrator (Carbon), des actions ont été annoncées sans appel d'outil (#1613)."
     },
     "builders": {
       "score": 3,
-      "justification": "Terminal-Bench 4.1 66,7 % (Artificial Analysis) et CursorBench 4.1 61,5 % à high, mais 29,2 min et 8,75 $ par tâche ; Google conseille des modèles plus légers pour les éditions parallèles et l'implémentation courante."
+      "justification": "Coding Agent Index 55 dans Antigravity CLI (Neon 59) et CursorBench 4.1 61,5 % à high, mais 8,75 $ par tâche de l'indice Artificial Analysis ; Google conseille des modèles plus légers pour les éditions parallèles et l'implémentation courante."
     },
     "ui_systems": {
       "score": 3,
-      "justification": "Google annonce la 4e place de WebDev Arena (1768 Elo) et 81,5 % sur OSWorld-2.1 (sous-ensemble hors ligne) ; aucune mesure indépendante d'interface lue."
+      "justification": "10e de WebDev Arena (1758 Elo au 23/12/2026), après une 4e place annoncée par Google au lancement (1768) ; 81,5 % sur OSWorld-2.1 (sous-ensemble hors ligne, mesure Google)."
     },
     "surgeons": {
-      "score": 4,
-      "justification": "1er de CWE-bench v1 (71 %, harnais Antigravity, high) puis 8e en v2 (67,3 %) ; 46 tâches résolues sur 100 à ReviewBench-M (6e) ; lent à chaque tour."
+      "score": 3,
+      "justification": "FrontierCode-AA 2.0 40,6 % à high (Fable 5.2 48,8 %, Astra 48,4 %) ; 1er de CWE-bench v1 mais 8e en v2 (67,3 %) ; 46 tâches résolues sur 100 à ReviewBench-M (6e) ; lent à chaque tour."
     },
     "data_scouts": {
-      "score": 1,
-      "justification": "Disproportionné pour l'exploration courante : 70 s avant le premier token à high (7,68 s à low), 4 $/20 $ par million de tokens ; Google oriente ces tâches rapides vers Helium ou Hydrogen."
+      "score": 2,
+      "justification": "Dépannage seulement : 4 $ par million de tokens en entrée et 70 s avant le premier token à high (7,68 s à low). Peu d'hallucinations (11,4 % à high), mais Google oriente les tâches rapides vers Helium ou Hydrogen."
     },
     "joker": {
-      "score": 5,
-      "justification": "Première place arbitrée pour les impasses à contexte massif : 96,2 % sur GraphWalks 256K–1M (mesure Google), contre 71,8 % pour GPT-6 Astra et 66,8 % pour Opus 5.5. Réserves : 10e de CursorBench 4.1 (61,5 %) et blocages signalés sur longues sessions (#1546, #1625)."
+      "score": 4,
+      "justification": "Terminal-Bench-Science 0.1 65,7 % à high (62,9 % à medium) et HLE-Diamond 69,1 % (Artificial Analysis), derrière Fable 5.2 (74,8 % et 80,2 %). Reste apte au-delà de 250K : GraphWalks 96,2 %, mesure Google sans confirmation indépendante. Blocages signalés sur longues sessions (#1546, #1625)."
     },
     "auditor": {
       "score": 4,
@@ -66,6 +66,14 @@
         {
           "claim": "Carbon planifie et relit ; un modèle exécutant (Gemini Helium par défaut, Hydrogen en repli) cherche, édite, lance builds et tests. /effort et --effort ne s'appliquent pas : les efforts se règlent dans /model.",
           "sourceUrl": "https://antigravity.google/docs/models"
+        },
+        {
+          "claim": "Le passage du plan à l'exécution change de modèle et vide le cache : un utilisateur mesure 75,2 à 86,7 % de cache réutilisé, contre 94,5 % avec Carbon seul. Contournement : un seul modèle par session.",
+          "sourceUrl": "https://discuss.ai.google.dev/t/bug-quota-regression-orchestrator-carbon-plan-execute-handoffs-invalidate-kv-prefix-cache-cache-read-tokens-0-dropping-session-cache-hit-rate-from-94-5-to-75/200387"
+        },
+        {
+          "claim": "App 2.34.0 / agy 1.5.13 : après le plan, les sous-agents de vérification (reviewer, critic, auditor) héritent d'Hydrogen au lieu de Carbon, selon un utilisateur. Vérifier le modèle réellement lancé.",
+          "sourceUrl": "https://discuss.ai.google.dev/t/antigravity-2-34-0-agy-1-5-13-orchestrator-modes-downgrade-verification-subagents-to-hydrogen-and-exclude-gemini-4-neon-from-executor-model/203336"
         }
       ]
     }
@@ -131,6 +139,41 @@
         "context": "Artificial Analysis, effort high ; harnais non précisé sur la page.",
         "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-carbon",
         "date": null
+      },
+      {
+        "metric": "Terminal-Bench-Science 0.1",
+        "score": "65,7 % (high) · 62,9 % (medium) · 62,4 % (low)",
+        "context": "Artificial Analysis ; valeurs lues dans les données de la page.",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-carbon",
+        "date": null
+      },
+      {
+        "metric": "HLE-Diamond",
+        "score": "69,1 % (high) · 67,4 % (medium) · 61,9 % (low)",
+        "context": "Artificial Analysis ; valeurs lues dans les données de la page.",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-carbon",
+        "date": null
+      },
+      {
+        "metric": "AA Coding Agent Index",
+        "score": "55",
+        "context": "Artificial Analysis, Antigravity CLI, meilleur résultat publié ; repris par OpenRouter ; Gemini 4 Neon 59.",
+        "sourceUrl": "https://openrouter.ai/compare/google/gemini-4-carbon/google/gemini-4-neon",
+        "date": null
+      },
+      {
+        "metric": "WebDev Arena (Elo)",
+        "score": "1758 (10e sur 178)",
+        "context": "Votes à l’aveugle, effort high ; relevé par le dossier de fond, page non relue directement.",
+        "sourceUrl": "https://arena.ai/leaderboard/code/webdev",
+        "date": "2026-12-23"
+      },
+      {
+        "metric": "Vals Code Migration",
+        "score": "80,1 %",
+        "context": "Vals AI, effort non précisé ; repris par EvoLink, page Vals non relue ; Gemini 4 Neon 75,8 %.",
+        "sourceUrl": "https://evolink.ai/blog/gemini-4-neon-vs-gemini-4-carbon",
+        "date": "2026-12"
       },
       {
         "metric": "CursorBench 4.1",
@@ -250,7 +293,7 @@
   "contextWindow": {
     "advertised": {
       "tokensK": 1000,
-      "label": "1M (1 048 576 tokens, entrée + réflexion + sortie, API) ; fenêtre sous Antigravity non publiée pour Carbon",
+      "label": "1M (1 048 576 tokens, entrée + réflexion + sortie, API) ; sous Antigravity, compaction automatique vers 512K",
       "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-carbon.md"
     },
     "reliableThreshold": {
@@ -290,6 +333,12 @@
       "kind": "other",
       "claim": "Changer d'effort en session change le nom de modèle envoyé par Antigravity et vide le cache de prompt (0 hit sur 6 des 7 bascules observées avec Carbon et Neon).",
       "sourceUrl": "https://github.com/google-antigravity/antigravity-cli/issues/1800"
+    },
+    {
+      "effort": "high",
+      "kind": "overthinking",
+      "claim": "La réflexion compte dans max_output_tokens et peut tout consommer : à high, un correctif Python n'a rendu aucun code avec 32 000 tokens, puis a réussi avec 64 000. Prévoir au moins 65 536.",
+      "sourceUrl": "https://aimlapi.com/blog/gemini-4-carbon-vs-fable-5-2-vs-opus-5-5"
     }
   ],
   "intrinsicLimits": [
@@ -317,6 +366,16 @@
       "category": "other",
       "claim": "Connaissances arrêtées à mars 2026 (PDF p.6).",
       "sourceUrl": "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-4-Carbon-Model-Card.pdf"
+    },
+    {
+      "category": "context",
+      "claim": "Sous Antigravity, la compaction automatique se déclenche vers 512K (256K auparavant). Sur 601 sessions d'un utilisateur, 84,3 % des premiers tours suivants repartent sans cache, avec 127 s de pause médiane.",
+      "sourceUrl": "https://discuss.ai.google.dev/t/why-512k-auto-compaction-hurts-1m-gemini-4-runs-84-turn-1-cache-reset-bug-and-server-side-idle-compaction/210253"
+    },
+    {
+      "category": "security",
+      "claim": "L'API publique a refusé 6 essais sur 6 de commandes nmap et d'exercice CTF d'exploitation, mais a répondu 6 fois sur 6 à l'explication d'une injection SQL avec correctif et à la revue de sécurité d'une fonction C.",
+      "sourceUrl": "https://cleus.ai/blog/gemini-4-carbon-public-release-filters-tested"
     }
   ],
   "pricingCliffs": [],
@@ -345,6 +404,11 @@
       "surface": "api",
       "claim": "Sortie plafonnée par défaut à 65 536 tokens (32 768 par appel non streamé) ; jusqu'à 1M avec long decode.",
       "sourceUrl": "https://aistudio.google.com/docs/thinking.md"
+    },
+    {
+      "surface": "api",
+      "claim": "À partir du 12 janvier 2027, l'écriture en cache coûte 1,25× le tarif d'entrée, soit 5 $ par million de tokens en Standard, avec une durée minimale de 5 min par défaut. Désactivation possible.",
+      "sourceUrl": "https://aistudio.google.com/docs/changelog.md"
     }
   ],
   "harnessBugs": [
@@ -682,6 +746,54 @@
       "url": "https://discuss.ai.google.dev/t/counter-data-tool-aware-minimal-thinking-is-measurably-degrading-output-quality-on-agy-gemini-4-carbon/200671",
       "type": "field_report",
       "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenRouter - Carbon vs Neon (indices Artificial Analysis)",
+      "url": "https://openrouter.ai/compare/google/gemini-4-carbon/google/gemini-4-neon",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "EvoLink - Neon vs Carbon (Vals Code Migration)",
+      "url": "https://evolink.ai/blog/gemini-4-neon-vs-gemini-4-carbon",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "WebDev Arena (relevé du dossier de fond, page non relue)",
+      "url": "https://arena.ai/leaderboard/code/webdev",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Cleus - Filtres cyber de Carbon testés sur l’API publique",
+      "url": "https://cleus.ai/blog/gemini-4-carbon-public-release-filters-tested",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "AI/ML API - Carbon vs Fable 5.2 vs Opus 5.5",
+      "url": "https://aimlapi.com/blog/gemini-4-carbon-vs-fable-5-2-vs-opus-5-5",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Forum Google AI - compaction à 512K",
+      "url": "https://discuss.ai.google.dev/t/why-512k-auto-compaction-hurts-1m-gemini-4-runs-84-turn-1-cache-reset-bug-and-server-side-idle-compaction/210253",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Forum Google AI - cache vidé par Orchestrator (Carbon)",
+      "url": "https://discuss.ai.google.dev/t/bug-quota-regression-orchestrator-carbon-plan-execute-handoffs-invalidate-kv-prefix-cache-cache-read-tokens-0-dropping-session-cache-hit-rate-from-94-5-to-75/200387",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Forum Google AI - sous-agents de vérification sur Hydrogen",
+      "url": "https://discuss.ai.google.dev/t/antigravity-2-34-0-agy-1-5-13-orchestrator-modes-downgrade-verification-subagents-to-hydrogen-and-exclude-gemini-4-neon-from-executor-model/203336",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
     }
   ],
   "engine": {
@@ -707,7 +819,7 @@
       "cveSecurity": true,
       "lowHallucination": true
     },
-    "rationale": "GraphWalks 256K–1M 96,2 % (mesure Google), 1er de CWE-bench v1 (71 %) puis 8e en v2, CursorBench 4.1 61,5 % à high ; lent (29,2 min par tâche à high) et coûteux (8,75 $, Artificial Analysis). Efforts low/medium/high seulement ; actions parfois annoncées sans appel d’outil (#1613).",
+    "rationale": "Terminal-Bench-Science 65,7 % à high (Artificial Analysis) ; GraphWalks 256K–1M 96,2 % (mesure Google) ; 1er de CWE-bench v1 (71 %) puis 8e en v2 ; lent (29,2 min par tâche à high) et coûteux (8,75 $, Artificial Analysis). Efforts low/medium/high seulement ; actions parfois annoncées sans appel d’outil (#1613).",
     "pitfalls": [
       {
         "id": "carbon-toolskip",
@@ -738,7 +850,7 @@
       }
     ],
     "uncertainFields": [
-      "Plafond de contexte de Carbon sous Antigravity non publié",
+      "Compaction Antigravity vers 512K : seuil non configurable, susceptible de changer selon la version",
       "Seuil de dégradation en contexte long non mesuré",
       "Quota consommé par Carbon non publié par Google"
     ]
