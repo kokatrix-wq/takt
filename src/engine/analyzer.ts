@@ -326,7 +326,7 @@ function harnessBugAlert(
     .map((t) => {
       const shared =
         t.models.length > 1 ? ` — ${t.models.map((m) => m.id).join(', ')} (texte : fiche ${t.source.id})` : '';
-      return `[${isCritical(t) ? 'critique' : 'élevé'}] ${t.bug.ref}${shared}\nSymptôme : ${t.bug.symptom}\nContournement : ${t.bug.workaround}`;
+      return `[${isCritical(t) ? 'critique' : t.bug.severity === 'high' ? 'élevé' : 'modéré'}] ${t.bug.ref}${shared}\nSymptôme : ${t.bug.symptom}\nContournement : ${t.bug.workaround}`;
     })
     .join('\n\n');
   const cardLinks = models.filter((m) => m.cardStatus).map((m) => ({ modelId: m.id, href: cardHref(m.id) }));
@@ -344,7 +344,7 @@ function harnessBugAlert(
 
 /**
  * Bugs ouverts `critical` / `high` sur le harnais réellement utilisé par chaque modèle
- * (harnais effectif sur l'orchestrateur, et coché). Une alerte par couple harnais × modèle ;
+ * (harnais effectif sur l'orchestrateur, et coché) ; à défaut de bug grave, ses bugs `medium`. Une alerte par couple harnais × modèle ;
  * les bugs partagés par plusieurs modèles d'un harnais sont cités une seule fois, dans une
  * alerte commune à ce harnais. Alertes à bug critique d'abord.
  */
@@ -357,9 +357,9 @@ function buildHarnessBugAlerts(
   for (const model of routableModels) {
     const harness = getEffectiveHarness(model, orchestrator);
     if (!harness || !config.enabledHarnesses.includes(harness)) continue;
-    for (const bug of model.harnessBugs ?? []) {
-      if (bug.harness !== harness || bug.status !== 'open') continue;
-      if (bug.severity !== 'critical' && bug.severity !== 'high') continue;
+    const open = (model.harnessBugs ?? []).filter((b) => b.harness === harness && b.status === 'open');
+    const serious = open.filter((b) => b.severity === 'critical' || b.severity === 'high');
+    for (const bug of serious.length > 0 ? serious : open.filter((b) => b.severity === 'medium')) {
       const bugs = byHarness.get(harness) ?? new Map<string, TrackedBug>();
       byHarness.set(harness, bugs);
       const tracked = bugs.get(bug.ref);

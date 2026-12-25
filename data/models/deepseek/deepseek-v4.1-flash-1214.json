@@ -47,8 +47,8 @@
       "justification": "Solide en exécution terminal (57,0 % TB 4.1, 55,6 % sur AA) et tâches autonomes (75,8 % AutomationBench-AA v1.5), mais limité sur les tâches de code complexes (28,4 % FrontierCode-AA 2.0, 13,1 % SWE-sweep éditeur) et faible non-hallucination (35,82 % AA-Omniscience v1.1)."
     },
     "data_scouts": {
-      "score": 5,
-      "justification": "Très économique à grand volume (0,30/1,20 $/M pointe, 0,15/0,60 $/M hors pointe, -98 % cache hit), fenêtre 1M / 384K sortie et outils parallèles, mais aucun seuil de contexte fiable mesuré publié, 64,18 % d'hallucinations (AA-Omniscience) et plafond 200K sur OpenCode Free. Note 5 maintenue (ordre arbitré le 22 déc. 2026) ; le worker proposait 4 pour ces réserves."
+      "score": 4,
+      "justification": "Très économique à grand volume (0,30/1,20 $/M pointe, 0,15/0,60 $/M hors pointe, -98 % cache hit), fenêtre 1M / 384K sortie et outils parallèles, mais aucun seuil de contexte fiable mesuré publié, 64,18 % d'hallucinations (AA-Omniscience) et plafond 200K sur OpenCode Free."
     },
     "joker": {
       "score": 3,

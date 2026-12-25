@@ -11,6 +11,7 @@ export const CARD_HARNESS: Record<CardHarnessId, HarnessId | null> = {
   deepseek: 'deepseek',
   'grok-build': 'grok',
   'mistral-vibe': 'mistral',
+  'qwen-code': 'qwen',
   opencode: 'opencode',
   copilot: 'copilot',
   api: null,

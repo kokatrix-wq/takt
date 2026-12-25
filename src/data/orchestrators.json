@@ -18,7 +18,8 @@
         "opencode",
         "kimi",
         "grok",
-        "copilot"
+        "copilot",
+        "qwen"
       ],
       "forbiddenLeadHarnesses": [
         {
@@ -123,7 +124,8 @@
         "opencode",
         "copilot",
         "kimi",
-        "grok"
+        "grok",
+        "qwen"
       ],
       "forbiddenLeadHarnesses": [
         {
@@ -215,7 +217,8 @@
         "opencode",
         "kimi",
         "grok",
-        "copilot"
+        "copilot",
+        "qwen"
       ],
       "forbiddenLeadHarnesses": [],
       "targetFile": {
@@ -384,7 +387,8 @@
         "grok",
         "mistral",
         "opencode",
-        "copilot"
+        "copilot",
+        "qwen"
       ],
       "forbiddenLeadHarnesses": [],
       "targetFile": {

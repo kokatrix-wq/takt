@@ -75,6 +75,15 @@
       "notes": "#1 open-weight hors Chine (Public Preview), solide en Cyber défensif et CAD-QA."
     },
     {
+      "id": "qwen",
+      "name": "Qwen Code",
+      "provider": "Alibaba (Qwen)",
+      "subscriptionLabel": "Compte Qwen Plus / Pro ou clé API",
+      "accent": "cyan",
+      "tier": "secondary",
+      "notes": "CLI open source d'Alibaba (Apache-2.0) ; charge QWEN.md et AGENTS.md automatiquement, sortie plafonnée par défaut à 32 768 tokens."
+    },
+    {
       "id": "opencode",
       "name": "OpenCode",
       "provider": "OpenCode (Multi-modèles)",
@@ -185,6 +194,7 @@
       "deepseek": ["gpt-6.3-astra", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"],
       "grok": ["gpt-6.3-astra", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"],
       "mistral": ["gpt-6.3-astra", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"],
+      "qwen": ["gpt-6.3-astra", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"],
       "opencode": ["gpt-6.3-astra", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"],
       "copilot": ["gpt-6.3-astra", "claude-opus-5-5", "gemini-4-neon", "kimi-k3.1-pro"]
     },

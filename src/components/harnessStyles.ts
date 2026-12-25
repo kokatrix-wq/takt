@@ -47,6 +47,11 @@ export const HARNESS_STYLES: Record<HarnessId, HarnessBadgeStyle> = {
     dot: 'bg-harness-mistral',
     activeCard: 'border-harness-mistral/45 bg-harness-mistral/10',
   },
+  qwen: {
+    pill: 'text-ink-strong bg-surface-active border-border',
+    dot: 'bg-harness-qwen',
+    activeCard: 'border-harness-qwen/45 bg-harness-qwen/10',
+  },
   opencode: {
     pill: 'text-ink-strong bg-surface-active border-border',
     dot: 'bg-harness-opencode',

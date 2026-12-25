@@ -72,6 +72,7 @@
   --color-harness-deepseek: var(--takt-harness-deepseek);
   --color-harness-grok: var(--takt-harness-grok);
   --color-harness-mistral: var(--takt-harness-mistral);
+  --color-harness-qwen: var(--takt-harness-qwen);
   --color-harness-opencode: var(--takt-harness-opencode);
   --color-harness-copilot: var(--takt-harness-copilot);
 
@@ -148,6 +149,7 @@
     --takt-harness-deepseek: #00bcfe;
     --takt-harness-grok: #ff6568;
     --takt-harness-mistral: #fb923c;
+    --takt-harness-qwen: #2dd4bf;
     --takt-harness-opencode: #a0a7a2;
     --takt-harness-copilot: #38bdf8;
 

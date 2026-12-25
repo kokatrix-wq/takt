@@ -1147,7 +1147,7 @@ export function ConfiguratorTab({
                         </div>
                       </div>
                       <span className="shrink-0 rounded bg-black/40 px-1.5 py-0.5 text-xs tabular-nums text-ink-secondary">
-                        {harnessModelCount}/{totalForHarness}
+                        {totalForHarness > 0 ? `${harnessModelCount}/${totalForHarness}` : 'multi-modèles'}
                       </span>
                     </button>
                   );

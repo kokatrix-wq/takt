@@ -54,8 +54,8 @@
       "justification": "Polyvalence open-weight de premier plan (43 AA Index, 94,2 % GPQA-Diamond, 70,0 % HLE-Full avec outils, 92,1 % BrowseComp, 79,6 % OSWorld V2.1, 91,00 % ProofBench v1.1 #11/55, 81,89 % IOI #14/52) à tarif API plat 2 $/10 $ ; pénalisé par sa lenteur hors Highspeed et son recul sur Terminal-Bench-Science (34,3 % AA / 38,1 % éditeur) ainsi que la finance/juridique Vals (#40/59 et #40/51). Contexte 256K–1M utilisable avec réserve : sous Kimi Code, la passerelle refuse toute requête de plus de 2 Mio, soit vers 400–600K tokens (kimi-code#4984) ; plan Plus plafonné à 256K."
     },
     "auditor": {
-      "score": 5,
-      "justification": "#2 global sur Kodus Code Review Bench (50,8 % de rappel soit 127/250 bugs réels, 75,2 % de précision pour 1,244 $/PR, moins d'un tiers du coût de GPT-6.3 Astra), mais données cybersécurité délibérément retirées avant la sortie open-weight (ExploitBench 74,7, ExploitGym 20,7, CyberOffense 53,81 % #7/12), taux de non-hallucination AA-Omniscience à 62,66 % et incident Vals de vérification prétendue sans exécution. Note 5 maintenue (ordre arbitré le 22 déc. 2026) ; le worker proposait 4 pour ces réserves."
+      "score": 4,
+      "justification": "#2 global sur Kodus Code Review Bench (50,8 % de rappel soit 127/250 bugs réels, 75,2 % de précision pour 1,244 $/PR, moins d'un tiers du coût de GPT-6.3 Astra), mais données cybersécurité délibérément retirées avant la sortie open-weight (ExploitBench 74,7, ExploitGym 20,7, CyberOffense 53,81 % #7/12), taux de non-hallucination AA-Omniscience à 62,66 % et incident Vals de vérification prétendue sans exécution."
     }
   },
   "variants": [
