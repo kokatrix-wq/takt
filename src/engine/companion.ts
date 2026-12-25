@@ -2,7 +2,7 @@ import { governanceData } from '../data/ssot';
 import { PROJECT_CONTEXT_LIMITS, type GeneratorConfig, type HarnessId } from '../types/schema';
 import { computeDocumentMetrics, sanitizeInlineLabel, type DocumentMetrics } from './analyzer';
 import { compileChantierDocuments, compileLargeSop } from './chantier';
-import { isStandalone, ofName, toolTexts, unusableLeadNote } from './chantierGuide';
+import { TOOL_BRANCH_RULE, isStandalone, ofName, toolTexts, unusableLeadNote } from './chantierGuide';
 import { sanitizeDoneChecksCmd, toInlineCode, type CompiledGuideResult } from './compiler';
 import { getEffectiveHarness } from './ranking';
 
@@ -192,7 +192,7 @@ export function compileProjectSop(
   if (config.includeWorktreeIsolation) {
     lines.push(
       tool
-        ? `- **Isolation :** ${tool.isolation} Jamais d’écriture sur la branche principale.`
+        ? `- **Isolation :** ${tool.isolation} ${TOOL_BRANCH_RULE}`
         : `- **Isolation :** 1 worker = 1 worktree dédié (${describeIsolation(compiled)}). Ne jamais écrire sur la branche principale.`,
     );
   }

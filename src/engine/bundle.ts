@@ -285,7 +285,7 @@ function buildInstallMarkdown(
     ...done.warnings.map((w) => `   - ${w}`),
   ]);
   steps.push([
-    'Dézippez le pack dans un dossier temporaire, puis comparez-le à votre dépôt (`git status`, `git diff`). Travaillez sur une branche dédiée.',
+    `Dézippez le pack dans un dossier temporaire, puis comparez-le à votre dépôt (\`git status\`, \`git diff\`). Travaillez sur une branche dédiée${standalone ? ' si le dépôt a déjà du code' : ''}.`,
   ]);
   const openStandard = standalone ? `lue par ${orch.shortName}` : 'standard ouvert lu par Codex et la plupart des harnais';
   steps.push([

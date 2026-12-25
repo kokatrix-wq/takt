@@ -591,9 +591,11 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
       }`,
     );
     if (tool) {
-      const split = large ? `découper en lots ou chantiers (\`${CHANTIER_PATH}\`)` : 'découper en lots';
+      const split = large
+        ? `découper en lots ou chantiers (\`${CHANTIER_PATH}\`), lots`
+        : 'petit changement ou petit projet : le faire soi-même, sans déléguer. Sinon, découper en lots';
       leadLines.push(
-        `- **Délégation :** ${split}, lots confiés à des sous-agents ; vérifier diffs + sorties brutes, arbitrer. Non classifié -> bloquer/signaler.`,
+        `- **Délégation :** ${split} confiés à des sous-agents ; vérifier diffs + sorties brutes, arbitrer. Non classifié -> bloquer/signaler.`,
         `- **Modèle d’un sous-agent :** ${tool.subagentModel(routableModels)}`,
       );
     } else {
@@ -638,7 +640,7 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
     leadLines.push(
       large
         ? `- ${LARGE_GUIDE_TEMPLATES.delegation.documented}`
-        : '- **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.',
+        : `- **Périmètre & Délégation :** ${tool ? 'petit changement ou petit projet : le faire soi-même, sans déléguer. Sinon, découper' : 'découper'} en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.`,
     );
     if (tool) leadLines.push(`- **Modèle d’un sous-agent :** ${tool.subagentModel(routableModels)}`);
     if (config.includeCrossReview && reviewApproval) {

@@ -89,6 +89,10 @@ export function hasChantierLeads(orchestrator: Orchestrator): boolean {
 }
 
 /** Mention à accoler au Lead quand l'outil seul ne peut pas l'exécuter ; chaîne vide sinon. */
+/** Outil seul : la règle de branche vise les sous-agents, pas un Lead qui travaille seul. */
+export const TOOL_BRANCH_RULE =
+  'Les sous-agents n’écrivent jamais sur la branche principale ; le Lead suit l’usage du dépôt ou l’accord de l’utilisateur (dépôt neuf : la branche principale convient).';
+
 /** « de Codex », « d’Antigravity ». */
 export function ofName(name: string): string {
   return /^[aeiouh]/i.test(name) ? `d’${name}` : `de ${name}`;
