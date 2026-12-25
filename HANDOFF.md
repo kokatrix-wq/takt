@@ -11,7 +11,7 @@ Figé le 2026-12-25 par le Lead (agent `a6106454`), contexte estimé proche de 2
 |---|---|---|
 | 1 | opus-5-6, opus-5-5, fable-5-2, sonnet-5-6 | — |
 | 2 | — | sonnet-5-5, haiku-5-5 (en cours), gpt-6.3-astra, gpt-6.2-sol |
-| 3 | gemini-4-carbon | gemini-4-neon (en cours), gpt-6.1-terra, gpt-6-luna |
+| 3 | gemini-4-carbon | gemini-4-neon (livrée, à merger), gpt-6.1-terra, gpt-6-luna |
 | 4 | — | gemini-helium, gemini-4-hydrogen, deepseek-v4.1-flash-1214, kimi-k3.1-pro |
 | 5 | — | muse-wonder-full-1.0, mistral-5-flash, qwen4-max, grok-4.7 |
 
@@ -25,9 +25,19 @@ Ils répondent à l'ancien Lead : lire leur branche et leur transcript (`traycer
 |---|---|---|---|
 | claude-sonnet-5-5 | `6688910d` (gemini-neon high) | `takt-v3/card-sonnet-5-5` | en cours, pas encore de commit |
 | claude-haiku-5-5 | `8c3099a7` (gemini-neon high) | `takt-v3/card-haiku-5-5` | en cours, pas encore de commit |
-| gemini-4-neon | `721c1c41` (sonnet high) | `takt-v3/card-neon` | en cours, pas encore de commit |
+| gemini-4-neon | `721c1c41` (sonnet high) | `takt-v3/card-neon` | **livrée, `f111521`, à contrôler et merger** |
 | gpt-6.3-astra | `3dbefadd` (gemini-neon high) | `takt-v3/card-astra` | créé, **brief non envoyé** |
 | gpt-6.2-sol | aucun | `takt-v3/card-sol` | worktree prêt |
+
+### À trancher en mergeant gemini-4-neon
+
+- Le worker baisse `builders` de 5 à 4. Neon est le Bâtisseur principal du preset Traycer et de l'ordre arbitré : regarder l'effet sur les tests de classement avant d'accepter.
+- `reliableContextK` passe de 512 à `null` (512K est un plafond d'Antigravity, pas un seuil mesuré). `handlesMassiveContext` gère ce cas, mais le tri joker et le filtre de contexte de l'interface comptent `null` comme 0.
+- `auditor` 5 repose surtout sur Qodex, éditeur d'un outil de revue : le worker le signale lui-même comme fragile.
+
+### Incident navigateur
+
+Le worker de gemini-4-neon a fermé par erreur 3 sessions `isolated` du navigateur Traycer qui n'étaient pas les siennes. Les workers sonnet-5-5 et haiku-5-5 ont été prévenus. Session `primary` et fichiers intacts.
 
 ## Décisions de l'utilisateur
 
