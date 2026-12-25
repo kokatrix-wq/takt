@@ -6,7 +6,8 @@ import { BACKLOG_MODELS, TOP_MODELS, getCardMeta, loadCard } from '../data/cards
 import { ORCHESTRATORS } from '../data/ssot';
 import { DEFAULT_CONFIG } from '../engine/presets';
 import { encodeConfigToHash } from '../engine/urlState';
-import { CARD_TO_ENGINE_HARNESS } from '../types/model-card.schema';
+import { CARD_TO_ENGINE_HARNESS, ModelCardSchema } from '../types/model-card.schema';
+import skeletonCard from './__fixtures__/skeleton-card.json';
 import { CARD_HARNESS } from './card/labels';
 import { ModelCardBody } from './card/ModelCardBody';
 import { NO_FILTERS, countPanelFilters, filterModels, sortModels } from './catalog/filters';
@@ -115,8 +116,9 @@ describe('fiches', () => {
     expect(html).not.toMatch(/\bnull\b|undefined|NaN|Invalid Date/);
   });
 
-  it('un squelette affiche « Non documenté » et prévient qu’il n’est pas enquêté', async () => {
-    const card = await loadCard('qwen4-max');
+  it('un squelette affiche « Non documenté » et prévient qu’il n’est pas enquêté', () => {
+    // Tout le Top 20 est enquêté : ancienne fiche vide de qwen4-max, pour les futurs modèles entrants.
+    const card = ModelCardSchema.parse(skeletonCard);
     const html = renderToStaticMarkup(<ModelCardBody card={card} />);
     expect(card.enrichment).toBe('skeleton');
     expect(html).toContain('Fiche pas encore enquêtée');

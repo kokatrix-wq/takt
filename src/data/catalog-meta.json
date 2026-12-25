@@ -3,12 +3,12 @@
   "lastRadarAt": null,
   "counts": {
     "cards": 20,
-    "verified": 19,
+    "verified": 20,
     "audited": 0,
     "watch": 3,
     "backlog": 2,
-    "issuesTracked": 121,
-    "issuesOpen": 116
+    "issuesTracked": 125,
+    "issuesOpen": 118
   },
   "cards": [
     {
@@ -167,9 +167,9 @@
       "id": "qwen4-max",
       "name": "Qwen4 Max",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
-      "openBugs": 0
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "openBugs": 2
     }
   ]
 }

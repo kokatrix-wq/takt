@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "skeleton",
+  "id": "qwen4-max",
+  "name": "Qwen4 Max",
+  "provider": "Alibaba",
+  "harnesses": [
+    "opencode",
+    "api"
+  ],
+  "status": "active",
+  "releaseDate": null,
+  "lastVerifiedAt": null,
+  "verifiedBy": {
+    "workerModel": null,
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "low",
+    "high",
+    "xhigh"
+  ],
+  "recommendedEffortByRole": {
+    "builders": "high"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "builders": {
+      "score": 4,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "ui_systems": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "surgeons": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "data_scouts": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "joker": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    },
+    "auditor": {
+      "score": 3,
+      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+    }
+  },
+  "strengths": [],
+  "benchmarks": {
+    "independent": [],
+    "vendor": []
+  },
+  "economics": {
+    "apiInputPerM": null,
+    "apiOutputPerM": null,
+    "apiCacheReadPerM": null,
+    "priceSourceUrl": null,
+    "realCostPerTask": null,
+    "speedTokPerSec": null,
+    "verbosityNote": null
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 1000,
+      "label": "984K–1M (sortie parfois bridée 64K selon route)",
+      "sourceUrl": null
+    },
+    "reliableThreshold": {
+      "tokensK": 300,
+      "label": "150K–300K (données 1M indépendantes absentes)",
+      "sourceUrl": null
+    },
+    "rotBehavior": null
+  },
+  "effortPitfalls": [],
+  "intrinsicLimits": [],
+  "pricingCliffs": [],
+  "subscriptionConstraints": [],
+  "harnessBugs": [],
+  "injectableRule": "qwen4-max : verbeux, sortie parfois bridée 64K selon route, <300K",
+  "fieldNotes": [],
+  "sources": [],
+  "engine": {
+    "shortId": "qwen4-max",
+    "aliases": [
+      "qwen4"
+    ],
+    "harness": "opencode",
+    "compatibleHarnesses": [
+      "opencode"
+    ],
+    "defaultEffort": "high",
+    "avoidEfforts": [],
+    "pricingCliffK": null,
+    "status": "specialized",
+    "inReferencePreset": false,
+    "capabilities": {
+      "visualUiDebug": false,
+      "uiGreenfield": false,
+      "massiveContext250kPlus": false,
+      "cveSecurity": false,
+      "lowHallucination": false
+    },
+    "rationale": "MoE 2,4T/71B, 43 AA Index (xhigh), #6 Code Arena Agentic (1363), cache très bas (0,075 $/M), solide sur bases polyglottes ; verbeux (127M tokens Index).",
+    "pitfalls": [
+      {
+        "id": "qwen4-verbosity",
+        "severity": "medium",
+        "category": "model",
+        "summary": "Verbosité élevée et sortie parfois bridée à 64K selon la route",
+        "impact": "Latence accrue et risque de troncature sur très gros patches.",
+        "rule": "Découper les gros lots et vérifier le plafond de sortie de la route OpenCode."
+      }
+    ],
+    "uncertainFields": [
+      "Données 1M indépendantes absentes"
+    ]
+  }
+}

@@ -3404,13 +3404,17 @@
       ],
       "defaultEffort": "high",
       "recommendedEfforts": {
-        "builders": "high"
+        "lead": "high (défaut API) ; xhigh sur tâches longues",
+        "builders": "high ; xhigh sur code en terminal",
+        "surgeons": "xhigh",
+        "data_scouts": "low",
+        "joker": "xhigh"
       },
       "avoidEfforts": [],
       "announcedContextK": 1000,
-      "announcedContextLabel": "984K–1M (sortie parfois bridée 64K selon route)",
-      "reliableContextK": 300,
-      "reliableContextLabel": "150K–300K (données 1M indépendantes absentes)",
+      "announcedContextLabel": "1M (entrée max 983 616 en mode réflexion ; sortie max 262 144 réflexion comprise, 131 072 sans réflexion)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté",
       "pricingCliffK": null,
       "status": "specialized",
       "inReferencePreset": false,
@@ -3430,20 +3434,20 @@
         "cveSecurity": false,
         "lowHallucination": false
       },
-      "rationale": "MoE 2,4T/71B, 43 AA Index (xhigh), #6 Code Arena Agentic (1363), cache très bas (0,075 $/M), solide sur bases polyglottes ; verbeux (127M tokens Index).",
-      "compactLimit": "qwen4-max : verbeux, sortie parfois bridée 64K selon route, <300K",
+      "rationale": "MoE 2,4T/71B, 39 à l'AA Intelligence Index, 75,7 DeepSWE v1.1 (éditeur), 1736 Elo Code Arena WebDev, cache lu à 0,075 $/M sans palier jusqu'à 1M ; lent et verbeux (24,7 min et 119k tokens de sortie par tâche AA).",
+      "compactLimit": "qwen4-max : xhigh pour le code en terminal, relève le plafond de sortie du harnais (32K par défaut), valide les patchs par tests",
       "pitfalls": [
         {
           "id": "qwen4-verbosity",
           "severity": "medium",
           "category": "model",
-          "summary": "Verbosité élevée et sortie parfois bridée à 64K selon la route",
-          "impact": "Latence accrue et risque de troncature sur très gros patches.",
-          "rule": "Découper les gros lots et vérifier le plafond de sortie de la route OpenCode."
+          "summary": "Verbosité et lenteur élevées ; sortie plafonnée par défaut à 32 000 tokens dans OpenCode",
+          "impact": "Latence élevée et réponses tronquées sur les gros patchs.",
+          "rule": "Définir OPENCODE_EXPERIMENTAL_OUTPUT_TOKEN_MAX dans OpenCode et découper les gros lots."
         }
       ],
       "uncertainFields": [
-        "Données 1M indépendantes absentes"
+        "Seuil de fiabilité en contexte long non documenté"
       ],
       "cardStatus": "active",
       "harnessBugs": []

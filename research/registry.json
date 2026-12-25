@@ -269,8 +269,8 @@
       "wave": 5,
       "path": "data/models/alibaba/qwen4-max.json",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
       "lastCheckedAt": null,
       "openrouterId": "qwen/qwen4-max",
       "note": null
