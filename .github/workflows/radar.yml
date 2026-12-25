@@ -1,0 +1,55 @@
+name: Takt Radar
+
+on:
+  schedule:
+    - cron: '0 7 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: takt-radar
+  cancel-in-progress: false
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run radar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/radar.mjs --summary "$RUNNER_TEMP/radar-summary.md"
+
+      - name: Create or update weekly radar issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_TITLE: Takt Radar — Delta hebdomadaire
+        run: |
+          set -euo pipefail
+          ISSUE_NUMBER="$(
+            gh issue list --state open --limit 100 --json number,title |
+              node -e '
+                const issues = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+                const match = issues.find((i) => i.title === process.env.ISSUE_TITLE);
+                if (match) process.stdout.write(String(match.number));
+              '
+          )"
+          if [ -n "$ISSUE_NUMBER" ]; then
+            gh issue edit "$ISSUE_NUMBER" --body-file "$RUNNER_TEMP/radar-summary.md"
+          else
+            gh issue create --title "$ISSUE_TITLE" --body-file "$RUNNER_TEMP/radar-summary.md"
+          fi
