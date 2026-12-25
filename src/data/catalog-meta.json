@@ -3,12 +3,12 @@
   "lastRadarAt": null,
   "counts": {
     "cards": 20,
-    "verified": 9,
+    "verified": 10,
     "audited": 0,
     "watch": 3,
     "backlog": 2,
-    "issuesTracked": 58,
-    "issuesOpen": 52
+    "issuesTracked": 65,
+    "issuesOpen": 59
   },
   "cards": [
     {
@@ -119,9 +119,9 @@
       "id": "gemini-4-hydrogen",
       "name": "Gemini 4 Hydrogen",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
-      "openBugs": 3
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "openBugs": 9
     },
     {
       "id": "muse-wonder-full-1.0",

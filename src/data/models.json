@@ -2027,18 +2027,22 @@
       ],
       "defaultEffort": "medium",
       "recommendedEfforts": {
-        "data_scouts": "medium–high (≠xhigh)"
+        "builders": "high (défaut API ; medium, défaut Antigravity, décroche nettement en terminal)",
+        "ui_systems": "medium en prototypage interactif, high pour l’implémentation",
+        "surgeons": "high",
+        "data_scouts": "medium ; high si l’exactitude compte",
+        "auditor": "high"
       },
       "avoidEfforts": [
         {
           "effort": "xhigh",
-          "reason": "Consomme 3× à 5× plus de tokens de pensée (+69 % coût, +77 % latence) sans gain réel ; déconseillé par Google."
+          "reason": "Pas par défaut : 3,74 $ et 14,0 min par tâche contre 2,19 $ et 8,4 min en high, Terminal-Bench 4.1 identique (Artificial Analysis) ; Google le réserve aux problèmes où high échoue."
         }
       ],
       "announcedContextK": 1000,
-      "announcedContextLabel": "1M API (plafond agy non publié ; tarif plat)",
-      "reliableContextK": 250,
-      "reliableContextLabel": "150K–250K (chute à 58,5 % GraphWalks >256K)",
+      "announcedContextLabel": "1 048 576 tokens en API, partagés entrée + réflexion + sortie ; dans Antigravity, plafond non documenté (auto-compaction à 512K par défaut, voir contraintes)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté",
       "pricingCliffK": null,
       "status": "recommended",
       "inReferencePreset": true,
@@ -2047,7 +2051,7 @@
         "builders": 3,
         "ui_systems": 3,
         "surgeons": 3,
-        "data_scouts": 5,
+        "data_scouts": 3,
         "joker": 1,
         "auditor": 2
       },
@@ -2058,54 +2062,101 @@
         "cveSecurity": false,
         "lowHallucination": true
       },
-      "rationale": "Exécuteur SQL/scripts stable (67,3 % Vals Index, 8 % hallucination, 1,87 $/tâche high) ; s'effondre >256K (58,5 % GraphWalks) et proscrire xhigh (transition progressive vers Helium).",
-      "compactLimit": "hydrogen : ≠xhigh (3–5× tokens inutiles), <250K (chute 58,5 % >256K), Quote-to-Verify & stopper sur \\x0c/stall",
+      "rationale": "Modèle rapide à 1,50 $/7,50 $ auquel Helium succède au même prix : 47 à l’AA Index v5.1.1 en high (36 au défaut Antigravity medium), peu d’hallucinations en connaissance fermée, mais 58,5 % sur GraphWalks 256K–1M.",
+      "compactLimit": "hydrogen : code en high (medium décroche), xhigh seulement si high échoue, vérifie tout « terminé », gros contexte → Helium",
       "pitfalls": [
         {
           "id": "hydrogen-xhigh-eos",
           "severity": "high",
           "category": "bug",
-          "summary": "Sur-consommation 3–5× en xhigh, effondrement >256K et anomalies EOS (\\x0c, stall 6 min)",
-          "impact": "Latence/coût explosés en xhigh, perte de contexte >256K et faux résumés 'strictly completed'.",
-          "rule": "Interdire xhigh sur Hydrogen, plafonner <250K, exiger Quote-to-Verify et couper la session au 1er jeton \\x0c ou stall."
+          "summary": "Fins de tour défaillantes : réponse vide acceptée, \\x0c répété, blocages",
+          "impact": "Le tour s’arrête en silence ou l’agent enchaîne des réponses sans attendre ; travail incomplet présenté comme fait.",
+          "rule": "Vérifier sur preuves chaque fin de tâche ; relancer ou ouvrir une session neuve au premier tour vide, \\x0c ou blocage.",
+          "issueRef": "antigravity-cli#2010"
         }
       ],
       "uncertainFields": [
-        "Plafond exact de contexte sous Antigravity non publié"
+        "Plafond de contexte sous Antigravity non documenté (auto-compaction observée à 512K)",
+        "Seuil de contexte fiable non mesuré sous 256K",
+        "Aucune date d’arrêt annoncée malgré la succession par Helium"
       ],
       "cardStatus": "active",
       "harnessBugs": [
         {
-          "id": "antigravity-cli-2712",
-          "ref": "google-antigravity/antigravity-cli#2712",
-          "url": "https://github.com/google-antigravity/antigravity-cli/issues/2712",
+          "id": "antigravity-cli-2010",
+          "ref": "google-antigravity/antigravity-cli#2010",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/2010",
           "harness": "antigravity",
           "severity": "high",
           "status": "open",
-          "symptom": "Sur-réflexion xhigh Hydrogen (3–5×), anomalies EOS (\\x0c) et cache Helium 5 min — Explosion de coût sans gain, chute GraphWalks à 58,5 % (Hydrogen >256K), hallucinations 30–59 % (Helium low/minimal).",
-          "workaround": "Interdire xhigh sur Hydrogen (<250K), garder Helium ≥high, appliquer Quote-to-Verify.",
+          "symptom": "Réponse réduite à un saut de ligne, sans appel d’outil, acceptée comme valide : le tour s’arrête en silence (Gemini 4 Neon et Hydrogen ; 12 cas signalés sur Hydrogen medium, high et xhigh, aussi sous 135K).",
+          "workaround": "Relancer le tour ; l’issue suggère /compact, une conversation neuve avant ~200K ou high au lieu de xhigh, sans garantie (cas signalés aussi en medium et high).",
           "lastCheckedAt": "2026-12-25"
         },
         {
-          "id": "traycer-5466",
-          "ref": "traycerai/traycer#5466",
-          "url": "https://github.com/traycerai/traycer/issues/5466",
+          "id": "antigravity-cli-2310",
+          "ref": "google-antigravity/antigravity-cli#2310",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/2310",
           "harness": "antigravity",
-          "severity": "critical",
+          "severity": "high",
           "status": "open",
-          "symptom": "Split-brain silencieux A2A et boucles 502 Bad Gateway de 65 s — Messages présents dans l'UI Traycer mais absents du transcript fournisseur ; blocages 502.",
-          "workaround": "Interdire Antigravity en Lead parallèle sur Traycer ; utiliser Claude Code ou Codex en Lead.",
+          "symptom": "Mode print : 400 INVALID_ARGUMENT en plein flux après un call_mcp_tool dont les Arguments contiennent un tableau d’objets (22 sur 96 en hydrogen-high), erreur non rejouée.",
+          "workaround": "Passer des arguments à plat, un élément par appel.",
           "lastCheckedAt": "2026-12-25"
         },
         {
-          "id": "traycer-5174",
-          "ref": "traycerai/traycer#5174",
-          "url": "https://github.com/traycerai/traycer/issues/5174",
+          "id": "antigravity-cli-2204",
+          "ref": "google-antigravity/antigravity-cli#2204",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/2204",
           "harness": "antigravity",
-          "severity": "critical",
+          "severity": "medium",
           "status": "open",
-          "symptom": "Split-brain silencieux A2A et boucles 502 Bad Gateway de 65 s — Messages présents dans l'UI Traycer mais absents du transcript fournisseur ; blocages 502.",
-          "workaround": "Interdire Antigravity en Lead parallèle sur Traycer ; utiliser Claude Code ou Codex en Lead.",
+          "symptom": "Longues exécutions en mode print (clé API, agy 1.5.22) : 400 INVALID_ARGUMENT sans détail après 110 à 165 appels d’outils réussis ; conversation non reprenable.",
+          "workaround": "Aucun contournement documenté ; sauvegarder le travail par étapes.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "antigravity-cli-2306",
+          "ref": "google-antigravity/antigravity-cli#2306",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/2306",
+          "harness": "antigravity",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Échecs de cache intermittents à 300K–500K de contexte en session continue (Hydrogen et Neon), qui vident vite le quota de 5 h.",
+          "workaround": "Aucun contournement documenté.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "antigravity-cli-2683",
+          "ref": "google-antigravity/antigravity-cli#2683",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/2683",
+          "harness": "antigravity",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Sous-agents « flash » (résolus en Hydrogen high) parallèles : des centaines d’images en contexte sans compaction, quota consommé sans visibilité.",
+          "workaround": "Surveiller et arrêter via /agents, limiter le parallélisme et faire lire les pages par petits lots ou en texte.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "antigravity-cli-2421",
+          "ref": "google-antigravity/antigravity-cli#2421",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/2421",
+          "harness": "antigravity",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "/teamwork épingle ses agents au palier flash, résolu en Hydrogen, quel que soit le modèle de la session ; Model \"inherit\" est ignoré (confirmé par un collaborateur).",
+          "workaround": "Orchestrer depuis la session principale avec des sous-agents « self » en Model \"inherit\".",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "antigravity-cli-2139",
+          "ref": "google-antigravity/antigravity-cli#2139",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/2139",
+          "harness": "antigravity",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "App 2.37.0 : forker une conversation Neon repasse en silence en Orchestrator, et les sous-agents « inherit » tournent alors tous sur Hydrogen xhigh.",
+          "workaround": "Vérifier le modèle sélectionné après un fork et le choisir de nouveau.",
           "lastCheckedAt": "2026-12-25"
         },
         {
@@ -2115,8 +2166,30 @@
           "harness": "antigravity",
           "severity": "critical",
           "status": "fixed",
-          "symptom": "Écriture disque quadratique task-N.log (287 Go en 3h30, jusqu'à 1 To) — Usure SSD critique et saturation disque rapide.",
-          "workaround": "Mettre à jour vers agy ≥1.5.31 et lancer les serveurs dev/watchers hors agent avec --quiet.",
+          "symptom": "Journal d’une tâche en arrière-plan réécrit en entier chaque seconde (287 Go en ~3 h 30, signalé avec Orchestrator Carbon).",
+          "workaround": "Mettre à jour vers agy ≥ 1.5.31 ou App ≥ 2.40.1 et redémarrer les processus déjà lancés.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "traycer-5466",
+          "ref": "traycerai/traycer#5466",
+          "url": "https://github.com/traycerai/traycer/issues/5466",
+          "harness": "antigravity",
+          "severity": "critical",
+          "status": "open",
+          "symptom": "Traycer 1.5.5 : des messages A2A simultanés vers une conversation Antigravity (observé avec Carbon) peuvent être perdus côté modèle tout en restant visibles dans Traycer.",
+          "workaround": "Aucun contournement documenté ; l’issue propose un correctif côté hôte.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "traycer-5174",
+          "ref": "traycerai/traycer#5174",
+          "url": "https://github.com/traycerai/traycer/issues/5174",
+          "harness": "antigravity",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Traycer 1.5.5 avec agy_acp_server 1.4.3 (Windows, Neon) : erreurs 502 après 64–66 s, 8 reprises sur ~17 min, session souvent bloquée ensuite.",
+          "workaround": "Ouvrir une nouvelle session, qui répond immédiatement.",
           "lastCheckedAt": "2026-12-25"
         }
       ]

@@ -178,8 +178,8 @@
       "wave": 4,
       "path": "data/models/google/gemini-4-hydrogen.json",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
       "lastCheckedAt": null,
       "openrouterId": "google/gemini-4-hydrogen",
       "note": null
