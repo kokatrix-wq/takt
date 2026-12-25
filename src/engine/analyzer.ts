@@ -642,10 +642,10 @@ export function analyzeBlindSpots(
       id: 'paseo-codex-system-prompt',
       severity: 'info',
       code: 'PASEO_CODEX_PROMPT',
-      title: 'Paseo + Codex : laisser daemon.appendSystemPrompt global vide',
+      title: 'Paseo antérieur à 0.17 + Codex : laisser daemon.appendSystemPrompt global vide',
       detail:
-        'Un System prompt global d’orchestration fait perdre son mode read-only à Codex Plan mode (#2231 / #9604).',
-      remediation: 'Collez ce guide uniquement dans daemon.agentProfiles[].notes / systemPrompt.',
+        'Avant Paseo 0.17, un System prompt global d’orchestration fait perdre son mode read-only à Codex Plan mode (#2231 / #9604). Corrigé le 16 nov. 2026, livré à partir de 0.17.',
+      remediation: 'Mettez Paseo à jour (0.17 ou plus). Sinon, collez ce guide uniquement dans daemon.agentProfiles[].notes / systemPrompt.',
       issueRef: 'paseo#2231',
     });
   }

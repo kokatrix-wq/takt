@@ -64,7 +64,8 @@ function OrchestratorCard({ orchestrator: o }: { orchestrator: Orchestrator }) {
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="min-w-0">
             <strong>
-              Lead {f.harness} {f.severity === 'block' ? 'interdit' : 'déconseillé'} :
+              Lead {f.harness} {f.severity === 'block' ? 'interdit' : 'déconseillé'}
+              {f.affectedVersions ? ` ${f.affectedVersions}` : ''} :
             </strong>{' '}
             {f.reason}
             {f.issueRef && (

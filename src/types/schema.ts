@@ -71,6 +71,8 @@ export const OrchestratorSchema = z.object({
     z.object({
       harness: HarnessIdSchema,
       severity: z.enum(['block', 'warning']),
+      /** Portée quand le bug est corrigé en amont (ex. « avant Paseo 0.17 »), reprise dans le guide. */
+      affectedVersions: z.string().min(1).optional(),
       reason: z.string().min(1),
       issueRef: z.string().optional(),
     }),

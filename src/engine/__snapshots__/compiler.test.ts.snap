@@ -2103,7 +2103,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 
 ## 1. Souveraineté Lead & Règles d’Orchestration
 - **Lead principal :** \`claude-opus-5-5\` (effort \`medium\`) — **Lead unique**, rôle jamais délégué.
-- **Restriction Paseo :** codex déconseillé en Lead (paseo#2231 / #9604).
+- **Restriction Paseo :** codex déconseillé en Lead avant Paseo 0.17 (paseo#2231 / #9604).
 - **Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.
 - **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
 
@@ -2170,7 +2170,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 > Destiné aux Agent Profiles Lead / Planner Paseo (ne pas dupliquer dans appendSystemPrompt global si Codex Plan mode est actif).
 
 ## Lead & règles
-- **Lead unique (#1) :** \`claude-opus-5-5\` (med) — jamais délégué (0 sous-orchestrateur A2A). codex déconseillé en Lead (paseo#2231 / #9604).
+- **Lead unique (#1) :** \`claude-opus-5-5\` (med) — jamais délégué (0 sous-orchestrateur A2A). codex déconseillé en Lead avant Paseo 0.17 (paseo#2231 / #9604).
 - **Handoff (Lead unique — jamais délégué) :** si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).
 - **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
 - **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
@@ -2209,7 +2209,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 
 ## 1. Souveraineté Lead & Règles d’Orchestration
 - **Lead principal :** \`claude-opus-5-5\` (effort \`medium\`) — **Lead unique**, rôle jamais délégué.
-- **Restriction Paseo :** codex déconseillé en Lead (paseo#2231 / #9604).
+- **Restriction Paseo :** codex déconseillé en Lead avant Paseo 0.17 (paseo#2231 / #9604).
 - **Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.
 - **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
 - **Garde-fou obligatoire :** ne jamais lancer la revue croisée automatiquement ; obtenir l'**accord explicite de l'utilisateur** avant toute création d'agent auditeur.
@@ -2269,7 +2269,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 > Destiné aux Agent Profiles Lead / Planner Paseo (ne pas dupliquer dans appendSystemPrompt global si Codex Plan mode est actif).
 
 ## Lead & règles
-- **Lead unique (#1) :** \`claude-opus-5-5\` (med) — jamais délégué (0 sous-orchestrateur A2A). codex déconseillé en Lead (paseo#2231 / #9604).
+- **Lead unique (#1) :** \`claude-opus-5-5\` (med) — jamais délégué (0 sous-orchestrateur A2A). codex déconseillé en Lead avant Paseo 0.17 (paseo#2231 / #9604).
 - **Handoff (Lead unique — jamais délégué) :** si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).
 - **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
 - **Revue croisée :** JAMAIS auto — accord explicite utilisateur obligatoire avant tout lancement.
@@ -2307,7 +2307,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 
 ## 1. Souveraineté Lead & Règles d’Orchestration
 - **Lead principal :** \`claude-opus-5-5\` (effort \`medium\`) — repli autorisé vers gemini-4-neon (high) -> claude-sonnet-5-5 (high).
-- **Restriction Paseo :** codex déconseillé en Lead (paseo#2231 / #9604).
+- **Restriction Paseo :** codex déconseillé en Lead avant Paseo 0.17 (paseo#2231 / #9604).
 - **Handoff & Repli Lead autorisé (gemini-4-neon (high) -> claude-sonnet-5-5 (high)) :** avant d'atteindre le seuil de contexte fiable ou 80 % de la fenêtre de quota, figer l'état vérifiable dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, tests exécutés/manquants, prochaine tâche atomique) puis basculer sur le Lead de repli dans une session neuve (ne jamais \`/compact\` une session contaminée).
 - **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
 
@@ -2376,7 +2376,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 > Destiné aux Agent Profiles Lead / Planner Paseo (ne pas dupliquer dans appendSystemPrompt global si Codex Plan mode est actif).
 
 ## Lead & règles
-- **Lead (#1) :** \`claude-opus-5-5\` (med). Repli : gemini-4-neon (high) -> claude-sonnet-5-5 (high). codex déconseillé en Lead (paseo#2231 / #9604).
+- **Lead (#1) :** \`claude-opus-5-5\` (med). Repli : gemini-4-neon (high) -> claude-sonnet-5-5 (high). codex déconseillé en Lead avant Paseo 0.17 (paseo#2231 / #9604).
 - **Handoff (repli autorisé : gemini-4-neon (high) -> claude-sonnet-5-5 (high)) :** avant seuil contexte ou 80 % quota, figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests, prochaine étape) puis basculer proprement sans /compact sur session corrompue.
 - **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
 - **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
@@ -2416,7 +2416,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 
 ## 1. Souveraineté Lead & Règles d’Orchestration
 - **Lead principal :** \`claude-opus-5-5\` (effort \`medium\`) — **Lead unique**, rôle jamais délégué.
-- **Restriction Paseo :** codex déconseillé en Lead (paseo#2231 / #9604).
+- **Restriction Paseo :** codex déconseillé en Lead avant Paseo 0.17 (paseo#2231 / #9604).
 - **Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.
 - **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
 - **Garde-fou obligatoire :** ne jamais lancer la revue croisée automatiquement ; obtenir l'**accord explicite de l'utilisateur** avant toute création d'agent auditeur.
@@ -2487,7 +2487,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 > Destiné aux Agent Profiles Lead / Planner Paseo (ne pas dupliquer dans appendSystemPrompt global si Codex Plan mode est actif).
 
 ## Lead & règles
-- **Lead unique (#1) :** \`claude-opus-5-5\` (med) — jamais délégué (0 sous-orchestrateur A2A). codex déconseillé en Lead (paseo#2231 / #9604).
+- **Lead unique (#1) :** \`claude-opus-5-5\` (med) — jamais délégué (0 sous-orchestrateur A2A). codex déconseillé en Lead avant Paseo 0.17 (paseo#2231 / #9604).
 - **Handoff (Lead unique — jamais délégué) :** si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).
 - **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
 - **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.

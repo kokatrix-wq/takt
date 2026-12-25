@@ -506,7 +506,7 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
       ? orchestrator.forbiddenLeadHarnesses
           .map(
             (f) =>
-              `${f.harness} ${f.severity === 'block' ? 'interdit' : 'déconseillé'} en Lead${f.issueRef ? ` (${f.issueRef})` : ''}`,
+              `${f.harness} ${f.severity === 'block' ? 'interdit' : 'déconseillé'} en Lead${f.affectedVersions ? ` ${f.affectedVersions}` : ''}${f.issueRef ? ` (${f.issueRef})` : ''}`,
           )
           .join(' · ')
       : null;

@@ -10,6 +10,7 @@ Figé le 2026-12-25 par le Lead (agent `a6106454`), contexte estimé proche de 2
 - Quota Gemini 5 h : `routing: hold` ne relance PAS les agents. À chaque pause, lire `resetsAt`, armer un `traycer_run_shell` avec `sleep`, puis envoyer un message de reprise.
 - Notes d'un worker qui déplaceraient un primaire du preset ou l'ordre arbitré : rétablies par le Lead (sonnet-5-5 chirurgiens 5, gemini-4-neon bâtisseurs 5).
 - Le classement Joker utilise l'aptitude 256K–1M, plus le seuil chiffré : « Non documenté » ne vaut plus 0K. Le filtre de contexte de l'interface (`ModelsCatalogTab`) reste à corriger en 3A.
+- Paseo #2231 : corrigé le 16 nov. 2026 (PR #9781). Absent de 0.16.1 et 0.16.2, pourtant postérieures ; livré à partir de 0.17. Avertissement conservé, borné par `affectedVersions` (décision utilisateur).
 
 ### Workers en cours (2026-12-25, 09:28)
 
@@ -19,7 +20,7 @@ Figé le 2026-12-25 par le Lead (agent `a6106454`), contexte estimé proche de 2
 | kimi-k3.1-pro | `0663f5e9` | `takt-v3/card-kimi` | pause quota, rien sur disque |
 | deepseek-v4.1-flash-1214 | `c1f03878` | `takt-v3/card-deepseek` | pause quota, rien sur disque |
 | muse-wonder-full-1.0 | `f04537e1` | `takt-v3/card-muse` | pause quota, rien sur disque |
-| Lot 3A | `f4458277` (opus high) | `takt-v3/3a-encyclopedie` | mergé (`8ae91b2`), passe de finition mobile en cours |
+| Lot 3A | `f4458277` (opus high) | `takt-v3/3a-encyclopedie` | mergé (`8ae91b2`, finition mobile `8c11f26`) |
 | Lot 3B | `a26b698d` (sonnet high) | `takt-v3/3b-moteur` | mergé (`fc6ed5f`) |
 
 Reprise Gemini à 13:44 (minuteur `69f13445`). Restent à lancer : mistral-5-flash, qwen4-max, grok-4.7 (worktrees et `<outils>/briefs/<id>.mission.md` prêts). Briefs 3A et 3B : `<outils>/briefs/lot-3a.md` et `lot-3b.md`.

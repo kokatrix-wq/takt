@@ -341,10 +341,10 @@
       "modelIds": ["gpt-6.3-astra", "gpt-6.2-sol"],
       "severity": "critical",
       "category": "bug",
-      "title": "Codex en Plan mode édite du code si appendSystemPrompt global est défini",
-      "trigger": "Activation conjointe de Settings -> Host -> Orchestration -> System prompt et Codex Plan mode.",
+      "title": "Avant Paseo 0.17 : Codex en Plan mode édite du code si appendSystemPrompt global est défini",
+      "trigger": "Paseo 0.16.2 ou antérieur : activation conjointe de Settings -> Host -> Orchestration -> System prompt et Codex Plan mode. Corrigé le 16 nov. 2026 (PR #9781), livré à partir de 0.17.",
       "impact": "Perte du confinement lecture seule et éditions non autorisées pendant la planification.",
-      "workaround": "Laisser appendSystemPrompt global vide, porter les règles dans agentProfiles et assigner Claude/Antigravity/OpenCode au Planner.",
+      "workaround": "Mettre Paseo à jour (0.17 ou plus). Sinon, laisser appendSystemPrompt global vide, porter les règles dans agentProfiles et assigner Claude/Antigravity/OpenCode au Planner.",
       "issueRef": "paseo#2231 / #9604"
     },
     {

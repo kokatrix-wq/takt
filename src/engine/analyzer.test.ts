@@ -99,6 +99,9 @@ describe('analyzeBlindSpots — remédiations dérivées des métadonnées', () 
     expect(alert.severity).toBe('warning');
     expect(alert.remediation).toContain('claude-opus-5-5');
     expect(alert.remediation).toContain(paseo.knownPitfalls.find((p) => p.id === 'paseo-2231')!.workaround);
+    // Corrigé en amont : l'avertissement reste, borné aux versions touchées
+    expect(alert.detail).toMatch(/Avant Paseo 0\.17.*corrigé le 16 nov\. 2026/);
+    expect(compileGuide(cfg).markdown).toContain('codex déconseillé en Lead avant Paseo 0.17 (paseo#2231');
   });
 
   it('sans alternative active : liste les harnais autorisés', () => {
