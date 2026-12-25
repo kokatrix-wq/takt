@@ -21,6 +21,7 @@ import {
   type DocumentMetrics,
 } from './analyzer';
 import {
+  handlesMassiveContext,
   rankLeadCandidates,
   getEffectiveHarness,
   getRecommendedEffort,
@@ -244,7 +245,7 @@ export function selectModelsForFamily(
     degradationNote = `Dégradé (score ${primary.scores[familyId]}/5)`;
   } else if (
     familyId === 'joker' &&
-    !(primary.capabilities.massiveContext250kPlus && (primary.reliableContextK ?? 0) >= 300)
+    !handlesMassiveContext(primary)
   ) {
     degraded = true;
     degradationNote = 'Dégradé (<250K uniquement)';
@@ -505,7 +506,7 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
       ? orchestrator.forbiddenLeadHarnesses
           .map(
             (f) =>
-              `${f.harness} ${f.severity === 'block' ? 'interdit' : 'déconseillé'} en Lead${f.issueRef ? ` (${f.issueRef})` : ''}`,
+              `${f.harness} ${f.severity === 'block' ? 'interdit' : 'déconseillé'} en Lead${f.affectedVersions ? ` ${f.affectedVersions}` : ''}${f.issueRef ? ` (${f.issueRef})` : ''}`,
           )
           .join(' · ')
       : null;

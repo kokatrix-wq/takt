@@ -1,0 +1,752 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "enriched",
+  "id": "gemini-4-neon",
+  "name": "Gemini 4 Neon",
+  "provider": "Google",
+  "harnesses": [
+    "antigravity",
+    "opencode",
+    "api"
+  ],
+  "status": "active",
+  "releaseDate": "2026-11-18",
+  "lastVerifiedAt": "2026-12-25",
+  "verifiedBy": {
+    "workerModel": "claude-sonnet-5-6",
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "low",
+    "medium",
+    "high",
+    "xhigh"
+  ],
+  "recommendedEffortByRole": {
+    "lead": "high",
+    "builders": "high (medium si tâche cadrée)",
+    "ui_systems": "high (medium en prototypage interactif)",
+    "surgeons": "medium–high",
+    "data_scouts": "low–medium",
+    "joker": "xhigh (problème dur où high échoue)",
+    "auditor": "medium–high"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 4,
+      "justification": "Planificateur par défaut d’Orchestrator dans Antigravity, 61 à l’AA Intelligence Index au lancement (xhigh) et 0,09 % de trajectoires désalignées (Google) ; freiné par le cache perdu au changement d’effort (#2713) et des passations muettes sur ACP (#2709)."
+    },
+    "builders": {
+      "score": 5,
+      "justification": "2e à l’AA Coding Agent Index (59, xhigh, Antigravity CLI) et 2e à CursorBench 4.1 (65,4 %), à 3 $/15 $ sans palier de contexte. Réserves : environ 3 points derrière Claude Opus 5.5 au score combiné VulcanBench, et un essai terrain a produit 1 189 lignes contre 207 pour GPT-6.3 Astra."
+    },
+    "ui_systems": {
+      "score": 4,
+      "justification": "80,23 % sur Vibe Code Bench v1.1.1 (6e sur 64, Vals) et 1er en qualité de présentation sur AA-Briefcase au lancement (1771 Elo) ; 3D jugée faible sur un essai terrain."
+    },
+    "surgeons": {
+      "score": 4,
+      "justification": "70,7 % sur CWE-bench v2 (audit et correctif, effort high, Antigravity) et 76 % sur le palier difficile d’AutoBaxBench ; la perte de cache entre tours renchérit les longues boucles d’outils (#1665)."
+    },
+    "data_scouts": {
+      "score": 3,
+      "justification": "Fenêtre de 1M (512K dans Antigravity) et 95,2 % sur GraphWalks 256K–1M (Google), mais verbeux (158k tokens de sortie par tâche AA, médiane 62,8k) et lent en xhigh (56,58 s avant le premier token de réponse)."
+    },
+    "joker": {
+      "score": 4,
+      "justification": "71,3 % sur HLE-Diamond et 90,5 % sur SEC-bench Pro (Google) ; xhigh apporte peu sur le code (FrontierCode 2.0 : 44,8 % contre 46,2 % en high)."
+    },
+    "auditor": {
+      "score": 5,
+      "justification": "102 bugs plantés trouvés sur 102 et 17,3 % des commentaires humains retrouvés (Qodex, effort medium), devant Claude Opus 5.5 (101 ; 12,6 %) ; 70,7 % sur CWE-bench v2. Vérifier les affirmations non testées : 14,4 % d’hallucination sur AA-Omniscience."
+    }
+  },
+  "strengths": [
+    {
+      "taskFamily": "auditor",
+      "claim": "En revue de code (OpenQodex, effort medium, Antigravity CLI 1.5.13) : 102 bugs plantés trouvés sur 102, aucune fausse alerte sur 4 essais de code propre, 17,3 % des commentaires humains retrouvés sur 35 PR réelles ; environ 2,3 fois plus lent que Claude Opus 5.5.",
+      "sourceUrl": "https://qodex.ai/blog/gemini-4-neon-vs-claude-opus-5-5-vs-gpt-6-2-sol"
+    },
+    {
+      "taskFamily": "builders",
+      "claim": "CursorBench 4.1 (tâches multi-fichiers ambiguës) : 65,4 % en Extra High (2e) et 63,7 % en High pour 6,54 $ par tâche.",
+      "sourceUrl": "https://cursor.com/cursorbench"
+    },
+    {
+      "taskFamily": "surgeons",
+      "claim": "Correction de vulnérabilités : 70,7 % sur CWE-bench v2 (250 tâches, effort high, harnais Antigravity), en conservant les tests fonctionnels et de régression ; 2e au classement (rapport de sécurité p.73).",
+      "sourceUrl": "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_safety_report.pdf"
+    },
+    {
+      "taskFamily": "general",
+      "claim": "Fiabilité agentique mesurée par Google : 0,09 % de trajectoires avec action désalignée (Gemini 4 Carbon : 1,68 %) et 99,2 % de réussite au test d’honnêteté agentique (rapport de sécurité p.4 et p.53).",
+      "sourceUrl": "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_safety_report.pdf"
+    },
+    {
+      "taskFamily": "data_scouts",
+      "claim": "Raisonnement multi-sauts en long contexte : 95,2 % sur GraphWalks 256K–1M (mesure Google, réglage de réflexion maximal ; méthode : PDF d’évaluation p.4).",
+      "sourceUrl": "https://deepmind.google/models/model-cards/gemini-4-neon/"
+    },
+    {
+      "taskFamily": "ui_systems",
+      "claim": "Au lancement, 1er en qualité de présentation sur AA-Briefcase (1771 Elo, effort xhigh).",
+      "sourceUrl": "https://artificialanalysis.ai/articles/gemini-4-neon-intelligence-gain"
+    }
+  ],
+  "benchmarks": {
+    "independent": [
+      {
+        "metric": "AA Intelligence Index v5.1.1",
+        "score": "59 (xhigh) ; 57 (high) ; 51 (medium) ; 39 (low)",
+        "context": "Artificial Analysis, API Google ; page lue le 2026-12-25. Au lancement, l’article AA donnait 61 en xhigh.",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-neon",
+        "date": null
+      },
+      {
+        "metric": "AA Coding Agent Index v2.1",
+        "score": "59",
+        "context": "Antigravity CLI, xhigh ; 2e derrière Claude Code + Opus 5.6 max (60) à la date de lecture. 6,86 $ et 30,5 min par tâche.",
+        "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents",
+        "date": null
+      },
+      {
+        "metric": "FrontierCode 2.0",
+        "score": "46,2 % (high) ; 44,8 % (xhigh) ; 38,2 % (medium) ; 27,4 % (low)",
+        "context": "Cognition, Antigravity CLI ; coût par essai 4,38 $ (high), 7,67 $ (xhigh).",
+        "sourceUrl": "https://cognition.com/frontiercode",
+        "date": null
+      },
+      {
+        "metric": "CursorBench 4.1",
+        "score": "65,4 % (Extra High) ; 63,7 % (High) ; 57,7 % (Medium) ; 45,5 % (Low)",
+        "context": "Cursor, harnais Cursor.",
+        "sourceUrl": "https://cursor.com/cursorbench",
+        "date": null
+      },
+      {
+        "metric": "VulcanBench Frontier v4 (score combiné)",
+        "score": "84,32 (low) ; 87,48 (medium) ; 87,87 (high) ; 87,70 (xhigh)",
+        "context": "Antigravity CLI 1.5.12, 23 tâches par niveau, un essai par tâche.",
+        "sourceUrl": "https://vulcanbench.com/benchmarks/swe-v4-gemini4-neon-v332.html",
+        "date": "2026-11-21"
+      },
+      {
+        "metric": "OpenQodex code review, bugs plantés",
+        "score": "102/102",
+        "context": "Effort medium, Antigravity CLI 1.5.13 ; 51 bugs dans 19 dépôts, deux passes. Banc créé par Qodex, éditeur d’un outil de revue.",
+        "sourceUrl": "https://qodex.ai/blog/gemini-4-neon-vs-claude-opus-5-5-vs-gpt-6-2-sol",
+        "date": "2026-11-22"
+      },
+      {
+        "metric": "Terminal-Bench 4.1",
+        "score": "63,64 % ± 5,56",
+        "context": "Vals AI (7e sur 50) ; effort et harnais non précisés sur la page.",
+        "sourceUrl": "https://www.vals.ai/models/google_gemini-4-neon",
+        "date": null
+      },
+      {
+        "metric": "Vals Index",
+        "score": "69,76 % ± 1,19",
+        "context": "Vals AI, 4e sur 41 à la date de lecture (#2 à 70,87 % au lancement) ; effort non précisé.",
+        "sourceUrl": "https://www.vals.ai/models/google_gemini-4-neon",
+        "date": null
+      },
+      {
+        "metric": "Vibe Code Bench v1.1.1",
+        "score": "80,23 % ± 3,25",
+        "context": "Vals AI, 6e sur 64 ; effort et harnais non précisés sur la page.",
+        "sourceUrl": "https://www.vals.ai/models/google_gemini-4-neon",
+        "date": null
+      }
+    ],
+    "vendor": [
+      {
+        "metric": "CWE-bench v2 (pass@1)",
+        "score": "70,7 %",
+        "context": "Effort high, harnais Antigravity, 4 essais par tâche, 250 tâches (rapport de sécurité p.73).",
+        "sourceUrl": "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_safety_report.pdf",
+        "date": "2026-11"
+      },
+      {
+        "metric": "SEC-bench Pro (pass@1)",
+        "score": "90,5 %",
+        "context": "Rapport de sécurité p.5 ; harnais Antigravity, 183 tâches, 3 essais (PDF d’évaluation p.4).",
+        "sourceUrl": "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_safety_report.pdf",
+        "date": "2026-11"
+      },
+      {
+        "metric": "GraphWalks 256K–1M, BFS (F1)",
+        "score": "95,2 %",
+        "context": "Auto-mesuré par Google sur 200 problèmes, API Gemini au réglage de réflexion maximal (PDF d’évaluation p.4).",
+        "sourceUrl": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+        "date": "2026-11"
+      },
+      {
+        "metric": "Terminal-Bench 4.1",
+        "score": "65,2 %",
+        "context": "Mesuré par Artificial Analysis et repris par Google ; Antigravity CLI 1.5.9, précision ajustée de la triche (PDF d’évaluation p.3).",
+        "sourceUrl": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+        "date": "2026-11"
+      },
+      {
+        "metric": "FrontierCode 2.0",
+        "score": "46,2 %",
+        "context": "Effort high ; classement public repris par Google (PDF d’évaluation p.3).",
+        "sourceUrl": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+        "date": "2026-11"
+      },
+      {
+        "metric": "SWE-sweep",
+        "score": "39,0 % (harnais Antigravity) ; 12,8 % (mini-SWE)",
+        "context": "Auto-mesuré ; Antigravity CLI 1.5.9 avec sous-agents par défaut (PDF d’évaluation p.3).",
+        "sourceUrl": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+        "date": "2026-11"
+      },
+      {
+        "metric": "AA-Omniscience, taux d’hallucination",
+        "score": "14,4 %",
+        "context": "Repris dans le rapport de sécurité (p.56 ; Carbon 11,4 % ; Hydrogen 8,5 %).",
+        "sourceUrl": "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_safety_report.pdf",
+        "date": "2026-11"
+      }
+    ]
+  },
+  "economics": {
+    "apiInputPerM": 3,
+    "apiOutputPerM": 15,
+    "apiCacheReadPerM": 0.15,
+    "priceSourceUrl": "https://aistudio.google.com/docs/pricing.md",
+    "realCostPerTask": {
+      "value": "6,86 $ par tâche",
+      "context": "AA Coding Agent Index, Antigravity CLI, xhigh, au tarif API.",
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    "speedTokPerSec": {
+      "value": 128,
+      "context": "Artificial Analysis, API Google, xhigh (56,58 s avant le premier token de réponse) ; lu le 2026-12-25.",
+      "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-neon"
+    },
+    "verbosityNote": {
+      "claim": "En xhigh, 158k tokens de sortie par tâche de l’AA Intelligence Index, contre 62,8k en médiane.",
+      "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-neon"
+    }
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 1000,
+      "label": "1M (API, partagé entrée + sortie) ; 512K max dans Antigravity",
+      "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-neon.md"
+    },
+    "reliableThreshold": {
+      "tokensK": null,
+      "label": "Non documenté",
+      "sourceUrl": null
+    },
+    "rotBehavior": null
+  },
+  "effortPitfalls": [
+    {
+      "effort": "xhigh",
+      "kind": "non_monotonic",
+      "claim": "FrontierCode 2.0 : 44,8 % en xhigh contre 46,2 % en high, pour 7,67 $ contre 4,38 $ par essai.",
+      "sourceUrl": "https://cognition.com/frontiercode"
+    },
+    {
+      "effort": "xhigh",
+      "kind": "cost",
+      "claim": "VulcanBench (Antigravity CLI) : aucun gain sur high (87,70 contre 87,87) pour 10,1 min par tâche contre 6,4.",
+      "sourceUrl": "https://vulcanbench.com/benchmarks/swe-v4-gemini4-neon-v332.html"
+    },
+    {
+      "effort": "low",
+      "kind": "other",
+      "claim": "VulcanBench : en low, 17 tâches sur 23 réussies, contre 23 sur 23 à partir de medium.",
+      "sourceUrl": "https://vulcanbench.com/benchmarks/swe-v4-gemini4-neon-v332.html"
+    },
+    {
+      "effort": "minimal",
+      "kind": "unsupported",
+      "claim": "Niveau « minimal » refusé par l’API avec une erreur ; niveaux acceptés : low, medium, high (défaut), xhigh.",
+      "sourceUrl": "https://aistudio.google.com/docs/whats-new-gemini-4-neon.md"
+    },
+    {
+      "effort": null,
+      "kind": "cost",
+      "claim": "Changer thinking_level en cours de session invalide 100 % du préfixe en cache (documentation API).",
+      "sourceUrl": "https://aistudio.google.com/docs/caching.md"
+    },
+    {
+      "effort": "xhigh",
+      "kind": "unsupported",
+      "claim": "Compte Gemini Enterprise : xhigh pourtant listé, mais refusé en HTTP 400 (agy 1.5.14, issue ouverte).",
+      "sourceUrl": "https://github.com/google-antigravity/antigravity-cli/issues/1724"
+    }
+  ],
+  "intrinsicLimits": [
+    {
+      "category": "latency",
+      "claim": "En xhigh : 56,58 s avant le premier token de réponse et 20,6 min par tâche de l’AA Intelligence Index (médiane 8,9 min).",
+      "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-neon"
+    },
+    {
+      "category": "hallucination",
+      "claim": "14,4 % d’hallucination sur AA-Omniscience, plus que Gemini 4 Carbon (11,4 %) et Hydrogen (8,5 %), car le modèle s’abstient moins (rapport de sécurité p.56).",
+      "sourceUrl": "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_safety_report.pdf"
+    },
+    {
+      "category": "other",
+      "claim": "Code verbeux sur un essai terrain (moteur de recherche Markdown, effort high, un seul essai) : 1 189 lignes contre 207 pour GPT-6.3 Astra en medium.",
+      "sourceUrl": "https://flaviocopes.com/gpt-6-3-astra-vs-gemini-4-neon/"
+    },
+    {
+      "category": "tooling",
+      "claim": "Demander par prompt système des appels d’outils en JSON brut sans outil déclaré peut renvoyer MALFORMED_FUNCTION_CALL.",
+      "sourceUrl": "https://aistudio.google.com/docs/whats-new-gemini-4-neon.md"
+    },
+    {
+      "category": "security",
+      "claim": "Google classe la résistance aux injections de prompt indirectes comme un axe encore à améliorer (rapport de sécurité p.5).",
+      "sourceUrl": "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_safety_report.pdf"
+    }
+  ],
+  "pricingCliffs": [
+    {
+      "thresholdTokensK": null,
+      "effect": "API : à partir du 12 janvier 2027, les écritures de cache sont facturées 1,25 fois le prix d’entrée (désactivables), avec une durée de vie minimale de 5 min.",
+      "sourceUrl": "https://aistudio.google.com/docs/caching.md"
+    }
+  ],
+  "subscriptionConstraints": [
+    {
+      "surface": "subscription",
+      "claim": "Antigravity : réservé à Google AI Pro payant (ou essai avec appareil éligible), Ultra, Gemini Team, Workspace à l’usage et Gemini Enterprise ; absent des offres Free et Plus.",
+      "sourceUrl": "https://antigravity.google/docs/models/"
+    },
+    {
+      "surface": "all",
+      "claim": "Dans Antigravity, le contexte de Gemini Neon est plafonné à 512K tokens.",
+      "sourceUrl": "https://antigravity.google/docs/models/"
+    },
+    {
+      "surface": "subscription",
+      "claim": "Quota Gemini partagé entre modèles, rafraîchi toutes les 5 h sous plafond hebdomadaire ; au-delà, crédits IA facturés au tarif Gemini Enterprise si l’option est activée.",
+      "sourceUrl": "https://antigravity.google/docs/plans/"
+    },
+    {
+      "surface": "api",
+      "claim": "Pas d’offre gratuite ; cache implicite uniquement (préfixe d’au moins 4 096 tokens), cache explicite non pris en charge.",
+      "sourceUrl": "https://aistudio.google.com/docs/whats-new-gemini-4-neon.md"
+    },
+    {
+      "surface": "api",
+      "claim": "temperature, top_p et top_k sont ignorés (erreur 400 hors bornes) ; sortie synchrone plafonnée à 65 536 tokens, au-delà passer en long decode.",
+      "sourceUrl": "https://aistudio.google.com/docs/whats-new-gemini-4-neon.md"
+    }
+  ],
+  "harnessBugs": [
+    {
+      "id": "antigravity-cli-1665",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 1665,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1665",
+      "harness": "antigravity",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Sur agy 1.5.11–1.5.12 (18–19 nov.), cache perdu après ~25–30 s entre tours : 33,6 % de hits à 30–60 s, 9,0 % à 1–2 min, environ 2,5 fois plus de quota. Un commentaire du 27/11 (agy 1.5.18) mesure 96–98 % sous 60 s, avec des ratés restants au-delà de 1 min.",
+      "workaround": "Aucun contournement documenté. Utiliser une version récente d’agy et surveiller les tokens non cachés.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-2713",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 2713,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2713",
+      "harness": "antigravity",
+      "severity": "high",
+      "status": "open",
+      "symptom": "agy acp 1.6.1 : changer thought_level (high ↔ xhigh) change le model_id interne ; la première bascule donne 0 % de cache et rejoue tout le préfixe (283 916 tokens dans la trace).",
+      "workaround": "Garder un seul niveau d’effort par session (conseil aussi donné par la documentation de cache de l’API).",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-2709",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 2709,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2709",
+      "harness": "antigravity",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Orchestrator (Neon) via agy acp 1.5.32 : plusieurs minutes sans message avant exit_plan_mode, puis réponses intermédiaires sans frontière de phase, repliées par les clients ACP.",
+      "workaround": "Aucun contournement documenté dans l’issue.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-2798",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 2798,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2798",
+      "harness": "antigravity",
+      "severity": "high",
+      "status": "open",
+      "symptom": "agy 1.6.2 (Neon Medium et Helium) : un appel de modèle reste parfois sans premier fragment jusqu’au délai d’inactivité de 5 min ; des commentaires le reproduisent en 1.6.3 et dans l’App 2.43.0.",
+      "workaround": "La relance automatique aboutit en quelques secondes ; aucun moyen d’éviter l’attente n’est documenté.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-1540",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 1540,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1540",
+      "harness": "antigravity",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Mode ACP : AGENTS.md, GEMINI.md et rules/*.md ne sont pas chargés au démarrage d’une session.",
+      "workaround": "Injecter les règles côté client (_meta.antigravity.systemPrompt.append) ou les coller dans le premier message.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "traycer-5261",
+      "repo": "traycerai/traycer",
+      "issueNumber": 5261,
+      "url": "https://github.com/traycerai/traycer/issues/5261",
+      "harness": "antigravity",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Traycer 1.5.4 sous Windows : une conversation Antigravity ACP neuve ne voyait pas les consignes globales GEMINI.md au premier tour.",
+      "workaround": "Inclure le texte complet des règles dans le premier prompt ou message A2A ; demander un rechargement sur une conversation existante.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "traycer-5466",
+      "repo": "traycerai/traycer",
+      "issueNumber": 5466,
+      "url": "https://github.com/traycerai/traycer/issues/5466",
+      "harness": "antigravity",
+      "severity": "critical",
+      "status": "open",
+      "symptom": "Traycer 1.5.5 : des messages A2A simultanés vers une conversation Antigravity (observé avec Carbon) peuvent être perdus côté modèle tout en restant visibles dans Traycer.",
+      "workaround": "Aucun contournement documenté ; l’issue propose un correctif côté hôte.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "traycer-5174",
+      "repo": "traycerai/traycer",
+      "issueNumber": 5174,
+      "url": "https://github.com/traycerai/traycer/issues/5174",
+      "harness": "antigravity",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Traycer 1.5.5 avec agy_acp_server 1.4.3 (Windows, Neon) : erreurs 502 après 64–66 s, 8 reprises sur ~17 min, session souvent bloquée ensuite.",
+      "workaround": "Ouvrir une nouvelle session, qui répond immédiatement.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-1641",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 1641,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641",
+      "harness": "antigravity",
+      "severity": "critical",
+      "status": "fixed",
+      "symptom": "Journal d’une tâche en arrière-plan réécrit en entier chaque seconde (287 Go en ~3 h 30, signalé avec Orchestrator Carbon). Corrigé ; un commentaire du 21/12 le reproduit encore sur l’App 2.42.0.",
+      "workaround": "Mettre à jour vers agy ≥ 1.5.31 ou App ≥ 2.40.1 et redémarrer les processus déjà lancés.",
+      "lastCheckedAt": "2026-12-25"
+    }
+  ],
+  "injectableRule": "neon : high par défaut, effort fixe par session, règles complètes dans le 1er brief, exige un diff concis, 512K max sur agy",
+  "fieldNotes": [
+    {
+      "origin": "community",
+      "note": "Retour repris par F. Copes : en revue de code, 21 constats valides et aucune affirmation fausse ; en questions passives sur un dépôt Rust, 10 affirmations fausses sur 72 ; rendu 3D faible.",
+      "date": "2026-11-23",
+      "sourceUrl": "https://flaviocopes.com/gemini-4-neon-review/"
+    },
+    {
+      "origin": "community",
+      "note": "Même retour : laisser high au quotidien ; xhigh rarement rentable (environ +72 % de coût par tâche sur high, d’après des données Artificial Analysis reprises).",
+      "date": "2026-11-23",
+      "sourceUrl": "https://flaviocopes.com/gemini-4-neon-review/"
+    },
+    {
+      "origin": "community",
+      "note": "Un utilisateur mesure, sur 16 jours d’Orchestrator, que les passations planificateur/exécuteur (9,1 % des tours) portent 43,3 % des tokens d’entrée non cachés (transitions surtout entre Neon et Hydrogen ou Helium).",
+      "date": "2026-12-24",
+      "sourceUrl": "https://github.com/google-antigravity/antigravity-cli/issues/2819"
+    },
+    {
+      "origin": "community",
+      "note": "agy 1.5.31–1.5.32 : cache de Neon très bon sous 5 min (95,2 %) mais nul au-delà de 2 h dans les mesures de l’auteur, malgré le cache durable annoncé par l’API.",
+      "date": "2026-12-16",
+      "sourceUrl": "https://github.com/google-antigravity/antigravity-cli/issues/2617"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Google DeepMind — Gemini 4 Neon Model Card (page web, tableau des résultats)",
+      "url": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+      "type": "system_card",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Gemini 4 Neon — Model evaluation: approach, methodology & results (PDF)",
+      "url": "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_model_evaluation.pdf",
+      "type": "system_card",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Gemini 4 Neon — Safety & Security Report (PDF)",
+      "url": "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_safety_report.pdf",
+      "type": "system_card",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Google — Introducing Gemini 4 Neon",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Antigravity — Gemini 4 Neon in Google Antigravity",
+      "url": "https://antigravity.google/blog/gemini-4-neon-in-google-antigravity",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Antigravity — Models",
+      "url": "https://antigravity.google/docs/models/",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Antigravity — Plans",
+      "url": "https://antigravity.google/docs/plans/",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Gemini API — Gemini Neon",
+      "url": "https://aistudio.google.com/docs/models/gemini-4-neon.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Gemini API — What’s new in Gemini Neon",
+      "url": "https://aistudio.google.com/docs/whats-new-gemini-4-neon.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Gemini API — Pricing",
+      "url": "https://aistudio.google.com/docs/pricing.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Gemini API — Caching",
+      "url": "https://aistudio.google.com/docs/caching.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — Gemini 4 Neon (article de lancement)",
+      "url": "https://artificialanalysis.ai/articles/gemini-4-neon-intelligence-gain",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — Gemini 4 Neon",
+      "url": "https://artificialanalysis.ai/models/gemini-4-neon",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — Coding Agents",
+      "url": "https://artificialanalysis.ai/agents/coding-agents",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Vals AI — Gemini 4 Neon",
+      "url": "https://www.vals.ai/models/google_gemini-4-neon",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Cognition — FrontierCode",
+      "url": "https://cognition.com/frontiercode",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Cursor — CursorBench 4.1",
+      "url": "https://cursor.com/cursorbench",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "VulcanBench — Gemini 4 Neon across every effort level",
+      "url": "https://vulcanbench.com/benchmarks/swe-v4-gemini4-neon-v332.html",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Qodex — Gemini 4 Neon vs Opus 5.5 vs GPT-6.2 Sol (code review)",
+      "url": "https://qodex.ai/blog/gemini-4-neon-vs-claude-opus-5-5-vs-gpt-6-2-sol",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Flavio Copes — Gemini 4 Neon is a great model",
+      "url": "https://flaviocopes.com/gemini-4-neon-review/",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Flavio Copes — GPT-6.3 Astra vs Gemini 4 Neon",
+      "url": "https://flaviocopes.com/gpt-6-3-astra-vs-gemini-4-neon/",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#1665",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1665",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#2713",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2713",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#2709",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2709",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#2798",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2798",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#1540",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1540",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#1641",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#1724",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1724",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#2819",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2819",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#2617",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2617",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "traycerai/traycer#5261",
+      "url": "https://github.com/traycerai/traycer/issues/5261",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "traycerai/traycer#5466",
+      "url": "https://github.com/traycerai/traycer/issues/5466",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "traycerai/traycer#5174",
+      "url": "https://github.com/traycerai/traycer/issues/5174",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anomalyco/opencode#65277 (Neon utilisé dans OpenCode)",
+      "url": "https://github.com/anomalyco/opencode/issues/65277",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    }
+  ],
+  "engine": {
+    "shortId": "gemini-neon",
+    "aliases": [
+      "gemini-neon",
+      "neon"
+    ],
+    "harness": "antigravity",
+    "compatibleHarnesses": [
+      "antigravity",
+      "opencode"
+    ],
+    "defaultEffort": "high",
+    "avoidEfforts": [],
+    "pricingCliffK": null,
+    "status": "recommended",
+    "inReferencePreset": true,
+    "capabilities": {
+      "visualUiDebug": true,
+      "uiGreenfield": true,
+      "massiveContext250kPlus": true,
+      "cveSecurity": true,
+      "lowHallucination": true
+    },
+    "rationale": "2e à l’AA Coding Agent Index (59, xhigh) derrière Opus 5.6 max (60), 102/102 bugs plantés en revue (Qodex, medium), 70,7 % CWE-bench v2 et 95,2 % GraphWalks (Google), 3 $/15 $ sans palier de contexte ; code parfois verbeux. Effort : high par défaut ; xhigh réservé aux problèmes où high échoue (FrontierCode 2.0 : 46,2 % high, 44,8 % xhigh).",
+    "pitfalls": [
+      {
+        "id": "neon-cache-eviction-1665",
+        "severity": "high",
+        "category": "bug",
+        "summary": "Cache de prompt perdu entre tours et au changement d’effort sur Antigravity",
+        "impact": "Préfixe refacturé en entrée non cachée : environ 2,5 fois plus de quota mesuré sur agy 1.5.12 ; amélioré ensuite, ratés restants.",
+        "rule": "Garder un seul niveau d’effort par session, mettre agy à jour et surveiller les tokens non cachés.",
+        "issueRef": "antigravity-cli#1665 / #2713"
+      },
+      {
+        "id": "neon-acp-rules-first-turn",
+        "severity": "medium",
+        "category": "bug",
+        "summary": "Règles non chargées au premier tour d’une session ACP",
+        "impact": "AGENTS.md et GEMINI.md ignorés au démarrage.",
+        "rule": "Mettre le texte complet des règles dans le premier brief.",
+        "issueRef": "antigravity-cli#1540"
+      },
+      {
+        "id": "neon-acp-exit-plan",
+        "severity": "medium",
+        "category": "bug",
+        "summary": "Orchestrator sur ACP : passation planificateur vers exécuteur sans message",
+        "impact": "Plusieurs minutes de silence, puis exécution ; réponses intermédiaires repliées par le client.",
+        "rule": "Sur ACP, ne pas interpréter le silence comme un blocage et lire les appels d’outils.",
+        "issueRef": "antigravity-cli#2709"
+      },
+      {
+        "id": "neon-verbose-code",
+        "severity": "medium",
+        "category": "model",
+        "summary": "Code parfois bien plus long que nécessaire",
+        "impact": "1 189 lignes contre 207 sur un essai terrain.",
+        "rule": "Demander un diff minimal dès le brief."
+      }
+    ],
+    "uncertainFields": []
+  }
+}

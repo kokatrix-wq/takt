@@ -1,0 +1,882 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "enriched",
+  "id": "gemini-helium",
+  "name": "Gemini Helium",
+  "provider": "Google",
+  "harnesses": [
+    "antigravity",
+    "copilot",
+    "api"
+  ],
+  "status": "watch_j7",
+  "releaseDate": "2026-12-18",
+  "lastVerifiedAt": "2026-12-25",
+  "verifiedBy": {
+    "workerModel": "claude-sonnet-5-6",
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "minimal",
+    "low",
+    "medium",
+    "high",
+    "xhigh"
+  ],
+  "recommendedEffortByRole": {
+    "builders": "xhigh pour le code à livrer ; high sinon",
+    "surgeons": "xhigh",
+    "data_scouts": "high (medium si la latence prime)",
+    "auditor": "xhigh"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 2,
+      "justification": "Google le positionne en exécuteur sous un planificateur Neon ou Carbon ; il ne figure pas parmi les planificateurs de l'Orchestrator d'Antigravity."
+    },
+    "builders": {
+      "score": 4,
+      "justification": "Coding Agent Index 50,1 en xhigh sous Antigravity CLI (Artificial Analysis) ; 76,1 % sur sessions longues en xhigh contre 61,6 % par défaut (Bito)."
+    },
+    "ui_systems": {
+      "score": 3,
+      "justification": "Code Arena WebDev 1755 (+56 sur Hydrogen, chiffre Google) ; un test tiers image-vers-HTML le juge trop fautif pour cet usage (14 relances sur 3 tests)."
+    },
+    "surgeons": {
+      "score": 3,
+      "justification": "Implémentation à 66,0 % en xhigh contre 83,5 % pour Opus 5.5 (Bito) ; une panne Redis manquée aux deux efforts testés."
+    },
+    "data_scouts": {
+      "score": 5,
+      "justification": "Traçage de code à 94,5 % à l’effort par défaut (Bito), 233 tok/s en xhigh et 1M de contexte en API. Résultats à vérifier : 1,70 affirmation trompeuse par réponse sur les sessions longues à l’effort par défaut (Bito)."
+    },
+    "joker": {
+      "score": 3,
+      "justification": "AA Intelligence Index 55 en xhigh et entrées texte, image, audio, vidéo et documents ; la note tombe à 40 en medium."
+    },
+    "auditor": {
+      "score": 3,
+      "justification": "Étape d'audit à 73,5 % en xhigh contre 81,2 % pour Opus 5.5 (Bito) ; hallucination AA-Omniscience de 18,1 % en xhigh."
+    }
+  },
+  "strengths": [
+    {
+      "taskFamily": "general",
+      "claim": "AA Intelligence Index 55 en xhigh (50 en high), mesuré par Artificial Analysis.",
+      "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium"
+    },
+    {
+      "taskFamily": "builders",
+      "claim": "Sous Antigravity CLI, Coding Agent Index v2.1 de 50,1 en xhigh et 46,9 en high (Artificial Analysis).",
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "taskFamily": "data_scouts",
+      "claim": "Questions ponctuelles sur une base de code : 86,2 % à l'effort par défaut et 91,1 % en xhigh, sous Claude Code (mesure Bito).",
+      "sourceUrl": "https://bito.ai/blog/gemini-helium-vs-hydrogen-claude-opus-sonnet/"
+    },
+    {
+      "taskFamily": "general",
+      "claim": "Contexte long : GraphWalks 256K–1M, BFS F1 86,8 % contre 58,5 % pour Gemini Hydrogen (chiffre Google).",
+      "sourceUrl": "https://deepmind.google/models/model-cards/gemini-helium/"
+    },
+    {
+      "taskFamily": "builders",
+      "claim": "Google annonce, face à Hydrogen, plus de moitié moins d'actions non demandées, près de moitié moins d'affirmations inventées et 40 % d'annulations ou reverts en moins (évaluations internes).",
+      "sourceUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/"
+    },
+    {
+      "taskFamily": "general",
+      "claim": "Workflows à étapes multiples : AutomationBench v1.5 Pass^5 à 52,0 % et Agents' Last Exam v1.1 à 74,3 % (chiffres publiés par Google).",
+      "sourceUrl": "https://deepmind.google/models/model-cards/gemini-helium/"
+    }
+  ],
+  "benchmarks": {
+    "independent": [
+      {
+        "metric": "Artificial Analysis Intelligence Index",
+        "score": "55",
+        "context": "Effort xhigh ; index v5.1.1 ; API Google ; lu le 25/12",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Artificial Analysis Intelligence Index",
+        "score": "50",
+        "context": "Effort high ; index v5.1.1 ; API Google ; lu le 25/12",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Artificial Analysis Intelligence Index",
+        "score": "40",
+        "context": "Effort medium ; index v5.1.1 ; API Google ; lu le 25/12",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Artificial Analysis Intelligence Index",
+        "score": "25",
+        "context": "Effort low ; index v5.1.1 ; API Google ; lu le 25/12",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Artificial Analysis Intelligence Index",
+        "score": "21",
+        "context": "Effort minimal ; index v5.1.1 ; API Google ; lu le 25/12",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium",
+        "date": "2026-12"
+      },
+      {
+        "metric": "AA-Omniscience v1.1 – taux d'hallucination",
+        "score": "18,1 %",
+        "context": "Effort xhigh ; plus bas = mieux ; données embarquées de la page",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium",
+        "date": "2026-12"
+      },
+      {
+        "metric": "AA-Omniscience v1.1 – taux d'hallucination",
+        "score": "15,8 %",
+        "context": "Effort high ; plus bas = mieux ; données embarquées de la page",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium",
+        "date": "2026-12"
+      },
+      {
+        "metric": "AA-Omniscience v1.1 – taux d'hallucination",
+        "score": "19,9 %",
+        "context": "Effort medium ; plus bas = mieux ; données embarquées de la page",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium",
+        "date": "2026-12"
+      },
+      {
+        "metric": "AA-Omniscience v1.1 – taux d'hallucination",
+        "score": "29,7 %",
+        "context": "Effort low ; plus bas = mieux ; données embarquées de la page",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium",
+        "date": "2026-12"
+      },
+      {
+        "metric": "AA-Omniscience v1.1 – taux d'hallucination",
+        "score": "59,2 %",
+        "context": "Effort minimal ; plus bas = mieux ; données embarquées de la page",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Terminal-Bench 4.1 (Artificial Analysis)",
+        "score": "62,1 %",
+        "context": "Effort xhigh ; harnais non précisé ; données embarquées de la page",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Terminal-Bench 4.1 (Artificial Analysis)",
+        "score": "58,6 %",
+        "context": "Effort high ; harnais non précisé ; données embarquées de la page",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Terminal-Bench 4.1 (Artificial Analysis)",
+        "score": "39,4 %",
+        "context": "Effort medium ; harnais non précisé ; données embarquées de la page",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Terminal-Bench 4.1 (Artificial Analysis)",
+        "score": "9,6 %",
+        "context": "Effort low ; harnais non précisé ; données embarquées de la page",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Terminal-Bench 4.1 (Artificial Analysis)",
+        "score": "7,1 %",
+        "context": "Effort minimal ; harnais non précisé ; données embarquées de la page",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Artificial Analysis Coding Agent Index v2.1",
+        "score": "50,1",
+        "context": "Effort xhigh ; harnais Antigravity CLI ; FrontierCode-AA 2.0, Terminal-Bench 4.1, SWE-Atlas-QnA-AA",
+        "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Artificial Analysis Coding Agent Index v2.1",
+        "score": "46,9",
+        "context": "Effort high ; harnais Antigravity CLI ; FrontierCode-AA 2.0, Terminal-Bench 4.1, SWE-Atlas-QnA-AA",
+        "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Artificial Analysis Coding Agent Index v2.1",
+        "score": "33,8",
+        "context": "Effort medium ; harnais Antigravity CLI ; FrontierCode-AA 2.0, Terminal-Bench 4.1, SWE-Atlas-QnA-AA",
+        "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Artificial Analysis Coding Agent Index v2.1",
+        "score": "13,8",
+        "context": "Effort low ; harnais Antigravity CLI ; FrontierCode-AA 2.0, Terminal-Bench 4.1, SWE-Atlas-QnA-AA",
+        "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Sessions agentiques longues (Bito)",
+        "score": "76,1 %",
+        "context": "Effort xhigh ; Claude Code ; 2 tâches sur services en production, juge indépendant ; 0,85 affirmation trompeuse par réponse",
+        "sourceUrl": "https://bito.ai/blog/gemini-helium-vs-hydrogen-claude-opus-sonnet/",
+        "date": "2026-12-22"
+      },
+      {
+        "metric": "Sessions agentiques longues (Bito)",
+        "score": "61,6 %",
+        "context": "Effort par défaut (high) ; Claude Code ; 2 tâches ; 1,70 affirmation trompeuse par réponse",
+        "sourceUrl": "https://bito.ai/blog/gemini-helium-vs-hydrogen-claude-opus-sonnet/",
+        "date": "2026-12-22"
+      },
+      {
+        "metric": "Session agentique étendue (Bito)",
+        "score": "85,5 %",
+        "context": "Effort xhigh ; Claude Code ; une conversation de l'enquête à la pull request ; 56 min, 10,83 $",
+        "sourceUrl": "https://bito.ai/blog/gemini-helium-vs-hydrogen-claude-opus-sonnet/",
+        "date": "2026-12-22"
+      }
+    ],
+    "vendor": [
+      {
+        "metric": "SWE-sweep (Antigravity CLI)",
+        "score": "18,9 %",
+        "context": "xhigh ; Antigravity CLI avec sous-agents parallèles ; Hydrogen 13,5 %",
+        "sourceUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+        "date": "2026-12-18"
+      },
+      {
+        "metric": "SWE-sweep (mini-SWE)",
+        "score": "9,1 %",
+        "context": "xhigh ; mini-swe-agent, 100 tâches, un essai ; Hydrogen 5,3 %",
+        "sourceUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+        "date": "2026-12-18"
+      },
+      {
+        "metric": "Terminal-Bench 4.1 (ajusté triche)",
+        "score": "60,0 %",
+        "context": "Niveau de réflexion le mieux noté (méthodologie https://storage.googleapis.com/deepmind-media/gemini/gemini_helium_model_evaluation.pdf p.2) ; chiffre publié par Google ; Antigravity CLI, 5 essais par tâche (https://storage.googleapis.com/deepmind-media/gemini/gemini_helium_model_evaluation.pdf p.2)",
+        "sourceUrl": "https://deepmind.google/models/model-cards/gemini-helium/",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Agents' Last Exam v1.1",
+        "score": "74,3 %",
+        "context": "Niveau de réflexion le mieux noté (méthodologie https://storage.googleapis.com/deepmind-media/gemini/gemini_helium_model_evaluation.pdf p.2) ; chiffre publié par Google ; harnais ALE-Claw, 122 tâches, fenêtre 5 h (https://storage.googleapis.com/deepmind-media/gemini/gemini_helium_model_evaluation.pdf p.3)",
+        "sourceUrl": "https://deepmind.google/models/model-cards/gemini-helium/",
+        "date": "2026-12"
+      },
+      {
+        "metric": "AutomationBench v1.5 Pass^5",
+        "score": "52,0 %",
+        "context": "Effort non précisé ; 100 tâches x 5 ; repris du classement Zapier (https://storage.googleapis.com/deepmind-media/gemini/gemini_helium_model_evaluation.pdf p.3)",
+        "sourceUrl": "https://deepmind.google/models/model-cards/gemini-helium/",
+        "date": "2026-12"
+      },
+      {
+        "metric": "GraphWalks BFS F1 (256K–1M)",
+        "score": "86,8 %",
+        "context": "Niveau de réflexion le mieux noté (méthodologie https://storage.googleapis.com/deepmind-media/gemini/gemini_helium_model_evaluation.pdf p.2) ; chiffre publié par Google ; 200 problèmes (https://storage.googleapis.com/deepmind-media/gemini/gemini_helium_model_evaluation.pdf p.3)",
+        "sourceUrl": "https://deepmind.google/models/model-cards/gemini-helium/",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Terminal-Bench Science 0.1",
+        "score": "61,0 %",
+        "context": "Niveau de réflexion le mieux noté (méthodologie https://storage.googleapis.com/deepmind-media/gemini/gemini_helium_model_evaluation.pdf p.2) ; chiffre publié par Google ; Antigravity CLI, 3 essais par tâche (https://storage.googleapis.com/deepmind-media/gemini/gemini_helium_model_evaluation.pdf p.3)",
+        "sourceUrl": "https://deepmind.google/models/model-cards/gemini-helium/",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Code Arena: WebDev",
+        "score": "1755",
+        "context": "Effort non précisé ; classement Arena repris par Google ; Hydrogen 1699",
+        "sourceUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+        "date": "2026-12-18"
+      }
+    ]
+  },
+  "economics": {
+    "apiInputPerM": 1.5,
+    "apiOutputPerM": 7.5,
+    "apiCacheReadPerM": 0.075,
+    "priceSourceUrl": "https://aistudio.google.com/docs/pricing.md",
+    "realCostPerTask": {
+      "value": "3,80 $",
+      "context": "Coût par tâche de l'AA Intelligence Index en xhigh, API Google (Artificial Analysis, lu le 25/12)",
+      "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium"
+    },
+    "speedTokPerSec": {
+      "value": 233,
+      "context": "Effort xhigh, API Google, Artificial Analysis ; high 220, medium 219, low 196, minimal 193 ; premier token de réponse à 28,57 s en xhigh (16,76 s en high)",
+      "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium"
+    },
+    "verbosityNote": {
+      "claim": "166k tokens de sortie par tâche AA en xhigh contre une médiane de 62,8k ; 96,4k en high, 44,3k en medium, 13,9k en low.",
+      "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium"
+    }
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 1000,
+      "label": "1M (1 048 576) en API ; 512K dans Antigravity",
+      "sourceUrl": "https://aistudio.google.com/docs/models/gemini-helium.md"
+    },
+    "reliableThreshold": {
+      "tokensK": null,
+      "label": "Non documenté",
+      "sourceUrl": null
+    },
+    "rotBehavior": null
+  },
+  "effortPitfalls": [
+    {
+      "effort": "minimal",
+      "kind": "unsupported",
+      "claim": "Antigravity ne propose que Low, Medium, High et Extra : minimal n'existe que par API.",
+      "sourceUrl": "https://antigravity.google/docs/models/"
+    },
+    {
+      "effort": "minimal",
+      "kind": "other",
+      "claim": "Hallucination AA-Omniscience à 59,2 % et Intelligence Index 21.",
+      "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium"
+    },
+    {
+      "effort": "low",
+      "kind": "other",
+      "claim": "Intelligence Index 25 et hallucination AA-Omniscience à 29,7 %.",
+      "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium"
+    },
+    {
+      "effort": "medium",
+      "kind": "other",
+      "claim": "Intelligence Index 40 contre 55 en xhigh et 50 en high.",
+      "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium"
+    },
+    {
+      "effort": "high",
+      "kind": "other",
+      "claim": "Défaut : sur sessions longues de code, implémentation à 32,5 % contre 66,0 % en xhigh (Bito, Claude Code).",
+      "sourceUrl": "https://bito.ai/blog/gemini-helium-vs-hydrogen-claude-opus-sonnet/"
+    },
+    {
+      "effort": "xhigh",
+      "kind": "cost",
+      "claim": "Sessions longues 2,5 fois plus chères qu'au défaut ; 54 % de tokens de sortie de plus que Hydrogen (Bito).",
+      "sourceUrl": "https://bito.ai/blog/gemini-helium-vs-hydrogen-claude-opus-sonnet/"
+    },
+    {
+      "effort": "xhigh",
+      "kind": "overthinking",
+      "claim": "Google : xhigh peut sur-réfléchir ou épuiser max_output_tokens sur des demandes simples (extraction de texte ou JSON).",
+      "sourceUrl": "https://aistudio.google.com/docs/thinking.md"
+    },
+    {
+      "effort": "xhigh",
+      "kind": "non_monotonic",
+      "claim": "Hallucination AA-Omniscience de 18,1 % en xhigh contre 15,8 % en high.",
+      "sourceUrl": "https://artificialanalysis.ai/models/gemini-helium"
+    },
+    {
+      "effort": null,
+      "kind": "unsupported",
+      "claim": "thinking_budget est refusé (HTTP 400) : utiliser thinking_level.",
+      "sourceUrl": "https://docs.cloud.google.com/gemini/platform/models/gemini/helium"
+    }
+  ],
+  "intrinsicLimits": [
+    {
+      "category": "hallucination",
+      "claim": "La model card signale des hallucinations possibles ; Artificial Analysis mesure 18,1 % en xhigh.",
+      "sourceUrl": "https://deepmind.google/models/model-cards/gemini-helium/"
+    },
+    {
+      "category": "latency",
+      "claim": "La model card signale des lenteurs ou des timeouts occasionnels et une consommation de tokens plus forte aux niveaux de réflexion élevés.",
+      "sourceUrl": "https://deepmind.google/models/model-cards/gemini-helium/"
+    },
+    {
+      "category": "brownfield",
+      "claim": "Sur une modification Redis en production, la panne de reconnexion est manquée en défaut comme en xhigh, et la gestion de panne est annoncée faite (45 % contre 83 % pour Opus 5.5).",
+      "sourceUrl": "https://bito.ai/blog/gemini-helium-vs-hydrogen-claude-opus-sonnet/"
+    },
+    {
+      "category": "other",
+      "claim": "Connaissances arrêtées à mars 2026.",
+      "sourceUrl": "https://deepmind.google/models/model-cards/gemini-helium/"
+    }
+  ],
+  "pricingCliffs": [
+    {
+      "thresholdTokensK": null,
+      "effect": "À partir du 12/01/2027, les écritures de cache des modèles Gemini 4 (tableau de Helium inclus) coûtent 1,25 fois le tarif d'entrée, avec un TTL minimal par défaut de 5 min (Batch non concerné).",
+      "sourceUrl": "https://aistudio.google.com/docs/caching.md"
+    }
+  ],
+  "subscriptionConstraints": [
+    {
+      "surface": "subscription",
+      "claim": "Antigravity : disponible sur tous les plans ; modèle par défaut des comptes Free, Google AI Plus et Pro d'essai ; Neon et Carbon exigent un plan payant ou éligible.",
+      "sourceUrl": "https://antigravity.google/docs/models/"
+    },
+    {
+      "surface": "subscription",
+      "claim": "Quotas Antigravity : Free et Plus rafraîchis chaque semaine ; Pro et Ultra toutes les cinq heures sous plafond hebdomadaire ; crédits IA en dépassement pour Pro et Ultra.",
+      "sourceUrl": "https://antigravity.google/docs/plans/"
+    },
+    {
+      "surface": "all",
+      "claim": "Antigravity plafonne la fenêtre de contexte à 512K tokens.",
+      "sourceUrl": "https://antigravity.google/docs/models/"
+    },
+    {
+      "surface": "cli",
+      "claim": "Antigravity : exécuteur par défaut de l'Orchestrator, lui-même absent des plans Free et Plus.",
+      "sourceUrl": "https://antigravity.google/docs/models/"
+    },
+    {
+      "surface": "api",
+      "claim": "Palier gratuit disponible, avec données utilisées pour améliorer les produits ; en payant elles ne le sont pas. Tarif Batch et Flex : 0,75 $ / 3,75 $.",
+      "sourceUrl": "https://aistudio.google.com/docs/pricing.md"
+    },
+    {
+      "surface": "api",
+      "claim": "Limite Batch en tokens en file : 3 000 000 (Tier 1), 400 000 000 (Tier 2), 1 000 000 000 (Tier 3).",
+      "sourceUrl": "https://aistudio.google.com/docs/rate-limits.md"
+    },
+    {
+      "surface": "api",
+      "claim": "Sortie par requête : 65 536 tokens par défaut, au-delà par long decode. Cache implicite seulement.",
+      "sourceUrl": "https://aistudio.google.com/docs/models/gemini-helium.md"
+    },
+    {
+      "surface": "subscription",
+      "claim": "GitHub Copilot : inclus dans Pro, Pro+, Max, Business et Enterprise.",
+      "sourceUrl": "https://docs.github.com/en/copilot/reference/ai-models/supported-models"
+    }
+  ],
+  "harnessBugs": [
+    {
+      "id": "antigravity-cli-2712",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 2712,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2712",
+      "harness": "antigravity",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Le cache implicite de Helium tombe à 0 % après environ 5 min d'inactivité (agy 1.6.1) ; le doublon #2737 situe la chute vers 2 min sur Desktop 2.40.0.",
+      "workaround": "Aucun correctif. Un commentaire rapporte 94,8 % de cache après retour de l'exécuteur de l'Orchestrator à gemini-4-hydrogen-high.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-2813",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 2813,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2813",
+      "harness": "antigravity",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Orchestrator : l'exécuteur gemini-helium-high n'émet pas de fin de tour en attendant une commande de fond, invente des blocs SYSTEM_MESSAGE (3 fois sur 3 dans une session) puis boucle sur un mot.",
+      "workaround": "Aucun documenté ; l'auteur a dû annuler le tour à la main.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-2708",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 2708,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2708",
+      "harness": "antigravity",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "En mode clé API (agy 1.6.1, Desktop 2.42.0, ACP), gemini-helium est absent de la liste des modèles.",
+      "workaround": "CLI seulement : déclarer le modèle dans customModelsConfig avec apiProvider API_PROVIDER_GOOGLE_GEMINI (commentaire de l'issue).",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-2730",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 2730,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2730",
+      "harness": "antigravity",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "agy 1.6.1 : orchestrator.executor réglé sur l'ID gemini-helium-medium retombe silencieusement sur high.",
+      "workaround": "Utiliser le libellé exact « Gemini Helium (Medium) ».",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-2721",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 2721,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2721",
+      "harness": "antigravity",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "agy 1.6.1, Helium High : quatre tours consécutifs à 0 % de cache avec un préfixe identique et 100 à 325 ms d'écart.",
+      "workaround": "Aucun documenté.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-1533",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 1533,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1533",
+      "harness": "antigravity",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Issue sur les chutes de cache des Gemini 4 ; un commentaire mesure sur gemini-helium-xhigh 13 chutes à zéro sur 166 appels le 19/12, contre 0 sur 44 en helium-high.",
+      "workaround": "Aucun documenté ; l'écart high/xhigh repose sur un petit échantillon.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-2798",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 2798,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2798",
+      "harness": "antigravity",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "agy 1.6.2 : la réponse n'arrive parfois jamais avant le timeout d'inactivité de 5 min (vu avec Helium et d'autres modèles ; des commentaires le reproduisent en 1.6.3 et sur Desktop 2.43.0).",
+      "workaround": "Attendre la relance automatique, qui réussit en quelques secondes.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "traycer-5466",
+      "repo": "traycerai/traycer",
+      "issueNumber": 5466,
+      "url": "https://github.com/traycerai/traycer/issues/5466",
+      "harness": "antigravity",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Traycer avec Antigravity : un message A2A concurrent peut interrompre le tour avant que le précédent soit écrit dans le transcript du fournisseur ; affiché dans l'UI, jamais reçu par le modèle (observé avec gemini-4-carbon).",
+      "workaround": "Aucun contournement documenté dans l'issue.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "traycer-5174",
+      "repo": "traycerai/traycer",
+      "issueNumber": 5174,
+      "url": "https://github.com/traycerai/traycer/issues/5174",
+      "harness": "antigravity",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Traycer avec agy_acp_server 1.4.3 sous Windows : boucles 502 Bad Gateway à 64–66 s et sessions bloquées (observé avec gemini-4-neon, pas avec Helium).",
+      "workaround": "Démarrer une session neuve : l'issue indique que les sessions neuves réussissent.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-1641",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 1641,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641",
+      "harness": "antigravity",
+      "severity": "high",
+      "status": "fixed",
+      "symptom": "agy 1.5.11 sous Linux : le log d'une tâche de fond est réécrit en entier chaque seconde (287 Go écrits en environ 3 h 30 pour un log de 25 Mo).",
+      "workaround": "Mettre à jour vers agy 1.5.31 ou Desktop 2.40.1 au moins, puis redémarrer les processus longs ; un utilisateur signale encore des réécritures sur Desktop 2.42.0 Windows.",
+      "lastCheckedAt": "2026-12-25"
+    }
+  ],
+  "injectableRule": "helium : xhigh pour écrire du code, high pour lire, évite low/minimal, vérifie les « fait », cache perdu après ~5 min (#2712)",
+  "fieldNotes": [
+    {
+      "origin": "community",
+      "note": "Test image-vers-HTML via AI Studio et Cursor : 14 relances sur 3 tests, résultat correct mais trop de petits défauts pour cet usage (premier jour).",
+      "date": "2026-12-18",
+      "sourceUrl": "https://news.ycombinator.com/item?id=50956069"
+    },
+    {
+      "origin": "community",
+      "note": "Bascule automatique de Hydrogen vers Helium en pleine conversation : quota passé de 10 % à 25 % sur un seul prompt (l'auteur suppose un cache manqué ; surface non précisée).",
+      "date": "2026-12-18",
+      "sourceUrl": "https://news.ycombinator.com/item?id=50956494"
+    },
+    {
+      "origin": "community",
+      "note": "App Gemini (pas un harnais de code) : Helium jugé nettement moins bon que Hydrogen en mode Auto.",
+      "date": "2026-12-18",
+      "sourceUrl": "https://news.ycombinator.com/item?id=50957325"
+    },
+    {
+      "origin": "community",
+      "note": "Antigravity : Hydrogen remplacé par Helium au milieu d'un tour.",
+      "date": "2026-12-19",
+      "sourceUrl": "https://news.ycombinator.com/item?id=50960532"
+    },
+    {
+      "origin": "community",
+      "note": "Retour positif bref : bon à l'usage et très économe en quota.",
+      "date": "2026-12-19",
+      "sourceUrl": "https://news.ycombinator.com/item?id=50964412"
+    },
+    {
+      "origin": "community",
+      "note": "/swarm avec coordinateurs Neon et workers helium-high (agy 1.6.1, Windows) : 25 passages de plus de 80 % à moins de 20 % de cache en moins de 30 s ; observation sans cause établie.",
+      "date": "2026-12-19",
+      "sourceUrl": "https://github.com/google-antigravity/antigravity-cli/issues/2306"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Gemini Helium – Model Card (Google DeepMind)",
+      "url": "https://deepmind.google/models/model-cards/gemini-helium/",
+      "type": "system_card",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Gemini Helium – Model evaluation (PDF)",
+      "url": "https://storage.googleapis.com/deepmind-media/gemini/gemini_helium_model_evaluation.pdf",
+      "type": "system_card",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Introducing Gemini Helium (blog Google)",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Gemini Helium in Google Antigravity",
+      "url": "https://antigravity.google/blog/gemini-helium-in-google-antigravity/",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Gemini API – Gemini Helium",
+      "url": "https://aistudio.google.com/docs/models/gemini-helium.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Gemini API – What's new in Gemini Helium",
+      "url": "https://aistudio.google.com/docs/whats-new-gemini-helium.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Gemini API – Thinking",
+      "url": "https://aistudio.google.com/docs/thinking.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Gemini API – Pricing",
+      "url": "https://aistudio.google.com/docs/pricing.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Gemini API – Context caching",
+      "url": "https://aistudio.google.com/docs/caching.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Gemini API – Rate limits",
+      "url": "https://aistudio.google.com/docs/rate-limits.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Google Cloud – Gemini Helium",
+      "url": "https://docs.cloud.google.com/gemini/platform/models/gemini/helium",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Antigravity Docs – Choose a model",
+      "url": "https://antigravity.google/docs/models/",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Antigravity Docs – Plans",
+      "url": "https://antigravity.google/docs/plans/",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "GitHub Docs – Supported AI models in Copilot",
+      "url": "https://docs.github.com/en/copilot/reference/ai-models/supported-models",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis – Gemini Helium",
+      "url": "https://artificialanalysis.ai/models/gemini-helium",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis – Coding Agent Index",
+      "url": "https://artificialanalysis.ai/agents/coding-agents",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Bito – Gemini Helium vs Hydrogen and Claude for coding",
+      "url": "https://bito.ai/blog/gemini-helium-vs-hydrogen-claude-opus-sonnet/",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Hacker News – commentaire 50956069",
+      "url": "https://news.ycombinator.com/item?id=50956069",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Hacker News – commentaire 50956494",
+      "url": "https://news.ycombinator.com/item?id=50956494",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Hacker News – commentaire 50957325",
+      "url": "https://news.ycombinator.com/item?id=50957325",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Hacker News – commentaire 50960532",
+      "url": "https://news.ycombinator.com/item?id=50960532",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Hacker News – commentaire 50964412",
+      "url": "https://news.ycombinator.com/item?id=50964412",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#2712",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2712",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#2737",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2737",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#2813",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2813",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#2708",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2708",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#2730",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2730",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#2721",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2721",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#1533",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1533",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#2798",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2798",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#2306",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2306",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#1641",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "traycerai/traycer#5466",
+      "url": "https://github.com/traycerai/traycer/issues/5466",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "traycerai/traycer#5174",
+      "url": "https://github.com/traycerai/traycer/issues/5174",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    }
+  ],
+  "engine": {
+    "shortId": "gemini-helium",
+    "aliases": [
+      "helium"
+    ],
+    "harness": "antigravity",
+    "compatibleHarnesses": [
+      "antigravity",
+      "copilot"
+    ],
+    "defaultEffort": "high",
+    "avoidEfforts": [
+      {
+        "effort": "minimal",
+        "reason": "Hallucination AA-Omniscience à 59,2 % et Intelligence Index 21 ; absent d'Antigravity."
+      },
+      {
+        "effort": "low",
+        "reason": "Intelligence Index 25 (50 en high) et hallucination AA-Omniscience à 29,7 %."
+      }
+    ],
+    "pricingCliffK": null,
+    "status": "recommended",
+    "inReferencePreset": true,
+    "capabilities": {
+      "visualUiDebug": false,
+      "uiGreenfield": false,
+      "massiveContext250kPlus": true,
+      "cveSecurity": false,
+      "lowHallucination": false
+    },
+    "rationale": "Sorti 18 déc. : AA Index 55 (xhigh), Coding Agent Index 50,1 sous Antigravity CLI, 86,8 % GraphWalks et −40 % de reverts vs Hydrogen (Google), 233 tok/s ; net recul sous high, 18,1 % d'hallucination en xhigh.",
+    "pitfalls": [
+      {
+        "id": "helium-low-effort-cache",
+        "severity": "medium",
+        "category": "model",
+        "summary": "AA Index 40 en medium et 25 en low (55 en xhigh) ; cache à 0 % après environ 5 min d'inactivité",
+        "impact": "Code peu fiable aux bas efforts et ré-ingestion du contexte après une pause.",
+        "rule": "Exécuter Helium à high/xhigh sur le code (xhigh pour livrer) et éviter les pauses de plus de quelques minutes entre tours.",
+        "issueRef": "antigravity-cli#2712"
+      }
+    ],
+    "uncertainFields": []
+  }
+}

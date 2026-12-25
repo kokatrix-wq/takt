@@ -4,14 +4,20 @@
   "private": true,
   "type": "module",
   "description": "Takt — Choisissez les bons agents IA (Claude, Codex, Gemini) et générez vos guides AGENTS.md, CLAUDE.md, HANDOFF.md et réglages natifs en 1 clic.",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "dev": "vite",
-    "build": "npm run typecheck && vite build",
+    "build:catalog": "node scripts/compile-catalog.mjs",
+    "factory:plan": "node scripts/factory-plan.mjs",
+    "build": "npm run build:catalog && npm run typecheck && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "ingest": "node scripts/ingest-gdocs-zip.mjs"
+    "ingest": "node scripts/ingest-gdocs-zip.mjs",
+    "radar": "node scripts/radar.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.2",

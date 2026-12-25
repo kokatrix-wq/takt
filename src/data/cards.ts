@@ -1,0 +1,49 @@
+import type { ModelCard } from '../types/model-card.schema';
+import type { ModelSpec } from '../types/schema';
+import catalogMeta from './catalog-meta.json';
+import { MODELS } from './ssot';
+
+/** Résumé d'une fiche, présent au démarrage. La fiche complète (environ 40 Ko) passe par `loadCard`. */
+export interface CardMeta {
+  id: string;
+  name: string;
+  status: ModelCard['status'];
+  enrichment: ModelCard['enrichment'];
+  lastVerifiedAt: string | null;
+  openBugs: number;
+}
+
+export const CATALOG_COUNTS = catalogMeta.counts;
+/** Date de la fiche vérifiée le plus récemment. */
+export const CATALOG_UPDATED_AT = catalogMeta.updatedAt;
+
+const META_BY_ID = new Map((catalogMeta.cards as CardMeta[]).map((c) => [c.id, c]));
+
+/** `undefined` : aucune fiche (modèle hors Top 20 ou id inconnu). */
+export function getCardMeta(id: string): CardMeta | undefined {
+  return META_BY_ID.get(id);
+}
+
+export const TOP_MODELS: readonly ModelSpec[] = MODELS.filter((m) => META_BY_ID.has(m.id));
+export const BACKLOG_MODELS: readonly ModelSpec[] = MODELS.filter((m) => !META_BY_ID.has(m.id));
+
+// Sans `eager` : Vite crée un fichier par fiche, téléchargé seulement à l'appel de sa fonction.
+const LOADERS = new Map(
+  Object.entries(import.meta.glob<ModelCard>('../../data/models/**/*.json', { import: 'default' })).map(
+    ([path, load]) => [path.slice(path.lastIndexOf('/') + 1, -'.json'.length), load],
+  ),
+);
+
+const cache = new Map<string, Promise<ModelCard>>();
+
+/** Charge une fiche complète, une seule fois par session. Un échec n'est pas mémorisé. */
+export function loadCard(id: string): Promise<ModelCard> {
+  const cached = cache.get(id);
+  if (cached) return cached;
+  const load = LOADERS.get(id);
+  if (!load) return Promise.reject(new Error(`Fiche introuvable : ${id}`));
+  const pending = load();
+  cache.set(id, pending);
+  pending.catch(() => cache.delete(id));
+  return pending;
+}

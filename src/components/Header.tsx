@@ -2,16 +2,17 @@ import { useRef, type KeyboardEvent } from 'react';
 import {
   BookOpen,
   CalendarClock,
-  Cpu,
   ExternalLink,
   Github,
   SlidersHorizontal,
   type LucideIcon,
 } from 'lucide-react';
 import { governanceData } from '../data/ssot';
-import { Logo } from './Logo';
+import { FreshnessBadge } from './FreshnessBadge';
+import { Logo, Wordmark } from './Logo';
 
-export type AppTab = 'models' | 'configurator' | 'knowledge';
+/** `models` désigne l'Encyclopédie (id conservé). */
+export type AppTab = 'models' | 'configurator';
 
 interface HeaderProps {
   activeTab: AppTab;
@@ -19,9 +20,8 @@ interface HeaderProps {
 }
 
 export const TABS: readonly { id: AppTab; label: string; icon: LucideIcon }[] = [
-  { id: 'models', label: 'Modèles & Capacités', icon: Cpu },
+  { id: 'models', label: 'Encyclopédie', icon: BookOpen },
   { id: 'configurator', label: 'Configurateur .md', icon: SlidersHorizontal },
-  { id: 'knowledge', label: 'Base de Connaissance', icon: BookOpen },
 ];
 
 export function Header({ activeTab, onTabChange }: HeaderProps) {
@@ -52,9 +52,7 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
           <div>
             <div className="flex items-center gap-2">
               <h1 aria-label="Takt" className="text-base font-semibold tracking-tight text-ink">
-                <span aria-hidden="true">
-                  <span className="text-brand-1">T</span><span className="text-brand-2">a</span><span className="text-brand-3">k</span><span className="text-brand-4">t</span>
-                </span>
+                <Wordmark />
               </h1>
               <span className="hidden rounded-full border border-border bg-surface px-2 py-0.5 text-xs uppercase tracking-wider text-ink-secondary 2xl:inline-block">
                 100% Local · Sans compte
@@ -66,8 +64,11 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
           </div>
         </div>
 
-        {/* Navigation Tabs */}
-        <nav aria-label="Navigation principale" className="min-w-0 max-w-full lg:shrink-0">
+        {/* Navigation Tabs : sous `md`, seconde ligne pleine largeur */}
+        <nav
+          aria-label="Navigation principale"
+          className="min-w-0 max-w-full max-md:order-last max-md:w-full lg:shrink-0"
+        >
           <div
             role="tablist"
             aria-label="Sections de Takt"
@@ -90,7 +91,7 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
                   aria-controls={selected ? `takt-panel-${tab.id}` : undefined}
                   tabIndex={selected ? 0 : -1}
                   onClick={() => onTabChange(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap transition max-md:flex-1 max-md:justify-center ${
                     selected
                       ? 'bg-action-surface text-ink shadow-xs ring-1 ring-action/45'
                       : 'text-ink-muted hover:text-ink'
@@ -110,12 +111,14 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
         {/* Right Controls: Freshness, Prominent GitHub */}
         <div className="flex shrink-0 items-center gap-2">
           {/* Data Freshness */}
+          {/* Masqué de md à xl : la ligne n'a pas la place (date des rapports : à partir de 2xl). */}
+          <FreshnessBadge className="md:hidden xl:flex" />
           <div
-            className="hidden items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-[13px] text-ink-secondary xl:inline-flex"
-            title={`Date de fraîcheur des ${reportCount} rapports Deep Research et des JSON SSOT`}
+            className="hidden items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-[13px] text-ink-secondary 2xl:inline-flex"
+            title={`Date des ${reportCount} rapports Deep Research et des JSON SSOT, distincte de la fraîcheur du catalogue`}
           >
             <CalendarClock className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-            <span className="tabular-nums">{governanceData.updatedAt}</span>
+            <span className="whitespace-nowrap tabular-nums">Rapports : {governanceData.updatedAt}</span>
           </div>
 
           {/* Prominent GitHub Link */}
@@ -130,7 +133,7 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
             <Github className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline 2xl:hidden">GitHub</span>
             <span className="hidden font-mono text-[13px] 2xl:inline">kokatrix-wq/takt</span>
-            <ExternalLink className="h-3 w-3 shrink-0 opacity-75" aria-hidden="true" />
+            <ExternalLink className="h-3 w-3 shrink-0 opacity-75 max-sm:hidden" aria-hidden="true" />
           </a>
         </div>
       </div>

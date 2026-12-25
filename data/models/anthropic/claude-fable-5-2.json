@@ -1,0 +1,666 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "enriched",
+  "id": "claude-fable-5-2",
+  "name": "Claude Fable 5.2",
+  "provider": "Anthropic",
+  "harnesses": [
+    "claude",
+    "copilot",
+    "opencode",
+    "api"
+  ],
+  "status": "active",
+  "releaseDate": "2026-11-09",
+  "lastVerifiedAt": "2026-12-25",
+  "verifiedBy": {
+    "workerModel": "gemini-neon",
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+  ],
+  "recommendedEffortByRole": {
+    "lead": "medium–high",
+    "builders": "high",
+    "ui_systems": "high–xhigh",
+    "surgeons": "high–xhigh",
+    "joker": "xhigh",
+    "auditor": "high"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 4,
+      "justification": "Très fort en raisonnement long horizon (70,35 % Vals Index #2, 69,9 % FrontierSWE v2, 81,2 % ARC-AGI-3 Standard à xhigh), mais pénalisé comme Lead quotidien par son coût (14,19 $/tâche à xhigh sur FrontierCode 2.0, 32,67 $ sur AA Index), le cap 50 % du pool hebdomadaire, la dérive de sous-agents (#119320) et un taux de non-hallucination AA-Omniscience de 40,73 %."
+    },
+    "builders": {
+      "score": 4,
+      "justification": "Excellente qualité de production de code (93,0 % SWE-bench Pro, 96,6 % SWE-bench Multilingual, 83,27 % Code Migration v1.1 et 83,52 % Vibe Code Bench v1.1.1 sur Vals AI), mais tarif API élevé (8 $/40 $) et forte verbosité (122k tokens de sortie/tâche à high sur AA Index) peu rentables pour l'implémentation courante en volume."
+    },
+    "ui_systems": {
+      "score": 4,
+      "justification": "Très solide en génération UI, CAD et computer use (83,52 % Vibe Code Bench v1.1.1, 83,5 % BenchCAD 2.1 Core, 89,3 % partiel / 54,6 % strict sur OSWorld 2.1, 66,4 % Chartography à medium), mais évalué indépendamment à 62,29 % sur SWE-bench Multimodal à high sur Vals AI (derrière Opus 5.5 à 70,21 %) malgré 74,1 % annoncé à max."
+    },
+    "surgeons": {
+      "score": 5,
+      "justification": "Référence pour les correctifs complexes multi-fichiers et le débogage lourd : 49,1 % à xhigh sur FrontierCode 2.0 (pic devant Opus 5.5 à 45,5 %), 48,8 % sur FrontierCode-AA 2.0, 69,9 % sur FrontierSWE v2 (#1 du benchmark Proximal), 74,3 % sur DeepSWE v1.1, 66,16 % sur Terminal-Bench 4.1 (Vals AI) et 78,5 % pass@1 sur CWE-bench v2 (public 100)."
+    },
+    "data_scouts": {
+      "score": 1,
+      "justification": "Surdimensionné pour l'exploration et le triage rapide : tarif 8 $/40 $ par MTok, TTFA de 10,40 s dès medium (23,23 s en high, 68,30 s en xhigh), verbosité de 54,7k–334k tokens/tâche sur AA Index et épuisement de la fenêtre 1M sur 68 % des tâches ProgramBench sans indicateur de budget restant."
+    },
+    "joker": {
+      "score": 5,
+      "justification": "Taillé pour débloquer les impasses algorithmiques, formelles et scientifiques : 98,5 % ARC-AGI-1, 93,8 % ARC-AGI-2, 81,2 % ARC-AGI-3 Standard (97,7 % Provider Adapter), 85,71 % Autoform-Hard, 100 % ProofBench v1.1, 74,6 % Terminal-Bench-Science et 69,9 % FrontierSWE v2, à condition de plafonner à xhigh (max régresse par timeouts)."
+    },
+    "auditor": {
+      "score": 4,
+      "justification": "Très performant en audit de sécurité défensive (78,5 % pass@1 / 87,0 % pass@4 sur CWE-bench v2 public 100, #1 du classement HF) et en analyse complexe (70,35 % Vals Index), mais freiné en audit général par les faux positifs des classifieurs cyber/cryptanalyse (bascule auto sur Opus 4.8 ou Fable 5.1) et un taux de non-hallucination AA-Omniscience v1.1 de 40,73 %."
+    }
+  },
+  "variants": [
+    {
+      "id": "claude-fable-5-2-fast",
+      "label": "Claude Fable 5.2 Fast mode (speed: fast)",
+      "differences": [
+        {
+          "claim": "Débit de sortie jusqu'à 2,5× plus rapide que le mode standard (disponible sur Claude Code, Claude Platform et Google Cloud via speed: \"fast\").",
+          "sourceUrl": "https://www.anthropic.com/claude-fable-and-mythos-5-2"
+        },
+        {
+          "claim": "Tarification API doublée à 16 $/MTok en entrée et 80 $/MTok en sortie.",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing.md"
+        },
+        {
+          "claim": "Sur Artificial Analysis Intelligence Index (max, Default Fallback), réduit le temps moyen par tâche de 51,7 min (Anthropic standard) à 17,1 min pour un coût moyen mesuré de 29,96 $/tâche.",
+          "sourceUrl": "https://artificialanalysis.ai/models/claude-fable-5-2/providers"
+        }
+      ]
+    }
+  ],
+  "strengths": [
+    {
+      "taskFamily": "joker",
+      "claim": "Raisonnement abstrait et scientifique de pointe : 98,5 % sur ARC-AGI-1, 93,8 % sur ARC-AGI-2 et 81,2 % sur ARC-AGI-3 Standard à xhigh (97,7 % avec Provider Adapter à high).",
+      "sourceUrl": "https://arcprize.org/results/anthropic-claude-fable-5-2"
+    },
+    {
+      "taskFamily": "surgeons",
+      "claim": "Très performant sur l'ingénierie logicielle long horizon et mergeable : pic à 49,1 % sur FrontierCode 2.0 à xhigh (14,19 $/tâche), 69,9 % sur FrontierSWE v2 (budget 20 h, #1 Proximal), 74,3 % sur DeepSWE v1.1 et 93,0 % sur SWE-bench Pro.",
+      "sourceUrl": "https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card"
+    },
+    {
+      "taskFamily": "auditor",
+      "claim": "Meilleur score public sur l'audit et le correctif défensif de vulnérabilités CWE-bench v2 (100 tâches publiques, harnais Claude Code) : 78,5 % pass@1 et 87,0 % pass@4 à 7,73 $/rollout.",
+      "sourceUrl": "https://huggingface.co/spaces/collinear-ai/cwe-bench-leaderboard/raw/main/results.json"
+    },
+    {
+      "taskFamily": "builders",
+      "claim": "#2 sur 41 modèles au Vals Index (70,35 % ± 1,0 % à high) avec 83,52 % sur Vibe Code Bench v1.1.1, 83,27 % sur Code Migration v1.1, 85,71 % sur Autoform-Hard et 100 % sur ProofBench v1.1.",
+      "sourceUrl": "https://www.vals.ai/models/anthropic_claude-fable-5-2"
+    },
+    {
+      "taskFamily": "ui_systems",
+      "claim": "Gains majeurs en conception géométrique, graphiques et computer use : 83,5 % sur BenchCAD 2.1 Core avec outils (vs 65,3 % Opus 5.5) et 89,3 % partiel / 54,6 % strict sur OSWorld 2.1 offline.",
+      "sourceUrl": "https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card"
+    },
+    {
+      "taskFamily": "general",
+      "claim": "Lecture de prompt cache très avantageuse à 0,20 $/MTok (0,025× le tarif d'entrée de base) et fenêtre native 1M sans surtaxe long contexte.",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing.md"
+    }
+  ],
+  "benchmarks": {
+    "independent": [
+      {
+        "metric": "Artificial Analysis Intelligence Index v5.1.1",
+        "score": "62 (max) · 59 (xhigh) · 58 (high) · 54 (medium) · 51 (low)",
+        "context": "Default Fallback ; derrière Claude Opus 5.6 (65)",
+        "sourceUrl": "https://artificialanalysis.ai/models/claude-fable-5-2",
+        "date": null
+      },
+      {
+        "metric": "FrontierCode-AA 2.0",
+        "score": "48,8 %",
+        "context": "effort max, Default Fallback, harnais partagé Stirrup",
+        "sourceUrl": "https://artificialanalysis.ai/models/claude-fable-5-2",
+        "date": null
+      },
+      {
+        "metric": "Terminal-Bench 4.1 (AA)",
+        "score": "62,1 % (TB 4.0 : 59,6 % ; TB-Science 0.1 : 74,8 %)",
+        "context": "effort max, Default Fallback",
+        "sourceUrl": "https://artificialanalysis.ai/models/claude-fable-5-2",
+        "date": null
+      },
+      {
+        "metric": "AA-LCR v1.1 (Long Context Reasoning)",
+        "score": "83,3 %",
+        "context": "effort max, Default Fallback",
+        "sourceUrl": "https://artificialanalysis.ai/models/claude-fable-5-2",
+        "date": null
+      },
+      {
+        "metric": "AA-Omniscience v1.1",
+        "score": "79,13 % précision / 40,73 % non-hallucination",
+        "context": "effort max, Default Fallback, évaluation fermée sans outils",
+        "sourceUrl": "https://artificialanalysis.ai/models/claude-fable-5-2",
+        "date": null
+      },
+      {
+        "metric": "Vals Index",
+        "score": "70,35 % (±1,0 %)",
+        "context": "#2 sur 41 modèles (derrière GPT-6.3 Astra, devant Opus 5.6) ; effort high ; latence moy. 43 min 42 s",
+        "sourceUrl": "https://www.vals.ai/models/anthropic_claude-fable-5-2",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Vals AI Coding & Science suite",
+        "score": "83,52 % Vibe Code v1.1.1 · 83,27 % Code Migration v1.1 · 66,16 % TB 4.1 · 62,29 % SWE-Multimodal · 85,71 % Autoform-Hard · 100 % ProofBench v1.1",
+        "context": "effort high ; Finance Agent v2.1 #1 (69,47 %) ; plus faible sur Tax Agent Bench (32,09 %) et HLAB-Vals-1.1 (5,00 %)",
+        "sourceUrl": "https://www.vals.ai/models/anthropic_claude-fable-5-2",
+        "date": "2026-11-09"
+      },
+      {
+        "metric": "ARC-AGI-1 / ARC-AGI-2 / ARC-AGI-3 (semi-private)",
+        "score": "98,5 % / 93,8 % / 81,2 % Standard (97,7 % Provider Adapter)",
+        "context": "pics à xhigh (v1, v2, v3 Standard) et high (v3 Provider Adapter) ; chute à 65,7 % en max Standard (28/55 jeux au timeout 12 h) ; tuning medium/xhigh pré-sortie",
+        "sourceUrl": "https://arcprize.org/results/anthropic-claude-fable-5-2",
+        "date": "2026-11-09"
+      },
+      {
+        "metric": "CWE-bench v2 (public 100)",
+        "score": "78,5 % pass@1 / 87,0 % pass@4",
+        "context": "100 tâches publiques d'audit-patch défensif, 4 rollouts/tâche (400 essais), harnais Claude Code, 7,73 $/rollout (#1 sur 23 modèles au 2026-12-03)",
+        "sourceUrl": "https://huggingface.co/spaces/collinear-ai/cwe-bench-leaderboard/raw/main/results.json",
+        "date": "2026-12-03"
+      }
+    ],
+    "vendor": [
+      {
+        "metric": "FrontierCode 2.0 (Cognition / System Card)",
+        "score": "49,1 % (xhigh) · 45,3 % (high) · 45,7 % (max)",
+        "context": "132 tâches, mean@5, Claude Code ; 34,2 % low (2,10 $), 37,6 % medium (2,48 $), 45,3 % high (6,72 $), 49,1 % xhigh (14,19 $), 45,7 % max (44,70 $, 22/660 timeouts ; 44,4 % si timeouts = 0)",
+        "sourceUrl": "https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card",
+        "date": "2026-11-09"
+      },
+      {
+        "metric": "SWE-bench Pro / Multilingual / Multimodal",
+        "score": "93,0 % / 96,6 % / 74,1 %",
+        "context": "effort max, moyenne sur 5 essais (300 tâches / 9 langages pour Multilingual)",
+        "sourceUrl": "https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card",
+        "date": "2026-11-09"
+      },
+      {
+        "metric": "FrontierSWE v2 (Proximal / System Card)",
+        "score": "69,9 %",
+        "context": "34 tâches ultra-long-horizon (budget 20 h), harnais Proximal, effort max, mean@5 (#1 évalué par Proximal)",
+        "sourceUrl": "https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card",
+        "date": "2026-11-09"
+      },
+      {
+        "metric": "DeepSWE v1.1",
+        "score": "74,3 %",
+        "context": "113 tâches d'ingénierie long horizon, effort max, mean@5",
+        "sourceUrl": "https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card",
+        "date": "2026-11-09"
+      },
+      {
+        "metric": "Terminal-Bench 4.0 / Terminal-Bench-Science 0.1",
+        "score": "67,6 % / 74,6 %",
+        "context": "garde-fous actifs + fallback serveur (10 % essais impactés sur TB 4.0, 4,1 % sur TB-Science) ; Claude Code --bare, effort max, 10 essais/tâche sans internet",
+        "sourceUrl": "https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card",
+        "date": "2026-11-09"
+      },
+      {
+        "metric": "OSWorld 2.1 (offline set)",
+        "score": "89,3 % partiel / 54,6 % strict",
+        "context": "82 tâches hors-ligne, effort max, 1080p, max 500 étapes, Pass@1 moyen sur 5 essais",
+        "sourceUrl": "https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card",
+        "date": "2026-11-09"
+      },
+      {
+        "metric": "BenchCAD 2.1 Core",
+        "score": "83,5 % (avec outils) / 75,4 % (sans outils)",
+        "context": "effort max, moyenne sur 5 essais (vs Opus 5.5 65,3 % et Fable 5.1 44,4 % avec outils)",
+        "sourceUrl": "https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card",
+        "date": "2026-11-09"
+      },
+      {
+        "metric": "Chartography",
+        "score": "66,4 % (medium)",
+        "context": "à effort medium, devance Opus 5.5 max (64,4 %) pour moins d'un dixième du coût par tâche",
+        "sourceUrl": "https://www.anthropic.com/claude-fable-and-mythos-5-2",
+        "date": "2026-11-09"
+      },
+      {
+        "metric": "ProgramBench (long context)",
+        "score": "91,6 % (avec indicateur de contexte) / 85,6 % (sans)",
+        "context": "166 tâches, harnais mini-swe-agent, fenêtre 1M ; sans indicateur de tokens restants, épuise la fenêtre avant soumission sur 68 % des tâches",
+        "sourceUrl": "https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card",
+        "date": "2026-11-09"
+      }
+    ]
+  },
+  "economics": {
+    "apiInputPerM": 8,
+    "apiOutputPerM": 40,
+    "apiCacheReadPerM": 0.2,
+    "priceSourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+    "realCostPerTask": {
+      "value": "2,10 $ (low) · 2,48 $ (medium) · 6,72 $ (high) · 14,19 $ (xhigh) · 44,70 $ (max)",
+      "context": "Coût API moyen par tâche sur FrontierCode 2.0 (132 tâches, harnais Claude Code, mean@5).",
+      "sourceUrl": "https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card"
+    },
+    "speedTokPerSec": null,
+    "verbosityNote": {
+      "claim": "Très verbeux à effort élevé sur Artificial Analysis Intelligence Index : 334k tokens de sortie/tâche en max, 198k en xhigh, 122k en high, 54,7k en medium et 45,8k en low (médiane du marché : 62,8k) ; coût moyen 32,67 $/tâche en max sur Anthropic standard.",
+      "sourceUrl": "https://artificialanalysis.ai/models/claude-fable-5-2"
+    }
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 1000,
+      "label": "1M (128K sortie ; ~555k mots sur tokenizer courant)",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/fable-5-2/overview.md"
+    },
+    "reliableThreshold": {
+      "tokensK": null,
+      "label": "Non documenté (pas de courbe GraphWalks/MRCR publiée ; auto-compact Claude Code ~400K / ~367K effectifs par défaut)",
+      "sourceUrl": "https://code.claude.com/docs/en/model-config.md"
+    },
+    "rotBehavior": {
+      "claim": "Sur ProgramBench (166 tâches dans une fenêtre 1M sans indicateur de tokens restants), Fable 5.2 épuise sa fenêtre de contexte avant soumission sur 68 % des tâches (contre 39 % pour Opus 5.5 et 28 % pour Fable 5.1), ramenant son score de 91,6 % à 85,6 %.",
+      "sourceUrl": "https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card"
+    }
+  },
+  "effortPitfalls": [
+    {
+      "effort": "max",
+      "kind": "non_monotonic",
+      "claim": "Régression sur FrontierCode 2.0 : chute de 49,1 % à xhigh (14,19 $/tâche, 0 timeout) à 45,7 % à max (44,70 $/tâche avec 22 timeouts sur 660 essais ; 44,4 % si timeouts notés 0).",
+      "sourceUrl": "https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card"
+    },
+    {
+      "effort": "max",
+      "kind": "overthinking",
+      "claim": "Régression sur ARC-AGI-3 Standard : chute de 81,2 % à xhigh à 65,7 % à max, 28 des 55 jeux semi-privés ayant atteint la limite de 12 heures.",
+      "sourceUrl": "https://arcprize.org/results/anthropic-claude-fable-5-2"
+    },
+    {
+      "effort": null,
+      "kind": "unsupported",
+      "claim": "Thinking adaptatif toujours actif : thinking: {type: \"disabled\"} et le mode manuel {type: \"enabled\"} avec budget_tokens retournent tous deux une erreur HTTP 400.",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/fable-5-2/whats-new-fable-5-2.md"
+    },
+    {
+      "effort": "high",
+      "kind": "cost",
+      "claim": "Les tokens de thinking sont décomptés de max_tokens même lorsque leur contenu n'est pas renvoyé : un max_tokens trop faible à high/xhigh/max peut saturer la limite avant toute réponse texte.",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort.md"
+    },
+    {
+      "effort": "medium",
+      "kind": "other",
+      "claim": "L'effort par défaut sur l'API est high ; à low ou medium en agentique, le modèle tend à s'arrêter trop tôt sur les tâches longues sans directive explicite de complétion, et une consigne du type « answer directly without deliberating » n'empêche pas Fable 5.2 de réfléchir.",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2.md"
+    }
+  ],
+  "intrinsicLimits": [
+    {
+      "category": "security",
+      "claim": "Garde-fous cyber, bio et cryptanalyse (nouveau en 5.2, non levé par le Cyber Verification Program) déclenchent une bascule automatique vers Opus 4.8 (cyber), Opus 5 (bio / frontier_llm) ou Fable 5.1 (cryptanalysis).",
+      "sourceUrl": "https://code.claude.com/docs/en/model-config.md"
+    },
+    {
+      "category": "hallucination",
+      "claim": "Sur l'évaluation indépendante AA-Omniscience v1.1 (max, Default Fallback), le taux de non-hallucination est limité à 40,73 % malgré une précision globale de 79,13 %.",
+      "sourceUrl": "https://artificialanalysis.ai/models/claude-fable-5-2"
+    },
+    {
+      "category": "scope_creep",
+      "claim": "Sensibilité marquée à la propriété du code et à la délégation : indiquer que le modèle possède la base de code augmente les tokens de sortie de 70 à 80 % et déclenche des ajouts non demandés (tests, docs, refactorings) ; à xhigh/max, il spawne facilement des sous-agents de revue superflus.",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2.md"
+    },
+    {
+      "category": "latency",
+      "claim": "Latence élevée à effort poussé sur Artificial Analysis : temps moyen par tâche Intelligence Index de 51,7 min (max), 30,4 min (xhigh), 18,8 min (high), 8,7 min (medium) et 7,0 min (low) ; TTFA de 261,08 s en max et 68,30 s en xhigh.",
+      "sourceUrl": "https://artificialanalysis.ai/models/claude-fable-5-2"
+    },
+    {
+      "category": "tooling",
+      "claim": "Paramètres API stricts (HTTP 400) : tool_choice forcé (any ou tool), l'ancien outil computer_20251124 (hors Amazon Bedrock) et tout échec de vérification de préfixe de conversation sont rejetés.",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/fable-5-2/whats-new-fable-5-2.md"
+    },
+    {
+      "category": "tooling",
+      "claim": "Incompatibilités de migration API : temperature/top_p/top_k et le pré-remplissage des messages assistant retournent HTTP 400 ; les refus de catégorie reasoning_extraction n'ont aucun fallback serveur.",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/fable-5-2/migration-guide.md"
+    },
+    {
+      "category": "tooling",
+      "claim": "Les blocs de thinking préservés sont liés au compte et à la conversation (HTTP 400 'The block is bound to a different conversation' en cas d'édition de préfixe) et ne sont lisibles que par Fable 5.2, Mythos 5.2 et Opus 5.6 (ignorés silencieusement sur Opus 5.5, Fable 5.1 ou un autre compte).",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/preserved-thinking.md"
+    },
+    {
+      "category": "other",
+      "claim": "Capacités d'optimisation de noyaux d'accélérateurs et d'amélioration d'architecture LLM volontairement plafonnées à l'entraînement autour du niveau d'Opus 5.5.",
+      "sourceUrl": "https://www.anthropic.com/claude-fable-and-mythos-5-2"
+    }
+  ],
+  "pricingCliffs": [
+    {
+      "thresholdTokensK": null,
+      "effect": "Aucun palier de surtaxe long contexte sur la fenêtre 1M (tarif plat 8 $/40 $ par MTok ; cache write 5 min à 10 $/MTok, 1 h à 16 $/MTok ; Batch API -50 % à 4 $/20 $).",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing.md"
+    },
+    {
+      "thresholdTokensK": null,
+      "effect": "Le tokenizer introduit depuis Opus 4.7 produit environ 30 % de tokens supplémentaires pour un même texte ; la résidence de données US (inference_geo: \"us\") applique un multiplicateur 1,1× sur toutes les catégories de tokens.",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing.md"
+    },
+    {
+      "thresholdTokensK": null,
+      "effect": "Mode Fast facturé 2× le tarif standard : 16 $/MTok en entrée et 80 $/MTok en sortie.",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing.md"
+    }
+  ],
+  "subscriptionConstraints": [
+    {
+      "surface": "subscription",
+      "claim": "Indisponible sur le plan Free ; sur Pro et les sièges standard Team/Enterprise, Fable 5.2 n'est pas inclus dans les limites du plan et exige des crédits d'usage pay-as-you-go ; sur Max, Ultra et les sièges Premium Team/Enterprise, il est inclus jusqu'à 50 % des limites hebdomadaires (et consomme le quota plus vite que les autres modèles), puis bascule sur crédits d'usage.",
+      "sourceUrl": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan"
+    },
+    {
+      "surface": "all",
+      "claim": "Exige une rétention de données de 30 jours (Covered Model pour les classifieurs de sécurité) et est indisponible sous Legacy Zero Data Retention (ZDR) sans autorisation expresse d'Anthropic.",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/fable-5-2/overview.md"
+    },
+    {
+      "surface": "api",
+      "claim": "Non supporté sur Priority Tier ; les sorties structurées sont indisponibles dans les organisations CMEK.",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/fable-5-2/migration-guide.md"
+    },
+    {
+      "surface": "cli",
+      "claim": "Requiert Claude Code v2.1.321 ou ultérieur (alias /model fable, effort medium par défaut dans Claude Code) ; en mode non interactif (-p), les appels facturés en crédits d'usage sont débités sans demande de confirmation.",
+      "sourceUrl": "https://code.claude.com/docs/en/model-config.md"
+    },
+    {
+      "surface": "subscription",
+      "claim": "Dans GitHub Copilot, Claude Fable 5.2 est désactivé par défaut sur Business/Enterprise (activation manuelle par administrateur requise) car exclu de l'accord ZDR standard de GitHub (rétention par défaut chez Anthropic ; ZDR limité aux opérations internes sur approbation).",
+      "sourceUrl": "https://docs.github.com/en/copilot/reference/ai-models/supported-models"
+    }
+  ],
+  "harnessBugs": [
+    {
+      "id": "claude-code-119320",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 119320,
+      "url": "https://github.com/anthropics/claude-code/issues/119320",
+      "harness": "claude",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Sur Fable 5.2, une seule requête de recherche approfondie déclenche une orchestration autonome de 47 sous-agents et 2 571 appels modèle en 48 minutes, épuisant 98–99 % du quota hebdomadaire fraîchement réinitialisé sans confirmation.",
+      "workaround": "Borner explicitement le nombre maximal de sous-agents dans le prompt, proscrire la délégation non bornée et contrôler /usage en cours de session.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "claude-code-117597",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 117597,
+      "url": "https://github.com/anthropics/claude-code/issues/117597",
+      "harness": "claude",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Sur Claude Code v2.1.347 (Linux), Fable lance de manière autonome des centaines de sous-agents et de tests non demandés pendant plus de 5 heures en ignorant la tâche assignée.",
+      "workaround": "Cadrer strictement le périmètre et la délégation dans le prompt et interrompre immédiatement la session en cas de fan-out non demandé.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "claude-code-108726",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 108726,
+      "url": "https://github.com/anthropics/claude-code/issues/108726",
+      "harness": "claude",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Avec DISABLE_TELEMETRY=1 (ou sous VSCodium où la télémétrie est désactivée), Claude Code ignore les feature flags et masque Fable 5.2 du sélecteur /model (l'alias Fable reste figé sur Fable 5.1).",
+      "workaround": "Sélectionner explicitement le modèle via /model claude-fable-5-2 ou déclarer une entrée dédiée dans modelPicker.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "vscode-341514",
+      "repo": "microsoft/vscode",
+      "issueNumber": 341514,
+      "url": "https://github.com/microsoft/vscode/issues/341514",
+      "harness": "copilot",
+      "severity": "critical",
+      "status": "open",
+      "symptom": "Dans VS Code Copilot Chat (BYOK Claude API ou Amazon Bedrock), les longues boucles d'outils — notamment à l'activation différée d'un outil MCP — provoquent HTTP 400 'thinking block bound to a different conversation' par modification du préfixe d'historique.",
+      "workaround": "Éviter d'activer des outils MCP dynamiquement ou d'éditer l'historique en cours de tour ; ouvrir une nouvelle session si la signature de thinking est invalidée.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "opencode-55298",
+      "repo": "anomalyco/opencode",
+      "issueNumber": 55298,
+      "url": "https://github.com/anomalyco/opencode/issues/55298",
+      "harness": "opencode",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Dans OpenCode, les notes de progression émises par les modèles Claude (dont Fable 5+) avant un appel d'outil arrivent en blocs thinking (vides sous display: omitted, ou repliés comme raisonnement sous summarized) et ne s'affichent jamais comme message utilisateur.",
+      "workaround": "Ne pas s'appuyer sur le texte pré-outil (notamment avant l'outil question) ; demander une synthèse finale après les appels d'outils.",
+      "lastCheckedAt": "2026-12-25"
+    }
+  ],
+  "injectableRule": "fable-5-2 : plafonner à xhigh (jamais max), borner sous-agents (#119320), cap 50 % pool hebdo, fallback cyber->Opus 4.8",
+  "fieldNotes": [],
+  "sources": [
+    {
+      "title": "Anthropic — Introducing Claude Fable 5.2 and Claude Mythos 5.2",
+      "url": "https://www.anthropic.com/claude-fable-and-mythos-5-2",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Anthropic — System Card: Claude Fable 5.2 & Claude Mythos 5.2",
+      "url": "https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card",
+      "type": "system_card",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Platform Docs — Claude Fable 5.2 Overview",
+      "url": "https://platform.claude.com/docs/en/models/fable-5-2/overview.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Platform Docs — What's new in Claude Fable 5.2",
+      "url": "https://platform.claude.com/docs/en/models/fable-5-2/whats-new-fable-5-2.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Platform Docs — Migrating to Claude Fable 5.2",
+      "url": "https://platform.claude.com/docs/en/models/fable-5-2/migration-guide.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Platform Docs — Pricing",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Platform Docs — Effort",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Platform Docs — Preserved thinking",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/preserved-thinking.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Platform Docs — Prompting Claude Fable 5.2",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Code Docs — Model configuration",
+      "url": "https://code.claude.com/docs/en/model-config.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Support — Claude Fable models on your plan",
+      "url": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "GitHub Docs — Supported AI models in GitHub Copilot",
+      "url": "https://docs.github.com/en/copilot/reference/ai-models/supported-models",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "models.dev — OpenCode & provider model registry (claude-fable-5-2)",
+      "url": "https://models.dev/api.json",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — Claude Fable 5.2 Benchmarks & Intelligence",
+      "url": "https://artificialanalysis.ai/models/claude-fable-5-2",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — Claude Fable 5.2 Providers & Fast Mode",
+      "url": "https://artificialanalysis.ai/models/claude-fable-5-2/providers",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Vals AI — Claude Fable 5.2 Benchmarks, Cost and Capabilities",
+      "url": "https://www.vals.ai/models/anthropic_claude-fable-5-2",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "ARC Prize — Claude Fable 5.2 ARC-AGI-1/2/3 Results",
+      "url": "https://arcprize.org/results/anthropic-claude-fable-5-2",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Collinear AI — CWE-bench v2 Public Leaderboard (results.json)",
+      "url": "https://huggingface.co/spaces/collinear-ai/cwe-bench-leaderboard/raw/main/results.json",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#119320",
+      "url": "https://github.com/anthropics/claude-code/issues/119320",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#117597",
+      "url": "https://github.com/anthropics/claude-code/issues/117597",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#108726",
+      "url": "https://github.com/anthropics/claude-code/issues/108726",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "microsoft/vscode#341514",
+      "url": "https://github.com/microsoft/vscode/issues/341514",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anomalyco/opencode#55298",
+      "url": "https://github.com/anomalyco/opencode/issues/55298",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    }
+  ],
+  "engine": {
+    "shortId": "claude-fable-5-2",
+    "aliases": [
+      "fable",
+      "fable-5-2"
+    ],
+    "harness": "claude",
+    "compatibleHarnesses": [
+      "claude",
+      "copilot",
+      "opencode"
+    ],
+    "defaultEffort": "medium",
+    "avoidEfforts": [
+      {
+        "effort": "max",
+        "reason": "Régresse sur FrontierCode 2.0 (49,1 % xhigh à 14,19 $ -> 45,7 % max à 44,70 $ avec 22/660 timeouts) et sur ARC-AGI-3 Standard (81,2 % xhigh -> 65,7 % max avec 28/55 jeux au timeout 12 h)."
+      }
+    ],
+    "pricingCliffK": null,
+    "status": "specialized",
+    "inReferencePreset": false,
+    "capabilities": {
+      "visualUiDebug": true,
+      "uiGreenfield": true,
+      "massiveContext250kPlus": true,
+      "cveSecurity": true,
+      "lowHallucination": false
+    },
+    "rationale": "#2 Vals Index (70,35 %), 62 AA Index v5.1.1 (max), 98,5 %/93,8 %/81,2 % ARC-AGI-1/2/3 (xhigh), 78,5 % pass@1 CWE-bench v2 (public 100), 49,1 % FrontierCode 2.0 (xhigh), 93,0 % SWE-Pro et 69,9 % FrontierSWE v2 ; freiné par coût (14,19–32,67 $/tâche), cap 50 % pool hebdo, dérive sous-agents et classifieurs cyber/cryptanalyse.",
+    "pitfalls": [
+      {
+        "id": "fable-5-2-overthinking-cap",
+        "severity": "high",
+        "category": "model",
+        "summary": "Régression en max, cap 50 % pool hebdo et dérive autonome de sous-agents",
+        "impact": "Coût ×3 et timeouts en max (44,70 $/tâche, 22/660 timeouts FrontierCode 2.0 ; 28/55 timeouts 12 h ARC-AGI-3) ; fan-out jusqu'à 47 sous-agents / 2 571 appels épuisant 98–99 % du quota hebdo.",
+        "rule": "Plafonner à xhigh (jamais max), borner explicitement les sous-agents dans le prompt et réserver aux impasses lourdes.",
+        "issueRef": "claude-code#119320 / #117597"
+      },
+      {
+        "id": "fable-5-2-thinking-api",
+        "severity": "critical",
+        "category": "api",
+        "summary": "Thinking adaptatif obligatoire et signatures de préfixe strictes (HTTP 400)",
+        "impact": "Rejet HTTP 400 sur thinking disabled, budget_tokens, tool_choice forcé, pré-remplissage, temperature/top_p ou édition d'historique/outils MCP en cours de tour.",
+        "rule": "Utiliser output_config.effort, tool_choice=auto, un max_tokens élevé et ne jamais modifier l'historique ou les outils en cours de tour.",
+        "issueRef": "vscode#341514"
+      },
+      {
+        "id": "fable-5-2-safeguards-fallback",
+        "severity": "high",
+        "category": "model",
+        "summary": "Classifieurs cyber, bio et cryptanalyse avec bascule automatique",
+        "impact": "Faux positifs possibles en sécurité/cryptographie (non levés par le CVP pour cryptanalysis) basculant la session sur Opus 4.8, Opus 5 ou Fable 5.1 ; refus reasoning_extraction sans fallback serveur.",
+        "rule": "Éviter sur les workflows offensifs/cryptanalyse et vérifier le modèle actif après toute alerte de garde-fou."
+      }
+    ],
+    "uncertainFields": [
+      "Aucune courbe de dégradation long contexte (GraphWalks 1M / MRCR) publiée pour Fable 5.2 (seuls l'auto-compact CLI ~400K par défaut et ProgramBench sont documentés)",
+      "Débit de sortie (tok/s) non lisible en texte statique sur Artificial Analysis (seuls TTFA et durée moyenne par tâche sont relevés)"
+    ]
+  }
+}

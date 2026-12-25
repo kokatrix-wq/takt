@@ -1,0 +1,3184 @@
+{
+  "version": 1,
+  "lastRadarAt": "2026-12-25T13:11:23.599Z",
+  "models": [
+    {
+      "id": "claude-opus-5-6",
+      "provider": "Anthropic",
+      "tier": "top20",
+      "wave": 1,
+      "path": "data/models/anthropic/claude-opus-5-6.json",
+      "status": "watch_j7",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "openrouterId": "anthropic/claude-opus-5.6",
+      "note": "Absent de la V1 : exclu de l’Onglet 1 tant que la fiche n’est pas enrichie."
+    },
+    {
+      "id": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "tier": "top20",
+      "wave": 1,
+      "path": "data/models/anthropic/claude-opus-5-5.json",
+      "status": "active",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "openrouterId": "anthropic/claude-opus-5.5",
+      "note": null
+    },
+    {
+      "id": "claude-sonnet-5-6",
+      "provider": "Anthropic",
+      "tier": "top20",
+      "wave": 1,
+      "path": "data/models/anthropic/claude-sonnet-5-6.json",
+      "status": "watch_j7",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "openrouterId": "anthropic/claude-sonnet-5.6",
+      "note": "Absent de la V1 : exclu de l’Onglet 1 tant que la fiche n’est pas enrichie."
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "tier": "top20",
+      "wave": 2,
+      "path": "data/models/anthropic/claude-sonnet-5-5.json",
+      "status": "active",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "openrouterId": "anthropic/claude-sonnet-5.5",
+      "note": null
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "provider": "Anthropic",
+      "tier": "top20",
+      "wave": 2,
+      "path": "data/models/anthropic/claude-haiku-5-5.json",
+      "status": "active",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "openrouterId": "anthropic/claude-haiku-5.5",
+      "note": null
+    },
+    {
+      "id": "claude-fable-5-2",
+      "provider": "Anthropic",
+      "tier": "top20",
+      "wave": 1,
+      "path": "data/models/anthropic/claude-fable-5-2.json",
+      "status": "active",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "openrouterId": "anthropic/claude-fable-5.2",
+      "note": null
+    },
+    {
+      "id": "gpt-6.3-astra",
+      "provider": "OpenAI",
+      "tier": "top20",
+      "wave": 2,
+      "path": "data/models/openai/gpt-6.3-astra.json",
+      "status": "active",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "openrouterId": "openai/gpt-6.3-astra",
+      "note": null
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "provider": "OpenAI",
+      "tier": "top20",
+      "wave": 2,
+      "path": "data/models/openai/gpt-6.2-sol.json",
+      "status": "active",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "openrouterId": "openai/gpt-6.2-sol",
+      "note": null
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "provider": "OpenAI",
+      "tier": "top20",
+      "wave": 3,
+      "path": "data/models/openai/gpt-6.1-terra.json",
+      "status": "active",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "openrouterId": "openai/gpt-6.1-terra",
+      "note": null
+    },
+    {
+      "id": "gpt-6-luna",
+      "provider": "OpenAI",
+      "tier": "top20",
+      "wave": 3,
+      "path": "data/models/openai/gpt-6-luna.json",
+      "status": "active",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "openrouterId": "openai/gpt-6-luna",
+      "note": null
+    },
+    {
+      "id": "gemini-4-neon",
+      "provider": "Google",
+      "tier": "top20",
+      "wave": 3,
+      "path": "data/models/google/gemini-4-neon.json",
+      "status": "active",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "openrouterId": "google/gemini-4-neon",
+      "note": null
+    },
+    {
+      "id": "gemini-4-carbon",
+      "provider": "Google",
+      "tier": "top20",
+      "wave": 3,
+      "path": "data/models/google/gemini-4-carbon.json",
+      "status": "active",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "openrouterId": "google/gemini-4-carbon",
+      "note": null
+    },
+    {
+      "id": "gemini-helium",
+      "provider": "Google",
+      "tier": "top20",
+      "wave": 4,
+      "path": "data/models/google/gemini-helium.json",
+      "status": "watch_j7",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "openrouterId": "google/gemini-helium",
+      "note": null
+    },
+    {
+      "id": "gemini-4-hydrogen",
+      "provider": "Google",
+      "tier": "top20",
+      "wave": 4,
+      "path": "data/models/google/gemini-4-hydrogen.json",
+      "status": "active",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "openrouterId": "google/gemini-4-hydrogen",
+      "note": null
+    },
+    {
+      "id": "muse-wonder-full-1.0",
+      "provider": "Meta",
+      "tier": "top20",
+      "wave": 5,
+      "path": "data/models/meta/muse-wonder-full-1.0.json",
+      "status": "active",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "openrouterId": "meta/muse-wonder",
+      "note": null
+    },
+    {
+      "id": "muse-ember-1-1",
+      "provider": "Meta",
+      "tier": "backlog",
+      "wave": null,
+      "path": "data/backlog/meta/muse-ember-1-1.json",
+      "status": null,
+      "enrichment": null,
+      "lastVerifiedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "openrouterId": "meta/muse-ember-1.1",
+      "note": "Hors Top 20 : données V1 conservées pour la rétrocompatibilité de l’Onglet 1."
+    },
+    {
+      "id": "kimi-k3.1-pro",
+      "provider": "Moonshot AI",
+      "tier": "top20",
+      "wave": 4,
+      "path": "data/models/moonshot/kimi-k3.1-pro.json",
+      "status": "active",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "openrouterId": "moonshotai/kimi-k3.1-pro",
+      "note": null
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "provider": "DeepSeek",
+      "tier": "top20",
+      "wave": 4,
+      "path": "data/models/deepseek/deepseek-v4.1-flash-1214.json",
+      "status": "active",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "openrouterId": "deepseek/deepseek-v4.1-flash-1214",
+      "note": null
+    },
+    {
+      "id": "grok-4.7",
+      "provider": "SpaceXAI (xAI)",
+      "tier": "top20",
+      "wave": 5,
+      "path": "data/models/xai/grok-4.7.json",
+      "status": "active",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "openrouterId": "x-ai/grok-4.7",
+      "note": null
+    },
+    {
+      "id": "mistral-5-flash",
+      "provider": "Mistral AI",
+      "tier": "top20",
+      "wave": 5,
+      "path": "data/models/mistral/mistral-5-flash.json",
+      "status": "active",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "openrouterId": "mistralai/mistral-5-flash",
+      "note": null
+    },
+    {
+      "id": "qwen4-max",
+      "provider": "Alibaba",
+      "tier": "top20",
+      "wave": 5,
+      "path": "data/models/alibaba/qwen4-max.json",
+      "status": "active",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "openrouterId": "qwen/qwen4-max",
+      "note": null
+    },
+    {
+      "id": "mai-code-2.1",
+      "provider": "Microsoft",
+      "tier": "backlog",
+      "wave": null,
+      "path": "data/backlog/microsoft/mai-code-2.1.json",
+      "status": null,
+      "enrichment": null,
+      "lastVerifiedAt": null,
+      "lastCheckedAt": null,
+      "openrouterId": null,
+      "note": "Hors Top 20 : données V1 conservées pour la rétrocompatibilité de l’Onglet 1."
+    }
+  ],
+  "issues": [
+    {
+      "key": "anomalyco/opencode#55298",
+      "url": "https://github.com/anomalyco/opencode/issues/55298",
+      "title": "Claude progress updates written before a tool call never show",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-fable-5-2"
+      ]
+    },
+    {
+      "key": "anomalyco/opencode#56678",
+      "url": "https://github.com/anomalyco/opencode/issues/56678",
+      "title": "[OpenCode Go] Anthropic endpoint defaults to dynamic reasoning when 'thinking' is omitted (breaks Claude Code classifier latency)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "deepseek-v4.1-flash-1214"
+      ]
+    },
+    {
+      "key": "anomalyco/opencode#60530",
+      "url": "https://github.com/anomalyco/opencode/issues/60530",
+      "title": "OpenCode Go: Anthropic Messages endpoint ignores output_config.effort for deepseek-v4.1-flash",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "deepseek-v4.1-flash-1214"
+      ]
+    },
+    {
+      "key": "anomalyco/opencode#61614",
+      "url": "https://github.com/anomalyco/opencode/issues/61614",
+      "title": "Hosted `web_search` is silently dropped for `gpt-6-luna` on `/inference/go` (`tools: []`, `web_search.num_requests: 0`)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6-luna"
+      ]
+    },
+    {
+      "key": "anomalyco/opencode#62555",
+      "url": "https://github.com/anomalyco/opencode/issues/62555",
+      "title": "Effort switches can rewrite the cached conversation or send the wrong effort on Claude",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-haiku-5-5"
+      ]
+    },
+    {
+      "key": "anomalyco/opencode#63131",
+      "url": "https://github.com/anomalyco/opencode/issues/63131",
+      "title": "[Bug] DeepSeek Harness setup omits `reasoningEfforts`, so OpenCode Go effort levels are missing",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "deepseek-v4.1-flash-1214"
+      ]
+    },
+    {
+      "key": "anomalyco/opencode#63318",
+      "url": "https://github.com/anomalyco/opencode/issues/63318",
+      "title": "provider: Claude Haiku 5.5 via commandcode fails with \"Invalid discriminator value ... messages.N.role\" in a long v2 session",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-haiku-5-5"
+      ]
+    },
+    {
+      "key": "anomalyco/opencode#71199",
+      "url": "https://github.com/anomalyco/opencode/issues/71199",
+      "title": "anthropic-messages: effort change breaks the session on gateways that reject message-level output_config, with no fallback or hint",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-sonnet-5-5"
+      ]
+    },
+    {
+      "key": "anomalyco/opencode#75354",
+      "url": "https://github.com/anomalyco/opencode/issues/75354",
+      "title": "claude-agent: saved model catalog stays stale after Claude Code upgrade",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-opus-5-6"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#100065",
+      "url": "https://github.com/anthropics/claude-code/issues/100065",
+      "title": "`claude -p` misses the prompt cache after a turn without thinking (Opus 5.5, Fable 5.1, Sonnet 5.5)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-sonnet-5-5"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#103243",
+      "url": "https://github.com/anthropics/claude-code/issues/103243",
+      "title": "[BUG] Idle compaction never runs for `--model opusplan` or `--model haiku`",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-haiku-5-5"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#108726",
+      "url": "https://github.com/anthropics/claude-code/issues/108726",
+      "title": "[BUG] DISABLE_TELEMETRY hides Fable 5.2 from the /model picker because feature flags are ignored",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-fable-5-2"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#111336",
+      "url": "https://github.com/anthropics/claude-code/issues/111336",
+      "title": "[Bug] False-positive reasoning_extraction safeguard blocks on ordinary dev work (78 request IDs, Fable 5.2 / Opus 5.5 / Sonnet 5.5)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-sonnet-5-5"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#111358",
+      "url": "https://github.com/anthropics/claude-code/issues/111358",
+      "title": "Session silently switched from Opus 5.5 to Opus 5 mid-session, no transcript notice",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-opus-5-5"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#112162",
+      "url": "https://github.com/anthropics/claude-code/issues/112162",
+      "title": "[BUG] False positive general_harms safety filter blocks harmless messages in Claude Desktop",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-haiku-5-5"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#115585",
+      "url": "https://github.com/anthropics/claude-code/issues/115585",
+      "title": "False positive in the reasoning_extraction safeguard. Haiku...",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-haiku-5-5"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#117597",
+      "url": "https://github.com/anthropics/claude-code/issues/117597",
+      "title": "[Bug] Agent spawns hundreds of unrequested subagents and tests, ignores assigned task",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-fable-5-2"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#118550",
+      "url": "https://github.com/anthropics/claude-code/issues/118550",
+      "title": "[BUG] Sonnet 5.5 subagents call a tool named \"bash\" (lowercase) or \"bash_placeholder\"",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-sonnet-5-5"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#119320",
+      "url": "https://github.com/anthropics/claude-code/issues/119320",
+      "title": "[BUG] Runaway Fable 5.2 subagent orchestration exhausts 98–99% of freshly reset weekly allowance in 48 minutes — 47 subagents, 2,571 model calls",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-fable-5-2"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#119462",
+      "url": "https://github.com/anthropics/claude-code/issues/119462",
+      "title": "[BUG] Desktop app: \"use sonnet 5.6\" leaves subagents on Sonnet 5.5",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-sonnet-5-6"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#119548",
+      "url": "https://github.com/anthropics/claude-code/issues/119548",
+      "title": "[MODEL] Opus 5.6 at max effort ran one turn for 5h 17m on a small fix and never checked in: 34 subagents, 21 compactions, 334M tokens",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-opus-5-6"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#119566",
+      "url": "https://github.com/anthropics/claude-code/issues/119566",
+      "title": "[MODEL] `bio` safeguard stops on fermentation data-analysis code (Opus 5.5, Fable 5.2, Sonnet 5.6)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-sonnet-5-6"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#119707",
+      "url": "https://github.com/anthropics/claude-code/issues/119707",
+      "title": "[Bug] Sonnet 5.6 safeguards falsely flag genealogy subagents reading church registers as bio",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-sonnet-5-6"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#119720",
+      "url": "https://github.com/anthropics/claude-code/issues/119720",
+      "title": "[BUG] Safety filter stops defensive code review on Opus 5.6, no reason shown (0 stops on Opus 5.5)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-opus-5-6"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#119782",
+      "url": "https://github.com/anthropics/claude-code/issues/119782",
+      "title": "[Bug] Safety stop on Opus 5.6 carries over to Opus 5.5 in same session",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-opus-5-6"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#119860",
+      "url": "https://github.com/anthropics/claude-code/issues/119860",
+      "title": "[MODEL] Opus 5.6 rarely uses AskUserQuestion despite explicit instructions (28.9 -> 12.6 calls per 100 turns vs Opus 5.5)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-opus-5-6"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#120001",
+      "url": "https://github.com/anthropics/claude-code/issues/120001",
+      "title": "After a tool call, answer text is held back for about 2,000 characters on Opus 5.6 and Sonnet 5.6",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-sonnet-5-6"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#120258",
+      "url": "https://github.com/anthropics/claude-code/issues/120258",
+      "title": "[BUG] Auto-compact `auto` window reports 1M instead of the documented 400K on 2.1.358 (Opus/Sonnet 5.5 and 5.6)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-sonnet-5-6",
+        "claude-sonnet-5-5"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#24460",
+      "url": "https://github.com/anthropics/claude-code/issues/24460",
+      "title": "CLAUDE.md context lost after /compact — re-inject project instructions",
+      "state": "CLOSED",
+      "stateReason": "NOT_PLANNED",
+      "closedAt": "2026-03-11T10:20:09.000Z",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-opus-5-5"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#59309",
+      "url": "https://github.com/anthropics/claude-code/issues/59309",
+      "title": "CLAUDE.md rules not propagated to Agent subagents and weakened after context compaction",
+      "state": "CLOSED",
+      "stateReason": "NOT_PLANNED",
+      "closedAt": "2026-06-16T22:45:16.000Z",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-opus-5-5"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#95087",
+      "url": "https://github.com/anthropics/claude-code/issues/95087",
+      "title": "[BUG] tool_addition blocks are sent to a custom ANTHROPIC_BASE_URL, rejected with 400, and silently retried on every session start",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "deepseek-v4.1-flash-1214"
+      ]
+    },
+    {
+      "key": "anthropics/claude-code#97117",
+      "url": "https://github.com/anthropics/claude-code/issues/97117",
+      "title": "Opus 5.5: Severe scope creep and task focus regression compared to Opus 4.6",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-opus-5-5"
+      ]
+    },
+    {
+      "key": "getpaseo/paseo#2231",
+      "url": "https://github.com/getpaseo/paseo/issues/2231",
+      "title": "bug: Codex plan mode instructions are overwritten by the appended system prompt",
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedAt": "2026-11-16T10:23:08.000Z",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.3-astra",
+        "gpt-6.2-sol"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#1533",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1533",
+      "title": "[Bug]: Gemini 4 (Hydrogen/Carbon/Argon) intermittent cachedContentTokenCount=0 drops, multi-shard splits, and +701 server-side token injection on daily-cloudcode-pa",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-helium"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#1540",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1540",
+      "title": "[Bug]: ACP mode does not load `AGENTS.md`, `GEMINI.md`, or `rules/*.md`",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-neon"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#1546",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1546",
+      "title": "[Bug]: Pre-invocation context summarization times out (5m stream idle) on large sessions and re-fails on every resume, wedging the conversation",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-carbon"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#1609",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1609",
+      "title": "Orchestrator (Carbon / Argon / Neon) turns fail with 400 'Thinking level is unsupported: THINKING_LEVEL_XHIGH'",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-carbon"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#1613",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1613",
+      "title": "Agent repeatedly reports actions as done (dispatched / message sent / model pinned) with no tool call, even after retracting them — Orchestrator (Carbon), desktop 2.32.1",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-carbon"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#1625",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1625",
+      "title": "[Bug]: /compact times out (10m stream idle) on Orchestrator (Carbon) well below context limit (~291K/1M), while Gemini 4 Hydrogen finishes in ~27s",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-carbon"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#1641",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641",
+      "title": "A background task's output file is rewritten in full every second while the command runs: 287 GB written in ~3.5 h for a 25 MB log (agy 1.5.11, Linux)",
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedAt": "2026-12-21T22:26:50.000Z",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-neon",
+        "gemini-4-carbon",
+        "gemini-helium",
+        "gemini-4-hydrogen"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#1665",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1665",
+      "title": "[Bug]: Gemini 4 Neon & Carbon prompt cache drops to 0 after ~25–30s between turns, burning ~2.5x weekly quota",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-neon",
+        "gemini-4-carbon"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#1800",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1800",
+      "title": "[Bug]: Prompt cache invalidated on new turn, system reminder, reasoning-level switch, and 10m stream retry",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-carbon"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#2010",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2010",
+      "title": "[Bug]: Whitespace-only (\"\\n\") Gemini 4 output bypasses empty-output retry guard in CLI & Desktop (treat_whitespace_response_as_empty off by default)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-hydrogen"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#2134",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2134",
+      "title": "[Bug]: swarm(action=\"models\") reports 100% quota for 3P Claude 5.5 models, but swarm(action=\"add\") immediately fails with 429 RESOURCE_EXHAUSTED",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-sonnet-5-5"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#2139",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2139",
+      "title": "[Bug]: Forking a pure Gemini 4 Neon (XHigh) conversation silently resets to Orchestrator mode, and all delegated subagents inherit Hydrogen (XHigh)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-hydrogen"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#2204",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2204",
+      "title": "[Bug]: Long print-mode runs on gemini-4-hydrogen fail mid-run with 400 INVALID_ARGUMENT (Details: []) after 100+ successful tool calls",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-hydrogen"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#2306",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2306",
+      "title": "[Bug]: Frequent Intermittent Prompt Cache Misses on Long Context (300K–400K) Rapidly Draining 5-Hour Quota",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-hydrogen"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#2310",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2310",
+      "title": "[Bug]: Gemini 4 aborts mid-stream with 400 INVALID_ARGUMENT after a call_mcp_tool whose Arguments contain an array of objects (~16% of such calls; 0% otherwise)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-hydrogen"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#2421",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2421",
+      "title": "[Bug]: /teamwork built-in subagent ignores Model: \"inherit\" and forces Hydrogen across the entire subagent tree",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-hydrogen"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#2683",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2683",
+      "title": "[Bug]: Parallel flash subagents accumulate 800+ inline images past 200K with zero compaction, heavy cache misses, and silent quota burn",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-hydrogen"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#2708",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2708",
+      "title": "[Bug]: Gemini Helium seems unavailable in `agy` 1.6.1 API Key mode",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-helium"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#2709",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2709",
+      "title": "[Bug]: Orchestrator (Neon) over agy acp runs silently through exit_plan_mode and emits interleaved mid-run messages without phase/reply boundaries",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-neon"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#2712",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2712",
+      "title": "[Bug]: gemini-helium prompt cache drops to 0% after ~5 min idle gap (vs 91-97% on gemini-4-neon at 6-20 min)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-helium"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#2713",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2713",
+      "title": "[Bug]: Changing thinking level (thought_level) mid-session switches internal model_id and causes full 0% prefix cache misses",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-neon"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#2721",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2721",
+      "title": "[Bug]: Intermittent consecutive implicit prompt cache misses (4 turns in a row, 0% hit) despite byte-identical prefix and 100–325 ms gaps",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-helium"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#2728",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2728",
+      "title": "[Bug]: Long Markdown preamble + ask_question drops the tool call after a dangling colon in 1.6.1 (Gemini Carbon High)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-carbon"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#2729",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2729",
+      "title": "[Bug]: gemini-4-carbon-high prompt cache drops to 0 at 355K context, 44 s after a 99%-hit call — 1.49M uncached tokens re-billed in 5 misses",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-carbon"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#2730",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2730",
+      "title": "[Bug]: `orchestrator.executor` with model ID (`gemini-helium-medium`) falls back to `gemini-helium-high` in agy 1.6.1",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-helium"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#2798",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2798",
+      "title": "[Bug]: agy 1.6.2 (Linux): streamGenerateContent intermittently returns no first chunk until 5m0s idle timeout, then retry succeeds in seconds",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-neon",
+        "gemini-helium"
+      ]
+    },
+    {
+      "key": "google-antigravity/antigravity-cli#2813",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2813",
+      "title": "[Bug]: Orchestrator executor (gemini-helium-high) fails to emit EOS when waiting for background run_command, repeatedly fabricates <SYSTEM_MESSAGE> (3/3) and collapses into infinite token repetition loop",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-helium"
+      ]
+    },
+    {
+      "key": "meta-models/muse-code-sdk#146",
+      "url": "https://github.com/meta-models/muse-code-sdk/issues/146",
+      "title": "1.4.15: answers in French get discarded and rewritten over and over (foreign-script guard)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "muse-wonder-full-1.0"
+      ]
+    },
+    {
+      "key": "meta-models/muse-code-sdk#149",
+      "url": "https://github.com/meta-models/muse-code-sdk/issues/149",
+      "title": "Windows: `muse serve` sessions fail every shell command with \"windows elevated sandbox setup has not run\" while `muse sandbox windows check` reports ready",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "muse-wonder-full-1.0"
+      ]
+    },
+    {
+      "key": "meta-models/muse-code-sdk#157",
+      "url": "https://github.com/meta-models/muse-code-sdk/issues/157",
+      "title": "One recursive MCP tool `inputSchema` breaks the entire Muse Code session with HTTP 400 `[param=parameters]`",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "muse-wonder-full-1.0"
+      ]
+    },
+    {
+      "key": "meta-models/muse-code-sdk#162",
+      "url": "https://github.com/meta-models/muse-code-sdk/issues/162",
+      "title": "Windows: `--sandbox-network restricted` hangs all new TCP connections PC-wide when the TCP dynamic port range is widened",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "muse-wonder-full-1.0"
+      ]
+    },
+    {
+      "key": "microsoft/vscode#341514",
+      "url": "https://github.com/microsoft/vscode/issues/341514",
+      "title": "Claude custom endpoint (Messages API): 400 \"thinking block bound to a different conversation\" mid-turn in long agent tool loops",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-opus-5-5",
+        "claude-fable-5-2"
+      ]
+    },
+    {
+      "key": "microsoft/vscode#346260",
+      "url": "https://github.com/microsoft/vscode/issues/346260",
+      "title": "Copilot Chat with Claude Opus 5.5 via Amazon Bedrock fails with 400 \"Invalid signature in thinking block. The block is bound to a different conversation\"",
+      "state": "CLOSED",
+      "stateReason": "DUPLICATE",
+      "closedAt": "2026-11-06T16:29:57.000Z",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "claude-opus-5-5"
+      ]
+    },
+    {
+      "key": "mistralai/mistral-vibe#1922",
+      "url": "https://github.com/mistralai/mistral-vibe/issues/1922",
+      "title": "bug: intermittent model catalog fetch failure (\"Platform credential is transient\") drops all server-routed models from local pickers and silently substitutes the configured active_model",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "mistral-5-flash"
+      ]
+    },
+    {
+      "key": "mistralai/mistral-vibe#1947",
+      "url": "https://github.com/mistralai/mistral-vibe/issues/1947",
+      "title": "bug: web_search tool silently bills mistral-medium-latest on every search",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "mistral-5-flash"
+      ]
+    },
+    {
+      "key": "mistralai/mistral-vibe#1961",
+      "url": "https://github.com/mistralai/mistral-vibe/issues/1961",
+      "title": "bug: ACP session with no thinking level set sends reasoning_effort=medium, 400 on mistral-5-0-flash (code 3051)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "mistral-5-flash"
+      ]
+    },
+    {
+      "key": "mistralai/mistral-vibe#1963",
+      "url": "https://github.com/mistralai/mistral-vibe/issues/1963",
+      "title": "bug: `--resume` restores the old session's thinking level over `config.toml`, even after a model change",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "mistral-5-flash"
+      ]
+    },
+    {
+      "key": "mistralai/mistral-vibe#1992",
+      "url": "https://github.com/mistralai/mistral-vibe/issues/1992",
+      "title": "bug: Headless run fails with \"app-server response too large\" once session history passes ~17 MB (Vibe 3.2.7)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "mistral-5-flash"
+      ]
+    },
+    {
+      "key": "mistralai/mistral-vibe#1993",
+      "url": "https://github.com/mistralai/mistral-vibe/issues/1993",
+      "title": "bug: Compaction sends `reasoning_effort: none` to mistral-5-flash, which refuses it (400, code 3051); headless run fails",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "mistral-5-flash"
+      ]
+    },
+    {
+      "key": "mistralai/mistral-vibe#2004",
+      "url": "https://github.com/mistralai/mistral-vibe/issues/2004",
+      "title": "bug: Intermittent Mistral API 404 \"no Route matched\" for mistral-5-0-flash and model catalog",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "mistral-5-flash"
+      ]
+    },
+    {
+      "key": "mistralai/mistral-vibe#2011",
+      "url": "https://github.com/mistralai/mistral-vibe/issues/2011",
+      "title": "bug: headless --resume session dies with \"notification backlog exceeds its cap; protocol error\" in long sessions",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "mistral-5-flash"
+      ]
+    },
+    {
+      "key": "mistralai/mistral-vibe#2012",
+      "url": "https://github.com/mistralai/mistral-vibe/issues/2012",
+      "title": "bug: read_file accepts a truncated PNG, causing persistent Mistral API 400 (code 3310)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "mistral-5-flash"
+      ]
+    },
+    {
+      "key": "MoonshotAI/kimi-cli#2661",
+      "url": "https://github.com/MoonshotAI/kimi-cli/issues/2661",
+      "title": "📢 Kimi CLI is no longer maintained: please migrate to Kimi Code CLI | Kimi CLI 停止维护，请迁移至 Kimi Code CLI",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "kimi-k3.1-pro"
+      ]
+    },
+    {
+      "key": "MoonshotAI/kimi-code#4581",
+      "url": "https://github.com/MoonshotAI/kimi-code/issues/4581",
+      "title": "[Bug] `ReadMediaFile` creates a video attachment, but the model cannot perceive its content",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "kimi-k3.1-pro"
+      ]
+    },
+    {
+      "key": "MoonshotAI/kimi-code#4984",
+      "url": "https://github.com/MoonshotAI/kimi-code/issues/4984",
+      "title": "k3.1-pro 1M context window + 0.85 compaction trigger ratio exceeds the 2 MiB gateway body limit — full_compaction request itself 400s, session enters unrecoverable death loop",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "kimi-k3.1-pro"
+      ]
+    },
+    {
+      "key": "MoonshotAI/kimi-code#5216",
+      "url": "https://github.com/MoonshotAI/kimi-code/issues/5216",
+      "title": "Auto-compaction on a small-window always-thinking model fails 5/5 and kills the turn; ACP reports it as end_turn",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "kimi-k3.1-pro"
+      ]
+    },
+    {
+      "key": "MoonshotAI/kimi-code#5335",
+      "url": "https://github.com/MoonshotAI/kimi-code/issues/5335",
+      "title": "[Bug] Responses API (/coding/v1/responses): k3.1-pro intermittently splits one tool call into many function_call items with empty name/call_id, next request fails with 400",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "kimi-k3.1-pro"
+      ]
+    },
+    {
+      "key": "MoonshotAI/kimi-code#5943",
+      "url": "https://github.com/MoonshotAI/kimi-code/issues/5943",
+      "title": "Anthropic-compatible endpoint returns 400 \"Invalid request Error\" for tool_addition blocks in a system message",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "kimi-k3.1-pro"
+      ]
+    },
+    {
+      "key": "MoonshotAI/kimi-code#6020",
+      "url": "https://github.com/MoonshotAI/kimi-code/issues/6020",
+      "title": "[Bug] k3.1-pro via Anthropic-compatible endpoint: dispatcher tool call arrives with name only (no args), and every later dispatcher call in the same context repeats it",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "kimi-k3.1-pro"
+      ]
+    },
+    {
+      "key": "MoonshotAI/kimi-code#6562",
+      "url": "https://github.com/MoonshotAI/kimi-code/issues/6562",
+      "title": "5-hour quota trips at inconsistent usage: 2.23–2.31M tokens after 68 calls (Dec 17) vs 4.06–4.18M after 91 calls (Dec 16); 85–93% of input is cache-read (CLI 2.10.0, Plus plan)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "kimi-k3.1-pro"
+      ]
+    },
+    {
+      "key": "openai/codex#13491",
+      "url": "https://github.com/openai/codex/issues/13491",
+      "title": "Forked Worker Inherits Parent User Intent and Misinterprets It as Direct Instruction (Recursive Delegation Attempt)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.3-astra",
+        "gpt-6.2-sol",
+        "gpt-6.1-terra",
+        "gpt-6-luna"
+      ]
+    },
+    {
+      "key": "openai/codex#28316",
+      "url": "https://github.com/openai/codex/issues/28316",
+      "title": "Codex should not resend large base64 image tool outputs in subsequent context",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.3-astra",
+        "gpt-6.2-sol",
+        "gpt-6.1-terra",
+        "gpt-6-luna"
+      ]
+    },
+    {
+      "key": "openai/codex#32486",
+      "url": "https://github.com/openai/codex/issues/32486",
+      "title": "Default GPT-5.6 context can cross the 272K higher-usage threshold",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.2-sol",
+        "gpt-6.1-terra",
+        "gpt-6-luna"
+      ]
+    },
+    {
+      "key": "openai/codex#42249",
+      "url": "https://github.com/openai/codex/issues/42249",
+      "title": "Codex Desktop automation + DeepSeek Responses: intermittent 400 'reasoning_text must be passed back' on tool-call continuations",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "deepseek-v4.1-flash-1214"
+      ]
+    },
+    {
+      "key": "openai/codex#51308",
+      "url": "https://github.com/openai/codex/issues/51308",
+      "title": "[Windows desktop] GPT-6 Sol, GPT-6.1 Sol, and GPT-6 Luna missing from model picker",
+      "state": "OPEN",
+      "stateReason": "REOPENED",
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6-luna"
+      ]
+    },
+    {
+      "key": "openai/codex#57693",
+      "url": "https://github.com/openai/codex/issues/57693",
+      "title": "GPT-6.1-Terra Low/Medium doesn't complete instructions",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.1-terra"
+      ]
+    },
+    {
+      "key": "openai/codex#59690",
+      "url": "https://github.com/openai/codex/issues/59690",
+      "title": "GPT-6.1 Terra: each call uses ~15× more of the Codex limit since 5 Nov; cached input looks billed at full price",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.1-terra"
+      ]
+    },
+    {
+      "key": "openai/codex#60133",
+      "url": "https://github.com/openai/codex/issues/60133",
+      "title": "gpt-6.1-terra ends turns early when a client starts the turn through app-server; the same task completes via `codex exec` and as a `spawn_agent` child",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.1-terra"
+      ]
+    },
+    {
+      "key": "openai/codex#62239",
+      "url": "https://github.com/openai/codex/issues/62239",
+      "title": "Codex desktop: GPT-6.2 Sol reports a 475,000-token window at turn start but 258,400 in usage events",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.2-sol"
+      ]
+    },
+    {
+      "key": "openai/codex#62246",
+      "url": "https://github.com/openai/codex/issues/62246",
+      "title": "GPT-6.2 Sol: implicit cache boundary excludes the previous assistant output, unlike GPT-6.1 Sol",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.2-sol"
+      ]
+    },
+    {
+      "key": "openai/codex#62279",
+      "url": "https://github.com/openai/codex/issues/62279",
+      "title": "VS Code model picker omits GPT-6.1 and GPT-6.2 models returned by model/list",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.1-terra"
+      ]
+    },
+    {
+      "key": "openai/codex#62467",
+      "url": "https://github.com/openai/codex/issues/62467",
+      "title": "GPT-6.2 Sol cannot use GPT-6 Luna as a subagent model",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6-luna"
+      ]
+    },
+    {
+      "key": "openai/codex#63434",
+      "url": "https://github.com/openai/codex/issues/63434",
+      "title": "GPT-6.2 SOL repeatedly stops before completing approved tasks despite remaining executable work",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.2-sol"
+      ]
+    },
+    {
+      "key": "openai/codex#63466",
+      "url": "https://github.com/openai/codex/issues/63466",
+      "title": "GPT-6.2 Astra and Sol — Behavioral regressions, unreliable execution and excessive human supervision",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.2-sol"
+      ]
+    },
+    {
+      "key": "openai/codex#63549",
+      "url": "https://github.com/openai/codex/issues/63549",
+      "title": "[Bug] harness error \"No tool output found for tool call\" kills sessions — 29 confirmed cases on DeepSeek Responses path",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "deepseek-v4.1-flash-1214"
+      ]
+    },
+    {
+      "key": "openai/codex#63939",
+      "url": "https://github.com/openai/codex/issues/63939",
+      "title": "GPT-6.2 Sol: Cybersecurity false positives during ordinary C++ application debugging",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.2-sol"
+      ]
+    },
+    {
+      "key": "openai/codex#64743",
+      "url": "https://github.com/openai/codex/issues/64743",
+      "title": "Codex CLI (Luna) repeatedly calls clock__curr_time without progress (native_clock_loop)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6-luna"
+      ]
+    },
+    {
+      "key": "openai/codex#65766",
+      "url": "https://github.com/openai/codex/issues/65766",
+      "title": "GPT-6 Luna MAX unexpectedly spawns three GPT-6.2 Astra HIGH subagents, exhausting 5-hour allowance in 4 minutes",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6-luna"
+      ]
+    },
+    {
+      "key": "openai/codex#66199",
+      "url": "https://github.com/openai/codex/issues/66199",
+      "title": "[Windows][Pro 200] GPT-6.2 Sol Ultrafast falls back and overloads",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.2-sol"
+      ]
+    },
+    {
+      "key": "openai/codex#66433",
+      "url": "https://github.com/openai/codex/issues/66433",
+      "title": "[macOS][Desktop 26.1201.41126] Ultra reasoning effort intermittently disappears for local gpt-6.2-sol (fail-closed Q3tq fallback, Statsig gate 1186680773, and Work -wm catalog split)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.2-sol"
+      ]
+    },
+    {
+      "key": "openai/codex#67311",
+      "url": "https://github.com/openai/codex/issues/67311",
+      "title": "Codex Desktop: harmless prompts flagged as \"Invalid prompt\" on GPT-6 models, while gpt-5.6-luna works",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6-luna"
+      ]
+    },
+    {
+      "key": "openai/codex#67420",
+      "url": "https://github.com/openai/codex/issues/67420",
+      "title": "Potential regression: GPT-6.3 Astra rarely delegates to subagents or invokes Skills compared with GPT-6.2 Astra in Codex Desktop",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.3-astra"
+      ]
+    },
+    {
+      "key": "openai/codex#67551",
+      "url": "https://github.com/openai/codex/issues/67551",
+      "title": "GPT-6.3 Astra Excessive cached context consumption and rapid rate limit depletion",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.3-astra"
+      ]
+    },
+    {
+      "key": "openai/codex#67573",
+      "url": "https://github.com/openai/codex/issues/67573",
+      "title": "[Codex Desktop] Persistent Mode harness: repeated UTC polling despite fresh time reminders during long-running work",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.3-astra"
+      ]
+    },
+    {
+      "key": "openai/codex#67708",
+      "url": "https://github.com/openai/codex/issues/67708",
+      "title": "Astra 6.3 constantly blocks responses due to \"cyber concerns\"",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.3-astra"
+      ]
+    },
+    {
+      "key": "openai/codex#68524",
+      "url": "https://github.com/openai/codex/issues/68524",
+      "title": "[Plus][Web] Abnormally rapid GPT-6.2 Sol High usage depletion after Chat/Work merge – controlled reproduction",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.2-sol"
+      ]
+    },
+    {
+      "key": "openai/codex#68653",
+      "url": "https://github.com/openai/codex/issues/68653",
+      "title": "Suspected false-positive cybersecurity flags in Codex CLI (GPT-6.3-Astra)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.3-astra"
+      ]
+    },
+    {
+      "key": "openai/codex#68783",
+      "url": "https://github.com/openai/codex/issues/68783",
+      "title": "GPT-6-Luna Low frequently terminates execution prematurely before task completion",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6-luna"
+      ]
+    },
+    {
+      "key": "openai/codex#69365",
+      "url": "https://github.com/openai/codex/issues/69365",
+      "title": "GPT-6.3 Astra missing from Codex CLI model picker on macOS",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.3-astra"
+      ]
+    },
+    {
+      "key": "openai/codex#70483",
+      "url": "https://github.com/openai/codex/issues/70483",
+      "title": "[Dots][Windows] Local Codex delegation cannot select GPT-6.3 Astra Persistent",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.3-astra"
+      ]
+    },
+    {
+      "key": "openai/codex#70484",
+      "url": "https://github.com/openai/codex/issues/70484",
+      "title": "Codex macOS: scheduled tasks fail when GPT-6.3 Astra is set to Minimal",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.3-astra"
+      ]
+    },
+    {
+      "key": "openai/codex#70603",
+      "url": "https://github.com/openai/codex/issues/70603",
+      "title": "cyber_policy false positive: reliability review of my own PHP code stopped twice (gpt-6.2-sol)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gpt-6.2-sol"
+      ]
+    },
+    {
+      "key": "QwenLM/qwen-code#17402",
+      "url": "https://github.com/QwenLM/qwen-code/issues/17402",
+      "title": "read_file returns \"Binary content provided (1 item(s))\" for PNG: vision-capable model never sees the image (1.0.0-preview.1)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "qwen4-max"
+      ]
+    },
+    {
+      "key": "QwenLM/qwen-code#21121",
+      "url": "https://github.com/QwenLM/qwen-code/issues/21121",
+      "title": "Auto-compaction cannot recover on Qwen wires: cache-sharing request sends thinking_budget against a 20,000 output cap (400), single-attempt path refuses fallback, and the 0.85 ratio trigger is unreachable on 1M windows",
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedAt": "2026-12-18T05:26:46.000Z",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "qwen4-max"
+      ]
+    },
+    {
+      "key": "QwenLM/qwen-code#21290",
+      "url": "https://github.com/QwenLM/qwen-code/issues/21290",
+      "title": "Repeated HTTP 400 data_inspection_failed prevents resuming an existing Goal (v0.29.10, Qwen4-Max)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "qwen4-max"
+      ]
+    },
+    {
+      "key": "QwenLM/qwen-code#22078",
+      "url": "https://github.com/QwenLM/qwen-code/issues/22078",
+      "title": "bug(core): upstream \"Malformed Qwen4 tool call: text outside a parameter\" aborts unattended runs without retry",
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedAt": "2026-12-23T13:23:05.000Z",
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "qwen4-max"
+      ]
+    },
+    {
+      "key": "traycerai/traycer#5174",
+      "url": "https://github.com/traycerai/traycer/issues/5174",
+      "title": "Antigravity (agy_acp_server 1.4.3): Recurring 65s 502 Bad Gateway loops & wedged sessions (upgrade managed runtime to Go agy acp 1.5.x)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-neon",
+        "gemini-4-carbon",
+        "gemini-helium",
+        "gemini-4-hydrogen"
+      ]
+    },
+    {
+      "key": "traycerai/traycer#5261",
+      "url": "https://github.com/traycerai/traycer/issues/5261",
+      "title": "Load current rules consistently across Traycer chat entry points",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-neon"
+      ]
+    },
+    {
+      "key": "traycerai/traycer#5466",
+      "url": "https://github.com/traycerai/traycer/issues/5466",
+      "title": "Host (Antigravity): Concurrent A2A message triggering steerInterrupt before nativeAnchorPersisted silently drops interrupted message",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "gemini-4-neon",
+        "gemini-4-carbon",
+        "gemini-helium",
+        "gemini-4-hydrogen"
+      ]
+    },
+    {
+      "key": "xai-org/grok-build-plugin-cc#33",
+      "url": "https://github.com/xai-org/grok-build-plugin-cc/issues/33",
+      "title": "[upstream] Grok can claim a file was modified without invoking the edit tool",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "grok-4.7"
+      ]
+    },
+    {
+      "key": "xai-org/grok-build-plugin-cc#68",
+      "url": "https://github.com/xai-org/grok-build-plugin-cc/issues/68",
+      "title": "[upstream] Windows TUI stuck at \"Waiting for the agent to accept the prompt\" when 8th stdio MCP server is enabled (1.0.77) — not specific to any server",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "grok-4.7"
+      ]
+    },
+    {
+      "key": "xai-org/grok-build-plugin-cc#73",
+      "url": "https://github.com/xai-org/grok-build-plugin-cc/issues/73",
+      "title": "[upstream] Windows: shell tool output loses all non-ASCII text when the console code page is not UTF-8 (cp866 read as UTF-8, 1.0.92)",
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+      "referencedBy": [
+        "grok-4.7"
+      ]
+    }
+  ],
+  "repos": [
+    {
+      "repo": "anthropics/claude-code",
+      "kind": "harness",
+      "latestRelease": {
+        "tag": "v2.1.358",
+        "publishedAt": "2026-12-24T03:55:01.000Z",
+        "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.358"
+      },
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+    },
+    {
+      "repo": "openai/codex",
+      "kind": "harness",
+      "latestRelease": {
+        "tag": "rust-v0.180.0",
+        "publishedAt": "2026-12-23T01:47:07.000Z",
+        "url": "https://github.com/openai/codex/releases/tag/rust-v0.180.0"
+      },
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+    },
+    {
+      "repo": "google-antigravity/antigravity-cli",
+      "kind": "harness",
+      "latestRelease": {
+        "tag": "1.6.4",
+        "publishedAt": "2026-12-24T04:25:48.000Z",
+        "url": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.4"
+      },
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+    },
+    {
+      "repo": "MoonshotAI/kimi-cli",
+      "kind": "harness",
+      "latestRelease": {
+        "tag": "1.52.0",
+        "publishedAt": "2026-09-22T10:02:17.000Z",
+        "url": "https://github.com/MoonshotAI/kimi-cli/releases/tag/1.52.0"
+      },
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+    },
+    {
+      "repo": "anomalyco/opencode",
+      "kind": "harness",
+      "latestRelease": {
+        "tag": "v2.6.7",
+        "publishedAt": "2026-12-22T10:06:34.000Z",
+        "url": "https://github.com/anomalyco/opencode/releases/tag/v2.6.7"
+      },
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+    },
+    {
+      "repo": "mistralai/mistral-vibe",
+      "kind": "harness",
+      "latestRelease": {
+        "tag": "v3.2.9",
+        "publishedAt": "2026-12-23T11:35:35.000Z",
+        "url": "https://github.com/mistralai/mistral-vibe/releases/tag/v3.2.9"
+      },
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+    },
+    {
+      "repo": "traycerai/traycer",
+      "kind": "orchestrator",
+      "latestRelease": {
+        "tag": "desktop-v1.5.4",
+        "publishedAt": "2026-11-13T11:02:03.000Z",
+        "url": "https://github.com/traycerai/traycer/releases/tag/desktop-v1.5.4"
+      },
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+    },
+    {
+      "repo": "getpaseo/paseo",
+      "kind": "orchestrator",
+      "latestRelease": {
+        "tag": "v0.22.4",
+        "publishedAt": "2026-12-23T01:45:09.000Z",
+        "url": "https://github.com/getpaseo/paseo/releases/tag/v0.22.4"
+      },
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+    },
+    {
+      "repo": "pingdotgg/t3code",
+      "kind": "orchestrator",
+      "latestRelease": {
+        "tag": "v0.1.17",
+        "publishedAt": "2026-12-19T03:06:50.000Z",
+        "url": "https://github.com/pingdotgg/t3code/releases/tag/v0.1.17"
+      },
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+    },
+    {
+      "repo": "OrchestratorInc/agent-orchestrator",
+      "kind": "orchestrator",
+      "latestRelease": {
+        "tag": "v0.16.2",
+        "publishedAt": "2026-12-19T14:48:09.000Z",
+        "url": "https://github.com/OrchestratorInc/agent-orchestrator/releases/tag/v0.16.2"
+      },
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+    },
+    {
+      "repo": "stablyai/orca",
+      "kind": "orchestrator",
+      "latestRelease": {
+        "tag": "v1.4.322",
+        "publishedAt": "2026-12-24T15:06:49.000Z",
+        "url": "https://github.com/stablyai/orca/releases/tag/v1.4.322"
+      },
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+    },
+    {
+      "repo": "ParadevAI/Paradev",
+      "kind": "orchestrator",
+      "latestRelease": {
+        "tag": "desktop-v2.0.24",
+        "publishedAt": "2026-12-24T07:31:39.000Z",
+        "url": "https://github.com/ParadevAI/Paradev/releases/tag/desktop-v2.0.24"
+      },
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+    },
+    {
+      "repo": "gastownhall/gastown",
+      "kind": "orchestrator",
+      "latestRelease": {
+        "tag": "v1.2.1",
+        "publishedAt": "2026-06-06T17:17:53.000Z",
+        "url": "https://github.com/gastownhall/gastown/releases/tag/v1.2.1"
+      },
+      "lastCheckedAt": "2026-12-25T13:11:23.599Z"
+    }
+  ],
+  "openrouter": {
+    "lastCheckedAt": "2026-12-25T13:11:23.599Z",
+    "snapshot": [
+      {
+        "id": "anthropic/claude-fable-5",
+        "contextLength": 1000000,
+        "inputPerM": 10,
+        "outputPerM": 50
+      },
+      {
+        "id": "anthropic/claude-fable-5.1",
+        "contextLength": 1000000,
+        "inputPerM": 10,
+        "outputPerM": 50
+      },
+      {
+        "id": "anthropic/claude-fable-5.2",
+        "contextLength": 1000000,
+        "inputPerM": 8,
+        "outputPerM": 40
+      },
+      {
+        "id": "anthropic/claude-haiku-4.5",
+        "contextLength": 200000,
+        "inputPerM": 1,
+        "outputPerM": 5
+      },
+      {
+        "id": "anthropic/claude-haiku-5.5",
+        "contextLength": 1000000,
+        "inputPerM": 0.1,
+        "outputPerM": 0.5
+      },
+      {
+        "id": "anthropic/claude-mythos-5",
+        "contextLength": 1000000,
+        "inputPerM": 10,
+        "outputPerM": 50
+      },
+      {
+        "id": "anthropic/claude-mythos-5.1",
+        "contextLength": 1000000,
+        "inputPerM": 10,
+        "outputPerM": 50
+      },
+      {
+        "id": "anthropic/claude-mythos-5.2",
+        "contextLength": 1000000,
+        "inputPerM": 8,
+        "outputPerM": 40
+      },
+      {
+        "id": "anthropic/claude-opus-4.1",
+        "contextLength": 200000,
+        "inputPerM": 15,
+        "outputPerM": 75
+      },
+      {
+        "id": "anthropic/claude-opus-4.5",
+        "contextLength": 200000,
+        "inputPerM": 5,
+        "outputPerM": 25
+      },
+      {
+        "id": "anthropic/claude-opus-4.6",
+        "contextLength": 1000000,
+        "inputPerM": 5,
+        "outputPerM": 25
+      },
+      {
+        "id": "anthropic/claude-opus-4.7",
+        "contextLength": 1000000,
+        "inputPerM": 5,
+        "outputPerM": 25
+      },
+      {
+        "id": "anthropic/claude-opus-4.8",
+        "contextLength": 1000000,
+        "inputPerM": 5,
+        "outputPerM": 25
+      },
+      {
+        "id": "anthropic/claude-opus-5",
+        "contextLength": 1000000,
+        "inputPerM": 5,
+        "outputPerM": 25
+      },
+      {
+        "id": "anthropic/claude-opus-5.5",
+        "contextLength": 1000000,
+        "inputPerM": 4,
+        "outputPerM": 20
+      },
+      {
+        "id": "anthropic/claude-opus-5.6",
+        "contextLength": 1000000,
+        "inputPerM": 4,
+        "outputPerM": 20
+      },
+      {
+        "id": "anthropic/claude-sonnet-4.5",
+        "contextLength": 1000000,
+        "inputPerM": 3,
+        "outputPerM": 15
+      },
+      {
+        "id": "anthropic/claude-sonnet-4.6",
+        "contextLength": 1000000,
+        "inputPerM": 3,
+        "outputPerM": 15
+      },
+      {
+        "id": "anthropic/claude-sonnet-5",
+        "contextLength": 1000000,
+        "inputPerM": 2,
+        "outputPerM": 10
+      },
+      {
+        "id": "anthropic/claude-sonnet-5.5",
+        "contextLength": 1000000,
+        "inputPerM": 2,
+        "outputPerM": 10
+      },
+      {
+        "id": "anthropic/claude-sonnet-5.6",
+        "contextLength": 1000000,
+        "inputPerM": 2,
+        "outputPerM": 10
+      },
+      {
+        "id": "deepseek/deepseek-chat",
+        "contextLength": 163840,
+        "inputPerM": 0.2574,
+        "outputPerM": 1.0287
+      },
+      {
+        "id": "deepseek/deepseek-chat-v3-0324",
+        "contextLength": 163840,
+        "inputPerM": 0.25,
+        "outputPerM": 1
+      },
+      {
+        "id": "deepseek/deepseek-chat-v3.1",
+        "contextLength": 163840,
+        "inputPerM": 0.25,
+        "outputPerM": 0.95
+      },
+      {
+        "id": "deepseek/deepseek-r1-0528",
+        "contextLength": 163840,
+        "inputPerM": 0.5,
+        "outputPerM": 2.15
+      },
+      {
+        "id": "deepseek/deepseek-v3.1-terminus",
+        "contextLength": 163840,
+        "inputPerM": 0.27,
+        "outputPerM": 1
+      },
+      {
+        "id": "deepseek/deepseek-v3.2",
+        "contextLength": 163840,
+        "inputPerM": 0.26,
+        "outputPerM": 0.38
+      },
+      {
+        "id": "deepseek/deepseek-v3.2-exp",
+        "contextLength": 163840,
+        "inputPerM": 0.27,
+        "outputPerM": 0.41
+      },
+      {
+        "id": "deepseek/deepseek-v4-flash",
+        "contextLength": 1048576,
+        "inputPerM": 0.09,
+        "outputPerM": 0.18
+      },
+      {
+        "id": "deepseek/deepseek-v4-flash-0731",
+        "contextLength": 1048576,
+        "inputPerM": 0.06,
+        "outputPerM": 0.18
+      },
+      {
+        "id": "deepseek/deepseek-v4-flash-vision-exp",
+        "contextLength": 1048576,
+        "inputPerM": 0.2156,
+        "outputPerM": 0.6468
+      },
+      {
+        "id": "deepseek/deepseek-v4-pro",
+        "contextLength": 1048576,
+        "inputPerM": 0.89,
+        "outputPerM": 1.5069
+      },
+      {
+        "id": "deepseek/deepseek-v4-pro-0813",
+        "contextLength": 1048576,
+        "inputPerM": 1.32,
+        "outputPerM": 3.96
+      },
+      {
+        "id": "deepseek/deepseek-v4.1-flash",
+        "contextLength": 1048576,
+        "inputPerM": 0.13,
+        "outputPerM": 0.59
+      },
+      {
+        "id": "deepseek/deepseek-v4.1-flash-1017",
+        "contextLength": 1048576,
+        "inputPerM": 0.098,
+        "outputPerM": 0.294
+      },
+      {
+        "id": "deepseek/deepseek-v4.1-flash-1214",
+        "contextLength": 1048576,
+        "inputPerM": 0.013,
+        "outputPerM": 0.21
+      },
+      {
+        "id": "google/gemini-2.5-flash-image",
+        "contextLength": 32768,
+        "inputPerM": 0.3,
+        "outputPerM": 2.5
+      },
+      {
+        "id": "google/gemini-2.5-flash-lite",
+        "contextLength": 1048576,
+        "inputPerM": 0.1,
+        "outputPerM": 0.4
+      },
+      {
+        "id": "google/gemini-2.5-pro-preview",
+        "contextLength": 1048576,
+        "inputPerM": 1.25,
+        "outputPerM": 10
+      },
+      {
+        "id": "google/gemini-3-flash-preview",
+        "contextLength": 1048576,
+        "inputPerM": 0.5,
+        "outputPerM": 3
+      },
+      {
+        "id": "google/gemini-3-pro-image",
+        "contextLength": 131072,
+        "inputPerM": 2,
+        "outputPerM": 12
+      },
+      {
+        "id": "google/gemini-3-pro-image-preview",
+        "contextLength": 65536,
+        "inputPerM": 2,
+        "outputPerM": 12
+      },
+      {
+        "id": "google/gemini-3.1-flash-image",
+        "contextLength": 131072,
+        "inputPerM": 0.5,
+        "outputPerM": 3
+      },
+      {
+        "id": "google/gemini-3.1-flash-image-preview",
+        "contextLength": 65536,
+        "inputPerM": 0.5,
+        "outputPerM": 3
+      },
+      {
+        "id": "google/gemini-3.1-flash-lite",
+        "contextLength": 1048576,
+        "inputPerM": 0.25,
+        "outputPerM": 1.5
+      },
+      {
+        "id": "google/gemini-3.1-flash-lite-image",
+        "contextLength": 65536,
+        "inputPerM": 0.25,
+        "outputPerM": 1.5
+      },
+      {
+        "id": "google/gemini-3.1-flash-lite-preview",
+        "contextLength": 1048576,
+        "inputPerM": 0.25,
+        "outputPerM": 1.5
+      },
+      {
+        "id": "google/gemini-3.1-pro-preview",
+        "contextLength": 1048576,
+        "inputPerM": 2,
+        "outputPerM": 12
+      },
+      {
+        "id": "google/gemini-3.1-pro-preview-customtools",
+        "contextLength": 1048576,
+        "inputPerM": 2,
+        "outputPerM": 12
+      },
+      {
+        "id": "google/gemini-3.5-flash",
+        "contextLength": 1048576,
+        "inputPerM": 1.5,
+        "outputPerM": 9
+      },
+      {
+        "id": "google/gemini-3.5-flash-lite",
+        "contextLength": 1048576,
+        "inputPerM": 0.3,
+        "outputPerM": 2.5
+      },
+      {
+        "id": "google/gemini-3.6-flash",
+        "contextLength": 1048576,
+        "inputPerM": 0.75,
+        "outputPerM": 3.75
+      },
+      {
+        "id": "google/gemini-3.7-flash",
+        "contextLength": 1048576,
+        "inputPerM": 0.75,
+        "outputPerM": 3.75
+      },
+      {
+        "id": "google/gemini-3.8-flash",
+        "contextLength": 1048576,
+        "inputPerM": 0.825,
+        "outputPerM": 4.125
+      },
+      {
+        "id": "google/gemini-4-argon",
+        "contextLength": 1048576,
+        "inputPerM": 4,
+        "outputPerM": 20
+      },
+      {
+        "id": "google/gemini-4-carbon",
+        "contextLength": 1048576,
+        "inputPerM": 4,
+        "outputPerM": 20
+      },
+      {
+        "id": "google/gemini-4-hydrogen",
+        "contextLength": 1048576,
+        "inputPerM": 1.5,
+        "outputPerM": 7.5
+      },
+      {
+        "id": "google/gemini-4-neon",
+        "contextLength": 1048576,
+        "inputPerM": 3,
+        "outputPerM": 15
+      },
+      {
+        "id": "google/gemini-helium",
+        "contextLength": 1048576,
+        "inputPerM": 1.5,
+        "outputPerM": 7.5
+      },
+      {
+        "id": "google/gemini-nano-banana-2.1",
+        "contextLength": 65536,
+        "inputPerM": 1.5,
+        "outputPerM": 7.5
+      },
+      {
+        "id": "google/gemini-nano-banana-3",
+        "contextLength": 131072,
+        "inputPerM": 1.5,
+        "outputPerM": 7.5
+      },
+      {
+        "id": "google/gemini-omni-1.1-flash",
+        "contextLength": 131072,
+        "inputPerM": 1.5,
+        "outputPerM": 9
+      },
+      {
+        "id": "google/gemini-omni-1.2-flash",
+        "contextLength": 131072,
+        "inputPerM": 1.5,
+        "outputPerM": 9
+      },
+      {
+        "id": "google/gemma-2-27b-it",
+        "contextLength": 8192,
+        "inputPerM": 0.65,
+        "outputPerM": 0.65
+      },
+      {
+        "id": "google/gemma-3-12b-it",
+        "contextLength": 131072,
+        "inputPerM": 0.05,
+        "outputPerM": 0.15
+      },
+      {
+        "id": "google/gemma-3-27b-it",
+        "contextLength": 131072,
+        "inputPerM": 0.08,
+        "outputPerM": 0.16
+      },
+      {
+        "id": "google/gemma-3-4b-it",
+        "contextLength": 131072,
+        "inputPerM": 0.05,
+        "outputPerM": 0.1
+      },
+      {
+        "id": "google/gemma-4-26b-a4b-it",
+        "contextLength": 262144,
+        "inputPerM": 0.075,
+        "outputPerM": 0.225
+      },
+      {
+        "id": "google/gemma-4-31b-it",
+        "contextLength": 262144,
+        "inputPerM": 0.069,
+        "outputPerM": 0.115
+      },
+      {
+        "id": "google/lyria-3-clip-preview",
+        "contextLength": 1048576,
+        "inputPerM": 0,
+        "outputPerM": 0
+      },
+      {
+        "id": "google/lyria-3-pro-preview",
+        "contextLength": 1048576,
+        "inputPerM": 0,
+        "outputPerM": 0
+      },
+      {
+        "id": "google/lyria-4",
+        "contextLength": 1048576,
+        "inputPerM": 0,
+        "outputPerM": 0
+      },
+      {
+        "id": "meta/muse-ember",
+        "contextLength": 1048576,
+        "inputPerM": 0.1,
+        "outputPerM": 0.5
+      },
+      {
+        "id": "meta/muse-ember-1.1",
+        "contextLength": 1048576,
+        "inputPerM": 0.07,
+        "outputPerM": 0.35
+      },
+      {
+        "id": "meta/muse-glimmer-1.5",
+        "contextLength": 1048576,
+        "inputPerM": 0.3,
+        "outputPerM": 1.2
+      },
+      {
+        "id": "meta/muse-glimmer-30b",
+        "contextLength": 131072,
+        "inputPerM": 0.3,
+        "outputPerM": 1.2
+      },
+      {
+        "id": "meta/muse-spark-1.1",
+        "contextLength": 1048576,
+        "inputPerM": 1.25,
+        "outputPerM": 4.25
+      },
+      {
+        "id": "meta/muse-spark-1.2",
+        "contextLength": 1048576,
+        "inputPerM": 1.25,
+        "outputPerM": 4.25
+      },
+      {
+        "id": "meta/muse-spark-1.3",
+        "contextLength": 1048576,
+        "inputPerM": 1.25,
+        "outputPerM": 4.25
+      },
+      {
+        "id": "meta/muse-spark-open",
+        "contextLength": 1048576,
+        "inputPerM": 1.25,
+        "outputPerM": 4.25
+      },
+      {
+        "id": "meta/muse-wonder",
+        "contextLength": 1048576,
+        "inputPerM": 4,
+        "outputPerM": 20
+      },
+      {
+        "id": "mistralai/codestral-2508",
+        "contextLength": 256000,
+        "inputPerM": 0.3,
+        "outputPerM": 0.9
+      },
+      {
+        "id": "mistralai/ministral-14b-2512",
+        "contextLength": 262144,
+        "inputPerM": 0.2,
+        "outputPerM": 0.2
+      },
+      {
+        "id": "mistralai/ministral-3b-2512",
+        "contextLength": 131072,
+        "inputPerM": 0.1,
+        "outputPerM": 0.1
+      },
+      {
+        "id": "mistralai/ministral-8b-2512",
+        "contextLength": 262144,
+        "inputPerM": 0.15,
+        "outputPerM": 0.15
+      },
+      {
+        "id": "mistralai/mistral-5-flash",
+        "contextLength": 1048576,
+        "inputPerM": 0.084,
+        "outputPerM": 0.24
+      },
+      {
+        "id": "mistralai/mistral-5-nano",
+        "contextLength": 1048576,
+        "inputPerM": 0.042,
+        "outputPerM": 0.12
+      },
+      {
+        "id": "mistralai/mistral-large-2512",
+        "contextLength": 262144,
+        "inputPerM": 0.5,
+        "outputPerM": 1.5
+      },
+      {
+        "id": "mistralai/mistral-large-4-0",
+        "contextLength": 1048576,
+        "inputPerM": 0.7,
+        "outputPerM": 2.1
+      },
+      {
+        "id": "mistralai/mistral-medium-3-5",
+        "contextLength": 262144,
+        "inputPerM": 1.5,
+        "outputPerM": 7.5
+      },
+      {
+        "id": "mistralai/mistral-nemo",
+        "contextLength": 131072,
+        "inputPerM": 0.029,
+        "outputPerM": 0.03
+      },
+      {
+        "id": "mistralai/mistral-small-24b-instruct-2501",
+        "contextLength": 32768,
+        "inputPerM": 0.05,
+        "outputPerM": 0.08
+      },
+      {
+        "id": "mistralai/mistral-small-2603",
+        "contextLength": 262144,
+        "inputPerM": 0.15,
+        "outputPerM": 0.6
+      },
+      {
+        "id": "mistralai/mistral-small-3.1-24b-instruct",
+        "contextLength": 128000,
+        "inputPerM": 0.351,
+        "outputPerM": 0.555
+      },
+      {
+        "id": "mistralai/mistral-small-3.2-24b-instruct",
+        "contextLength": 131072,
+        "inputPerM": 0.075,
+        "outputPerM": 0.2
+      },
+      {
+        "id": "mistralai/pixtral-large-2502",
+        "contextLength": 128000,
+        "inputPerM": 2,
+        "outputPerM": 6
+      },
+      {
+        "id": "mistralai/voxtral-small-24b-2507",
+        "contextLength": 32768,
+        "inputPerM": 0.1,
+        "outputPerM": 0.3
+      },
+      {
+        "id": "moonshotai/kimi-k2.5",
+        "contextLength": 262144,
+        "inputPerM": 0.6,
+        "outputPerM": 3
+      },
+      {
+        "id": "moonshotai/kimi-k2.6",
+        "contextLength": 262144,
+        "inputPerM": 0.65,
+        "outputPerM": 3.41
+      },
+      {
+        "id": "moonshotai/kimi-k2.7-code",
+        "contextLength": 262144,
+        "inputPerM": 0.63,
+        "outputPerM": 3.5
+      },
+      {
+        "id": "moonshotai/kimi-k3",
+        "contextLength": 1048576,
+        "inputPerM": 0.192,
+        "outputPerM": 15.9
+      },
+      {
+        "id": "moonshotai/kimi-k3.1-pro",
+        "contextLength": 1048576,
+        "inputPerM": 0.3,
+        "outputPerM": 8
+      },
+      {
+        "id": "openai/gpt-4.1",
+        "contextLength": 1047576,
+        "inputPerM": 2,
+        "outputPerM": 8
+      },
+      {
+        "id": "openai/gpt-4.1-mini",
+        "contextLength": 1047576,
+        "inputPerM": 0.4,
+        "outputPerM": 1.6
+      },
+      {
+        "id": "openai/gpt-4.1-nano",
+        "contextLength": 1047576,
+        "inputPerM": 0.1,
+        "outputPerM": 0.4
+      },
+      {
+        "id": "openai/gpt-4o",
+        "contextLength": 128000,
+        "inputPerM": 2.5,
+        "outputPerM": 10
+      },
+      {
+        "id": "openai/gpt-4o-2024-05-13",
+        "contextLength": 128000,
+        "inputPerM": 5,
+        "outputPerM": 15
+      },
+      {
+        "id": "openai/gpt-4o-2024-08-06",
+        "contextLength": 128000,
+        "inputPerM": 2.5,
+        "outputPerM": 10
+      },
+      {
+        "id": "openai/gpt-4o-2024-11-20",
+        "contextLength": 128000,
+        "inputPerM": 2.5,
+        "outputPerM": 10
+      },
+      {
+        "id": "openai/gpt-4o-mini",
+        "contextLength": 128000,
+        "inputPerM": 0.15,
+        "outputPerM": 0.6
+      },
+      {
+        "id": "openai/gpt-4o-mini-2024-07-18",
+        "contextLength": 128000,
+        "inputPerM": 0.15,
+        "outputPerM": 0.6
+      },
+      {
+        "id": "openai/gpt-5",
+        "contextLength": 400000,
+        "inputPerM": 1.25,
+        "outputPerM": 10
+      },
+      {
+        "id": "openai/gpt-5-mini",
+        "contextLength": 400000,
+        "inputPerM": 0.25,
+        "outputPerM": 2
+      },
+      {
+        "id": "openai/gpt-5-nano",
+        "contextLength": 400000,
+        "inputPerM": 0.05,
+        "outputPerM": 0.4
+      },
+      {
+        "id": "openai/gpt-5.1",
+        "contextLength": 400000,
+        "inputPerM": 1.25,
+        "outputPerM": 10
+      },
+      {
+        "id": "openai/gpt-5.1-codex",
+        "contextLength": 400000,
+        "inputPerM": 1.25,
+        "outputPerM": 10
+      },
+      {
+        "id": "openai/gpt-5.1-codex-max",
+        "contextLength": 400000,
+        "inputPerM": 1.25,
+        "outputPerM": 10
+      },
+      {
+        "id": "openai/gpt-5.1-codex-mini",
+        "contextLength": 400000,
+        "inputPerM": 0.25,
+        "outputPerM": 2
+      },
+      {
+        "id": "openai/gpt-5.2",
+        "contextLength": 400000,
+        "inputPerM": 1.75,
+        "outputPerM": 14
+      },
+      {
+        "id": "openai/gpt-5.2-chat",
+        "contextLength": 128000,
+        "inputPerM": 1.75,
+        "outputPerM": 14
+      },
+      {
+        "id": "openai/gpt-5.2-codex",
+        "contextLength": 400000,
+        "inputPerM": 1.75,
+        "outputPerM": 14
+      },
+      {
+        "id": "openai/gpt-5.2-pro",
+        "contextLength": 400000,
+        "inputPerM": 21,
+        "outputPerM": 168
+      },
+      {
+        "id": "openai/gpt-5.3-codex",
+        "contextLength": 400000,
+        "inputPerM": 1.75,
+        "outputPerM": 14
+      },
+      {
+        "id": "openai/gpt-5.4",
+        "contextLength": 1050000,
+        "inputPerM": 2.5,
+        "outputPerM": 15
+      },
+      {
+        "id": "openai/gpt-5.4-image-2",
+        "contextLength": 272000,
+        "inputPerM": 8,
+        "outputPerM": 15
+      },
+      {
+        "id": "openai/gpt-5.4-mini",
+        "contextLength": 400000,
+        "inputPerM": 0.75,
+        "outputPerM": 4.5
+      },
+      {
+        "id": "openai/gpt-5.4-nano",
+        "contextLength": 400000,
+        "inputPerM": 0.2,
+        "outputPerM": 1.25
+      },
+      {
+        "id": "openai/gpt-5.4-pro",
+        "contextLength": 1050000,
+        "inputPerM": 30,
+        "outputPerM": 180
+      },
+      {
+        "id": "openai/gpt-5.5",
+        "contextLength": 1050000,
+        "inputPerM": 5,
+        "outputPerM": 30
+      },
+      {
+        "id": "openai/gpt-5.5-pro",
+        "contextLength": 1050000,
+        "inputPerM": 30,
+        "outputPerM": 180
+      },
+      {
+        "id": "openai/gpt-5.6-cyber",
+        "contextLength": 400000,
+        "inputPerM": 12.5,
+        "outputPerM": 75
+      },
+      {
+        "id": "openai/gpt-5.6-luna",
+        "contextLength": 1050000,
+        "inputPerM": 0.2,
+        "outputPerM": 1.2
+      },
+      {
+        "id": "openai/gpt-5.6-luna-pro",
+        "contextLength": 1050000,
+        "inputPerM": 0.2,
+        "outputPerM": 1.2
+      },
+      {
+        "id": "openai/gpt-5.6-sol",
+        "contextLength": 1050000,
+        "inputPerM": 5.5,
+        "outputPerM": 33
+      },
+      {
+        "id": "openai/gpt-5.6-sol-pro",
+        "contextLength": 1050000,
+        "inputPerM": 5,
+        "outputPerM": 30
+      },
+      {
+        "id": "openai/gpt-5.6-terra",
+        "contextLength": 1050000,
+        "inputPerM": 2,
+        "outputPerM": 12
+      },
+      {
+        "id": "openai/gpt-5.6-terra-pro",
+        "contextLength": 1050000,
+        "inputPerM": 2,
+        "outputPerM": 12
+      },
+      {
+        "id": "openai/gpt-6-astra",
+        "contextLength": 1050000,
+        "inputPerM": 10,
+        "outputPerM": 50
+      },
+      {
+        "id": "openai/gpt-6-astra-pro",
+        "contextLength": 1050000,
+        "inputPerM": 10,
+        "outputPerM": 50
+      },
+      {
+        "id": "openai/gpt-6-luna",
+        "contextLength": 1050000,
+        "inputPerM": 0.1,
+        "outputPerM": 0.5
+      },
+      {
+        "id": "openai/gpt-6-luna-pro",
+        "contextLength": 1050000,
+        "inputPerM": 0.1,
+        "outputPerM": 0.5
+      },
+      {
+        "id": "openai/gpt-6-sol",
+        "contextLength": 1050000,
+        "inputPerM": 2,
+        "outputPerM": 10
+      },
+      {
+        "id": "openai/gpt-6-sol-pro",
+        "contextLength": 1050000,
+        "inputPerM": 2,
+        "outputPerM": 10
+      },
+      {
+        "id": "openai/gpt-6.1-sol",
+        "contextLength": 1050000,
+        "inputPerM": 2,
+        "outputPerM": 10
+      },
+      {
+        "id": "openai/gpt-6.1-sol-pro",
+        "contextLength": 1050000,
+        "inputPerM": 2,
+        "outputPerM": 10
+      },
+      {
+        "id": "openai/gpt-6.1-terra",
+        "contextLength": 1050000,
+        "inputPerM": 1,
+        "outputPerM": 5
+      },
+      {
+        "id": "openai/gpt-6.1-terra-pro",
+        "contextLength": 1050000,
+        "inputPerM": 1,
+        "outputPerM": 5
+      },
+      {
+        "id": "openai/gpt-6.2-astra",
+        "contextLength": 1050000,
+        "inputPerM": 8,
+        "outputPerM": 40
+      },
+      {
+        "id": "openai/gpt-6.2-astra-pro",
+        "contextLength": 1050000,
+        "inputPerM": 8,
+        "outputPerM": 40
+      },
+      {
+        "id": "openai/gpt-6.2-cyber",
+        "contextLength": 1050000,
+        "inputPerM": 40,
+        "outputPerM": 200
+      },
+      {
+        "id": "openai/gpt-6.2-sol",
+        "contextLength": 1050000,
+        "inputPerM": 2,
+        "outputPerM": 10
+      },
+      {
+        "id": "openai/gpt-6.2-sol-pro",
+        "contextLength": 1050000,
+        "inputPerM": 2,
+        "outputPerM": 10
+      },
+      {
+        "id": "openai/gpt-6.3-astra",
+        "contextLength": 1050000,
+        "inputPerM": 8,
+        "outputPerM": 40
+      },
+      {
+        "id": "openai/gpt-audio",
+        "contextLength": 128000,
+        "inputPerM": 2.5,
+        "outputPerM": 10
+      },
+      {
+        "id": "openai/gpt-audio-mini",
+        "contextLength": 128000,
+        "inputPerM": 0.6,
+        "outputPerM": 2.4
+      },
+      {
+        "id": "openai/gpt-chat-latest",
+        "contextLength": 400000,
+        "inputPerM": 5,
+        "outputPerM": 30
+      },
+      {
+        "id": "openai/gpt-oss-120b",
+        "contextLength": 131072,
+        "inputPerM": 0.09,
+        "outputPerM": 0.36
+      },
+      {
+        "id": "openai/gpt-oss-20b",
+        "contextLength": 131072,
+        "inputPerM": 0.03,
+        "outputPerM": 0.13
+      },
+      {
+        "id": "openai/gpt-oss-safeguard-20b",
+        "contextLength": 131072,
+        "inputPerM": 0.17,
+        "outputPerM": 0.36
+      },
+      {
+        "id": "qwen/qwen-2.5-72b-instruct",
+        "contextLength": 32768,
+        "inputPerM": 0.36,
+        "outputPerM": 0.4
+      },
+      {
+        "id": "qwen/qwen-2.5-coder-32b-instruct",
+        "contextLength": 32768,
+        "inputPerM": 0.66,
+        "outputPerM": 1
+      },
+      {
+        "id": "qwen/qwen-plus",
+        "contextLength": 1000000,
+        "inputPerM": 0.26,
+        "outputPerM": 0.78
+      },
+      {
+        "id": "qwen/qwen2.5-vl-72b-instruct",
+        "contextLength": 128000,
+        "inputPerM": 0.8,
+        "outputPerM": 1
+      },
+      {
+        "id": "qwen/qwen3-14b",
+        "contextLength": 40960,
+        "inputPerM": 0.12,
+        "outputPerM": 0.24
+      },
+      {
+        "id": "qwen/qwen3-235b-a22b-2507",
+        "contextLength": 262144,
+        "inputPerM": 0.14,
+        "outputPerM": 0.8
+      },
+      {
+        "id": "qwen/qwen3-30b-a3b",
+        "contextLength": 40960,
+        "inputPerM": 0.12,
+        "outputPerM": 0.5
+      },
+      {
+        "id": "qwen/qwen3-30b-a3b-instruct-2507",
+        "contextLength": 262144,
+        "inputPerM": 0.1,
+        "outputPerM": 0.3
+      },
+      {
+        "id": "qwen/qwen3-32b",
+        "contextLength": 131072,
+        "inputPerM": 0.08,
+        "outputPerM": 0.28
+      },
+      {
+        "id": "qwen/qwen3-coder",
+        "contextLength": 262144,
+        "inputPerM": 0.3,
+        "outputPerM": 1
+      },
+      {
+        "id": "qwen/qwen3-coder-30b-a3b-instruct",
+        "contextLength": 262144,
+        "inputPerM": 0.15,
+        "outputPerM": 0.6
+      },
+      {
+        "id": "qwen/qwen3-coder-flash",
+        "contextLength": 1000000,
+        "inputPerM": 0.195,
+        "outputPerM": 0.975
+      },
+      {
+        "id": "qwen/qwen3-coder-next",
+        "contextLength": 262144,
+        "inputPerM": 0.12,
+        "outputPerM": 0.8
+      },
+      {
+        "id": "qwen/qwen3-next-80b-a3b-instruct",
+        "contextLength": 262144,
+        "inputPerM": 0.09,
+        "outputPerM": 1.1
+      },
+      {
+        "id": "qwen/qwen3-vl-235b-a22b-instruct",
+        "contextLength": 262144,
+        "inputPerM": 0.21,
+        "outputPerM": 1.9
+      },
+      {
+        "id": "qwen/qwen3-vl-30b-a3b-instruct",
+        "contextLength": 262144,
+        "inputPerM": 0.15,
+        "outputPerM": 0.6
+      },
+      {
+        "id": "qwen/qwen3-vl-8b-instruct",
+        "contextLength": 262144,
+        "inputPerM": 0.25,
+        "outputPerM": 0.75
+      },
+      {
+        "id": "qwen/qwen3.5-122b-a10b",
+        "contextLength": 262144,
+        "inputPerM": 0.26,
+        "outputPerM": 2.08
+      },
+      {
+        "id": "qwen/qwen3.5-27b",
+        "contextLength": 262144,
+        "inputPerM": 0.26,
+        "outputPerM": 2.6
+      },
+      {
+        "id": "qwen/qwen3.5-35b-a3b",
+        "contextLength": 262144,
+        "inputPerM": 0.14,
+        "outputPerM": 1
+      },
+      {
+        "id": "qwen/qwen3.5-397b-a17b",
+        "contextLength": 262144,
+        "inputPerM": 0.45,
+        "outputPerM": 3
+      },
+      {
+        "id": "qwen/qwen3.5-9b",
+        "contextLength": 262144,
+        "inputPerM": 0.085,
+        "outputPerM": 0.125
+      },
+      {
+        "id": "qwen/qwen3.5-flash-02-23",
+        "contextLength": 1000000,
+        "inputPerM": 0.065,
+        "outputPerM": 0.26
+      },
+      {
+        "id": "qwen/qwen3.5-plus-02-15",
+        "contextLength": 1000000,
+        "inputPerM": 0.26,
+        "outputPerM": 1.56
+      },
+      {
+        "id": "qwen/qwen3.5-plus-20260420",
+        "contextLength": 1000000,
+        "inputPerM": 0.3,
+        "outputPerM": 1.8
+      },
+      {
+        "id": "qwen/qwen3.6-27b",
+        "contextLength": 262144,
+        "inputPerM": 0.45,
+        "outputPerM": 3.2
+      },
+      {
+        "id": "qwen/qwen3.6-35b-a3b",
+        "contextLength": 262144,
+        "inputPerM": 0.12,
+        "outputPerM": 0.9
+      },
+      {
+        "id": "qwen/qwen3.6-flash",
+        "contextLength": 1000000,
+        "inputPerM": 0.1875,
+        "outputPerM": 1.125
+      },
+      {
+        "id": "qwen/qwen3.6-plus",
+        "contextLength": 1000000,
+        "inputPerM": 0.325,
+        "outputPerM": 1.95
+      },
+      {
+        "id": "qwen/qwen3.7-flash",
+        "contextLength": 1000000,
+        "inputPerM": 0.03,
+        "outputPerM": 0.13
+      },
+      {
+        "id": "qwen/qwen3.7-max",
+        "contextLength": 1000000,
+        "inputPerM": 1.475,
+        "outputPerM": 4.425
+      },
+      {
+        "id": "qwen/qwen3.7-plus",
+        "contextLength": 1000000,
+        "inputPerM": 0.32,
+        "outputPerM": 1.28
+      },
+      {
+        "id": "qwen/qwen3.8-2.4t-a95b",
+        "contextLength": 1000000,
+        "inputPerM": 2,
+        "outputPerM": 6
+      },
+      {
+        "id": "qwen/qwen3.8-27b",
+        "contextLength": 1024000,
+        "inputPerM": 0.06,
+        "outputPerM": 1.96
+      },
+      {
+        "id": "qwen/qwen3.8-flash",
+        "contextLength": 1000000,
+        "inputPerM": 0.15,
+        "outputPerM": 0.47
+      },
+      {
+        "id": "qwen/qwen3.8-max-0902",
+        "contextLength": 1000000,
+        "inputPerM": 2,
+        "outputPerM": 6
+      },
+      {
+        "id": "qwen/qwen3.8-max-prime",
+        "contextLength": 1000000,
+        "inputPerM": 4,
+        "outputPerM": 12
+      },
+      {
+        "id": "qwen/qwen3.8-omni-flash",
+        "contextLength": 1000000,
+        "inputPerM": 0.15,
+        "outputPerM": 0.47
+      },
+      {
+        "id": "qwen/qwen4-35b-a3b",
+        "contextLength": 1048576,
+        "inputPerM": 0.02,
+        "outputPerM": 0.15
+      },
+      {
+        "id": "qwen/qwen4-max",
+        "contextLength": 1000000,
+        "inputPerM": 1.425,
+        "outputPerM": 4.275
+      },
+      {
+        "id": "x-ai/grok-4.20",
+        "contextLength": 2000000,
+        "inputPerM": 1.25,
+        "outputPerM": 2.5
+      },
+      {
+        "id": "x-ai/grok-4.20-multi-agent",
+        "contextLength": 2000000,
+        "inputPerM": 1.25,
+        "outputPerM": 2.5
+      },
+      {
+        "id": "x-ai/grok-4.3",
+        "contextLength": 1000000,
+        "inputPerM": 1.25,
+        "outputPerM": 2.5
+      },
+      {
+        "id": "x-ai/grok-4.5",
+        "contextLength": 500000,
+        "inputPerM": 2,
+        "outputPerM": 6
+      },
+      {
+        "id": "x-ai/grok-4.6",
+        "contextLength": 500000,
+        "inputPerM": 2,
+        "outputPerM": 6
+      },
+      {
+        "id": "x-ai/grok-4.7",
+        "contextLength": 500000,
+        "inputPerM": 2,
+        "outputPerM": 6
+      }
+    ]
+  },
+  "alerts": []
+}

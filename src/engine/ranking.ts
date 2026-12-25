@@ -59,6 +59,11 @@ function compareBoolDesc(a: boolean, b: boolean): number {
 /** Familles où `rolePreferences` passe avant les critères de capacité (décision 2026-12-22). */
 const PREFERENCE_BEFORE_CAPABILITIES: ReadonlySet<TaskFamilyId> = new Set(['builders']);
 
+/** Apte à 256K–1M. Un seuil fiable non documenté (`null`) n'est pas un seuil bas : la capacité de la fiche fait foi. */
+export function handlesMassiveContext(model: ModelSpec): boolean {
+  return model.capabilities.massiveContext250kPlus && (model.reliableContextK ?? Infinity) >= 300;
+}
+
 /** Critères de capacité propres à chaque famille. */
 function compareFamilyCapabilities(familyId: TaskFamilyId, a: ModelSpec, b: ModelSpec): number {
   switch (familyId) {
@@ -68,9 +73,9 @@ function compareFamilyCapabilities(familyId: TaskFamilyId, a: ModelSpec, b: Mode
     case 'ui_systems':
       return compareBoolDesc(a.capabilities.uiGreenfield, b.capabilities.uiGreenfield);
     case 'joker': {
-      // Carbon (96,2 % GraphWalks 1M) -> Fable -> Astra -> Neon.
-      const ctxDiff = (b.reliableContextK ?? 0) - (a.reliableContextK ?? 0);
-      if (ctxDiff !== 0) return ctxDiff;
+      // Aptitude 256K–1M plutôt que le seuil chiffré : « Non documenté » ne doit pas valoir 0K.
+      const massiveDiff = compareBoolDesc(handlesMassiveContext(a), handlesMassiveContext(b));
+      if (massiveDiff !== 0) return massiveDiff;
       return compareBoolDesc(a.capabilities.cveSecurity, b.capabilities.cveSecurity);
     }
     case 'surgeons':

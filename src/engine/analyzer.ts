@@ -1,12 +1,14 @@
+import { cardHref } from '../cardLink';
 import { MODELS, governanceData } from '../data/ssot';
 import type {
   DensityMode,
   GeneratorConfig,
   HarnessId,
+  ModelHarnessBug,
   ModelSpec,
   Orchestrator,
 } from '../types/schema';
-import { getEffectiveHarness, getRecommendedEffort, isWeakLead, rankLeadCandidates } from './ranking';
+import { getEffectiveHarness, getRecommendedEffort, handlesMassiveContext, isWeakLead, rankLeadCandidates } from './ranking';
 
 export type HealthLevel = 'green' | 'amber' | 'red';
 
@@ -30,6 +32,8 @@ export interface BlindSpotAlert {
   detail: string;
   remediation: string;
   issueRef?: string;
+  /** Fiches des modèles concernés (absent pour les modèles sans fiche). */
+  cardLinks?: readonly { modelId: string; href: string }[];
 }
 
 /**
@@ -295,6 +299,117 @@ export function sanitizeInlineLabel(raw: string, max = 80): string {
 
 const safeLabel = sanitizeInlineLabel;
 
+/** Bug ouvert d'un harnais, avec les modèles cochés qui le partagent. */
+interface TrackedBug {
+  /** Version la plus sévère ; son texte est celui de la fiche `source`. */
+  bug: ModelHarnessBug;
+  source: ModelSpec;
+  models: ModelSpec[];
+}
+
+function plural(count: number, word: string): string {
+  return `${count} ${word}${count > 1 ? 's' : ''}`;
+}
+
+/** Une alerte de bugs : `models` porte les liens, `tracked` le détail (critiques d'abord). */
+function harnessBugAlert(
+  id: string,
+  title: string,
+  tracked: readonly TrackedBug[],
+  models: readonly ModelSpec[],
+  remediation: string,
+): BlindSpotAlert {
+  const isCritical = (t: TrackedBug) => t.bug.severity === 'critical';
+  const criticalCount = tracked.filter(isCritical).length;
+  const detail = [...tracked]
+    .sort((a, b) => Number(isCritical(b)) - Number(isCritical(a)))
+    .map((t) => {
+      const shared =
+        t.models.length > 1 ? ` — ${t.models.map((m) => m.id).join(', ')} (texte : fiche ${t.source.id})` : '';
+      return `[${isCritical(t) ? 'critique' : 'élevé'}] ${t.bug.ref}${shared}\nSymptôme : ${t.bug.symptom}\nContournement : ${t.bug.workaround}`;
+    })
+    .join('\n\n');
+  const cardLinks = models.filter((m) => m.cardStatus).map((m) => ({ modelId: m.id, href: cardHref(m.id) }));
+  return {
+    id,
+    // Jamais `critical` : cette sévérité bloque les exports derrière une confirmation.
+    severity: criticalCount > 0 ? 'warning' : 'info',
+    code: 'HARNESS_BUG_OPEN',
+    title: criticalCount > 0 ? `${title}, dont ${plural(criticalCount, 'critique')}` : title,
+    detail,
+    remediation,
+    ...(cardLinks.length > 0 ? { cardLinks } : {}),
+  };
+}
+
+/**
+ * Bugs ouverts `critical` / `high` sur le harnais réellement utilisé par chaque modèle
+ * (harnais effectif sur l'orchestrateur, et coché). Une alerte par couple harnais × modèle ;
+ * les bugs partagés par plusieurs modèles d'un harnais sont cités une seule fois, dans une
+ * alerte commune à ce harnais. Alertes à bug critique d'abord.
+ */
+function buildHarnessBugAlerts(
+  config: GeneratorConfig,
+  orchestrator: Orchestrator,
+  routableModels: readonly ModelSpec[],
+): BlindSpotAlert[] {
+  const byHarness = new Map<HarnessId, Map<string, TrackedBug>>();
+  for (const model of routableModels) {
+    const harness = getEffectiveHarness(model, orchestrator);
+    if (!harness || !config.enabledHarnesses.includes(harness)) continue;
+    for (const bug of model.harnessBugs ?? []) {
+      if (bug.harness !== harness || bug.status !== 'open') continue;
+      if (bug.severity !== 'critical' && bug.severity !== 'high') continue;
+      const bugs = byHarness.get(harness) ?? new Map<string, TrackedBug>();
+      byHarness.set(harness, bugs);
+      const tracked = bugs.get(bug.ref);
+      if (!tracked) {
+        bugs.set(bug.ref, { bug, source: model, models: [model] });
+        continue;
+      }
+      if (!tracked.models.includes(model)) tracked.models.push(model);
+      if (bug.severity === 'critical' && tracked.bug.severity !== 'critical') {
+        tracked.bug = bug;
+        tracked.source = model;
+      }
+    }
+  }
+
+  const alerts: BlindSpotAlert[] = [];
+  for (const { id: harness, name } of governanceData.harnesses) {
+    const tracked = Array.from(byHarness.get(harness)?.values() ?? []);
+    const shared = tracked.filter((t) => t.models.length > 1);
+    if (shared.length > 0) {
+      const models = routableModels.filter((m) => shared.some((t) => t.models.includes(m)));
+      alerts.push(
+        harnessBugAlert(
+          `harness-bug-${harness}-shared`,
+          `${name} : ${plural(shared.length, 'bug')} ${shared.length > 1 ? 'ouverts communs' : 'ouvert commun'} à ${models.length} modèles`,
+          shared,
+          models,
+          `Appliquez les contournements du détail avant de déléguer sur ${name}.`,
+        ),
+      );
+    }
+    for (const model of routableModels) {
+      const own = tracked.filter((t) => t.models.length === 1 && t.models[0] === model);
+      if (own.length === 0) continue;
+      const commonCount = shared.filter((t) => t.models.includes(model)).length;
+      const common = commonCount > 0 ? ` (hors ${plural(commonCount, 'commun')})` : '';
+      alerts.push(
+        harnessBugAlert(
+          `harness-bug-${harness}-${model.id}`,
+          `${name} × ${model.id} : ${plural(own.length, 'bug')} ${own.length > 1 ? 'ouverts' : 'ouvert'}${common}`,
+          own,
+          [model],
+          `Appliquez les contournements du détail avant de confier un lot à ${model.id} sur ${name}.`,
+        ),
+      );
+    }
+  }
+  return alerts.sort((a, b) => Number(b.severity === 'warning') - Number(a.severity === 'warning'));
+}
+
 export function analyzeBlindSpots(
   config: GeneratorConfig,
   orchestrator: Orchestrator,
@@ -467,9 +582,7 @@ export function analyzeBlindSpots(
   }
 
   // 3. Blind spot: Joker >250K indivisible context
-  const hasMassiveContext = routableModels.some(
-    (m) => m.capabilities.massiveContext250kPlus && (m.reliableContextK ?? 0) >= 300,
-  );
+  const hasMassiveContext = routableModels.some(handlesMassiveContext);
   if (!hasMassiveContext) {
     alerts.push({
       id: 'missing-joker-250k',
@@ -484,9 +597,7 @@ export function analyzeBlindSpots(
   }
 
   // 4. Blind spot: UI Greenfield & Visual UI Debug on screenshots
-  const hasUiGreenfield = routableModels.some(
-    (m) => m.capabilities.uiGreenfield && m.scores.ui_systems >= 4,
-  );
+  const hasUiGreenfield = routableModels.some(handlesMassiveContext);
   const hasVisualDebug = routableModels.some((m) => m.capabilities.visualUiDebug);
 
   if (!hasUiGreenfield) {
@@ -531,13 +642,16 @@ export function analyzeBlindSpots(
       id: 'paseo-codex-system-prompt',
       severity: 'info',
       code: 'PASEO_CODEX_PROMPT',
-      title: 'Paseo + Codex : laisser daemon.appendSystemPrompt global vide',
+      title: 'Paseo antérieur à 0.17 + Codex : laisser daemon.appendSystemPrompt global vide',
       detail:
-        'Un System prompt global d’orchestration fait perdre son mode read-only à Codex Plan mode (#2231 / #9604).',
-      remediation: 'Collez ce guide uniquement dans daemon.agentProfiles[].notes / systemPrompt.',
+        'Avant Paseo 0.17, un System prompt global d’orchestration fait perdre son mode read-only à Codex Plan mode (#2231 / #9604). Corrigé le 16 nov. 2026, livré à partir de 0.17.',
+      remediation: 'Mettez Paseo à jour (0.17 ou plus). Sinon, collez ce guide uniquement dans daemon.agentProfiles[].notes / systemPrompt.',
       issueRef: 'paseo#2231',
     });
   }
+
+  // 6. Bugs ouverts des couples harnais × modèle (hors `.md` : Onglet 1 seulement)
+  alerts.push(...buildHarnessBugAlerts(config, orchestrator, routableModels));
 
   return alerts;
 }

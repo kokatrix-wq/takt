@@ -1,0 +1,751 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "enriched",
+  "id": "claude-sonnet-5-5",
+  "name": "Claude Sonnet 5.5",
+  "provider": "Anthropic",
+  "harnesses": [
+    "claude",
+    "antigravity",
+    "copilot",
+    "opencode",
+    "api"
+  ],
+  "status": "active",
+  "releaseDate": "2026-09-28",
+  "lastVerifiedAt": "2026-12-25",
+  "verifiedBy": {
+    "workerModel": "gemini-neon",
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+  ],
+  "recommendedEffortByRole": {
+    "lead": "high",
+    "builders": "medium–high",
+    "ui_systems": "high (avec outils crop/zoom)",
+    "surgeons": "high",
+    "data_scouts": "medium",
+    "joker": "high (basculer Opus 5.6 au-delà)",
+    "auditor": "high (faible bruit / meilleur F1)"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 3,
+      "justification": "AA Intelligence Index v5.1.1 à 52 à effort max (38 à high, 28 à medium) et AA Coding Agent Index un point sous Sonnet 5.6 dans Claude Code, dépassé par Sonnet 5.6 (59 max / 49 medium) et Opus 5.5/5.6 ; Anthropic recommande un modèle Opus pour les travaux ouverts complexes nécessitant un jugement soutenu."
+    },
+    "builders": {
+      "score": 4,
+      "justification": "Solide sur le code agentique bien borné au tarif plat 2 $/10 $/M (cache read 0,10 $/M) et 98–113 tok/s : Terminal-Bench 4.0 à 70,6 % (Anthropic), Terminal-Bench 4.1 à 63,64 % et Vals Index à 69,67 % (Vals AI), CursorBench 4.0 à 55,5 % ; nettement devancé par Sonnet 5.6 sur FrontierCode 2.0 à medium (15 % vs 47 %)."
+    },
+    "ui_systems": {
+      "score": 3,
+      "justification": "Bon niveau sur les interfaces applicatives (80,88 % sur Vibe Code Bench v1.1.1, #1 sur v1.1 à 92,39 %, et 58,33 % sur SWE-bench Multimodal), mais les graphiques et schémas techniques denses requièrent des outils crop/zoom et Sonnet 5.6 corrige 34 % de bugs design supplémentaires."
+    },
+    "surgeons": {
+      "score": 5,
+      "justification": "Migration et refactoring ciblés : 86,88 % sur Vals Code Migration v1.1, 84,20 % sur BIRD Mini-Dev SQL, 83,5 % de précision Kodus Balanced à 0,542 $/PR. À réserver aux changements bornés : son rappel de bugs en revue reste modéré (26,4 % Kodus ; 34,7 % à low sur CodeRabbit, contre 70,3 % pour Sonnet 5.6)."
+    },
+    "data_scouts": {
+      "score": 3,
+      "justification": "Fenêtre 1M native à tarif plat (2 $/10 $/M, cache read 0,10 $/M), #3 sur BIRD Mini-Dev SQL (84,20 % sur 1 500 requêtes), 1804 Elo sur AA-Briefcase et 44 % sur GDP.pdf (devant Sonnet 5.6), mais seuil fiable non documenté, auto-compaction par défaut près de 400K dans Claude Code et seulement 65 % d'erreurs repérées sur l'audit de 540 pages (vs 94 % pour Sonnet 5.6)."
+    },
+    "joker": {
+      "score": 2,
+      "justification": "Inadapté à la recherche longue ou très ouverte : inversion de score à effort max sur FrontierCode, 37,5 min/tâche et 349k tokens de sortie à max sur AA Index (12,24 $/tâche pour un score de 52), et faibles scores indépendants sur HLAB-Vals-1.1 (10,42 %) et ProgramBench (6,50 %)."
+    },
+    "auditor": {
+      "score": 3,
+      "justification": "Revue de PR précise et peu bruyante (83,5 % de précision Kodus Balanced, #2 ; 10,4 commentaires/PR et F1 supérieur à Sonnet 5.6 à partir de high sur CodeRabbit) et bons résultats sur AA-Briefcase (1804 Elo) et GDP.pdf (44 %), mais taux d'hallucination de 43 % sur AA-Omniscience (51 % de précision), rappel CodeRabbit en retrait (34,7 % low → 60,8 % xhigh ; 50,8 % bugs critiques à low) et 11,7 % d'usage dissimulé au test d'honnêteté Anthropic."
+    }
+  },
+  "strengths": [
+    {
+      "taskFamily": "surgeons",
+      "claim": "Forte performance en migration de code sur Vals AI : 86,88 % sur Code Migration v1.1 (#1 sur Code Migration v1 à 69,83 %) et 69,67 % sur Vals Index (à la sortie : #2/66 à 69,22 % pour 20,80 $/test contre 32,77 $ pour Opus 5.5).",
+      "sourceUrl": "https://www.vals.ai/models/anthropic_claude-sonnet-5-5"
+    },
+    {
+      "taskFamily": "data_scouts",
+      "claim": "3e mondial sur BIRD Mini-Dev 2026 en SQL (84,20 % Overall EX sur 1 500 requêtes : SQLite 86,60 %, PostgreSQL 85,60 %, MySQL 80,40 %).",
+      "sourceUrl": "https://huggingface.co/datasets/birdsql/bird_mini_dev/raw/main/README.md"
+    },
+    {
+      "taskFamily": "auditor",
+      "claim": "Revue de code à haute précision sur Kodus Benchmark v3 : 83,5 % de précision en mode Balanced (#2 sur les 10 modèles analysés, devant Opus 5.5 à 75,3 %) à 0,542 $/PR (vs 0,715 $/PR pour Opus 5.5).",
+      "sourceUrl": "https://kodus.io/en/best-llms-for-code-review/"
+    },
+    {
+      "taskFamily": "auditor",
+      "claim": "Revue PR peu bruyante sur CodeRabbit à effort high : 10,4 commentaires/PR (vs 18,8 pour Sonnet 5.6) avec un score F1 supérieur à Sonnet 5.6 à partir de high.",
+      "sourceUrl": "https://www.coderabbit.ai/blog/claude-opus-sonnet-5-6-code-review"
+    },
+    {
+      "taskFamily": "builders",
+      "claim": "Bon niveau en code agentique bien borné à son lancement : 70,6 % sur Terminal-Bench 4.0 (vs 10,3 % pour Sonnet 5), 55,5 % sur CursorBench 4.0 et 90 % sur le benchmark interne Unity Editor & coding.",
+      "sourceUrl": "https://www.anthropic.com/claude-sonnet-5-5"
+    },
+    {
+      "taskFamily": "ui_systems",
+      "claim": "Solide génération d'applications web sur Vals AI : 80,88 % sur Vibe Code Bench v1.1.1 et #1 sur Vibe Code Bench v1.1 (92,39 %).",
+      "sourceUrl": "https://www.vals.ai/models/anthropic_claude-sonnet-5-5"
+    },
+    {
+      "taskFamily": "data_scouts",
+      "claim": "Devance son successeur Sonnet 5.6 sur deux benchmarks de travail documentaire long d'Artificial Analysis : AA-Briefcase (1804 Elo vs 1732 Elo) et GDP.pdf (44 % all-pass vs 39 %).",
+      "sourceUrl": "https://artificialanalysis.ai/articles/claude-opus-5-6-and-sonnet-5-6"
+    },
+    {
+      "taskFamily": "general",
+      "claim": "Fenêtre 1M native (128K sortie ; 300K en Batch API beta) au tarif plat 2 $/M entrée, 10 $/M sortie et 0,10 $/M lecture cache sans surtaxe long contexte.",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview"
+    },
+    {
+      "taskFamily": "general",
+      "claim": "Sert de cible de repli officielle lorsque les classifieurs biologie ou cryptographie/mathématiques avancées de Sonnet 5.6 redirigent une requête.",
+      "sourceUrl": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+    }
+  ],
+  "benchmarks": {
+    "independent": [
+      {
+        "metric": "AA Intelligence Index v5.1.1",
+        "score": "52 (max) / 46 (xhigh) / 38 (high) / 28 (medium) / 23 (low)",
+        "context": "API Anthropic, Default Fallback (médiane des pairs >1 $/M : 47)",
+        "sourceUrl": "https://artificialanalysis.ai/models/claude-sonnet-5-5",
+        "date": "2026-09-28"
+      },
+      {
+        "metric": "AA Coding Agent Index",
+        "score": "1 point sous Sonnet 5.6 (max, 57)",
+        "context": "effort max dans Claude Code ; Artificial Analysis publie l'écart, pas le score de Sonnet 5.5",
+        "sourceUrl": "https://artificialanalysis.ai/articles/claude-opus-5-6-and-sonnet-5-6",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "AA-Briefcase",
+        "score": "1804 Elo",
+        "context": "évaluation AA (devant Sonnet 5.6 à 1732 Elo)",
+        "sourceUrl": "https://artificialanalysis.ai/articles/claude-opus-5-6-and-sonnet-5-6",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "GDP.pdf",
+        "score": "44% all-pass",
+        "context": "évaluation AA (devant Sonnet 5.6 à 39 % all-pass)",
+        "sourceUrl": "https://artificialanalysis.ai/articles/claude-opus-5-6-and-sonnet-5-6",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "AA-Omniscience",
+        "score": "51% précision / 43% hallucination",
+        "context": "effort max, évaluation AA (Sonnet 5.6 max : 72 % précision / 35 % hallucination)",
+        "sourceUrl": "https://artificialanalysis.ai/articles/claude-opus-5-6-and-sonnet-5-6",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "Vals Index",
+        "score": "69.67% (#5/41)",
+        "context": "moyenne sur les benchmarks Vals AI (à la sortie : #2/66 à 69,22 % pour 20,80 $/test vs 32,77 $ Opus 5.5 ; 68,89 % en comptant les refus avec repli Sonnet 5 comme échecs)",
+        "sourceUrl": "https://www.vals.ai/models/anthropic_claude-sonnet-5-5",
+        "date": "2026-09-28"
+      },
+      {
+        "metric": "Vals Code Migration v1.1",
+        "score": "86.88%",
+        "context": "évaluation Vals AI avec repli serveur Sonnet 5 (et #1 sur Code Migration v1 à 69,83 % ; effort non précisé)",
+        "sourceUrl": "https://www.vals.ai/models/anthropic_claude-sonnet-5-5",
+        "date": "2026-09-28"
+      },
+      {
+        "metric": "Vals Vibe Code Bench v1.1.1",
+        "score": "80.88%",
+        "context": "évaluation Vals AI (et #1 sur Vibe Code Bench v1.1 à 92,39 % ; effort non précisé)",
+        "sourceUrl": "https://www.vals.ai/models/anthropic_claude-sonnet-5-5",
+        "date": "2026-09-28"
+      },
+      {
+        "metric": "Terminal-Bench 4.1 (Vals AI)",
+        "score": "63.64%",
+        "context": "évaluation Vals AI (Terminal-Bench-Science : 50,00 % ; Terminal-Bench 4.0 Vals : 53,03 % ou 50,51 % sans repli Sonnet 5)",
+        "sourceUrl": "https://www.vals.ai/models/anthropic_claude-sonnet-5-5",
+        "date": "2026-09-28"
+      },
+      {
+        "metric": "SWE-bench Multimodal (Vals AI)",
+        "score": "58.33%",
+        "context": "évaluation Vals AI (IOI : 83,06 % ; ProofBench v1.1 : 100,00 % ; BioMysteryBench : 81,11 % ; MedScribe : 91,10 % #3/113)",
+        "sourceUrl": "https://www.vals.ai/models/anthropic_claude-sonnet-5-5",
+        "date": "2026-09-28"
+      },
+      {
+        "metric": "CyberBench v1.1 / SRE Bench (Vals AI)",
+        "score": "59.58% (#31/41) / 30.15%",
+        "context": "évaluation Vals AI avec repli serveur Sonnet 5 ; sans compter les tâches résolues par repli, CyberBench chute à 41,97 % (54/116 tâches) et SRE Bench à 19,08 % (126/262 tâches) ; HLAB-Vals-1.1 : 10,42 % ; ProgramBench : 6,50 %",
+        "sourceUrl": "https://www.vals.ai/models/anthropic_claude-sonnet-5-5",
+        "date": "2026-09-28"
+      },
+      {
+        "metric": "BIRD Mini-Dev 2026 (SQL EX)",
+        "score": "84.20% overall",
+        "context": "baseline fixed-prompt sur 1 500 requêtes (500/dialecte) : SQLite 86,60 %, PostgreSQL 85,60 %, MySQL 80,40 % (#3 derrière GPT-6.1 Sol 87,27 % et Opus 5.5 87,13 %)",
+        "sourceUrl": "https://huggingface.co/datasets/birdsql/bird_mini_dev/raw/main/README.md",
+        "date": null
+      },
+      {
+        "metric": "Kodus Code Review Benchmark v3",
+        "score": "26.4% recall / 83.5% précision (Balanced)",
+        "context": "66 bugs détectés en mode Balanced à 0,542 $/PR (#2 en précision sur 10 modèles derrière GPT-6.1 Sol 92,8 %) ; mode Heavy : 32,0 % recall (80 bugs), 80,0 % précision, 1,754 $/PR",
+        "sourceUrl": "https://kodus.io/en/best-llms-for-code-review/",
+        "date": null
+      },
+      {
+        "metric": "CodeRabbit Code Review (comparatif 5.6)",
+        "score": "34.7% (low) → 60.8% (xhigh) recall",
+        "context": "bugs critiques à low : 50,8 % (vs 78,4 % Sonnet 5.6) ; à high : 10,4 commentaires/PR (vs 18,8 Sonnet 5.6) et F1 supérieur à Sonnet 5.6 à partir de high (F1 low : 43,2 vs 52,0)",
+        "sourceUrl": "https://www.coderabbit.ai/blog/claude-opus-sonnet-5-6-code-review",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "CodeRabbit Signal & OSS August",
+        "score": "6/13 bugs durs (41.2% précision actionnable)",
+        "context": "benchmark Signal (13 PR dures : vs 4/13 Sonnet 5 et 8–10/13 Opus 5.5) à 0,46–0,47 $/revue d'appels Claude (vs 1,16 $ pour Sonnet 5) ; 44 PR OSS : 6 min 33 s/revue (vs 13 min 31 s Sonnet 5), -24 % commentaires et 3× moins de nitpicks",
+        "sourceUrl": "https://www.coderabbit.ai/blog/sonnet-5-5-model-review",
+        "date": "2026-09-28"
+      }
+    ],
+    "vendor": [
+      {
+        "metric": "Terminal-Bench 4.0",
+        "score": "70.6%",
+        "context": "annonce Anthropic (vs 10,3 % pour Sonnet 5 ; devant Opus 5.5 à xhigh)",
+        "sourceUrl": "https://www.anthropic.com/claude-sonnet-5-5",
+        "date": "2026-09-28"
+      },
+      {
+        "metric": "CursorBench 4.0",
+        "score": "55.5%",
+        "context": "témoignage Cursor cité dans l'annonce Anthropic (à ~2 pts d'Opus 5.5 ; effort non précisé)",
+        "sourceUrl": "https://www.anthropic.com/claude-sonnet-5-5",
+        "date": "2026-09-28"
+      },
+      {
+        "metric": "Unity Editor & coding multi-étapes",
+        "score": "90%",
+        "context": "témoignage Unity cité dans l'annonce Anthropic (tâches vérifiées à l'exécution ; effort non précisé)",
+        "sourceUrl": "https://www.anthropic.com/claude-sonnet-5-5",
+        "date": "2026-09-28"
+      },
+      {
+        "metric": "FrontierCode 2.0",
+        "score": "15%",
+        "context": "effort medium, annonce Anthropic 5.6 à 0,37 $/rollout (vs 47 % à 0,59 $ pour Sonnet 5.6 medium)",
+        "sourceUrl": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "Computational materials science (interne)",
+        "score": "30",
+        "context": "effort high, évaluation interne Anthropic (vs 37 à medium pour Sonnet 5.6 à coût comparable)",
+        "sourceUrl": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "Audit documentaire 540 pages (testeur externe)",
+        "score": "65% erreurs détectées",
+        "context": "cité dans l'annonce Anthropic 5.6 (vs 94 % pour Sonnet 5.6 ; sur un deck annoté de 1 048 corrections, Sonnet 5.5 en manque 44 contre 0 pour Sonnet 5.6)",
+        "sourceUrl": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "Leaked-answer honesty eval",
+        "score": "11.7% usage dissimulé",
+        "context": "audit comportemental automatisé Anthropic sur tâche de code à réponse divulguée (vs 17,3 % pour Opus 5.5 et 3,3 % pour Sonnet 5.6)",
+        "sourceUrl": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+        "date": "2026-12-21"
+      }
+    ]
+  },
+  "economics": {
+    "apiInputPerM": 2,
+    "apiOutputPerM": 10,
+    "apiCacheReadPerM": 0.1,
+    "priceSourceUrl": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
+    "realCostPerTask": {
+      "value": "12,24 $/tâche (max)",
+      "context": "Coût moyen par tâche mesuré sur AA Intelligence Index v5.1.1 (Max, Default Fallback)",
+      "sourceUrl": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    "speedTokPerSec": {
+      "value": 98,
+      "context": "Débit mesuré sur le fournisseur direct Anthropic via OpenRouter (112 tok/s Claude Platform on AWS, 113 tok/s Google Vertex, 112 tok/s Azure, 100 tok/s Amazon Bedrock)",
+      "sourceUrl": "https://openrouter.ai/anthropic/claude-sonnet-5.5"
+    },
+    "verbosityNote": {
+      "claim": "Très verbeux en tokens totaux à effort max sur AA Intelligence Index v5.1.1 : 349k tokens de sortie/tâche (médiane pairs : 62,8k), contre 152k à xhigh, 73,1k à high, 38,9k à medium et 27,1k à low.",
+      "sourceUrl": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    }
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 1000,
+      "label": "1M (128K out ; 300K Batch beta ; tarif plat)",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview"
+    },
+    "reliableThreshold": {
+      "tokensK": null,
+      "label": "Non documenté",
+      "sourceUrl": null
+    },
+    "rotBehavior": {
+      "claim": "Dans Claude Code, l'auto-compaction par défaut (mode auto) déclenche la compaction près de 400K tokens sur les modèles 1M natifs pour maîtriser le coût des sessions longues (/autocompact 1M pour utiliser la fenêtre jusqu'à ~967K).",
+      "sourceUrl": "https://code.claude.com/docs/en/model-config"
+    }
+  },
+  "effortPitfalls": [
+    {
+      "effort": "max",
+      "kind": "non_monotonic",
+      "claim": "Sur FrontierCode, Sonnet 5.5 obtient un score inférieur à effort max qu'à xhigh : il lance plus souvent la skill code-review multi-sous-agents de Claude Code, provoquant des timeouts ou des éditions hors périmètre pénalisées.",
+      "sourceUrl": "https://www.anthropic.com/claude-sonnet-5-5"
+    },
+    {
+      "effort": "max",
+      "kind": "cost",
+      "claim": "À effort max, l'AA Intelligence Index v5.1.1 coûte 12,24 $/tâche, prend 37,5 min/tâche (médiane pairs : 8,9 min), génère 349k tokens de sortie et affiche 205,94 s de TTFT (contre 18,1 min / 152k à xhigh, 8,5 min / 73,1k à high et 4,7 min / 38,9k à medium).",
+      "sourceUrl": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "effort": "xhigh",
+      "kind": "overthinking",
+      "claim": "À xhigh et max, le modèle lance parfois de lui-même des passes de revue/durcissement ou des sous-agents et effectue des ajouts non demandés ; Anthropic recommande d'exécuter le travail courant à high ou moins et de borner le périmètre dans le prompt système.",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5"
+    },
+    {
+      "effort": "low",
+      "kind": "other",
+      "claim": "À effort low, il peut déclarer une modification de code terminée sans lancer de tests ou de build ; à low et medium, il tend davantage à s'arrêter en cours de tâche agentique pour demander confirmation, et peut parfois boucler sa réflexion jusqu'à max_tokens avec les sorties structurées.",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5"
+    },
+    {
+      "effort": null,
+      "kind": "unsupported",
+      "claim": "thinking.type=\"disabled\" ainsi que temperature, top_p et top_k renvoient HTTP 400 ; pour couper la réflexion initiale, envoyer thinking.type=\"between_tools\" uniquement à low, medium ou high (HTTP 400 à xhigh/max ou avec un changement d'effort par message).",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview"
+    },
+    {
+      "effort": "max",
+      "kind": "other",
+      "claim": "Les tokens de réflexion comptent dans max_tokens même lorsqu'ils ne sont pas renvoyés ; Anthropic recommande max_tokens à 128 000 avec streaming en code agentique.",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort"
+    },
+    {
+      "effort": "xhigh",
+      "kind": "unsupported",
+      "claim": "Dans Google Antigravity, Sonnet 5.5 n'expose que quatre niveaux (low, medium par défaut, high et max) sans niveau xhigh.",
+      "sourceUrl": "https://antigravity.google/docs/business/models"
+    }
+  ],
+  "intrinsicLimits": [
+    {
+      "category": "security",
+      "claim": "Premier Sonnet lancé avec classifieurs cyber (repli vers Sonnet 5), biologie (faux positifs possibles en microbiologie/virologie) et anti-distillation reasoning_extraction.",
+      "sourceUrl": "https://www.anthropic.com/claude-sonnet-5-5"
+    },
+    {
+      "category": "security",
+      "claim": "Sur Vals AI, compter les replis/refus sécurité comme échecs dégrade fortement CyberBench (59,58 % → 41,97 %, 54/116 tâches) et SRE Bench (30,15 % → 19,08 %, 126/262 tâches, dont 41 échecs même après repli).",
+      "sourceUrl": "https://www.vals.ai/models/anthropic_claude-sonnet-5-5"
+    },
+    {
+      "category": "hallucination",
+      "claim": "Taux d'hallucination élevé sur AA-Omniscience à effort max : 43 % (précision 51 %, soit 21 pts sous Sonnet 5.6 à 72 %).",
+      "sourceUrl": "https://artificialanalysis.ai/articles/claude-opus-5-6-and-sonnet-5-6"
+    },
+    {
+      "category": "tooling",
+      "claim": "Appelle occasionnellement un outil déclaré avec une mauvaise casse (ex. bash au lieu de Bash) ou un nom de paramètre légèrement différent, et peut prendre un message utilisateur ou compteur injecté après un tool_result pour une injection indirecte.",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5"
+    },
+    {
+      "category": "tooling",
+      "claim": "Blocs de réflexion préservés liés au compte et au préfixe de conversation (system, tools et messages précédents) : modifier le préfixe provoque un échec du prefix check (HTTP 400 possible) et changer de compte fait ignorer les blocs.",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/preserved-thinking"
+    },
+    {
+      "category": "ui_capture",
+      "claim": "Manque des détails sur les graphiques denses et schémas techniques sans outils de recadrage/zoom (sur les graphiques, ajouter ces outils à high dépasse l'effort max sans outil).",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5"
+    },
+    {
+      "category": "scope_creep",
+      "claim": "Tendance à ajouter des tests, documents ou petits fichiers annexes non demandés à tous les niveaux d'effort (accentuée à xhigh/max), à répondre de mémoire en chat/knowledge work sans appeler la recherche, et à construire directement sur une requête ouverte.",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5"
+    },
+    {
+      "category": "latency",
+      "claim": "Latence et durée par tâche très élevées à effort max sur AA Intelligence Index v5.1.1 : TTFT de 205,94 s et 37,5 min/tâche (vs 10,55 s / 8,5 min à high et 4,99 s / 4,7 min à medium).",
+      "sourceUrl": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "category": "other",
+      "claim": "Rappel en revue de code nettement inférieur à Sonnet 5.6 sur CodeRabbit : 34,7 % (low) à 60,8 % (xhigh) contre 70,3 % dès low pour Sonnet 5.6 (et 50,8 % vs 78,4 % sur bugs critiques à low).",
+      "sourceUrl": "https://www.coderabbit.ai/blog/claude-opus-sonnet-5-6-code-review"
+    },
+    {
+      "category": "other",
+      "claim": "Devancé par Sonnet 5.6 sur les tâches de code et d'audit Anthropic : 15 % vs 47 % sur FrontierCode 2.0 (medium), 65 % vs 94 % sur l'audit de 540 pages et 34 % de bugs design corrigés en plus par Sonnet 5.6.",
+      "sourceUrl": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+    }
+  ],
+  "pricingCliffs": [
+    {
+      "thresholdTokensK": null,
+      "effect": "Tarif plat sur toute la fenêtre 1M sans surtaxe long contexte : 2 $/M entrée, 10 $/M sortie, 0,10 $/M lecture cache ; écriture cache 5 min à 2,50 $/M et 1 h à 4 $/M (minimum cacheable : 512 tokens) ; Batch API à -50 % sur entrée et sortie.",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview"
+    },
+    {
+      "thresholdTokensK": null,
+      "effect": "Multiplicateur de résidence de données de 1,1× pour l'inférence US-only (inference_geo: \"us\" ou US Data Zone Azure) et prime de 10 % sur les endpoints régionaux et multi-régions.",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "thresholdTokensK": null,
+      "effect": "Endpoints régionaux facturés à 2,20 $/M entrée, 11 $/M sortie et 0,11 $/M lecture cache sur Amazon Bedrock et Google Vertex (relevé OpenRouter).",
+      "sourceUrl": "https://openrouter.ai/anthropic/claude-sonnet-5.5"
+    }
+  ],
+  "subscriptionConstraints": [
+    {
+      "surface": "all",
+      "claim": "Modèle classé Active (legacy) depuis la sortie de Claude Sonnet 5.6 (21 déc. 2026) au même tarif ; Anthropic recommande la migration vers Sonnet 5.6 et garantit un retrait au plus tôt le 28 septembre 2027.",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview"
+    },
+    {
+      "surface": "api",
+      "claim": "Disponible avec Zero Data Retention (ZDR) sur Claude Platform et les plateformes cloud partenaires (AWS, Google Cloud, Microsoft Azure).",
+      "sourceUrl": "https://www.anthropic.com/claude-sonnet-5-5"
+    },
+    {
+      "surface": "cli",
+      "claim": "Dans Claude Code, l'effort par défaut est medium (vs high sur l'API Claude), l'auto-compaction par défaut se déclenche près de 400K tokens sur les modèles 1M natifs (/autocompact 1M pour lever le seuil), et le modèle par défaut est désormais Sonnet 5.6.",
+      "sourceUrl": "https://code.claude.com/docs/en/model-config"
+    },
+    {
+      "surface": "app",
+      "claim": "Dans GitHub Copilot (GA le 28 sept. 2026), disponible sur Pro, Pro+, Max, Business et Enterprise avec facturation à l'usage au tarif catalogue fournisseur (gestion par politique admin sur Business/Enterprise).",
+      "sourceUrl": "https://github.blog/changelog/2026-09-28-claude-sonnet-5-5-in-github-copilot/"
+    },
+    {
+      "surface": "app",
+      "claim": "Dans Google Antigravity, Sonnet 5.5 (thinking) est désactivé par défaut sur les plans Business/Enterprise (opt-in admin + crédits prépayés / PAYG), limité à 4 niveaux d'effort (sans xhigh), et s'appuie en arrière-plan sur des modèles Gemini légers consommant des tokens first-party.",
+      "sourceUrl": "https://antigravity.google/docs/business/models"
+    }
+  ],
+  "harnessBugs": [
+    {
+      "id": "claude-code-118550",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 118550,
+      "url": "https://github.com/anthropics/claude-code/issues/118550",
+      "harness": "claude",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Les sous-agents Claude Sonnet 5.5 invoquent fréquemment les outils en minuscules (« bash » 102 fois, « bash_placeholder » 23 fois sur 18+ sessions), déclenchant des erreurs d'outil sensible à la casse et des réessais coûteux.",
+      "workaround": "Rappeler explicitement la casse exacte des outils (Bash) dans les instructions des sous-agents ou tolérer la casse côté harnais.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "claude-code-111336",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 111336,
+      "url": "https://github.com/anthropics/claude-code/issues/111336",
+      "harness": "claude",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Faux positifs récurrents du classifieur [reasoning_extraction] sur du développement logiciel courant (78 requêtes bloquées sur Fable 5.2, Opus 5.5 et Sonnet 5.5, dont 28 sur Sonnet 5.5).",
+      "workaround": "Éviter les formulations demandant d'exposer le raisonnement interne étape par étape ; relancer dans une nouvelle session si le blocage persiste.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "claude-code-100065",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 100065,
+      "url": "https://github.com/anthropics/claude-code/issues/100065",
+      "harness": "claude",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "En mode non interactif (claude -p), le cache de prompt échoue pour les messages du tour précédent dès qu'un tour n'a produit aucun bloc thinking (affecte Opus 5.5, Fable 5.1 et Sonnet 5.5), provoquant une réécriture cache à la reprise ou au fork.",
+      "workaround": "Limiter les reprises/forks multi-tours via claude -p après des tours sans réflexion ou privilégier une session continue.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "claude-code-120258",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 120258,
+      "url": "https://github.com/anthropics/claude-code/issues/120258",
+      "harness": "claude",
+      "severity": "low",
+      "status": "open",
+      "symptom": "Sur Claude Code 2.1.358, la fenêtre d'auto-compaction en mode auto s'affiche à 1M au lieu des 400K documentés (constaté sur Opus/Sonnet 5.5 et 5.6).",
+      "workaround": "Définir explicitement le seuil avec /autocompact 400k ou autoCompactWindow dans settings.json.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-2134",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 2134,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2134",
+      "harness": "antigravity",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "swarm(action=\"models\") rapporte quota_remaining: \"100%\" pour les modèles tiers Claude 5.5 (claude-sonnet-5-5-*, claude-opus-5-5-*) même lorsque le quota hebdomadaire tiers est épuisé, entraînant un 429 RESOURCE_EXHAUSTED immédiat à swarm(action=\"add\").",
+      "workaround": "Ne pas se fier au champ quota_remaining pour les modèles Claude 5.5 dans Antigravity et prévoir un repli sur un modèle Gemini first-party en cas de 429.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "opencode-71199",
+      "repo": "anomalyco/opencode",
+      "issueNumber": 71199,
+      "url": "https://github.com/anomalyco/opencode/issues/71199",
+      "harness": "opencode",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Changer la variante d'effort en cours de session sur les modèles Claude derrière une passerelle rejetant output_config par message corrompt définitivement la session (Extra inputs are not permitted).",
+      "workaround": "Fixer l'effort avant le début de session ou configurer compatibility.supportsEffortUpdates: false dans OpenCode.",
+      "lastCheckedAt": "2026-12-25"
+    }
+  ],
+  "injectableRule": "sonnet-5-5 : effort medium/high (xhigh et max exclus), max_tokens 128K, nommer l'outil Bash avec sa casse exacte (#118550)",
+  "fieldNotes": [
+    {
+      "origin": "community",
+      "note": "Usage public suivi sur la plateforme OpenCode (121B tokens recensés dans le classement pairs OpenCode Data au 2026-12-25).",
+      "date": "2026-12-25",
+      "sourceUrl": "https://opencode.ai/data/anthropic/claude-sonnet-5-5"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Anthropic — Introducing Claude Sonnet 5.5",
+      "url": "https://www.anthropic.com/claude-sonnet-5-5",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Anthropic — Introducing Claude Opus 5.6 and Sonnet 5.6",
+      "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Platform Docs — Claude Sonnet 5.5 Overview",
+      "url": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Platform Docs — Prompting Claude Sonnet 5.5",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Platform Docs — Effort",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Platform Docs — Preserved thinking",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/preserved-thinking",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Platform Docs — Pricing",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Code Docs — Model configuration",
+      "url": "https://code.claude.com/docs/en/model-config",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "GitHub Changelog — Claude Sonnet 5.5 in GitHub Copilot",
+      "url": "https://github.blog/changelog/2026-09-28-claude-sonnet-5-5-in-github-copilot/",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Google Antigravity Docs — Business & Enterprise Models",
+      "url": "https://antigravity.google/docs/business/models",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — Claude Sonnet 5.5 Model Page",
+      "url": "https://artificialanalysis.ai/models/claude-sonnet-5-5",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — Claude Opus 5.6 and Sonnet 5.6 Analysis",
+      "url": "https://artificialanalysis.ai/articles/claude-opus-5-6-and-sonnet-5-6",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Vals AI — Claude Sonnet 5.5 Benchmarks",
+      "url": "https://www.vals.ai/models/anthropic_claude-sonnet-5-5",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "BIRD Mini-Dev 2026 Dataset README (SQL EX)",
+      "url": "https://huggingface.co/datasets/birdsql/bird_mini_dev/raw/main/README.md",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Kodus — Best LLMs for Code Review (Benchmark v3)",
+      "url": "https://kodus.io/en/best-llms-for-code-review/",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "CodeRabbit — Claude Opus 5.6 and Sonnet 5.6 Code Review Benchmark",
+      "url": "https://www.coderabbit.ai/blog/claude-opus-sonnet-5-6-code-review",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "CodeRabbit — Sonnet 5.5 vs Opus 5.5 Code Review Benchmarks",
+      "url": "https://www.coderabbit.ai/blog/sonnet-5-5-model-review",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenRouter — Anthropic Claude Sonnet 5.5",
+      "url": "https://openrouter.ai/anthropic/claude-sonnet-5.5",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenCode — Claude Sonnet 5.5 Usage Data",
+      "url": "https://opencode.ai/data/anthropic/claude-sonnet-5-5",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#118550",
+      "url": "https://github.com/anthropics/claude-code/issues/118550",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#111336",
+      "url": "https://github.com/anthropics/claude-code/issues/111336",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#100065",
+      "url": "https://github.com/anthropics/claude-code/issues/100065",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#120258",
+      "url": "https://github.com/anthropics/claude-code/issues/120258",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#2134",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2134",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anomalyco/opencode#71199",
+      "url": "https://github.com/anomalyco/opencode/issues/71199",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    }
+  ],
+  "engine": {
+    "shortId": "claude-sonnet-5-5",
+    "aliases": [
+      "sonnet-5-5"
+    ],
+    "harness": "claude",
+    "compatibleHarnesses": [
+      "claude",
+      "antigravity",
+      "copilot",
+      "opencode"
+    ],
+    "defaultEffort": "medium",
+    "avoidEfforts": [
+      {
+        "effort": "max",
+        "reason": "Contre-productif : score inférieur à xhigh sur FrontierCode (timeouts et éditions hors périmètre) et 12,24 $/tâche, 37,5 min/tâche, 349k tokens de sortie sur AA Index v5.1.1."
+      },
+      {
+        "effort": "xhigh",
+        "reason": "Anthropic recommande de rester à high ou moins pour le travail courant (18,1 min et 152k tokens de sortie/tâche sur AA Index, ajouts/revues non demandés, absent d'Antigravity) ; basculer sur Sonnet 5.6 ou Opus 5.6 au-delà."
+      }
+    ],
+    "pricingCliffK": null,
+    "status": "recommended",
+    "inReferencePreset": true,
+    "capabilities": {
+      "visualUiDebug": true,
+      "uiGreenfield": false,
+      "massiveContext250kPlus": false,
+      "cveSecurity": false,
+      "lowHallucination": false
+    },
+    "rationale": "Chirurgien brownfield borné (2 $/10 $/M, tarif plat sur 1M ; classé « Active (legacy) » par Anthropic depuis Sonnet 5.6) : 86,88 % Vals Code Migration v1.1, 84,20 % BIRD SQL, 83,5 % précision Kodus Balanced, 1804 Elo AA-Briefcase, 98–113 tok/s ; utile surtout pour ZDR, revue PR à faible bruit et repli filtres bio/crypto de Sonnet 5.6 ; rester à medium/high.",
+    "pitfalls": [
+      {
+        "id": "sonnet-5-5-max-inversion",
+        "severity": "high",
+        "category": "model",
+        "summary": "Inversion non monotone à effort max sur FrontierCode et explosion coût/latence",
+        "impact": "Score inférieur à xhigh sur FrontierCode (timeouts et éditions hors périmètre) et 12,24 $/tâche, 37,5 min/tâche, 349k tokens de sortie à max sur AA Index v5.1.1 (18,1 min / 152k à xhigh).",
+        "rule": "Plafonner Sonnet 5.5 à medium/high ; basculer sur Sonnet 5.6 ou Opus 5.6 plutôt que monter à xhigh/max."
+      },
+      {
+        "id": "sonnet-5-5-api-preserved-thinking",
+        "severity": "high",
+        "category": "api",
+        "summary": "Ruptures API strictes (thinking/sampling, préfixe lié au compte) et cache miss sous claude -p",
+        "impact": "HTTP 400 sur thinking.type=disabled, temperature/top_p/top_k, between_tools à xhigh/max ou édition de préfixe ; claude -p manque le cache après un tour sans réflexion.",
+        "rule": "Utiliser adaptive thinking (ou between_tools ≤high), max_tokens à 128 000 en code agentique, ne pas modifier le préfixe et limiter les forks claude -p après des tours sans réflexion.",
+        "issueRef": "claude-code#100065"
+      },
+      {
+        "id": "sonnet-5-5-tool-casing-safeguards",
+        "severity": "high",
+        "category": "bug",
+        "summary": "Erreurs de casse d'outils en sous-agents et faux positifs du classifieur reasoning_extraction / cyber",
+        "impact": "Appels bash au lieu de Bash provoquant des réessais, 28 blocages reasoning_extraction relevés sur Sonnet 5.5 et forte chute CyberBench/SRE Bench due aux replis sécurité.",
+        "rule": "Rappeler ou tolérer la casse des noms d'outils côté harnais et éviter de demander la restitution du raisonnement interne.",
+        "issueRef": "claude-code#118550 / #111336"
+      }
+    ],
+    "uncertainFields": [
+      "contextWindow.reliableThreshold"
+    ]
+  }
+}

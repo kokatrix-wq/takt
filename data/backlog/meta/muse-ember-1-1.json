@@ -1,0 +1,65 @@
+{
+  "id": "muse-ember-1-1",
+  "shortId": "muse-ember-1-1",
+  "aliases": [
+    "ember",
+    "muse-ember"
+  ],
+  "provider": "Meta",
+  "harness": "muse",
+  "compatibleHarnesses": [
+    "muse"
+  ],
+  "supportedEfforts": [
+    "minimal",
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+  ],
+  "defaultEffort": "max",
+  "recommendedEfforts": {
+    "data_scouts": "high",
+    "auditor": "high (pré-filtre CI 0,064 $/PR)"
+  },
+  "avoidEfforts": [],
+  "announcedContextK": 1000,
+  "announcedContextLabel": "1M (524K out max, tarif plat)",
+  "reliableContextK": 250,
+  "reliableContextLabel": "150K–250K (non documenté >250K)",
+  "pricingCliffK": null,
+  "status": "recommended",
+  "inReferencePreset": false,
+  "scores": {
+    "lead": 1,
+    "builders": 2,
+    "ui_systems": 2,
+    "surgeons": 2,
+    "data_scouts": 5,
+    "joker": 1,
+    "auditor": 4
+  },
+  "capabilities": {
+    "visualUiDebug": false,
+    "uiGreenfield": false,
+    "massiveContext250kPlus": false,
+    "cveSecurity": false,
+    "lowHallucination": false
+  },
+  "rationale": "0,07 $ / 0,35 $, 41 AA Index à 0,08 $/tâche, #3 Kodus Review (42,0 % recall à 0,064 $/PR) ; excellent subagent économique et pré-filtre CI.",
+  "compactLimit": "muse-ember : rejette none (HTTP 400), pré-filtre CI & subagent <250K uniquement",
+  "pitfalls": [
+    {
+      "id": "muse-ember-scope",
+      "severity": "medium",
+      "category": "model",
+      "summary": "Rejette none (HTTP 400) et fiabilité non documentée >250K",
+      "impact": "Insuffisant en seul auditeur sur PR critique ou code complexe.",
+      "rule": "Cantonner au pré-filtre CI et aux tâches subagents cadrées <250K."
+    }
+  ],
+  "uncertainFields": [
+    "Fiabilité >250K non documentée"
+  ]
+}

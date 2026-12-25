@@ -75,6 +75,25 @@ describe('graphe de démarrage (imports statiques)', () => {
     expect([...reached.keys()].some((k) => /data[\\/]ssot\.ts$/.test(k))).toBe(true);
   });
 
+  it('App n’atteint ni les fiches complètes, ni les dossiers, ni le contenu de la fiche', () => {
+    const app = reachableFrom(resolve(SRC, 'App.tsx'));
+    const hits = [...app.keys()].filter((k) =>
+      /data[\\/](models|backlog)[\\/]|reportsLoader\.ts$|(KnowledgeBaseTab|OrchestratorsTab|ModelCardBody)\.tsx$/.test(k),
+    );
+    expect(hits.map((h) => show(app.get(h)))).toEqual([]);
+    expect([...app.keys()].some((k) => /data[\\/]cards\.ts$/.test(k))).toBe(true);
+  });
+
+  it('le schéma Zod des fiches n’est importé que pour ses types', () => {
+    const app = reachableFrom(resolve(SRC, 'App.tsx'));
+    const files = [...app.keys(), resolve(SRC, 'components/card/ModelCardBody.tsx')].filter((k) => /\.tsx?$/.test(k));
+    const imports = files
+      .filter((f) => !/model-card\.schema\.ts$/.test(f))
+      .flatMap((f) => readFileSync(f, 'utf8').match(/^import .*model-card\.schema.*$/gm) ?? []);
+    expect(imports.length).toBeGreaterThan(0);
+    expect(imports.filter((line) => !line.startsWith('import type '))).toEqual([]);
+  });
+
   it('détecte bien une chaîne vers reportsLoader (KnowledgeBaseTab, chargé en lazy)', () => {
     const kb = reachableFrom(resolve(SRC, 'components/KnowledgeBaseTab.tsx'));
     expect([...kb.keys()].some((k) => /data[\\/]reportsLoader\.ts$/.test(k))).toBe(true);

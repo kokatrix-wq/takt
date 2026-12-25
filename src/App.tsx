@@ -1,20 +1,19 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AlertTriangle, ExternalLink, Github, Link2, X } from 'lucide-react';
-import { ChunkErrorBoundary } from './components/ChunkErrorBoundary';
+import { parseCardHash } from './cardLink';
 import { ConfiguratorTab } from './components/ConfiguratorTab';
-import { Header, type AppTab } from './components/Header';
-import { ModelsCatalogTab } from './components/ModelsCatalogTab';
+import {
+  ENCYCLOPEDIA_SECTIONS,
+  EncyclopediaTab,
+  type EncyclopediaSection,
+} from './components/EncyclopediaTab';
+import { Header, TABS, type AppTab } from './components/Header';
+import { Logo, Wordmark } from './components/Logo';
 import { MODELS, ORCHESTRATORS, governanceData } from './data/ssot';
 import { DEFAULT_PROJECT_CONTEXT, type ProjectContextInput } from './engine/companion';
 import { CONFIG_PRESETS, DEFAULT_CONFIG, type ConfigPreset } from './engine/presets';
 import { decodeConfigFromHash } from './engine/urlState';
 import type { GeneratorConfig, HarnessId } from './types/schema';
-
-// Chargé à la demande : les rapports Deep Research (plusieurs centaines de Ko) ne sont plus
-// téléchargés au démarrage, seulement à l'ouverture de l'onglet Base de Connaissance.
-const KnowledgeBaseTab = lazy(() =>
-  import('./components/KnowledgeBaseTab').then((m) => ({ default: m.KnowledgeBaseTab })),
-);
 
 type UrlBanner = { type: 'ok' | 'err'; text: string };
 
@@ -34,23 +33,44 @@ function splitLoadedConfig(loaded: GeneratorConfig): LoadedConfigParts {
 
 const HASH_CONFIG_PREFIX = 'config=';
 
+/** URL courante sans les paramètres de fragment rejetés par `keep`. */
+function urlKeeping(keep: (param: string) => boolean): string {
+  const { hash, pathname, search } = window.location;
+  const rest = hash
+    .replace(/^#/, '')
+    .split('&')
+    .filter((p) => p !== '' && keep(p));
+  return `${pathname}${search}${rest.length > 0 ? `#${rest.join('&')}` : ''}`;
+}
+
 /**
  * Retire le paramètre `config=` devenu obsolète du fragment d'URL, sans rechargement ni nouvelle
  * entrée d'historique (`replaceState` ne déclenche pas `hashchange`). Les autres ancres sont conservées.
  */
 function clearObsoleteConfigHash() {
   if (typeof window === 'undefined') return;
-  const { hash, pathname, search } = window.location;
-  if (!hash) return;
-  const params = hash.replace(/^#/, '').split('&');
-  if (!params.some((p) => p.startsWith(HASH_CONFIG_PREFIX))) return;
-  const rest = params.filter((p) => p !== '' && !p.startsWith(HASH_CONFIG_PREFIX));
-  const nextHash = rest.length > 0 ? `#${rest.join('&')}` : '';
-  window.history.replaceState(window.history.state, '', `${pathname}${search}${nextHash}`);
+  const isConfig = (p: string) => p.startsWith(HASH_CONFIG_PREFIX);
+  if (!window.location.hash.replace(/^#/, '').split('&').some(isConfig)) return;
+  window.history.replaceState(window.history.state, '', urlKeeping((p) => !isConfig(p)));
+}
+
+interface AppView {
+  tab: AppTab;
+  section: EncyclopediaSection;
+}
+
+/** Vue notée dans l'entrée d'historique courante, pour que « Précédent » depuis une fiche y ramène. */
+function readHistoryView(): AppView | null {
+  const view = (window.history.state as { taktView?: Partial<AppView> } | null)?.taktView;
+  const tab = TABS.find((t) => t.id === view?.tab)?.id;
+  const section = ENCYCLOPEDIA_SECTIONS.find((s) => s === view?.section);
+  return tab && section ? { tab, section } : null;
 }
 
 export interface InitialState {
   initialTab: AppTab;
+  /** Fiche demandée par `#fiche=<id>` (existence non vérifiée). */
+  cardId: string | null;
   config: GeneratorConfig;
   projectContext: ProjectContextInput;
   presetId: string | null;
@@ -61,6 +81,7 @@ export interface InitialState {
 export function readInitialHashState(hash?: string): InitialState {
   const fallback: InitialState = {
     initialTab: 'models',
+    cardId: null,
     config: DEFAULT_CONFIG,
     projectContext: DEFAULT_PROJECT_CONTEXT,
     presetId: CONFIG_PRESETS[0]?.id ?? null,
@@ -75,6 +96,7 @@ export function readInitialHashState(hash?: string): InitialState {
     const parts = splitLoadedConfig(decoded.config);
     return {
       initialTab: 'configurator',
+      cardId: null,
       config: parts.config,
       projectContext: parts.projectContext ?? DEFAULT_PROJECT_CONTEXT,
       presetId: null,
@@ -94,7 +116,7 @@ export function readInitialHashState(hash?: string): InitialState {
       banner: { type: 'err', text: `${decoded.error} Profil par défaut restauré.` },
     };
   }
-  return fallback;
+  return { ...fallback, cardId: parseCardHash(effectiveHash) };
 }
 
 export type HashChangeOutcome =
@@ -129,6 +151,8 @@ function pluralize(count: number, singular: string, plural: string): string {
 export function App() {
   const [initial] = useState(() => readInitialHashState());
   const [activeTab, setActiveTab] = useState<AppTab>(initial.initialTab);
+  const [section, setSection] = useState<EncyclopediaSection>('models');
+  const [cardId, setCardId] = useState<string | null>(initial.cardId);
   const [config, setConfig] = useState<GeneratorConfig>(initial.config);
   const [projectContext, setProjectContext] = useState<ProjectContextInput>(initial.projectContext);
   const [activePresetId, setActivePresetId] = useState<string | null>(initial.presetId);
@@ -140,8 +164,8 @@ export function App() {
   const [urlBanner, setUrlBanner] = useState<UrlBanner | null>(initial.banner);
   const [urlWarnings, setUrlWarnings] = useState<string[]>(initial.warnings);
 
-  // Réagit à un autre lien `#config=...` collé ou suivi (sans stockage local).
-  // Les autres ancres (`#source-N`, titres) ne changent pas d'onglet.
+  // Réagit à un autre lien `#config=...` ou `#fiche=...` collé, suivi, ou retrouvé par Précédent/Suivant
+  // (sans stockage local). Les autres ancres (`#source-N`, titres) ne changent pas d'onglet.
   useEffect(() => {
     const handleHashChange = () => {
       const outcome = parseHashChange(window.location.hash);
@@ -165,10 +189,34 @@ export function App() {
         setUrlBanner({ type: 'err', text: `${outcome.error} Configuration courante conservée.` });
         setUrlWarnings([]);
       }
+
+      const nextCardId = outcome.kind === 'ignore' ? parseCardHash(window.location.hash) : null;
+      setCardId(nextCardId);
+      if (nextCardId !== null) {
+        setActiveTab('models');
+        setSection('models');
+      } else if (cardId !== null && outcome.kind === 'ignore') {
+        const view = readHistoryView();
+        if (view) {
+          setActiveTab(view.tab);
+          setSection(view.section);
+        }
+      }
     };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
-  }, []);
+  }, [cardId]);
+
+  useEffect(() => {
+    const taktView: AppView = { tab: activeTab, section };
+    window.history.replaceState({ ...window.history.state, taktView }, '');
+  }, [activeTab, section, cardId]);
+
+  /** Nouvelle entrée d'historique : « Précédent » rouvre la fiche. */
+  const handleCloseCard = () => {
+    window.history.pushState(null, '', urlKeeping((p) => parseCardHash(p) === null));
+    setCardId(null);
+  };
 
   const handleConfigChange = (next: GeneratorConfig, markCustom = true) => {
     setConfig(next);
@@ -328,41 +376,30 @@ export function App() {
           />
         )}
         {activeTab === 'models' && (
-          <ModelsCatalogTab
+          <EncyclopediaTab
+            section={section}
+            onSectionChange={setSection}
+            cardId={cardId}
+            onCloseCard={handleCloseCard}
             enabledModelIds={config.enabledModelIds}
             onToggleModelInConfig={handleToggleModelFromCatalog}
           />
-        )}
-        {activeTab === 'knowledge' && (
-          <ChunkErrorBoundary
-            resetKey={activeTab}
-            wrapperClassName="mx-auto max-w-[1520px] px-4 py-5 sm:px-6"
-            title="La Base de Connaissance n’a pas pu être chargée."
-            advice="Connexion perdue ou nouvelle version de Takt en ligne. Votre configuration est intacte : revenez au Configurateur, exportez-la en .json si besoin, puis rechargez la page."
-          >
-            <Suspense
-              fallback={
-                <div
-                  role="status"
-                  className="mx-auto flex max-w-[1520px] items-center gap-2 px-4 py-10 text-sm text-ink-muted sm:px-6"
-                >
-                  <span className="h-3 w-3 animate-spin rounded-full border-2 border-border-strong border-t-ink" />
-                  Chargement de la Base de Connaissance…
-                </div>
-              }
-            >
-              <KnowledgeBaseTab />
-            </Suspense>
-          </ChunkErrorBoundary>
         )}
       </main>
 
       <footer className="mt-10 border-t border-border-subtle bg-surface/60 py-4">
         <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-3 px-4 text-[13px] text-ink-muted sm:px-6">
-          <span>
-            <strong className="text-ink">Takt</strong> — Choisissez vos agents IA et générez
-            vos fichiers guides prêts à coller · 100 % navigateur, zéro compte, zéro stockage local.
-          </span>
+          <div className="flex min-w-0 items-center gap-2.5 max-sm:items-start">
+            <Logo size={32} className="h-8 w-8 shrink-0" />
+            <p className="min-w-0">
+              <strong className="text-base font-semibold tracking-tight">
+                <Wordmark />
+                <span className="sr-only select-none">Takt</span>
+              </strong>{' '}
+              — Choisissez vos agents IA et générez vos fichiers guides prêts à coller · 100 % navigateur,
+              zéro compte, zéro stockage local.
+            </p>
+          </div>
           <div className="flex flex-wrap items-center gap-3">
             <span className="tabular-nums text-ink-muted">
               SSOT {governanceData.updatedAt} · {pluralize(reportCount, 'rapport', 'rapports')} ·{' '}

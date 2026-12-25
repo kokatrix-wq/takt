@@ -71,6 +71,8 @@ export const OrchestratorSchema = z.object({
     z.object({
       harness: HarnessIdSchema,
       severity: z.enum(['block', 'warning']),
+      /** Portée quand le bug est corrigé en amont (ex. « avant Paseo 0.17 »), reprise dans le guide. */
+      affectedVersions: z.string().min(1).optional(),
       reason: z.string().min(1),
       issueRef: z.string().optional(),
     }),
@@ -137,6 +139,20 @@ export const ModelPitfallSchema = z.object({
   issueRef: z.string().optional(),
 });
 
+/** Bug harnais × modèle projeté depuis une fiche atomique (`data/models/**`). */
+export const ModelHarnessBugSchema = z.object({
+  id: z.string().min(1),
+  ref: z.string().min(1),
+  url: z.url({ protocol: /^https$/ }),
+  harness: HarnessIdSchema,
+  severity: z.enum(['critical', 'high', 'medium', 'low']),
+  status: z.enum(['open', 'mitigated', 'fixed']),
+  symptom: z.string().min(1),
+  workaround: z.string().min(1),
+  lastCheckedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+export type ModelHarnessBug = z.infer<typeof ModelHarnessBugSchema>;
+
 export const ModelSchema = z.object({
   id: z.string().min(1),
   shortId: z.string().min(1),
@@ -188,6 +204,9 @@ export const ModelSchema = z.object({
   compactLimit: z.string().min(1),
   pitfalls: z.array(ModelPitfallSchema),
   uncertainFields: z.array(z.string()),
+  /** Statut de la fiche atomique ; absent pour les modèles du backlog. */
+  cardStatus: z.enum(['active', 'watch_j7', 'legacy']).optional(),
+  harnessBugs: z.array(ModelHarnessBugSchema).optional(),
 });
 export type ModelSpec = z.infer<typeof ModelSchema>;
 

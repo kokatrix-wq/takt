@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { MODELS, getModelById, getOrchestratorById, governanceData } from '../data/ssot';
-import type { GeneratorConfig, Orchestrator } from '../types/schema';
+import { cardHref } from '../cardLink';
+import type { GeneratorConfig, ModelHarnessBug, ModelSpec, Orchestrator } from '../types/schema';
 import { analyzeBlindSpots, computeDocumentMetrics, sanitizeInlineLabel } from './analyzer';
 import { compileGuide } from './compiler';
 import { DEFAULT_CONFIG } from './presets';
@@ -98,6 +99,9 @@ describe('analyzeBlindSpots — remédiations dérivées des métadonnées', () 
     expect(alert.severity).toBe('warning');
     expect(alert.remediation).toContain('claude-opus-5-5');
     expect(alert.remediation).toContain(paseo.knownPitfalls.find((p) => p.id === 'paseo-2231')!.workaround);
+    // Corrigé en amont : l'avertissement reste, borné aux versions touchées
+    expect(alert.detail).toMatch(/Avant Paseo 0\.17.*corrigé le 16 nov\. 2026/);
+    expect(compileGuide(cfg).markdown).toContain('codex déconseillé en Lead avant Paseo 0.17 (paseo#2231');
   });
 
   it('sans alternative active : liste les harnais autorisés', () => {
@@ -122,5 +126,129 @@ describe('analyzeBlindSpots — remédiations dérivées des métadonnées', () 
   it('sanitizeInlineLabel neutralise les caractères Markdown, de contrôle et bidi', () => {
     expect(sanitizeInlineLabel('a\n**b**`|\u202E<c>')).toBe('abc');
     expect(sanitizeInlineLabel('x'.repeat(100), 10)).toBe(`${'x'.repeat(10)}…`);
+  });
+});
+
+describe('analyzeBlindSpots — bugs ouverts des couples harnais × modèle (HARNESS_BUG_OPEN)', () => {
+  // Modèles et bugs construits : aucune dépendance aux bugs du jour.
+  const makeBug = (n: number, patch: Partial<ModelHarnessBug> = {}): ModelHarnessBug => ({
+    id: `bug-${n}`,
+    ref: `acme/cli#${n}`,
+    url: `https://github.com/acme/cli/issues/${n}`,
+    harness: 'claude',
+    severity: 'high',
+    status: 'open',
+    symptom: `Symptôme construit ${n}.`,
+    workaround: `Contournement construit ${n}.`,
+    lastCheckedAt: '2026-12-25',
+    ...patch,
+  });
+
+  const makeModel = (id: string, bugs: ModelHarnessBug[], patch: Partial<ModelSpec> = {}): ModelSpec => ({
+    ...MODELS[0]!,
+    id,
+    harness: 'claude',
+    compatibleHarnesses: ['claude'],
+    cardStatus: 'active',
+    harnessBugs: bugs,
+    ...patch,
+  });
+
+  const bugAlerts = (
+    models: ModelSpec[],
+    enabledHarnesses: GeneratorConfig['enabledHarnesses'] = ['claude', 'codex'],
+  ) =>
+    analyzeBlindSpots({ ...DEFAULT_CONFIG, enabledHarnesses }, traycer, models, models[0]).filter(
+      (a) => a.code === 'HARNESS_BUG_OPEN',
+    );
+
+  it('couple coché : symptôme et contournement tels quels, lien vers la fiche', () => {
+    const [alert, ...rest] = bugAlerts([makeModel('m-a', [makeBug(1)])]);
+    expect(rest).toEqual([]);
+    expect(alert!.title).toContain('m-a');
+    expect(alert!.detail).toContain('Symptôme construit 1.');
+    expect(alert!.detail).toContain('Contournement construit 1.');
+    expect(alert!.detail).toContain('acme/cli#1');
+    expect(alert!.cardLinks).toEqual([{ modelId: 'm-a', href: cardHref('m-a') }]);
+  });
+
+  it('modèle sans fiche (hors Top 20) : pas de lien', () => {
+    const [alert] = bugAlerts([makeModel('m-a', [makeBug(1)], { cardStatus: undefined })]);
+    expect(alert!.cardLinks).toBeUndefined();
+  });
+
+  it('jamais `critical` : `warning` avec un bug critique, `info` sinon', () => {
+    expect(bugAlerts([makeModel('m-a', [makeBug(1, { severity: 'critical' })])])[0]!.severity).toBe('warning');
+    expect(bugAlerts([makeModel('m-a', [makeBug(1)])])[0]!.severity).toBe('info');
+  });
+
+  it('harnais non coché : aucune alerte', () => {
+    expect(bugAlerts([makeModel('m-a', [makeBug(1)])], ['codex'])).toEqual([]);
+  });
+
+  it('bug d’un autre harnais que le harnais effectif : aucune alerte, même coché', () => {
+    const model = makeModel('m-a', [makeBug(1, { harness: 'copilot' })], {
+      compatibleHarnesses: ['claude', 'copilot'],
+    });
+    expect(bugAlerts([model], ['claude', 'copilot'])).toEqual([]);
+  });
+
+  it('harnais natif non supporté : suit le harnais de repli, s’il est coché', () => {
+    // Traycer ne supporte pas `deepseek` : le modèle tourne sur `claude`.
+    const model = makeModel('m-a', [makeBug(1)], {
+      harness: 'deepseek',
+      compatibleHarnesses: ['deepseek', 'claude'],
+    });
+    expect(bugAlerts([model], ['deepseek', 'claude'])).toHaveLength(1);
+    expect(bugAlerts([model], ['deepseek'])).toEqual([]);
+  });
+
+  it.each([
+    ['fixed', { status: 'fixed' }],
+    ['mitigated', { status: 'mitigated' }],
+    ['medium', { severity: 'medium' }],
+    ['low', { severity: 'low' }],
+  ] as const)('bug %s : aucune alerte', (_label, patch) => {
+    expect(bugAlerts([makeModel('m-a', [makeBug(1, patch)])])).toEqual([]);
+  });
+
+  it('regroupe tous les bugs d’un couple en une alerte, critiques d’abord', () => {
+    const [alert, ...rest] = bugAlerts([
+      makeModel('m-a', [makeBug(1), makeBug(2, { severity: 'critical' }), makeBug(3)]),
+    ]);
+    expect(rest).toEqual([]);
+    expect(alert!.title).toContain('3 bugs ouverts');
+    expect(alert!.title).toContain('1 critique');
+    expect(alert!.detail.indexOf('acme/cli#2')).toBeLessThan(alert!.detail.indexOf('acme/cli#1'));
+  });
+
+  it('cite une seule fois un bug partagé, avec la version la plus sévère et une fiche par modèle', () => {
+    const critical = makeBug(9, { severity: 'critical', symptom: 'Version critique.' });
+    const alerts = bugAlerts([
+      makeModel('m-a', [makeBug(1), makeBug(9)]),
+      makeModel('m-b', [critical]),
+      makeModel('m-c', [makeBug(9)]),
+    ]);
+    expect(alerts.map((a) => a.id)).toEqual(['harness-bug-claude-shared', 'harness-bug-claude-m-a']);
+    const [shared, own] = alerts;
+    expect(shared!.detail.match(/acme\/cli#9/g)).toHaveLength(1);
+    expect(shared!.detail).toContain('Version critique.');
+    expect(shared!.detail).toContain('fiche m-b');
+    expect(shared!.severity).toBe('warning');
+    expect(shared!.cardLinks?.map((l) => l.modelId)).toEqual(['m-a', 'm-b', 'm-c']);
+    expect(own!.detail).not.toContain('acme/cli#9');
+    expect(own!.title).toContain('hors 1 commun');
+  });
+
+  it('classe les alertes à bug critique avant les autres, tous harnais confondus', () => {
+    const alerts = bugAlerts([
+      makeModel('m-a', [makeBug(1)]),
+      makeModel('m-b', [makeBug(2, { harness: 'codex', severity: 'critical' })], {
+        harness: 'codex',
+        compatibleHarnesses: ['codex'],
+      }),
+    ]);
+    expect(alerts.map((a) => a.severity)).toEqual(['warning', 'info']);
+    expect(alerts[0]!.id).toBe('harness-bug-codex-m-b');
   });
 });

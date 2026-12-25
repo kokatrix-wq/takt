@@ -732,9 +732,9 @@ export function generateHarnessSnippets(
       bundlePath: 'hors-depot/paseo/agent-profiles.json',
       language: 'json',
       harness: 'orchestrator',
-      badge: 'Contournement #2231',
+      badge: 'Contournement #2231 (avant 0.17)',
       reason:
-        'Un appendSystemPrompt global sur Paseo fait perdre son confinement lecture seule à Codex Plan mode (#2231 / #9604) : laisser daemon.appendSystemPrompt vide et porter le guide dans agentProfiles. Schéma strict de config.json (paseo.sh/schemas/paseo.config.v1.json, clés inconnues rejetées) : { id, name, provider, model, modeId, thinkingOptionId, systemPrompt, notes }. modeId et thinkingOptionId sont omis : la doc Paseo ne publie aucune valeur autorisée (chaînes libres dépendant du provider et du modèle) ; choisissez-les dans Settings (ils s’affichent dans l’éditeur de profil) puis ajoutez-les au profil. provider et model reprennent les identifiants Takt : à vérifier dans le sélecteur Paseo. FUSIONNER dans daemon.agentProfiles existant, sans remplacer le fichier.',
+        'Avant Paseo 0.17, un appendSystemPrompt global fait perdre son confinement lecture seule à Codex Plan mode (#2231 / #9604 ; corrigé le 16 nov. 2026, livré à partir de 0.17) : sur ces versions, laisser daemon.appendSystemPrompt vide et porter le guide dans agentProfiles. Schéma strict de config.json (paseo.sh/schemas/paseo.config.v1.json, clés inconnues rejetées) : { id, name, provider, model, modeId, thinkingOptionId, systemPrompt, notes }. modeId et thinkingOptionId sont omis : la doc Paseo ne publie aucune valeur autorisée (chaînes libres dépendant du provider et du modèle) ; choisissez-les dans Settings (ils s’affichent dans l’éditeur de profil) puis ajoutez-les au profil. provider et model reprennent les identifiants Takt : à vérifier dans le sélecteur Paseo. FUSIONNER dans daemon.agentProfiles existant, sans remplacer le fichier.',
       issueRefs: ['paseo#2231', 'paseo#9604'],
       content: `${JSON.stringify(paseoFragment, null, 2)}\n`,
     });

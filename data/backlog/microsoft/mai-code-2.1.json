@@ -1,0 +1,60 @@
+{
+  "id": "mai-code-2.1",
+  "shortId": "mai-code-2.1",
+  "aliases": [
+    "mai-code"
+  ],
+  "provider": "Microsoft",
+  "harness": "copilot",
+  "compatibleHarnesses": [
+    "copilot"
+  ],
+  "supportedEfforts": [
+    "max"
+  ],
+  "defaultEffort": "max",
+  "recommendedEfforts": {
+    "builders": "max (piloté par Copilot CLI)",
+    "data_scouts": "max"
+  },
+  "avoidEfforts": [],
+  "announcedContextK": 922,
+  "announcedContextLabel": "922K (fermé, Copilot CLI seul)",
+  "reliableContextK": null,
+  "reliableContextLabel": "Non documenté",
+  "pricingCliffK": null,
+  "status": "specialized",
+  "inReferencePreset": false,
+  "scores": {
+    "lead": 2,
+    "builders": 4,
+    "ui_systems": 3,
+    "surgeons": 3,
+    "data_scouts": 4,
+    "joker": 2,
+    "auditor": 3
+  },
+  "capabilities": {
+    "visualUiDebug": false,
+    "uiGreenfield": false,
+    "massiveContext250kPlus": false,
+    "cveSecurity": false,
+    "lowHallucination": false
+  },
+  "rationale": "53 AA Coding Agent Index à 0,52 $/tâche (922K ctx, 208 tours/tâche, optimisé terminal) ; strictement cantonné à GitHub Copilot CLI, sans API ni benchmark indépendant de revue ou d'UI.",
+  "compactLimit": "mai-code-2.1 : Copilot CLI uniquement, contexte fiable & revue/UI non documentés",
+  "pitfalls": [
+    {
+      "id": "mai-code-closed",
+      "severity": "medium",
+      "category": "api",
+      "summary": "Cantonné à GitHub Copilot CLI sans API publique ni benchmark indépendant de revue/UI",
+      "impact": "Non portable hors Copilot CLI ; fiabilité long contexte non documentée.",
+      "rule": "Utiliser comme worker terminal sous Copilot CLI ; auditer par un autre harnais."
+    }
+  ],
+  "uncertainFields": [
+    "Contexte fiable non documenté",
+    "Aucun benchmark indépendant de revue ou d'UI"
+  ]
+}

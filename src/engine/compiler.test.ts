@@ -23,6 +23,7 @@ import {
   getRecommendedEffort,
   rankModelsForRole,
   isWeakLead,
+  handlesMassiveContext,
   rankLeadCandidates,
   selectLeadFallbacks,
 } from './ranking';
@@ -359,22 +360,26 @@ describe('C3 — ranking.ts (M-12, m-17)', () => {
   const traycer = CONFIG_PRESETS.find((p) => p.id === 'traycer-reference')!.config;
   const traycerModels = MODELS.filter((m) => traycer.enabledModelIds.includes(m.id));
 
-  it('fige les 4 premiers des 7 rôles sur le catalogue complet (hors règle d’orchestrateur)', () => {
+  it('fige les 4 premiers des 7 rôles parmi les modèles de la V1 (hors règle d’orchestrateur)', () => {
+    // Les modèles ajoutés en V3 s'insèrent dans le classement sans changer l'ordre relatif arbitré ci-dessous.
+    const v1Models = MODELS.filter((m) => !['claude-opus-5-6', 'claude-sonnet-5-6'].includes(m.id));
     // Lead, Bâtisseurs, UI, Chirurgiens et Data suivent la matrice §2 du Rapport 02.
     // Joker et Auditeurs s'écartent VOLONTAIREMENT du Rapport 02 (décision utilisateur du 2026-12-22) :
     // Takt garde son ordre (Joker : Neon avant Astra et Kimi en 4e ; Auditeurs : Kimi avant Opus).
     const top4 = Object.fromEntries(
       (['lead', 'builders', 'ui_systems', 'surgeons', 'data_scouts', 'joker', 'auditor'] as const).map((role) => [
         role,
-        rankModelsForRole(role, MODELS).slice(0, 4).map((m) => m.id),
+        rankModelsForRole(role, v1Models).slice(0, 4).map((m) => m.id),
       ]),
     );
     expect(top4).toEqual({
       lead: ['claude-opus-5-5', 'claude-fable-5-2', 'gemini-4-neon', 'gpt-6.3-astra'],
       builders: ['gemini-4-neon', 'gpt-6.3-astra', 'claude-sonnet-5-5', 'gpt-6.2-sol'],
       ui_systems: ['gpt-6.3-astra', 'claude-fable-5-2', 'gemini-4-neon', 'claude-opus-5-5'],
-      surgeons: ['claude-sonnet-5-5', 'claude-opus-5-5', 'gemini-4-neon', 'gpt-6.2-sol'],
-      data_scouts: ['gemini-helium', 'claude-haiku-5-5', 'gpt-6-luna', 'gemini-4-hydrogen'],
+      // Fable 5.2 : chirurgiens 4 -> 5 (fiche V2 : FrontierCode 2.0, FrontierSWE v2, CWE-bench v2).
+      surgeons: ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-2', 'gemini-4-neon'],
+      // Hydrogen : éclaireur 5 -> 3 (fiche V2 : Helium lui succède au même prix, GraphWalks 58,5 % contre 86,8 %).
+      data_scouts: ['gemini-helium', 'claude-haiku-5-5', 'gpt-6-luna', 'deepseek-v4.1-flash-1214'],
       joker: ['gemini-4-carbon', 'claude-fable-5-2', 'gemini-4-neon', 'kimi-k3.1-pro'],
       auditor: ['gpt-6.3-astra', 'gemini-4-neon', 'kimi-k3.1-pro', 'claude-opus-5-5'],
     });
@@ -383,16 +388,28 @@ describe('C3 — ranking.ts (M-12, m-17)', () => {
   it('Bâtisseurs : rolePreferences avant le contexte fiable, contexte fiable ensuite pour les non listés', () => {
     const builders = governanceData.rolePreferences.families.builders;
     const sonnet = getModelById('claude-sonnet-5-5')!;
-    const carbon = getModelById('gemini-4-carbon')!;
-    const helium = getModelById('gemini-helium')!;
+    // Score et contexte imposés : le test porte sur la règle de départage, pas sur les notes des fiches.
+    const withTie = (id: string, reliableContextK: number) => {
+      const model = getModelById(id)!;
+      return { ...model, reliableContextK, scores: { ...model.scores, builders: sonnet.scores.builders } };
+    };
+    const carbon = withTie('gemini-4-carbon', 750);
+    const helium = withTie('gemini-helium', 512);
     expect(builders).toContain(sonnet.id);
     expect(builders).not.toContain(carbon.id);
-    expect(sonnet.scores.builders).toBe(carbon.scores.builders);
-    expect(carbon.reliableContextK!).toBeGreaterThan(sonnet.reliableContextK!);
+    expect(carbon.reliableContextK).toBeGreaterThan(sonnet.reliableContextK ?? 0);
     expect(compareModelsForFamily('builders', sonnet, carbon)).toBeLessThan(0);
     // Deux non listés de même score : contexte fiable (Carbon 750K) avant Helium (512K)
     expect(builders).not.toContain(helium.id);
     expect(compareModelsForFamily('builders', carbon, helium)).toBeLessThan(0);
+  });
+
+  it('un seuil de contexte non documenté ne dégrade pas un modèle apte au contexte massif', () => {
+    const carbon = getModelById('gemini-4-carbon')!;
+    expect(handlesMassiveContext({ ...carbon, reliableContextK: null })).toBe(true);
+    expect(handlesMassiveContext({ ...carbon, reliableContextK: 250 })).toBe(false);
+    const incapable = { ...carbon.capabilities, massiveContext250kPlus: false };
+    expect(handlesMassiveContext({ ...carbon, capabilities: incapable })).toBe(false);
   });
 
   it('garde les primaires du preset Traycer', () => {
@@ -543,7 +560,7 @@ describe('C3 — auditeurs (M-05, M-06)', () => {
       res.crossReview.pairs.map((p) => [p.producerHarness, [p.auditor.id, p.auditorEffort.split(' ')[0]]]),
     );
     expect(byProducer).toEqual({
-      claude: ['gemini-4-neon', 'high'],
+      claude: ['gemini-4-neon', 'medium–high'],
       codex: ['claude-opus-5-5', 'medium'],
       antigravity: ['gpt-6.3-astra', 'high'],
     });
@@ -692,7 +709,7 @@ describe('C3 — corrections (efforts, updatedAt, métriques)', () => {
   it('ne perd plus les consignes d’effort entre parenthèses en Token-Golf', () => {
     const res = compileGuide(DEFAULT_CONFIG);
     expect(res.markdown).toContain('claude-opus-5-5 (med (high captures UI/sécu))');
-    expect(res.markdown).toContain('`gemini-neon` (high (med <3 fich.))');
+    expect(res.markdown).toContain('`gemini-neon` (high (med si tâche cadrée))');
   });
 
   it('retire updatedAt de l’en-tête documenté et le place en pied de document', () => {
@@ -920,7 +937,7 @@ describe('C3 — harnais déconseillés en Lead : rétrogradés, pas exclus', ()
       enabledHarnesses: ['claude', 'codex'],
       enabledModelIds: ['claude-opus-5-5', 'gpt-6.3-astra', 'gpt-6.2-sol'],
     });
-    expect(guide.markdown).toContain('Repli : gpt-6.3-astra (med–high) -> gpt-6.2-sol (high).');
+    expect(guide.markdown).toContain('Repli : gpt-6.3-astra (med–high) -> gpt-6.2-sol (high (xhigh arbitrage multi-étapes)).');
   });
 
   it('ne change rien sur les orchestrateurs sans harnais déconseillé', () => {
@@ -1016,5 +1033,116 @@ describe('C3 — harnais déconseillés en Lead : rétrogradés, pas exclus', ()
     expect(onTraycer.remediation).toBe(
       'Privilégiez claude-opus-5-5 (medium (high archi/sécu/ambigu)), gpt-6.3-astra (medium–high) ou claude-sonnet-5-5 (high).',
     );
+  });
+});
+
+/** Exécute `run` avec des champs de modèles remplacés (données construites), puis restaure. */
+function withPatchedModels<T>(patch: (model: ModelSpec) => Partial<ModelSpec>, run: () => T): T {
+  const originals = MODELS.map((m) => ({ model: m, copy: { ...m } }));
+  try {
+    for (const m of MODELS) Object.assign(m, patch(m));
+    return run();
+  } finally {
+    for (const { model, copy } of originals) Object.assign(model, copy);
+  }
+}
+
+const DENSITIES = ['token-golf', 'documented'] as const;
+const count = (text: string, needle: string) => text.split(needle).length - 1;
+
+describe('règles injectables (`compactLimit` = `injectableRule`)', () => {
+  const marker = (m: ModelSpec) => `REGLE<${m.id}>`;
+  const marked = (run: () => void) => withPatchedModels((m) => ({ compactLimit: marker(m) }), run);
+
+  it.each(DENSITIES)('%s : chaque modèle actif et routable une seule fois, les autres aucune', (density) => {
+    marked(() => {
+      for (const preset of CONFIG_PRESETS) {
+        // Tout modèle non supporté par l'orchestrateur est aussi coché : il ne doit rien apporter.
+        const orchestrator = getOrchestratorById(preset.config.orchestratorId)!;
+        const incompatible = MODELS.filter((m) => getEffectiveHarness(m, orchestrator) === null);
+        const config = {
+          ...preset.config,
+          density,
+          selectiveLimitsOnly: true,
+          enabledModelIds: [...preset.config.enabledModelIds, ...incompatible.map((m) => m.id)],
+        };
+        const res = compileGuide(config);
+        const routable = new Set(res.routableModels.map((m) => m.id));
+        expect(routable.size).toBeGreaterThan(0);
+        for (const m of MODELS) {
+          expect(count(res.markdown, marker(m)), `${preset.id} ${m.id}`).toBe(routable.has(m.id) ? 1 : 0);
+        }
+      }
+    });
+  });
+
+  it.each(DENSITIES)('%s : Lead en tête, limites après la matrice, AUTO-MODELS en queue', (density) => {
+    marked(() => {
+      const { markdown, routableModels } = compileGuide({ ...DEFAULT_CONFIG, density });
+      const matrix = markdown.indexOf('| Famille & Tâches |');
+      const autoModels = markdown.indexOf('<!-- AUTO-MODELS-START');
+      const leadSection = markdown.indexOf(density === 'token-golf' ? '## Lead & règles' : '## 1. Souveraineté Lead');
+      expect(leadSection).toBeGreaterThan(-1);
+      expect(leadSection).toBeLessThan(matrix);
+      for (const m of routableModels) {
+        expect(markdown.indexOf(marker(m))).toBeGreaterThan(matrix);
+        expect(markdown.indexOf(marker(m))).toBeLessThan(autoModels);
+      }
+      expect(markdown.trimEnd().endsWith('<!-- AUTO-MODELS-END -->')).toBe(true);
+    });
+  });
+
+  it('token-golf : budget tenu même avec des règles à la longueur maximale du schéma (220)', () => {
+    const compileWithRules = (length: number) =>
+      withPatchedModels(
+        () => ({ compactLimit: 'r'.repeat(length) }),
+        () => compileGuide(DEFAULT_CONFIG),
+      );
+    const short = compileWithRules(1);
+    const long = compileWithRules(220);
+    const rules = long.routableModels.length;
+    // Aucune ligne ni enveloppe en plus : seules les règles elles-mêmes pèsent, une fois chacune.
+    expect(long.metrics.lineCount).toBe(short.metrics.lineCount);
+    expect(long.metrics.byteSize - short.metrics.byteSize).toBe(rules * 219);
+    expect(long.metrics.estimatedTokensO200k).toBeLessThanOrEqual(
+      governanceData.healthThresholds.orchestratorTokens.amberMax,
+    );
+  });
+});
+
+describe('alertes de bugs hors `.md`', () => {
+  const bug = (m: ModelSpec, harness: HarnessId) => ({
+    id: `test-${m.id}`,
+    ref: `acme/cli#${MODELS.indexOf(m) + 1}`,
+    url: 'https://github.com/acme/cli/issues/1',
+    harness,
+    severity: 'critical' as const,
+    status: 'open' as const,
+    symptom: `SYMPTOME<${m.id}>`,
+    workaround: `CONTOURNEMENT<${m.id}>`,
+    lastCheckedAt: '2026-12-25',
+  });
+
+  it('le guide compilé est identique avec et sans bugs ouverts, pour chaque preset et densité', () => {
+    for (const preset of CONFIG_PRESETS) {
+      for (const density of DENSITIES) {
+        const config = { ...preset.config, density };
+        const orchestrator = getOrchestratorById(config.orchestratorId)!;
+        const without = withPatchedModels(
+          () => ({ harnessBugs: [] }),
+          () => compileGuide(config),
+        );
+        const withBugs = withPatchedModels(
+          (m) => {
+            const harness = getEffectiveHarness(m, orchestrator);
+            return { harnessBugs: harness ? [bug(m, harness)] : [] };
+          },
+          () => compileGuide(config),
+        );
+        expect(withBugs.alerts.some((a) => a.code === 'HARNESS_BUG_OPEN')).toBe(true);
+        expect(withBugs.alerts.some((a) => a.code === 'HARNESS_BUG_OPEN' && a.severity === 'critical')).toBe(false);
+        expect(withBugs.markdown).toBe(without.markdown);
+      }
+    }
   });
 });

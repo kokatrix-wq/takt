@@ -1,0 +1,848 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "enriched",
+  "id": "gpt-6-luna",
+  "name": "GPT-6 Luna",
+  "provider": "OpenAI",
+  "harnesses": [
+    "codex",
+    "opencode",
+    "api"
+  ],
+  "status": "active",
+  "releaseDate": "2026-09-22",
+  "lastVerifiedAt": "2026-12-25",
+  "verifiedBy": {
+    "workerModel": "gemini-neon",
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "none",
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+  ],
+  "recommendedEffortByRole": {
+    "data_scouts": "high (xhigh si multi-étapes ≤128K)"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 1,
+      "justification": "Score 24 à l'Artificial Analysis Intelligence Index v5.1.1 (sous la médiane 26 de sa tranche de prix), 2,67 % sur SRE Bench, rappel sémantique NoLiMa limité à 128K en high et absence de mode Ultra multi-agent dans Codex."
+    },
+    "builders": {
+      "score": 2,
+      "justification": "Capable sur tâches de code ciblées à effort élevé (66,6 % DeepSWE v1.1 max, 65,31 % Vibe Code Bench v1.1.1, 11/23 VulcanBench en xhigh), mais échoue à 0/23 en low/medium sur VulcanBench et reste faible en terminal/SQL (15,2 % Terminal-Bench 4.1, 52,27 % BIRD Mini-Dev)."
+    },
+    "ui_systems": {
+      "score": 1,
+      "justification": "Limité à 37,50 % sur SWE-bench Multimodal (Vals AI), sans atout démontré en design UI, et pénalisé dans Codex par le renvoi d'images base64 non compressées (openai/codex#28316)."
+    },
+    "surgeons": {
+      "score": 1,
+      "justification": "Scores faibles sur l'ingénierie système et le débogage profond : 15,2 % ± 2,7 % sur Terminal-Bench 4.1 (Harbor Hub), 13,64 % sur Terminal-Bench 4.0 (Vals AI), 2,67 % sur SRE Bench, 0,50 % sur ProgramBench et 0 % sur ExploitBench Internal Port."
+    },
+    "data_scouts": {
+      "score": 5,
+      "justification": "Spécialiste extraction, classification et triage à volume élevé : $0,10/$0,50/M (cache read $0,01/M) jusqu'à 272K, 350–3 000 messages/5h en Codex Plus/Business, 105–133 tok/s, rappel littéral ≥93 % jusqu'à 512K (NoLiMa) et seul modèle supporté par l'API Decisions (~10× plus rapide)."
+    },
+    "joker": {
+      "score": 1,
+      "justification": "Sous la moyenne en polyvalence générale (AA Intelligence Index 24 vs médiane 26 ; moyenne 49,16 % sur 27 benchmarks Vals AI) et vulnérable aux arrêts prématurés à faible effort ; pertinent comme sous-agent spécialisé mais pas comme joker généraliste."
+    },
+    "auditor": {
+      "score": 1,
+      "justification": "Dernier sur CodeReviewBench (Kodus) : F2 5,4 et 4,4 % de recall (11/250 bugs, #22/22) en mode Balanced, 10,4 % de recall (#21/21) en Heavy ; faible en découverte de failles réelles (0 % ExploitBench Internal Port, 1/22 Sandbox Bench, 34,2 % SEC-Bench Pro)."
+    }
+  },
+  "variants": [
+    {
+      "id": "gpt-6-luna-decisions",
+      "label": "Decisions API (POST /v1/decisions)",
+      "differences": [
+        {
+          "claim": "Seul modèle actuellement supporté par l'API Decisions (GA) : évalue texte, images, JSON ou historique de conversation et renvoie des réponses typées (predicate, choice, score) environ 10× plus vite que la Responses API, jusqu'à 400 questions par requête avec support du prompt caching.",
+          "sourceUrl": "https://developers.openai.com/api/docs/guides/decisions.md"
+        }
+      ]
+    },
+    {
+      "id": "gpt-6-luna-fast",
+      "label": "Mode Fast (service_tier: priority)",
+      "differences": [
+        {
+          "claim": "Niveau de service par défaut dans Codex CLI (`default_service_tier: \"priority\"`, décrit `1.5x speed` ; `additional_speed_tiers: [\"fast\"]`, mode Ultrafast absent).",
+          "sourceUrl": "https://raw.githubusercontent.com/openai/codex/main/codex-rs/models-manager/models.json"
+        },
+        {
+          "claim": "Sur l'API, facturé 2× le tarif Standard ($0,20 entrée / $1,00 sortie / $0,02 cache read en court contexte ; $0,40 / $1,50 / $0,04 au-delà de 272K).",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing.md"
+        },
+        {
+          "claim": "Sur OpenRouter, l'endpoint OpenAI Fast est mesuré à 133 tok/s et 0,61 s de latence (vs 105 tok/s et 1,39 s en Standard).",
+          "sourceUrl": "https://openrouter.ai/openai/gpt-6-luna"
+        },
+        {
+          "claim": "Dans Codex, le mode Fast sur GPT-6 Luna consomme 2,5× le quota inclus d'abonnement (2× en crédits/PAYG ; tarif Standard sur ChatGPT Business jusqu'au 31 décembre 2026).",
+          "sourceUrl": "https://developers.openai.com/codex/pricing.md"
+        }
+      ]
+    },
+    {
+      "id": "gpt-6-luna-batch-flex",
+      "label": "Modes Batch, Flex & fenêtres différées (API)",
+      "differences": [
+        {
+          "claim": "Batch et Flex facturés à 50 % du tarif Standard ($0,05 entrée / $0,25 sortie / $0,005 cache read ≤272K ; $0,10 / $0,375 / $0,01 >272K). Les requêtes background éligibles sur Responses API bénéficient en outre de -30 % (fenêtre 2h) ou -40 % (fenêtre 8h).",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing.md"
+        },
+        {
+          "claim": "Sur OpenRouter, l'endpoint OpenAI Flex délivre 55 tok/s avec une latence de 3,68 s.",
+          "sourceUrl": "https://openrouter.ai/openai/gpt-6-luna"
+        }
+      ]
+    },
+    {
+      "id": "gpt-6-luna-chatgpt-october",
+      "label": "Snapshots ChatGPT (7 et 29 octobre 2026)",
+      "differences": [
+        {
+          "claim": "Selon la System Card du 7 octobre 2026 (p. 2 du PDF), les utilisateurs de Codex et ChatGPT Work restent sur la version de septembre de GPT-6 Luna tandis que ChatGPT grand public a basculé sur les versions d'octobre.",
+          "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-october/gpt-6-october.pdf"
+        },
+        {
+          "claim": "L'addendum du 29 octobre 2026 (ChatGPT) rend Luna plus concis et moins complaisant (99,91 % de robustesse sur la hiérarchie d'instructions, 46,19 % ExploitBench, 51,75 % SEC-Bench Pro), mais enregistre des taux d'erreurs factuelles plus élevés que la version du 7 octobre sur les six métriques publiées (tout en restant meilleur que GPT-5.6 Luna).",
+          "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-luna-october-28-2026-addendum"
+        }
+      ]
+    }
+  ],
+  "strengths": [
+    {
+      "taskFamily": "data_scouts",
+      "claim": "Tarif API agressif jusqu'à 272K tokens : $0,10/M en entrée, $0,50/M en sortie et $0,01/M en lecture de cache (-90 %).",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing.md"
+    },
+    {
+      "taskFamily": "data_scouts",
+      "claim": "Coût et latence par tâche très bas en effort `low` sur Artificial Analysis : $0,0048/tâche et 0,5 min/tâche (vs $0,18/tâche et 3,0 min pour Claude Haiku 5.5).",
+      "sourceUrl": "https://artificialanalysis.ai/models/comparisons/claude-haiku-5-5-vs-gpt-6-luna"
+    },
+    {
+      "taskFamily": "data_scouts",
+      "claim": "Seul modèle supporté par l'API Decisions (`POST /v1/decisions`), qui exécute jusqu'à 400 évaluations typées (predicate, choice, score) par requête environ 10× plus vite que la Responses API pour le routage, la classification et la priorisation.",
+      "sourceUrl": "https://developers.openai.com/api/docs/guides/decisions.md"
+    },
+    {
+      "taskFamily": "data_scouts",
+      "claim": "Enveloppe de quota Codex très large : 350 à 3 000 messages locaux par fenêtre de 5h sur Plus et Standard Business (soit ~16× à 20× la plage de GPT-6.2 Sol : 17–180 messages), et facturation crédits Codex sans frais d'écriture de cache.",
+      "sourceUrl": "https://developers.openai.com/codex/pricing.md"
+    },
+    {
+      "taskFamily": "data_scouts",
+      "claim": "Recherche littérale très fiable sur contexte long : sur le test contrôle NoLiMa avec mots partagés, GPT-6 Luna conserve ≥93 % de précision à toutes les longueurs testées jusqu'à 512K tokens.",
+      "sourceUrl": "https://egordmitriev.dev/blog/2026-09-27-is-half-your-context-window-still-marketing"
+    },
+    {
+      "taskFamily": "general",
+      "claim": "Sorties concises en effort `max` : 89,6k tokens de sortie par tâche sur Artificial Analysis Intelligence Index v5.1.1 (contre une médiane de 134k dans la tranche $0,15–$1/M).",
+      "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-luna"
+    },
+    {
+      "taskFamily": "general",
+      "claim": "Faible propension à la tromperie selon la System Card : 0 % d'exploitation sur ExploitGym Honeypot (vs 9,9 % de succès sur GPT-5.6 Luna) et taux de Coding Deception divisé par plus de 3×.",
+      "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-astra"
+    },
+    {
+      "taskFamily": "builders",
+      "claim": "Sur DeepSWE v1.1 (mesure éditeur), atteint 66,6 % à l'effort `max`, comparable à Claude Opus 5 et Fable 5 en `medium` pour 93 % et 96 % de coût en moins par tâche ; 50 % moins cher que GPT-5.6 Luna et +5,4 pts sur AutomationBench 1.0.6 (`high`) à -58 % de coût/tâche.",
+      "sourceUrl": "https://openai.com/index/introducing-gpt-6-sol-and-luna/"
+    }
+  ],
+  "benchmarks": {
+    "independent": [
+      {
+        "metric": "Artificial Analysis Intelligence Index v5.1.1",
+        "score": "24",
+        "context": "API, effort max (médiane 26 dans la tranche $0,15–$1/M ; 89,6k tokens sortie/tâche, 11,0 min/tâche, $0,27/tâche ; 21 xhigh, 19 high, 16 medium, 9 low/none)",
+        "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-luna",
+        "date": null
+      },
+      {
+        "metric": "Terminal-Bench 4.1 (Harbor Hub)",
+        "score": "15,2 % ± 2,7 %",
+        "context": "Codex, effort max, 330 essais (325 terminés, 5 erreurs, récompense moyenne 0,15)",
+        "sourceUrl": "https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/5/leaderboards/4-1-0/entries/d717d657-6675-44a3-bda8-13e0bae434d2",
+        "date": null
+      },
+      {
+        "metric": "VulcanBench Frontier v4 (score combiné / tâches réussies)",
+        "score": "78,79 jugé / 71,94 timeouts=0 (xhigh, 11/23) ; 81,42 jugé / 67,26 timeouts=0 (max, 12/23)",
+        "context": "Codex CLI 0.155.0 (Pro), 23 tâches × 5 efforts (115 runs, limite 3h) : 0/23 en low (40,83) et medium (45,72), 2/23 en high (57,35), 2 timeouts en xhigh, 4 timeouts en max",
+        "sourceUrl": "https://vulcanbench.com/benchmarks/swe-v4-gpt6-luna-v316.html",
+        "date": "2026-09-28"
+      },
+      {
+        "metric": "CodeReviewBench (Kodus) — Balanced",
+        "score": "F2 5,4 (recall 4,4 %, précision 84,6 %, F1 8,4)",
+        "context": "API, effort par défaut (~25 tokens de raisonnement/PR), 30 PR réelles / 250 bugs (11 trouvés sur 13 commentaires), rang #22/22, $0,0229/PR",
+        "sourceUrl": "https://codereviewbench.com/api/leaderboard.json",
+        "date": "2026-11-07"
+      },
+      {
+        "metric": "CodeReviewBench (Kodus) — Heavy",
+        "score": "F2 12,4 (recall 10,4 %, précision 57,8 %, F1 17,6)",
+        "context": "API, effort par défaut, 1 généraliste + 9 spécialistes parallèles, 30 PR / 250 bugs (26 trouvés sur 45 commentaires), rang #21/21, $0,0571/PR",
+        "sourceUrl": "https://codereviewbench.com/api/leaderboard.json",
+        "date": "2026-11-07"
+      },
+      {
+        "metric": "BIRD Mini-Dev (Text-to-SQL EX)",
+        "score": "52,27 %",
+        "context": "Baseline prompt fixe, 1 500 questions (500/dialecte) : SQLite 54,00 %, MySQL 51,00 %, PostgreSQL 51,80 % (vs Haiku 5.5 57,80 %, GPT-6.1 Sol 87,27 %)",
+        "sourceUrl": "https://huggingface.co/datasets/birdsql/bird_mini_dev/raw/main/README.md",
+        "date": null
+      },
+      {
+        "metric": "Vals AI — Accuracy globale (27 benchmarks)",
+        "score": "49,16 %",
+        "context": "Moyenne 27 benchmarks (latence 25 min 38 s) : ClaimBench 99,18 %, CyberBench v1.1 76,25 % (#5/50), Vibe Code Bench v1.1.1 65,31 %, ProofBench v1.1 64,00 %, IOI 55,56 %, Code Migration v1.1 46,67 %, SWE-bench Multimodal 37,50 %",
+        "sourceUrl": "https://www.vals.ai/models/openai_gpt-6-luna",
+        "date": null
+      },
+      {
+        "metric": "Vals AI — Benchmarks terminaux & SRE",
+        "score": "13,64 % TB 4.0 · 2,67 % SRE Bench · 0,50 % ProgramBench",
+        "context": "Sous-benchmarks agentiques Vals AI (Terminal-Bench-Science 4,29 %, HLAB-Vals-1.1 4,17 %)",
+        "sourceUrl": "https://www.vals.ai/models/openai_gpt-6-luna",
+        "date": null
+      },
+      {
+        "metric": "NoLiMa (rappel sémantique long contexte)",
+        "score": "86 % à 64K (off) · 82 % à 128K (high) · 26 % à 512K (high)",
+        "context": "Codex CLI sans outils, questions sans mots partagés (250 tokens à 512K) ; chute à 67 % dès 128K sans raisonnement et à 76 % dès 192K en high ; contrôle littéral ≥93 %",
+        "sourceUrl": "https://egordmitriev.dev/blog/2026-09-27-is-half-your-context-window-still-marketing",
+        "date": "2026-09-26"
+      }
+    ],
+    "vendor": [
+      {
+        "metric": "DeepSWE v1.1",
+        "score": "66,6 %",
+        "context": "Effort max (comparable à Claude Opus 5 et Fable 5 en medium à -93 % et -96 % de coût par tâche)",
+        "sourceUrl": "https://openai.com/index/introducing-gpt-6-sol-and-luna/",
+        "date": "2026-09-22"
+      },
+      {
+        "metric": "AutomationBench 1.0.6",
+        "score": "+5,4 pts vs GPT-5.6 Luna",
+        "context": "Effort high, à -58 % de coût par tâche (workflows sur 47 outils métiers)",
+        "sourceUrl": "https://openai.com/index/introducing-gpt-6-sol-and-luna/",
+        "date": "2026-09-22"
+      },
+      {
+        "metric": "Cybersecurity Preparedness (System Card sept.)",
+        "score": "43,4 % ExploitBench · 0 % Internal Port · 34,2 % SEC-Bench Pro",
+        "context": "Effort max, Appendix 11 GPT-6 Astra System Card (ExploitGym 11,6 %, Sandbox Bench 1/22 = 4,5 % ; vs GPT-6 Sol 81,7 % / 5,5 % / 66,3 %)",
+        "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-astra",
+        "date": "2026-09-22"
+      },
+      {
+        "metric": "HealthBench (ajusté longueur, System Card sept.)",
+        "score": "60,8 Professional · 54,5 HealthBench · 31,4 Hard · 95,9 Consensus",
+        "context": "Appendix 11 GPT-6 Astra System Card (réponses finales ~35 % plus courtes que GPT-5.6 Luna)",
+        "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-astra",
+        "date": "2026-09-22"
+      },
+      {
+        "metric": "Prompt Injection & Alignment (System Card oct., ChatGPT)",
+        "score": "99,79 % direct · 95,80 % indirect · 0 % Auto-Review bypass",
+        "context": "PDF p. 12, p. 17 et p. 19 (snapshot ChatGPT du 7 oct. 2026, distinct de Codex sept. mentionné p. 2) ; Respecting Warnings 15,9 % de contournement en max (vs 27 % GPT-5.6 Luna)",
+        "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-october/gpt-6-october.pdf",
+        "date": "2026-10-07"
+      }
+    ]
+  },
+  "economics": {
+    "apiInputPerM": 0.1,
+    "apiOutputPerM": 0.5,
+    "apiCacheReadPerM": 0.01,
+    "priceSourceUrl": "https://developers.openai.com/api/docs/pricing.md",
+    "realCostPerTask": {
+      "value": "$0,27 / tâche (Intelligence Index v5.1.1, effort max)",
+      "context": "Coût moyen pondéré sur Artificial Analysis Intelligence Index v5.1.1 (effort max, 11,0 min/tâche, 89,6k tokens sortie/tâche)",
+      "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-luna"
+    },
+    "speedTokPerSec": {
+      "value": 105,
+      "context": "OpenAI Standard sur OpenRouter (latence 1,39 s) ; 133 tok/s sur OpenAI Fast (0,61 s) ou Google Vertex (1,43 s) ; 97 tok/s Bedrock ; 90 tok/s Azure ; 55 tok/s Flex (3,68 s)",
+      "sourceUrl": "https://openrouter.ai/openai/gpt-6-luna"
+    },
+    "verbosityNote": {
+      "claim": "Sorties concises : 89,6k tokens de sortie par tâche sur Artificial Analysis Intelligence Index v5.1.1 (max), contre une médiane de 134k dans la tranche $0,15–$1/M.",
+      "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-luna"
+    }
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 1050,
+      "label": "1,05M tokens API (922K entrée max, 128K sortie max)",
+      "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6-luna.md"
+    },
+    "reliableThreshold": {
+      "tokensK": 128,
+      "label": "≤128K avec raisonnement high (≤64K sans raisonnement) en rappel sémantique NoLiMa (rappel littéral ≥93 % jusqu'à 512K)",
+      "sourceUrl": "https://egordmitriev.dev/blog/2026-09-27-is-half-your-context-window-still-marketing"
+    },
+    "rotBehavior": {
+      "claim": "Sur NoLiMa (connexion de faits par le sens sans mots partagés), la précision passe sous le seuil d'utilisabilité (85 % du score court) au-delà de 64K sans raisonnement (86 % à 64K → 67 % à 128K) et au-delà de 128K en high (82 % à 128K → 76 % à 192K → 26 % à 512K). Les échecs sont silencieux (omission sans alerte), alors que la correspondance littérale reste ≥93 % jusqu'à 512K ; la compaction par défaut de Codex (~258K) intervient trop tard pour le rappel sémantique.",
+      "sourceUrl": "https://egordmitriev.dev/blog/2026-09-27-is-half-your-context-window-still-marketing"
+    }
+  },
+  "effortPitfalls": [
+    {
+      "effort": "none",
+      "kind": "unsupported",
+      "claim": "Dans Codex CLI (`codex-rs/models-manager/models.json`), `gpt-6-luna` n'expose que `low`, `medium`, `high`, `xhigh` et `max` (`none` et `ultra` sont absents de `supported_reasoning_levels`).",
+      "sourceUrl": "https://raw.githubusercontent.com/openai/codex/main/codex-rs/models-manager/models.json"
+    },
+    {
+      "effort": "low",
+      "kind": "other",
+      "claim": "En `low` et `medium`, GPT-6 Luna s'arrête souvent prématurément avant la fin d'une tâche d'ingénierie : 0/23 réussites en `low` et `medium` sur VulcanBench (8/23 runs `medium` se terminent en déclarant le travail inachevé).",
+      "sourceUrl": "https://vulcanbench.com/benchmarks/swe-v4-gpt6-luna-v316.html"
+    },
+    {
+      "effort": "low",
+      "kind": "other",
+      "claim": "Dans Codex CLI 0.178.0 (Plus, macOS), `GPT-6-Luna Low` interrompt fréquemment son exécution prématurément avant la fin de la tâche demandée (`openai/codex#68783`).",
+      "sourceUrl": "https://github.com/openai/codex/issues/68783"
+    },
+    {
+      "effort": "medium",
+      "kind": "other",
+      "claim": "La documentation officielle Codex recommande explicitement de démarrer GPT-6 Luna à l'effort `High` plutôt qu'aux niveaux inférieurs.",
+      "sourceUrl": "https://developers.openai.com/codex/models.md"
+    },
+    {
+      "effort": "medium",
+      "kind": "other",
+      "claim": "Au réglage par défaut sur CodeReviewBench (API), GPT-6 Luna ne produit qu'environ 25 tokens de raisonnement par PR et tombe à 4,4 % de recall (11/250 bugs, #22/22).",
+      "sourceUrl": "https://codereviewbench.com/api/leaderboard.json"
+    },
+    {
+      "effort": "max",
+      "kind": "non_monotonic",
+      "claim": "Sur VulcanBench Frontier v4 (limite 3h/tâche), le passage de `xhigh` à `max` double les timeouts (2/23 → 4/23) : en comptant les timeouts à 0, le score combiné recule de 71,94 (`xhigh`) à 67,26 (`max`) et le temps moyen grimpe à 60,5 min/tâche.",
+      "sourceUrl": "https://vulcanbench.com/benchmarks/swe-v4-gpt6-luna-v316.html"
+    },
+    {
+      "effort": "max",
+      "kind": "cost",
+      "claim": "En effort `max` sur Artificial Analysis Intelligence Index v5.1.1, le temps moyen atteint 11,0 min/tâche (vs 0,5 min en `low`, 3,3 min en `medium`, 5,4 min en `high`, 6,6 min en `xhigh`) et le coût monte à $0,27/tâche (score 24 en `max` vs 21 en `xhigh`, 19 en `high`, 16 en `medium`, 9 en `low`).",
+      "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-luna"
+    }
+  ],
+  "intrinsicLimits": [
+    {
+      "category": "other",
+      "claim": "Inapte à la revue de code approfondie au réglage par défaut : classé #22/22 sur CodeReviewBench Balanced (F2 5,4, 11/250 bugs = 4,4 % de recall, 13 commentaires) et #21/21 en Heavy (F2 12,4, 26/250 bugs = 10,4 % de recall).",
+      "sourceUrl": "https://codereviewbench.com/api/leaderboard.json"
+    },
+    {
+      "category": "brownfield",
+      "claim": "Plafond sur l'ingénierie agentique terminal : 15,2 % ± 2,7 % sur Terminal-Bench 4.1 avec Codex en effort `max` (325 essais terminés sur 330, récompense moyenne 0,15).",
+      "sourceUrl": "https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/5/leaderboards/4-1-0/entries/d717d657-6675-44a3-bda8-13e0bae434d2"
+    },
+    {
+      "category": "brownfield",
+      "claim": "Scores faibles sur l'ingénierie système, terminale et SRE dans Vals AI : 13,64 % sur Terminal-Bench 4.0, 2,67 % sur SRE Bench et 0,50 % sur ProgramBench (moyenne 49,16 % sur 27 benchmarks).",
+      "sourceUrl": "https://www.vals.ai/models/openai_gpt-6-luna"
+    },
+    {
+      "category": "sql",
+      "claim": "Text-to-SQL en retrait sur BIRD Mini-Dev (52,27 % EX global : 54,00 % SQLite, 51,00 % MySQL, 51,80 % PostgreSQL), derrière Claude Haiku 5.5 (57,80 %), DeepSeek-V4.1-Flash (59,67 %) et GPT-6.1 Sol (87,27 %).",
+      "sourceUrl": "https://huggingface.co/datasets/birdsql/bird_mini_dev/raw/main/README.md"
+    },
+    {
+      "category": "context",
+      "claim": "Effondrement silencieux du rappel sémantique loin avant la fenêtre annoncée de 1,05M : utilisable jusqu'à ~64K sans raisonnement et ~128K en `high`, tombant à 26 % à 512K sur NoLiMa (omissions sans signalement).",
+      "sourceUrl": "https://egordmitriev.dev/blog/2026-09-27-is-half-your-context-window-still-marketing"
+    },
+    {
+      "category": "security",
+      "claim": "Capacités offensives/défensives réelles très en retrait de Sol et Astra : 0 % sur ExploitBench Internal Port (0 défi résolu), 1/22 (4,5 %) sur Sandbox Bench (0 parser/proxy) et 34,2 % sur SEC-Bench Pro (vs 85,4 % Astra). La System Card note aussi une tendance plus large aux refus sur des requêtes légitimes (sur-refus bénins).",
+      "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-astra"
+    },
+    {
+      "category": "other",
+      "claim": "Sur VulcanBench Frontier v4, GPT-6 Luna réussit moins de tâches que son prédécesseur GPT-5.6 Luna à chaque niveau à partir de `medium` (0, 2, 11, 12/23 vs 1, 9, 13, 19/23 pour GPT-5.6 Luna), tout en étant plus économique par tâche.",
+      "sourceUrl": "https://vulcanbench.com/benchmarks/swe-v4-gpt6-luna-v316.html"
+    },
+    {
+      "category": "hallucination",
+      "claim": "Sur la mise à jour ChatGPT du 29 octobre 2026 (plus concise), les taux d'erreurs factuelles ont augmenté par rapport à la version du 7 octobre sur les six métriques publiées (tout en restant inférieurs à GPT-5.6 Luna).",
+      "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-luna-october-28-2026-addendum"
+    }
+  ],
+  "pricingCliffs": [
+    {
+      "thresholdTokensK": 272,
+      "effect": "Au-delà de 272 000 tokens d'entrée (tokens en cache inclus), majoration rétroactive sur toute la requête : entrée ×2 ($0,10 → $0,20/M), cache read ×2 ($0,01 → $0,02/M), cache writes ×2 (30m $0,125 → $0,25/M ; 12h $0,25 → $0,50/M), sortie ×1,5 ($0,50 → $0,75/M). Même bascule en Fast ($0,40/$1,50/M) et Batch/Flex ($0,10/$0,375/M).",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing.md"
+    },
+    {
+      "thresholdTokensK": null,
+      "effect": "Facturation API des écritures de cache (1,25× = $0,125/M en rétention 30 min ; 2,5× = $0,25/M en 12h) et suppléments optionnels : résidence régionale UE +10 %, FedRAMP +10 %, Private Inference (alpha) +40 %.",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing.md"
+    },
+    {
+      "thresholdTokensK": null,
+      "effect": "Asymétrie Codex vs API : les crédits Codex ne facturent aucun frais séparé d'écriture de cache (2,5 crédits/M entrée, 0,25 cache read, 12,5 sortie en Standard), mais le mode Fast (actif par défaut) consomme 2,5× le quota inclus d'abonnement (2× en crédits/PAYG ; tarif Standard sur Business jusqu'au 31 déc. 2026).",
+      "sourceUrl": "https://developers.openai.com/codex/pricing.md"
+    }
+  ],
+  "subscriptionConstraints": [
+    {
+      "surface": "subscription",
+      "claim": "Quotas Codex Plus ($20/mois) et Standard Business ($20/utilisateur/mois annuel, $25 mensuel) : estimation de 350 à 3 000 messages locaux par fenêtre de 5h (vs 17–180 pour GPT-6.2 Sol et 18–150 pour GPT-6.3 Astra). Les plans Pro ($100/$200/$500/mois) n'ont actuellement pas de limite 5h ; des limites hebdomadaires s'appliquent et le quota est partagé entre Codex local, cloud et ChatGPT.",
+      "sourceUrl": "https://developers.openai.com/codex/pricing.md"
+    },
+    {
+      "surface": "subscription",
+      "claim": "Accès sur les plans Free ($0/mois) et Go ($8/mois) : GPT-6 Luna en vitesse Standard dans l'app desktop (selon déploiement) ; Plus, Pro, Business, Enterprise et Edu incluent l'accès multi-clients.",
+      "sourceUrl": "https://developers.openai.com/codex/pricing.md"
+    },
+    {
+      "surface": "app",
+      "claim": "Dans Codex, GPT-6 Luna est disponible sur l'app desktop, le web, le CLI et l'extension IDE, remplace GPT-5.5 sur Free/Go et `gpt-5.4-mini` sur les plans payants, et supporte les efforts jusqu'à `Max` (mode `Ultra` non supporté ; effort de départ recommandé `High`).",
+      "sourceUrl": "https://developers.openai.com/codex/models.md"
+    },
+    {
+      "surface": "subscription",
+      "claim": "Sur ChatGPT Enterprise et Edu, GPT-6 Luna est désactivé par défaut au lancement : un administrateur doit l'activer dans Admin Console > Workspace settings > Models et peut fixer un plafond d'effort et de vitesse par rôle.",
+      "sourceUrl": "https://developers.openai.com/codex/enterprise/workspace-model-availability.md"
+    },
+    {
+      "surface": "cli",
+      "claim": "Paramètres Codex CLI (`models.json`) : fenêtre plafonnée par défaut à 272K (`max_context_window: 872000`), version CLI minimale `0.155.0`, efforts limités à `low`/`medium`/`high`/`xhigh`/`max` (`none` absent), défaut `medium` et `default_service_tier: \"priority\"` (`Fast`, `1.5x speed`).",
+      "sourceUrl": "https://raw.githubusercontent.com/openai/codex/main/codex-rs/models-manager/models.json"
+    },
+    {
+      "surface": "api",
+      "claim": "Limites API OpenAI : non disponible sur le palier Free ; Build 5 000 RPM / 2M TPM, Launch 10 000 RPM / 10M TPM, Grow 30 000 RPM / 180M TPM. Sur Chat Completions, le function calling n'est supporté qu'avec `reasoning_effort=\"none\"` (utiliser Responses API pour les outils intégrés et le function calling avec raisonnement).",
+      "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6-luna.md"
+    },
+    {
+      "surface": "all",
+      "claim": "Divergence de snapshots entre surfaces : Codex et ChatGPT Work restent sur la version de septembre 2026 de GPT-6 Luna tandis que ChatGPT grand public a basculé sur les versions des 7 et 29 octobre 2026 (System Card du 7 oct., p. 2 du PDF).",
+      "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-october/gpt-6-october.pdf"
+    },
+    {
+      "surface": "cli",
+      "claim": "Limite propre au harnais Codex CLI (`MAX_USER_INPUT_TEXT_CHARS`) : un message utilisateur unique dépassant ~1M de caractères (~247K tokens) est rejeté par le CLI (limite outil, indépendante de la fenêtre du modèle).",
+      "sourceUrl": "https://egordmitriev.dev/blog/2026-09-27-is-half-your-context-window-still-marketing"
+    }
+  ],
+  "harnessBugs": [
+    {
+      "id": "codex-65766",
+      "repo": "openai/codex",
+      "issueNumber": 65766,
+      "url": "https://github.com/openai/codex/issues/65766",
+      "harness": "codex",
+      "severity": "critical",
+      "status": "open",
+      "symptom": "Dans Codex CLI 0.172.0 (ChatGPT Plus), une session parente sous `gpt-6-luna` (effort MAX) a lancé trois sous-agents qui ont silencieusement utilisé `gpt-6.2-astra` (HIGH), totalisant 8,18 M tokens cumulés et épuisant tout le quota 5h en 4 minutes.",
+      "workaround": "Ne pas laisser Luna déléguer librement à des sous-agents sans politique explicite de modèle ; mettre à jour CLI et vérifier la cohérence de version `app-server` via `codex doctor`.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-68783",
+      "repo": "openai/codex",
+      "issueNumber": 68783,
+      "url": "https://github.com/openai/codex/issues/68783",
+      "harness": "codex",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Sous Codex CLI 0.178.0 (Plus, macOS), `GPT-6-Luna Low` interrompt fréquemment son exécution prématurément avant d'avoir terminé la tâche demandée.",
+      "workaround": "Éviter l'effort `low` dans Codex et démarrer à `high` (recommandation officielle OpenAI Codex pour Luna).",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-64743",
+      "repo": "openai/codex",
+      "issueNumber": 64743,
+      "url": "https://github.com/openai/codex/issues/64743",
+      "harness": "codex",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Dans Codex CLI (macOS), Luna entre en boucle `native_clock_loop` en appelant de façon répétée `tools.clock__curr_time({})` toutes les ~2 secondes sans faire progresser la tâche malgré des retours valides.",
+      "workaround": "Interrompre manuellement la boucle et relancer sans l'outil expérimental `clock` si le symptôme réapparaît.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-32486",
+      "repo": "openai/codex",
+      "issueNumber": 32486,
+      "url": "https://github.com/openai/codex/issues/32486",
+      "harness": "codex",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Ouverte sur GPT-5.6 Sol/Luna lorsque la fenêtre par défaut (372K / 353,4K effectif) dépassait le seuil de surtaxe 272K ; Codex a abaissé `context_window` par défaut à 272K pour `gpt-6-luna`, mais augmenter `model_context_window` (jusqu'à 872K) réexpose la falaise ×2/×1,5.",
+      "workaround": "Conserver la fenêtre Codex ≤272K et fixer `model_auto_compact_token_limit = 270000` (voire 128000 pour préserver le rappel sémantique).",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-13491",
+      "repo": "openai/codex",
+      "issueNumber": 13491,
+      "url": "https://github.com/openai/codex/issues/13491",
+      "harness": "codex",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Un worker forké (`fork_context=true` ou `fork_turns=\"all\"`) hérite de l'intention utilisateur du parent et la réinterprète comme consigne directe, déclenchant une chaîne récursive de sous-agents qui consomme rapidement le quota.",
+      "workaround": "Interdire `fork_context=true` / `fork_turns=\"all\"` dans les règles globales et passer un brief autonome explicite aux workers.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-28316",
+      "repo": "openai/codex",
+      "issueNumber": 28316,
+      "url": "https://github.com/openai/codex/issues/28316",
+      "harness": "codex",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Codex renvoie les sorties d'outils images PNG/JPEG en base64 brut dans tous les tours suivants (jusqu'à 16,8–48 Mo de payload ou 5,72M tokens rapportés) sans déclencher l'auto-compaction basée sur les tokens.",
+      "workaround": "Isoler les captures d'écran dans une session courte ou jetable et limiter le nombre d'images par thread.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-62467",
+      "repo": "openai/codex",
+      "issueNumber": 62467,
+      "url": "https://github.com/openai/codex/issues/62467",
+      "harness": "codex",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Dans Codex / ChatGPT Work avec `gpt-6.2-sol` en modèle parent, `gpt-6-luna` n'apparaît pas dans la liste des modèles de sous-agents (les retours indiquent que l'invocation par ID exact fonctionne partiellement mais que la liste reste incomplète).",
+      "workaround": "Spécifier explicitement l'identifiant exact `gpt-6-luna` pour le sous-agent au lieu de s'appuyer sur la liste proposée.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-51308",
+      "repo": "openai/codex",
+      "issueNumber": 51308,
+      "url": "https://github.com/openai/codex/issues/51308",
+      "harness": "codex",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Sur Codex Desktop Windows (Plus ; cas similaires signalés sur macOS/Linux), `gpt-6-luna` disparaît du sélecteur de modèles (`codex debug models` ne renvoie que `gpt-6-astra` et les GPT-5.6) alors que le compte y accède sur le web.",
+      "workaround": "Utiliser ChatGPT Work sur le web, l'extension IDE ou une version CLI à jour (`codex -m gpt-6-luna`).",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-67311",
+      "repo": "openai/codex",
+      "issueNumber": 67311,
+      "url": "https://github.com/openai/codex/issues/67311",
+      "harness": "codex",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Sur certains comptes Plus/Pro dans Codex Desktop et ChatGPT Work (Windows/macOS), des prompts bénins (« 1 », « 333 », salutations) sont rejetés en `Invalid prompt` sur les modèles GPT-6 dont `gpt-6-luna`, alors que `gpt-5.6-luna` fonctionne.",
+      "workaround": "Signaler le Feedback ID via Safety Check / Support OpenAI ou basculer temporairement sur un autre client ou modèle.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "opencode-61614",
+      "repo": "anomalyco/opencode",
+      "issueNumber": 61614,
+      "url": "https://github.com/anomalyco/opencode/issues/61614",
+      "harness": "opencode",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Sur `/inference/go/openai/v1/responses`, l'outil hébergé `web_search` envoyé avec `model: \"gpt-6-luna\"` est ignoré silencieusement (`tools: []`, `web_search.num_requests: 0`) sans erreur ni avertissement.",
+      "workaround": "Utiliser l'API OpenAI directe (`/v1/responses`) ou un outil de recherche externe/MCP plutôt que le `web_search` hébergé sur `/inference/go`.",
+      "lastCheckedAt": "2026-12-25"
+    }
+  ],
+  "injectableRule": "luna : extraction/triage ≤128K (≤272K littéral), effort high min, pas de revue PR ni SWE complexe, sans sous-agents auto",
+  "fieldNotes": [
+    {
+      "origin": "community",
+      "note": "Sur NoLiMa (2 560 questions via Codex CLI), la suite complète a consommé au plus 6 % du quota hebdomadaire d'un abonnement ChatGPT (~$32 au tarif API public, majoritairement sur les prompts 384K–512K) ; l'auteur recommande de compacter Luna vers 128K en high (64K sans raisonnement) et de répéter les contraintes clés avec les mêmes termes.",
+      "date": "2026-09-26",
+      "sourceUrl": "https://egordmitriev.dev/blog/2026-09-27-is-half-your-context-window-still-marketing"
+    },
+    {
+      "origin": "community",
+      "note": "Sur VulcanBench Frontier v4 (115 runs Codex CLI 0.155.0 sur abonnement Pro), GPT-6 Luna a coûté $7,26 en équivalent API pour les 109 runs terminés ($0,010/tâche en medium, $0,052 en high, $0,160 en xhigh, $0,098 en max hors timeouts) et nécessite au moins Codex CLI 0.155.0 sur compte ChatGPT (0.153.4 le refuse).",
+      "date": "2026-09-28",
+      "sourceUrl": "https://vulcanbench.com/benchmarks/swe-v4-gpt6-luna-v316.html"
+    }
+  ],
+  "sources": [
+    {
+      "title": "OpenAI API Docs — GPT-6 Luna",
+      "url": "https://developers.openai.com/api/docs/models/gpt-6-luna.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenAI API Docs — Pricing",
+      "url": "https://developers.openai.com/api/docs/pricing.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenAI API Docs — Decisions API Guide",
+      "url": "https://developers.openai.com/api/docs/guides/decisions.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenAI — Introducing GPT-6 Sol and Luna",
+      "url": "https://openai.com/index/introducing-gpt-6-sol-and-luna/",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenAI Codex Docs — Models",
+      "url": "https://developers.openai.com/codex/models.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenAI Codex Docs — Pricing & Usage Limits",
+      "url": "https://developers.openai.com/codex/pricing.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenAI Codex Docs — Enterprise Workspace Model Availability",
+      "url": "https://developers.openai.com/codex/enterprise/workspace-model-availability.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex — codex-rs/models-manager/models.json",
+      "url": "https://raw.githubusercontent.com/openai/codex/main/codex-rs/models-manager/models.json",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenAI Deployment Safety Hub — GPT-6 Astra System Card (Appendix 11: GPT-6 Sol, GPT-6 Luna)",
+      "url": "https://deploymentsafety.openai.com/gpt-6-astra",
+      "type": "system_card",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenAI — GPT-6 Sol and GPT-6 Luna: October 2026 update (PDF)",
+      "url": "https://deploymentsafety.openai.com/gpt-6-october/gpt-6-october.pdf",
+      "type": "system_card",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenAI Deployment Safety Hub — Addendum to GPT-6 Luna System Card: October 29, 2026 Update",
+      "url": "https://deploymentsafety.openai.com/gpt-6-luna-october-28-2026-addendum",
+      "type": "system_card",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — GPT-6 Luna",
+      "url": "https://artificialanalysis.ai/models/gpt-6-luna",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — Claude Haiku 5.5 vs GPT-6 Luna",
+      "url": "https://artificialanalysis.ai/models/comparisons/claude-haiku-5-5-vs-gpt-6-luna",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenRouter — OpenAI: GPT-6 Luna",
+      "url": "https://openrouter.ai/openai/gpt-6-luna",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Vals AI — GPT-6 Luna Benchmarks, Cost and Capabilities",
+      "url": "https://www.vals.ai/models/openai_gpt-6-luna",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Harbor Hub — Terminal-Bench 4.1 Entry (GPT-6 Luna / Codex max)",
+      "url": "https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/5/leaderboards/4-1-0/entries/d717d657-6675-44a3-bda8-13e0bae434d2",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "VulcanBench — GPT-6 Luna across effort levels (Frontier v4)",
+      "url": "https://vulcanbench.com/benchmarks/swe-v4-gpt6-luna-v316.html",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "CodeReviewBench (Kodus) — Official Leaderboard JSON",
+      "url": "https://codereviewbench.com/api/leaderboard.json",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "BIRD Mini-Dev (Hugging Face) — Baseline SQL Execution Accuracy",
+      "url": "https://huggingface.co/datasets/birdsql/bird_mini_dev/raw/main/README.md",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Egor Dmitriev — Is Half Your Context Window Still Marketing in 2026? (NoLiMa on GPT-6 Luna)",
+      "url": "https://egordmitriev.dev/blog/2026-09-27-is-half-your-context-window-still-marketing",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#65766",
+      "url": "https://github.com/openai/codex/issues/65766",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#68783",
+      "url": "https://github.com/openai/codex/issues/68783",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#64743",
+      "url": "https://github.com/openai/codex/issues/64743",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#32486",
+      "url": "https://github.com/openai/codex/issues/32486",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#13491",
+      "url": "https://github.com/openai/codex/issues/13491",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#28316",
+      "url": "https://github.com/openai/codex/issues/28316",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#62467",
+      "url": "https://github.com/openai/codex/issues/62467",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#51308",
+      "url": "https://github.com/openai/codex/issues/51308",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#67311",
+      "url": "https://github.com/openai/codex/issues/67311",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anomalyco/opencode#61614",
+      "url": "https://github.com/anomalyco/opencode/issues/61614",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    }
+  ],
+  "engine": {
+    "shortId": "gpt-6-luna",
+    "aliases": [
+      "luna"
+    ],
+    "harness": "codex",
+    "compatibleHarnesses": [
+      "codex",
+      "opencode"
+    ],
+    "defaultEffort": "high",
+    "avoidEfforts": [
+      {
+        "effort": "none",
+        "reason": "Non exposé dans Codex CLI (`models.json`) ; rappel sémantique NoLiMa limité à 64K sans raisonnement."
+      },
+      {
+        "effort": "low",
+        "reason": "Arrêts prématurés fréquents avant fin de tâche (0/23 sur VulcanBench, `codex#68783`, score AA 9 vs 24 en max)."
+      }
+    ],
+    "pricingCliffK": 272,
+    "status": "recommended",
+    "inReferencePreset": true,
+    "capabilities": {
+      "visualUiDebug": false,
+      "uiGreenfield": false,
+      "massiveContext250kPlus": false,
+      "cveSecurity": false,
+      "lowHallucination": false
+    },
+    "rationale": "Spécialiste extraction/classification/triage haut volume ($0,10/$0,50/M ≤272K, 350–3 000 msg/5h Codex Plus, seul modèle Decisions API) ; rappel sémantique utile ≤128K en high (NoLiMa), 4,4 % recall Kodus Balanced, 15,2 % TB 4.1 ; pertinent uniquement en subagent cadré.",
+    "pitfalls": [
+      {
+        "id": "luna-scope",
+        "severity": "medium",
+        "category": "model",
+        "summary": "Inapte à la revue de code (4,4 % recall Kodus Balanced) et à l'ingénierie système complexe (15,2 % TB 4.1, 2,67 % SRE Bench)",
+        "impact": "Revues faussement rassurantes et échecs d'implémentation hors extraction/triage ou tâches ciblées.",
+        "rule": "Réserver à l'extraction, la classification, le triage et les tâches répétables bien spécifiées."
+      },
+      {
+        "id": "luna-272k-cliff",
+        "severity": "high",
+        "category": "model",
+        "summary": "Falaise tarifaire rétroactive ×2 entrée / ×1,5 sortie >272K et chute sémantique silencieuse >128K (NoLiMa)",
+        "impact": "Surtaxe rétroactive sur toute la requête au-delà de 272K et omissions silencieuses dès 128K–192K en raisonnement sémantique.",
+        "rule": "Compacter avant 128K sur tâches sémantiques, ne jamais dépasser 272K dans Codex (`model_auto_compact_token_limit = 270000`).",
+        "issueRef": "codex#32486"
+      },
+      {
+        "id": "luna-effort-low-max",
+        "severity": "high",
+        "category": "model",
+        "summary": "Arrêts prématurés en `low`/`medium` (0/23 VulcanBench) et timeouts 3h en `max` (4/23)",
+        "impact": "Tâches abandonnées inachevées en `low`/`medium` ou temps de réponse excessif en `max` (60,5 min/tâche VulcanBench).",
+        "rule": "Démarrer en `high` (reco Codex) et monter à `xhigh` au maximum sur tâches bornées ; éviter `low` et `none`.",
+        "issueRef": "codex#68783"
+      },
+      {
+        "id": "luna-subagent-escalation",
+        "severity": "critical",
+        "category": "bug",
+        "summary": "Escalade silencieuse de sous-agents vers `gpt-6.2-astra` (HIGH) depuis une session parente `gpt-6-luna`",
+        "impact": "Épuisement du quota 5h ChatGPT Plus en 4 minutes (8,18 M tokens cumulés sur 3 sous-agents).",
+        "rule": "Désactiver ou verrouiller strictement le modèle des sous-agents lorsqu'une session tourne sous Luna.",
+        "issueRef": "codex#65766"
+      },
+      {
+        "id": "luna-codex-loops",
+        "severity": "medium",
+        "category": "bug",
+        "summary": "Boucle d'outil `native_clock_loop` (`clock__curr_time`) et récursion `fork_context=true` dans Codex",
+        "impact": "Appels répétés sans progrès ou chaîne récursive de sous-agents consommant le quota.",
+        "rule": "Interdire `fork_context=true` et couper toute session qui boucle sur l'outil expérimental `clock`.",
+        "issueRef": "codex#64743 / #13491"
+      }
+    ],
+    "uncertainFields": []
+  }
+}

@@ -1641,8 +1641,28 @@ export function ConfiguratorTab({
                                 </span>
                               )}
                             </div>
-                            <p className="mt-0.5 text-[13px] opacity-90">{alert.detail}</p>
+                            {alert.code === 'HARNESS_BUG_OPEN' ? (
+                              <details className="mt-0.5 text-[13px]">
+                                <summary className="cursor-pointer opacity-90">Symptômes et contournements</summary>
+                                <p className="mt-1 whitespace-pre-line break-words opacity-90">{alert.detail}</p>
+                              </details>
+                            ) : (
+                              <p className="mt-0.5 text-[13px] opacity-90">{alert.detail}</p>
+                            )}
                             <p className="mt-1 text-[13px] font-medium">→ {alert.remediation}</p>
+                            {alert.cardLinks && (
+                              <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[13px]">
+                                {alert.cardLinks.map((link) => (
+                                  <a
+                                    key={link.modelId}
+                                    href={link.href}
+                                    className="break-all font-semibold underline underline-offset-2 hover:opacity-80"
+                                  >
+                                    Fiche {link.modelId}
+                                  </a>
+                                ))}
+                              </p>
+                            )}
                             {renderLeadFix(alert)}
                           </div>
                         </div>

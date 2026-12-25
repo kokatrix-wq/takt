@@ -1,0 +1,200 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { App, readInitialHashState } from '../App';
+import { cardHref } from '../cardLink';
+import { BACKLOG_MODELS, TOP_MODELS, getCardMeta, loadCard } from '../data/cards';
+import { ORCHESTRATORS } from '../data/ssot';
+import { DEFAULT_CONFIG } from '../engine/presets';
+import { encodeConfigToHash } from '../engine/urlState';
+import { CARD_TO_ENGINE_HARNESS, ModelCardSchema } from '../types/model-card.schema';
+import skeletonCard from './__fixtures__/skeleton-card.json';
+import { CARD_HARNESS } from './card/labels';
+import { ModelCardBody } from './card/ModelCardBody';
+import { NO_FILTERS, countPanelFilters, filterModels, sortModels } from './catalog/filters';
+import { UNDOCUMENTED, formatDate, formatUsd } from './catalog/format';
+import { CAPABILITY_BADGES } from './catalog/roles';
+import { OrchestratorsTab } from './OrchestratorsTab';
+
+afterEach(() => vi.unstubAllGlobals());
+
+const ids = (models: { id: string }[]) => models.map((m) => m.id);
+const escapeHtml = (text: string) => renderToStaticMarkup(<>{text}</>);
+function renderAppAt(hash: string) {
+  vi.stubGlobal('window', { location: { hash } });
+  return renderToStaticMarkup(<App />);
+}
+
+describe('filtres du catalogue', () => {
+  const undocumented = TOP_MODELS.filter((m) => m.reliableContextK === null);
+
+  it('rend visibles les seuils non documentés au lieu de les traiter comme 0K', () => {
+    const { matches, undocumentedContext } = filterModels(TOP_MODELS, { ...NO_FILTERS, minContextK: 250 });
+    expect(undocumented.length).toBeGreaterThan(0);
+    expect(ids(undocumentedContext)).toEqual(ids(undocumented));
+    expect(matches.length).toBeGreaterThan(0);
+    expect(matches.every((m) => m.reliableContextK !== null && m.reliableContextK >= 250)).toBe(true);
+  });
+
+  it('sans minimum demandé, tous les modèles sont dans une seule liste', () => {
+    const { matches, undocumentedContext } = filterModels(TOP_MODELS, NO_FILTERS);
+    expect(matches).toHaveLength(TOP_MODELS.length);
+    expect(undocumentedContext).toEqual([]);
+  });
+
+  it('trie par contexte fiable en gardant les seuils non documentés à la fin dans les deux sens', () => {
+    for (const dir of ['desc', 'asc'] as const) {
+      const sorted = sortModels(TOP_MODELS, 'reliableContext', dir);
+      expect(sorted.slice(-undocumented.length).every((m) => m.reliableContextK === null)).toBe(true);
+      const known = sorted.slice(0, -undocumented.length).map((m) => m.reliableContextK!);
+      expect(known).toEqual([...known].sort((a, b) => (dir === 'desc' ? b - a : a - b)));
+    }
+  });
+
+  it('combine fournisseur, harnais compatible, famille, statut et bugs ouverts', () => {
+    const { matches } = filterModels(TOP_MODELS, {
+      ...NO_FILTERS,
+      provider: 'Anthropic',
+      harness: 'copilot',
+      status: 'watch_j7',
+      role: 'builders',
+      openBugs: 'with',
+    });
+    expect(matches.length).toBeGreaterThan(0);
+    for (const m of matches) {
+      expect(m.provider).toBe('Anthropic');
+      expect(m.compatibleHarnesses).toContain('copilot');
+      expect(m.cardStatus).toBe('watch_j7');
+      expect(m.scores.builders).toBeGreaterThanOrEqual(4);
+      expect(getCardMeta(m.id)!.openBugs).toBeGreaterThan(0);
+    }
+    const without = filterModels(TOP_MODELS, { ...NO_FILTERS, openBugs: 'without' }).matches;
+    expect(without.every((m) => getCardMeta(m.id)!.openBugs === 0)).toBe(true);
+  });
+
+  it('compte les filtres que le panneau replié cache, sans la recherche', () => {
+    expect(countPanelFilters(NO_FILTERS)).toBe(0);
+    expect(countPanelFilters({ ...NO_FILTERS, search: 'opus' })).toBe(0);
+    expect(
+      countPanelFilters({
+        ...NO_FILTERS,
+        provider: 'Google',
+        minContextK: 200,
+        capabilities: [CAPABILITY_BADGES[0]!.key, CAPABILITY_BADGES[1]!.key],
+      }),
+    ).toBe(4);
+  });
+
+  it('cherche sans tenir compte des accents ni de l’ordre des mots, jusqu’aux issues', () => {
+    const search = (text: string) => ids(filterModels(TOP_MODELS, { ...NO_FILTERS, search: text }).matches);
+    expect(search('ASTRA gpt')).toContain('gpt-6.3-astra');
+    expect(search('antigravity-cli#2010')).toContain('gemini-4-hydrogen');
+    expect(search('dépôt')).toEqual(search('depot'));
+    expect(search('zzz-introuvable')).toEqual([]);
+  });
+});
+
+describe('fiches', () => {
+  it('chaque modèle du Top 20 a une fiche chargeable, les modèles du backlog n’en ont pas', async () => {
+    expect(TOP_MODELS).toHaveLength(20);
+    expect(BACKLOG_MODELS).toHaveLength(2);
+    for (const m of TOP_MODELS) expect((await loadCard(m.id)).id).toBe(m.id);
+    for (const m of BACKLOG_MODELS) await expect(loadCard(m.id)).rejects.toThrow();
+  });
+
+  it.each(ids([...TOP_MODELS]))('%s : règle, bugs, mesures et sources affichés tels quels', async (id) => {
+    const card = await loadCard(id);
+    const html = renderToStaticMarkup(<ModelCardBody card={card} />);
+    expect(html).toContain(escapeHtml(card.injectableRule!));
+    for (const bug of card.harnessBugs) {
+      expect(html).toContain(`href="${bug.url}"`);
+      expect(html).toContain(escapeHtml(bug.workaround));
+    }
+    for (const b of [...card.benchmarks.independent, ...card.benchmarks.vendor]) {
+      expect(html).toContain(escapeHtml(b.score));
+    }
+    for (const s of card.sources) expect(html).toContain(escapeHtml(s.url));
+    expect(html).not.toMatch(/\bnull\b|undefined|NaN|Invalid Date/);
+  });
+
+  it('un squelette affiche « Non documenté » et prévient qu’il n’est pas enquêté', () => {
+    // Tout le Top 20 est enquêté : ancienne fiche vide de qwen4-max, pour les futurs modèles entrants.
+    const card = ModelCardSchema.parse(skeletonCard);
+    const html = renderToStaticMarkup(<ModelCardBody card={card} />);
+    expect(card.enrichment).toBe('skeleton');
+    expect(html).toContain('Fiche pas encore enquêtée');
+    expect(html.split(UNDOCUMENTED).length).toBeGreaterThan(10);
+  });
+
+  it('ne montre le contre-audit et l’effort par rôle que s’ils existent', async () => {
+    const card = await loadCard('gpt-6.3-astra');
+    const roles = Object.keys(card.roleScores!) as (keyof typeof card.recommendedEffortByRole)[];
+    const render = (auditorModel: string | null, effort: 'high' | null) =>
+      renderToStaticMarkup(
+        <ModelCardBody
+          card={{
+            ...card,
+            verifiedBy: { ...card.verifiedBy, auditorModel },
+            recommendedEffortByRole: Object.fromEntries(
+              roles.map((r) => [r, effort]),
+            ) as typeof card.recommendedEffortByRole,
+          }}
+        />,
+      );
+    const without = render(null, null);
+    expect(without).not.toContain('Contre-audit');
+    expect(without).not.toContain('· effort');
+    const withBoth = render('auditeur-test', 'high');
+    expect(withBoth).toContain('Contre-audit : auditeur-test');
+    expect(withBoth.split('· effort high')).toHaveLength(roles.length + 1);
+  });
+
+  it('reprend la table de correspondance des harnais du schéma', () => {
+    expect(CARD_HARNESS).toEqual(CARD_TO_ENGINE_HARNESS);
+  });
+
+  it('n’arrondit aucun prix et n’invente aucune date', () => {
+    expect(formatUsd(0.075)).toBe('0,075 $');
+    expect(formatUsd(0)).toBe('0 $');
+    expect(formatUsd(null)).toBe(UNDOCUMENTED);
+    expect(formatDate('2026-12')).toBe('décembre 2026');
+    expect(formatDate('2026-12-25')).toBe('25 décembre 2026');
+    expect(formatDate(null)).toBe(UNDOCUMENTED);
+  });
+});
+
+describe('lien #fiche=<id>', () => {
+  it('ouvre la fiche au chargement, sur l’Encyclopédie', () => {
+    const html = renderAppAt(cardHref('gpt-6.3-astra'));
+    expect(html).toContain('id="takt-panel-models"');
+    expect(html).toContain('role="dialog"');
+    expect(html).toContain('GPT-6.3 Astra</h2>');
+  });
+
+  it('un id inconnu ou hors Top 20 ouvre la liste avec un message', () => {
+    const unknown = renderAppAt('#fiche=modele-inconnu');
+    expect(unknown).not.toContain('role="dialog"');
+    expect(unknown).toContain('Aucune fiche « modele-inconnu »');
+    const backlog = renderAppAt(cardHref(BACKLOG_MODELS[0]!.id));
+    expect(backlog).not.toContain('role="dialog"');
+    expect(backlog).toContain('est hors Top 20');
+  });
+
+  it('laisse la priorité à #config=', () => {
+    const state = readInitialHashState(`${encodeConfigToHash(DEFAULT_CONFIG)}&fiche=gpt-6.3-astra`);
+    expect(state.initialTab).toBe('configurator');
+    expect(state.cardId).toBeNull();
+  });
+});
+
+describe('orchestrateurs', () => {
+  it('affiche fichiers, worktrees, primitives, plafonds et pièges de chacun', () => {
+    const html = renderToStaticMarkup(<OrchestratorsTab />);
+    for (const o of ORCHESTRATORS) {
+      expect(html).toContain(escapeHtml(o.targetFile.bundlePath));
+      expect(html).toContain(escapeHtml(o.worktreeSupport.pathPattern));
+      expect(html).toContain(escapeHtml(o.targetFile.limitNote));
+      for (const p of o.nativePrimitives) expect(html).toContain(escapeHtml(p));
+      for (const p of o.knownPitfalls) expect(html).toContain(escapeHtml(p.workaround));
+    }
+  });
+});

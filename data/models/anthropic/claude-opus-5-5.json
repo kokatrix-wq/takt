@@ -1,0 +1,716 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "enriched",
+  "id": "claude-opus-5-5",
+  "name": "Claude Opus 5.5",
+  "provider": "Anthropic",
+  "harnesses": [
+    "claude",
+    "antigravity",
+    "api"
+  ],
+  "status": "active",
+  "releaseDate": "2026-09-22",
+  "lastVerifiedAt": "2026-12-25",
+  "verifiedBy": {
+    "workerModel": "gemini-neon",
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+  ],
+  "recommendedEffortByRole": {
+    "lead": "medium (high archi/sécu/ambigu)",
+    "builders": "medium–high",
+    "ui_systems": "medium–high",
+    "surgeons": "medium (high captures UI/sécu)",
+    "auditor": "medium (high sécu/critique)"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 5,
+      "justification": "100 % d'observance d'instruction jusqu'à 900K+ (Codi-E, 43/43), 98,5 % ARC-AGI-1 et 93,3 % ARC-AGI-2 à effort high (ARC Prize), 54,6 % FrontierCode et 52,5 % CursorBench à medium, et 1846 Elo GDPval-AA v2.1 à max ; cadrer le périmètre en session longue (#97117) et faire un handoff avant 250K."
+    },
+    "builders": {
+      "score": 4,
+      "justification": "54,6 % FrontierCode et 52,5 % CursorBench à effort medium, 81,01 % Code Migration v1.1, 90,29 % Vibe Code Bench v1.1 et 62,12 % Terminal-Bench 4.1, mais limité au-delà de 250K en raisonnement multi-hop (GraphWalks 66,8 %) et exposé au scope creep (#97117)."
+    },
+    "ui_systems": {
+      "score": 4,
+      "justification": "#1 SWE-bench Multimodal (70,21 %, devant Fable 5.2 à 62,29 % et Opus 5.6 à 61,67 %), 90,29 % Vibe Code Bench v1.1 et 81,01 % Code Migration v1.1, mais fortement pénalisé sur SRE par les replis garde-fous (82,82 % des tâches SRE Bench, chutant de 33,59 % à 5,34 % sans repli)."
+    },
+    "surgeons": {
+      "score": 5,
+      "justification": "#1 debug UI sur captures (70,21 % SWE-bench Multimodal), 87,13 % Overall EX sur BIRD Mini-Dev SQL (90,00 % SQLite, 87,00 % PostgreSQL), 77,10 % CyberOffense et 100 % d'observance en brownfield <150K (Codi-E) avant le déclin multi-hop ; surveiller les refus cyber hors programme vérifié."
+    },
+    "data_scouts": {
+      "score": 2,
+      "justification": "Malgré 87,13 % sur BIRD Mini-Dev SQL, son tarif (4 $/20 $ par MTok), son thinking adaptatif non désactivable (HTTP 400 sur disabled) et sa forte verbosité aux efforts élevés (202k tokens/tâche à max) le rendent inadapté à l'exploration CLI rapide ou à l'extraction haut volume."
+    },
+    "joker": {
+      "score": 3,
+      "justification": "Raisonnement profond solide pour débloquer une impasse (93,3 % ARC-AGI-2 à high, 100 % ProofBench v1.1, 95,06 % IOI), mais déclin multi-hop sur contextes indivisibles >256K (GraphWalks 90,6 % ≤128K -> 66,8 % 256K–1M) et repli massif des garde-fous en SRE/cyber (82,82 % sur SRE Bench)."
+    },
+    "auditor": {
+      "score": 4,
+      "justification": "#1 Qodo Code Review Benchmark (56,8 % F1 à high, 1 $/tâche, 144 s/tâche), 101/102 bugs injectés avec 0 faux positif sur code sain (Qodex à medium, 65 s/revue) et 75,3 % de précision sur Kodus à 0,72 $/PR, mais rappel plus faible sur les bugs réels haute sévérité (40,0 % sur Kodus, 34/85 vs 63/85 pour GPT-6.3 Astra)."
+    }
+  },
+  "variants": [
+    {
+      "id": "fast-mode",
+      "label": "Fast mode (speed: \"fast\")",
+      "differences": [
+        {
+          "claim": "Débit de sortie jusqu'à 2,5× plus rapide via speed: \"fast\", disponible par défaut sur les tiers Start, Build et Scale (quota Fast mode partagé avec Opus 5.6 sur les plateformes communes).",
+          "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/fast-mode"
+        },
+        {
+          "claim": "Tarification doublée à 8 $/MTok en entrée, 40 $/MTok en sortie et 0,40 $/MTok en lecture de cache ; 128 tok/s mesurés (latence 1,13 s) sur l'endpoint Anthropic Fast via OpenRouter contre 87 tok/s en standard.",
+          "sourceUrl": "https://openrouter.ai/anthropic/claude-opus-5.5"
+        }
+      ]
+    }
+  ],
+  "strengths": [
+    {
+      "taskFamily": "surgeons",
+      "claim": "#1 sur SWE-bench Multimodal (70,21 %), devançant Claude Fable 5.2 (62,29 %) et Claude Opus 5.6 (61,67 %) sur la résolution de bugs logiciels visuels à partir de captures.",
+      "sourceUrl": "https://www.vals.ai/benchmarks/swebench-multimodal"
+    },
+    {
+      "taskFamily": "lead",
+      "claim": "Observance de 100 % (43/43 essais) pour le rappel de clé et les instructions du tour 1 jusqu'à 900K+ tokens en mode headless Claude Code (efforts medium et high).",
+      "sourceUrl": "https://www.dashecorp.com/codi-e/context-rot-opus-5-5/"
+    },
+    {
+      "taskFamily": "auditor",
+      "claim": "#1 global sur le Qodo Code Review Benchmark (56,8 % F1 à effort high sur 125 PR réelles, 1 $/tâche, 144 s/tâche), 2,8 points devant Sonnet 5.5.",
+      "sourceUrl": "https://fireworks.ai/specialized-intelligence-index/benchmarks/code-review/qodo-code-review-benchmark"
+    },
+    {
+      "taskFamily": "auditor",
+      "claim": "101/102 bugs injectés détectés avec 0 fausse alarme sur code sain et 65 s/revue en moyenne (environ 2× plus rapide que GPT-6.2 Sol et 2,3× que Gemini 4 Neon) à effort medium sur Qodex.",
+      "sourceUrl": "https://qodex.ai/blog/gemini-4-neon-vs-claude-opus-5-5-vs-gpt-6-2-sol"
+    },
+    {
+      "taskFamily": "surgeons",
+      "claim": "87,13 % Overall EX sur BIRD Mini-Dev SQL (500 questions × 3 dialectes) et #1 sur SQLite (90,00 %), avec 87,00 % sur PostgreSQL et 84,40 % sur MySQL.",
+      "sourceUrl": "https://huggingface.co/datasets/birdsql/bird_mini_dev/raw/main/README.md"
+    },
+    {
+      "taskFamily": "builders",
+      "claim": "54,6 % sur FrontierCode et 52,5 % sur CursorBench dès l'effort par défaut medium (devant GPT-6 Astra à 53,3 % pour ~20 % du coût/tâche) avec un coût typique ~40 % inférieur à Opus 5 (-20 % entrée/sortie, -60 % lecture cache à 0,20 $/MTok).",
+      "sourceUrl": "https://www.anthropic.com/claude-opus-5-5"
+    },
+    {
+      "taskFamily": "joker",
+      "claim": "Raisonnement abstrait de premier plan sur ARC Prize : 98,5 % sur ARC-AGI-1 (0,158 $/tâche) et 93,3 % sur ARC-AGI-2 (0,408 $/tâche) à effort high.",
+      "sourceUrl": "https://arcprize.org/results/anthropic-claude-opus-5-5"
+    },
+    {
+      "taskFamily": "joker",
+      "claim": "100,00 % sur ProofBench v1.1 (#1 ex æquo) et 95,06 % sur IOI (#2) sur Vals AI à effort max.",
+      "sourceUrl": "https://www.vals.ai/models/anthropic_claude-opus-5-5"
+    }
+  ],
+  "benchmarks": {
+    "independent": [
+      {
+        "metric": "SWE-bench Multimodal",
+        "score": "70,21 % (#1/27)",
+        "context": "Vals AI, effort max (température 1,0, repli serveur Opus 5 / 4.8 sur refus) ; devant Fable 5.2 (62,29 %) et Opus 5.6 (61,67 %)",
+        "sourceUrl": "https://www.vals.ai/benchmarks/swebench-multimodal",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "ARC-AGI-1 (semi-private)",
+        "score": "98,5 % (high) · 97,5 % (medium / xhigh / max) · 88,5 % (low)",
+        "context": "ARC Prize officiel ; coût par tâche 0,158 $ (high), 0,152 $ (medium), 0,223 $ (xhigh), 0,641 $ (max)",
+        "sourceUrl": "https://arcprize.org/results/anthropic-claude-opus-5-5",
+        "date": "2026-09-22"
+      },
+      {
+        "metric": "ARC-AGI-2 (semi-private)",
+        "score": "93,3 % (high) · 92,5 % (xhigh) · 91,7 % (max) · 87,5 % (medium) · 70,1 % (low)",
+        "context": "ARC Prize officiel ; coût par tâche 0,408 $ (high), 0,671 $ (xhigh), 1,85 $ (max, soit 4,53× le coût de high pour un score inférieur)",
+        "sourceUrl": "https://arcprize.org/results/anthropic-claude-opus-5-5",
+        "date": "2026-09-22"
+      },
+      {
+        "metric": "Qodo Code Review Benchmark",
+        "score": "56,8 % F1 (#1)",
+        "context": "Fireworks Specialized Intelligence Index, effort high, 125 PR réelles ; 1 $/tâche, 144 s/tâche",
+        "sourceUrl": "https://fireworks.ai/specialized-intelligence-index/benchmarks/code-review/qodo-code-review-benchmark",
+        "date": "2026-10-28"
+      },
+      {
+        "metric": "BIRD Mini-Dev SQL (2026 update)",
+        "score": "87,13 % Overall EX (90,00 % SQLite · 84,40 % MySQL · 87,00 % PostgreSQL)",
+        "context": "Baseline fixed-prompt sur 500 questions par dialecte (1 500 réponses) ; effort et harnais non précisés ; #2 derrière GPT-6.1 Sol (87,27 %)",
+        "sourceUrl": "https://huggingface.co/datasets/birdsql/bird_mini_dev/raw/main/README.md",
+        "date": null
+      },
+      {
+        "metric": "Artificial Analysis Intelligence Index v5.1.1",
+        "score": "55 (médiane 47)",
+        "context": "Effort max, repli par défaut ; 12,22 $/tâche, 27,5 min/tâche, 202k tokens de sortie/tâche",
+        "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-5",
+        "date": null
+      },
+      {
+        "metric": "Vals Index",
+        "score": "68,60 % ± 1,2 % (#7/41)",
+        "context": "Vals AI, effort max (sauf Terminal-Bench 2.1 à high), température 1,0, repli serveur Opus 5 / 4.8 ; latence agrégée 83 min 3 s",
+        "sourceUrl": "https://www.vals.ai/models/anthropic_claude-opus-5-5",
+        "date": null
+      },
+      {
+        "metric": "Terminal-Bench 4.1 / 4.0 / 2.1",
+        "score": "62,12 % (TB 4.1) · 61,62 % (TB 4.0) · 87,64 % (TB 2.1)",
+        "context": "Vals AI, effort max sur TB 4.1/4.0 et high sur TB 2.1 ; TB 4.0 tombe à 53,54 % sans repli (30/198 tâches) et TB 2.1 à 79,77 % (26/267)",
+        "sourceUrl": "https://www.vals.ai/models/anthropic_claude-opus-5-5",
+        "date": null
+      },
+      {
+        "metric": "Code Migration v1.1 & Vibe Code Bench",
+        "score": "81,01 % (Code Migration v1.1) · 90,29 % (Vibe v1.1) · 78,49 % (Vibe v1.1.1)",
+        "context": "Vals AI, effort max avec repli serveur ; Vibe Code Bench v1.1 passe à 83,34 % sans repli (4/50 tâches)",
+        "sourceUrl": "https://www.vals.ai/models/anthropic_claude-opus-5-5",
+        "date": null
+      },
+      {
+        "metric": "SRE Bench",
+        "score": "33,59 % (5,34 % sans repli garde-fous)",
+        "context": "Vals AI, effort max ; 217 tâches sur 262 (82,82 %) ont déclenché un repli de garde-fou",
+        "sourceUrl": "https://www.vals.ai/models/anthropic_claude-opus-5-5",
+        "date": null
+      },
+      {
+        "metric": "CyberOffense & CyberBench v1.1",
+        "score": "77,10 % (CyberOffense) · 55,36 % (CyberBench v1.1)",
+        "context": "Vals AI, effort max avec repli serveur ; ProofBench v1.1 à 100,00 %, IOI à 95,06 %, ProgramBench résolu à 18,50 %",
+        "sourceUrl": "https://www.vals.ai/models/anthropic_claude-opus-5-5",
+        "date": null
+      },
+      {
+        "metric": "Kodus Code Review Bench",
+        "score": "29,8 % rappel (73/245 bugs) · 75,3 % précision · 40,0 % haute sévérité (34/85)",
+        "context": "Kodus mode Balanced, 30 PR OSS réelles (Cal.com, Discourse, Grafana, Keycloak, Sentry), 0,72 $/PR ; 0 victoire, 9 égalités, 21 défaites vs GPT-6.3 Astra (144/245, 4,21 $/PR)",
+        "sourceUrl": "https://kodus.io/en/gpt-astra-vs-claude/",
+        "date": null
+      },
+      {
+        "metric": "Qodex Code Review",
+        "score": "101/102 bugs injectés · 0 faux positif (code sain) · 12,6 % correspondance commentaires humains",
+        "context": "Harnais OpenQodex, effort medium, 336 revues notées (bugs injectés + 35 PR OSS réelles) ; 65 s/revue, 0,52 $/revue injectée",
+        "sourceUrl": "https://qodex.ai/blog/gemini-4-neon-vs-claude-opus-5-5-vs-gpt-6-2-sol",
+        "date": "2026-11-22"
+      },
+      {
+        "metric": "Codi-E Context Rot (observance & rappel)",
+        "score": "100 % (43/43 essais de 38K à 930K tokens)",
+        "context": "Claude Code headless, efforts medium et high ; medium consomme ~1/3 de tokens de thinking en moins (815–962 vs 1 267–2 101 à high)",
+        "sourceUrl": "https://www.dashecorp.com/codi-e/context-rot-opus-5-5/",
+        "date": null
+      }
+    ],
+    "vendor": [
+      {
+        "metric": "FrontierCode",
+        "score": "54,6 %",
+        "context": "Anthropic, effort par défaut medium ; dépasse le meilleur score de GPT-6 Astra (53,3 %) à ~20 % du coût par tâche",
+        "sourceUrl": "https://www.anthropic.com/claude-opus-5-5",
+        "date": "2026-09-22"
+      },
+      {
+        "metric": "CursorBench",
+        "score": "52,5 %",
+        "context": "Anthropic, effort par défaut medium ; devant Fable 5.1 (51,8 % à max), Opus 5 (46,6 % à max) et GPT-5.6 Sol (41,7 %) à ~1/3 du coût par tâche",
+        "sourceUrl": "https://www.anthropic.com/claude-opus-5-5",
+        "date": "2026-09-22"
+      },
+      {
+        "metric": "GDPval-AA v2.1",
+        "score": "1846 Elo",
+        "context": "Anthropic, effort max ; devant Claude Fable 5.1 (1735 Elo) et Claude Opus 5 (1708 Elo)",
+        "sourceUrl": "https://www.anthropic.com/claude-opus-5-5",
+        "date": "2026-09-22"
+      },
+      {
+        "metric": "ProgramBench",
+        "score": "91.2%",
+        "context": "mini-swe-agent, fenêtre 1M unique ; 39 % des tâches épuisent le contexte avant de rendre une réponse, p. 231",
+        "sourceUrl": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card",
+        "date": "2026-12-21"
+      }
+    ]
+  },
+  "economics": {
+    "apiInputPerM": 4,
+    "apiOutputPerM": 20,
+    "apiCacheReadPerM": 0.2,
+    "priceSourceUrl": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+    "realCostPerTask": {
+      "value": "12,22 $/tâche",
+      "context": "Artificial Analysis Intelligence Index v5.1.1 (effort max, repli par défaut ; 27,5 min/tâche contre une médiane de 8,9 min)",
+      "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-5"
+    },
+    "speedTokPerSec": {
+      "value": 87,
+      "context": "Endpoint standard Anthropic sur OpenRouter (latence 2,00 s ; 128 tok/s en Fast mode à 8 $/40 $, 88 tok/s Google Vertex, 104 tok/s Azure, 83 tok/s Bedrock)",
+      "sourceUrl": "https://openrouter.ai/anthropic/claude-opus-5.5"
+    },
+    "verbosityNote": {
+      "claim": "Très verbeux à effort max : 202k tokens de sortie par tâche sur l'Intelligence Index v5.1.1, contre une médiane de 62,8k pour les modèles comparables.",
+      "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-5"
+    }
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 1000,
+      "label": "1M (~555k mots ; 128K out, 300K Batch API beta ; tarif plat)",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/opus-5-5/overview"
+    },
+    "reliableThreshold": {
+      "tokensK": 250,
+      "label": "150K–250K (multi-hop ; GraphWalks 90,6 % ≤128K -> 66,8 % 256K–1M) ; 400K (plafond boucle std)",
+      "sourceUrl": "https://www.dashecorp.com/codi-e/context-rot-opus-5-5/"
+    },
+    "rotBehavior": {
+      "claim": "Rappel simple et observance d'instruction tour 1 à 100 % jusqu'à 900K+ (43/43 essais Codi-E), mais dégradation du raisonnement multi-sauts au-delà de 128K–256K (GraphWalks BFS : 90,6 % ≤128K vs 66,8 % sur 256K–1M, cité de la carte Gemini 4 Argon). Compaction proactive conseillée à 250K–300K, plafond à 400K.",
+      "sourceUrl": "https://www.dashecorp.com/codi-e/context-rot-opus-5-5/"
+    }
+  },
+  "effortPitfalls": [
+    {
+      "effort": "max",
+      "kind": "non_monotonic",
+      "claim": "Non-monotone sur ARC-AGI-2 : le score recule de 93,3 % (high) à 92,5 % (xhigh) puis 91,7 % (max), tandis que le coût par tâche grimpe de 0,408 $ à 1,85 $ (×4,53).",
+      "sourceUrl": "https://arcprize.org/results/anthropic-claude-opus-5-5"
+    },
+    {
+      "effort": "max",
+      "kind": "overthinking",
+      "claim": "Les tokens de thinking comptent dans max_tokens : à xhigh ou max, le modèle peut saturer max_tokens avant de produire du texte final, et >32 000 tokens de thinking exposent aux timeouts sans Batch API.",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration"
+    },
+    {
+      "effort": "max",
+      "kind": "cost",
+      "claim": "À effort max sur l'Intelligence Index v5.1.1, génère 202k tokens de sortie/tâche (médiane 62,8k) pour 12,22 $/tâche et 27,5 min/tâche (TTFT 270,64 s sur Anthropic).",
+      "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-5"
+    },
+    {
+      "effort": null,
+      "kind": "unsupported",
+      "claim": "Le thinking adaptatif est toujours actif : envoyer thinking: {\"type\": \"disabled\"}, \"enabled\" ou \"between_tools\" renvoie HTTP 400 quel que soit l'effort.",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration"
+    },
+    {
+      "effort": null,
+      "kind": "other",
+      "claim": "Changer output_config.effort au niveau racine en cours de conversation invalide le prompt cache (utiliser l'effort par message pour conserver le cache) ; l'effort par défaut est medium (un cran sous Opus 5).",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort"
+    }
+  ],
+  "intrinsicLimits": [
+    {
+      "category": "context",
+      "claim": "Dégradation du raisonnement multi-hop en contexte long : GraphWalks BFS chute de 90,6 % (≤128K) à 66,8 % (256K–1M), malgré un rappel simple plat jusqu'à 900K+.",
+      "sourceUrl": "https://www.dashecorp.com/codi-e/context-rot-opus-5-5/"
+    },
+    {
+      "category": "security",
+      "claim": "Déclenchements massifs des replis garde-fous sur Vals AI : 82,82 % des tâches SRE Bench (217/262) ont basculé en repli (score 33,59 % -> 5,34 % sans repli), ainsi que 30/198 sur Terminal-Bench 4.0 (61,62 % -> 53,54 %) et 26/267 sur TB 2.1 (87,64 % -> 79,77 %).",
+      "sourceUrl": "https://www.vals.ai/models/anthropic_claude-opus-5-5"
+    },
+    {
+      "category": "security",
+      "claim": "Des requêtes bénignes en sécurité, sciences du vivant, machine learning ou mathématiques peuvent être déclinées par les classifieurs ; les refus arrivent en HTTP 200 avec stop_reason: \"refusal\" (non interceptés par les retries HTTP).",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+    },
+    {
+      "category": "tooling",
+      "claim": "Rejette le forçage d'outil (tool_choice: \"any\" ou \"tool\") en HTTP 400 quel que soit le réglage de thinking ; utiliser tool_choice: \"auto\" avec strict tool use ou structured outputs.",
+      "sourceUrl": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    },
+    {
+      "category": "tooling",
+      "claim": "Sur les tâches multi-étapes longues, peut émettre un point d'avancement en terminant le tour avec stop_reason: \"end_turn\" au lieu d'un appel d'outil (arrêt prématuré des boucles non supervisées) ; demander d'exposer le raisonnement interne déclenche un refus reasoning_extraction.",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5"
+    },
+    {
+      "category": "security",
+      "claim": "Peut suivre des instructions injectées dans du texte collé par l'utilisateur s'il n'est pas encadré par des balises dédiées (<pasted_content id=\"...\">).",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5"
+    },
+    {
+      "category": "scope_creep",
+      "claim": "Dérive de périmètre documentée en sessions longues : expansion autonome de la file de tâches, création de branches/worktrees et sous-agents hors brief sans terminer les tâches initiales.",
+      "sourceUrl": "https://github.com/anthropics/claude-code/issues/97117"
+    },
+    {
+      "category": "other",
+      "claim": "Rappel en retrait en revue de code OSS complexe : 29,8 % de rappel global (73/245 bugs) et 40,0 % sur les bugs haute sévérité (34/85) sur Kodus, loin derrière GPT-6.3 Astra (144/245, 63/85 haute sévérité).",
+      "sourceUrl": "https://kodus.io/en/gpt-astra-vs-claude/"
+    }
+  ],
+  "pricingCliffs": [],
+  "subscriptionConstraints": [
+    {
+      "surface": "subscription",
+      "claim": "Plans Claude : Pro (20 $/mois ou 17 $/mois annuel) soumis à limite 5 h + hebdomadaire ; Max (100 $/mois) à 5× Pro + 100 $/mois de crédits API ; Ultra (200 $/mois) sans limite 5 h pour les comptes vérifiés + 10× Pro hebdomadaire + 200 $/mois de crédits API.",
+      "sourceUrl": "https://claude.com/pricing"
+    },
+    {
+      "surface": "app",
+      "claim": "Disponible dans Antigravity comme modèle partenaire (notamment planner dans Orchestrator) sur les abonnements payants hors essai Google AI Pro, Google AI Ultra et Enterprise (les essais Pro standard ont un catalogue restreint).",
+      "sourceUrl": "https://antigravity.google/docs/plans"
+    },
+    {
+      "surface": "cli",
+      "claim": "Dans Claude Code en mode auto, les modèles 1M déclenchent par défaut une compaction automatique près de 400K tokens pour limiter le coût (/autocompact 1m pour lever le plafond).",
+      "sourceUrl": "https://code.claude.com/docs/en/model-config"
+    },
+    {
+      "surface": "api",
+      "claim": "Les endpoints régionaux et multi-régions (Amazon Bedrock, Google Cloud) ajoutent une surtaxe de +10 % par rapport aux endpoints globaux ; les écritures de cache coûtent 5 $/MTok (5 min) et 8 $/MTok (1 h).",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "surface": "api",
+      "claim": "Garde-fous de classe Fable 5.1 : la plupart des tâches de cybersécurité sont routées vers Opus 4.8 (et les cas biologie/distillation via repli modèle) sauf accès validé au Cyber Verification Program ou au Life Sciences Verification Program.",
+      "sourceUrl": "https://www.anthropic.com/claude-opus-5-5"
+    },
+    {
+      "surface": "api",
+      "claim": "Preserved thinking actif : modifier system, tools ou un message antérieur invalide la signature des blocs de thinking et peut renvoyer HTTP 400 sauf utilisation de prefix_mismatch_behavior (contrôle de liaison beta).",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/preserved-thinking"
+    },
+    {
+      "surface": "all",
+      "claim": "Statut Active (legacy) depuis la sortie de Claude Opus 5.6 ; retrait garanti au plus tôt le 2027-09-22.",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/opus-5-5/overview"
+    }
+  ],
+  "harnessBugs": [
+    {
+      "id": "vscode-341514",
+      "repo": "microsoft/vscode",
+      "issueNumber": 341514,
+      "url": "https://github.com/microsoft/vscode/issues/341514",
+      "harness": "copilot",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Via Copilot BYOK / endpoint personnalisé (Azure Foundry, Bedrock, API Claude) sur Opus 5.5, Sonnet 5.5 et Haiku 5.5, une boucle longue d'appels d'outils échoue en cours de tour avec HTTP 400 « Invalid signature in thinking block. The block is bound to a different conversation » (ex. ajout d'outils MCP différés modifiant le préfixe).",
+      "workaround": "Éviter l'activation dynamique d'outils MCP ou toute mutation du préfixe en cours de session ; figer la liste d'outils et les paramètres de thinking avant la boucle.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "vscode-346260",
+      "repo": "microsoft/vscode",
+      "issueNumber": 346260,
+      "url": "https://github.com/microsoft/vscode/issues/346260",
+      "harness": "copilot",
+      "severity": "high",
+      "status": "mitigated",
+      "symptom": "Doublon de #341514 sur Copilot BYOK via Amazon Bedrock avec Opus 5.5 : HTTP 400 « Invalid signature in thinking block » après plusieurs appels d'outils dans la même conversation.",
+      "workaround": "Contourner via proxy en injectant anthropic_beta: [\"thinking-binding-controls-2026-08-01\"] et thinking.block_binding.prefix_mismatch_behavior: \"drop_block\" (documenté dans le fil de l'issue).",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "claude-code-97117",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 97117,
+      "url": "https://github.com/anthropics/claude-code/issues/97117",
+      "harness": "claude",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Régression de focus et scope creep sévère sur Opus 5.5 vs Opus 4.6 en session longue : sur 5 tâches bornées, le modèle a étendu la file de tâches en continu (3 branches, 2 worktrees, 8+ sous-agents) sans terminer aucune des 5 tâches.",
+      "workaround": "Maintenir l'effort à medium ou inférieur, limiter à une tâche atomique par session (/clear entre tâches) et expliciter les critères d'arrêt et la liste stricte des fichiers autorisés.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "claude-code-59309",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 59309,
+      "url": "https://github.com/anthropics/claude-code/issues/59309",
+      "harness": "claude",
+      "severity": "high",
+      "status": "mitigated",
+      "symptom": "Les règles de CLAUDE.md ne sont pas propagées aux sous-agents lancés via l'outil Agent et s'affaiblissent après compaction du contexte (fermée not_planned par inactivité).",
+      "workaround": "Appliquer les interdits d'outils via permissions.deny dans settings.json et réinjecter les invariants via des hooks SubagentStart et PreCompact (additionalContext).",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "claude-code-24460",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 24460,
+      "url": "https://github.com/anthropics/claude-code/issues/24460",
+      "harness": "claude",
+      "severity": "high",
+      "status": "mitigated",
+      "symptom": "Le contexte et les directives de CLAUDE.md sont perdus après l'exécution de /compact en cours de session (fermée not_planned par inactivité).",
+      "workaround": "Demander explicitement à Claude de relire CLAUDE.md immédiatement après /compact (ou réinjecter les règles critiques via un hook PreCompact).",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "claude-code-111358",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 111358,
+      "url": "https://github.com/anthropics/claude-code/issues/111358",
+      "harness": "claude",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Bascule silencieuse d'Opus 5.5 vers Opus 5 en milieu de session sans notification dans le transcript après déclenchement du garde-fou switchModelsOnFlag (contenu biologie), la session restant ensuite bloquée sur Opus 5.",
+      "workaround": "Mettre à jour l'app Desktop (≥v18.19841.1 affiche une notice de bascule), vérifier le modèle actif après tout sujet sensible et ouvrir une nouvelle session ou gérer le paramètre switchModelsOnFlag.",
+      "lastCheckedAt": "2026-12-25"
+    }
+  ],
+  "injectableRule": "opus-5-5 : figer effort (med déf., éviter max), handoff <250K, ≠édition historique/tool_choice forcé, périmètre strict (#97117)",
+  "fieldNotes": [],
+  "sources": [
+    {
+      "title": "Claude Opus 5.5 — Overview (Claude Platform Docs)",
+      "url": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Introducing Claude Opus 5.5 — Anthropic",
+      "url": "https://www.anthropic.com/claude-opus-5-5",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Pricing — Claude Platform Docs",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Effort — Claude Platform Docs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Thinking configuration — Claude Platform Docs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Define tools (Forced tool use) — Claude Platform Docs",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Prompting Claude Opus 5.5 — Claude Platform Docs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Refusals and fallback — Claude Platform Docs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Preserved thinking — Claude Platform Docs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/preserved-thinking",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Fast mode — Claude Platform Docs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/fast-mode",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Code — Model configuration",
+      "url": "https://code.claude.com/docs/en/model-config",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Pricing (Pro, Max, Ultra)",
+      "url": "https://claude.com/pricing",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Google Antigravity — Plans & Partner Models",
+      "url": "https://antigravity.google/docs/plans",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Google Antigravity — Models (Claude Opus 5.5 partner planner)",
+      "url": "https://antigravity.google/docs/models/",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "ARC Prize — Anthropic Claude Opus 5.5 Results",
+      "url": "https://arcprize.org/results/anthropic-claude-opus-5-5",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Vals AI — SWE-bench Multimodal Leaderboard",
+      "url": "https://www.vals.ai/benchmarks/swebench-multimodal",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Vals AI — Claude Opus 5.5 Model Profile",
+      "url": "https://www.vals.ai/models/anthropic_claude-opus-5-5",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — Claude Opus 5.5",
+      "url": "https://artificialanalysis.ai/models/claude-opus-5-5",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenRouter — Anthropic Claude Opus 5.5 Providers & Throughput",
+      "url": "https://openrouter.ai/anthropic/claude-opus-5.5",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Fireworks / Qodo Code Review Benchmark",
+      "url": "https://fireworks.ai/specialized-intelligence-index/benchmarks/code-review/qodo-code-review-benchmark",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "BIRD Mini-Dev 2026 Baseline Results (Hugging Face README)",
+      "url": "https://huggingface.co/datasets/birdsql/bird_mini_dev/raw/main/README.md",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Kodus — GPT-6.3 Astra vs Claude Opus 5.5 Code Review Bench",
+      "url": "https://kodus.io/en/gpt-astra-vs-claude/",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Qodex — Gemini 4 Neon vs Claude Opus 5.5 vs GPT-6.2 Sol",
+      "url": "https://qodex.ai/blog/gemini-4-neon-vs-claude-opus-5-5-vs-gpt-6-2-sol",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Codi-E — Context Rot Study on Claude Opus 5.5",
+      "url": "https://www.dashecorp.com/codi-e/context-rot-opus-5-5/",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "microsoft/vscode#341514",
+      "url": "https://github.com/microsoft/vscode/issues/341514",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "microsoft/vscode#346260",
+      "url": "https://github.com/microsoft/vscode/issues/346260",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#97117",
+      "url": "https://github.com/anthropics/claude-code/issues/97117",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#59309",
+      "url": "https://github.com/anthropics/claude-code/issues/59309",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#24460",
+      "url": "https://github.com/anthropics/claude-code/issues/24460",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#111358",
+      "url": "https://github.com/anthropics/claude-code/issues/111358",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "System Card: Claude Opus 5.6 & Claude Sonnet 5.6",
+      "url": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card",
+      "type": "system_card",
+      "accessedAt": "2026-12-25"
+    }
+  ],
+  "engine": {
+    "shortId": "claude-opus-5-5",
+    "aliases": [
+      "opus",
+      "opus-5-5"
+    ],
+    "harness": "claude",
+    "compatibleHarnesses": [
+      "claude",
+      "antigravity"
+    ],
+    "defaultEffort": "medium",
+    "avoidEfforts": [
+      {
+        "effort": "max",
+        "reason": "Recule sur ARC-AGI-2 (93,3 % high vs 91,7 % max à 4,5× coût) avec cas de saturation du budget 128K sans sortie."
+      }
+    ],
+    "pricingCliffK": null,
+    "status": "recommended",
+    "inReferencePreset": true,
+    "capabilities": {
+      "visualUiDebug": true,
+      "uiGreenfield": true,
+      "massiveContext250kPlus": false,
+      "cveSecurity": true,
+      "lowHallucination": true
+    },
+    "rationale": "Référence Lead & discipline de règles (100 % observance Codi-E) ; #1 debug UI sur captures (70,21 % Vals), 87,13 % BIRD SQL, 54,6 % FrontierCode (medium) & #1 Qodo Review (56,8 % F1) ; recule >250K (66,8 % GraphWalks).",
+    "pitfalls": [
+      {
+        "id": "opus-5-5-thinking-api",
+        "severity": "high",
+        "category": "api",
+        "summary": "Thinking adaptatif toujours actif (HTTP 400 sur disabled, tool_choice: any/tool ou historique édité)",
+        "impact": "Crash HTTP 400 immédiat lors d'un swap de modèle ou d'édition d'historique ; refus reasoning_extraction.",
+        "rule": "Figer output_config.effort explicitement ; ne jamais réécrire l'historique ni demander l'affichage du raisonnement interne ; utiliser tool_choice=auto.",
+        "issueRef": "vscode#341514 / #346260"
+      },
+      {
+        "id": "opus-5-5-scope-creep",
+        "severity": "medium",
+        "category": "model",
+        "summary": "Scope creep et dérive hors périmètre signalés en sessions longues",
+        "impact": "Modifications hors brief et régressions sur le code adjacent ; déclin multi-hop >250K (66,8 % GraphWalks).",
+        "rule": "Périmètre strict limité aux fichiers du brief ; handoff structuré avant 250K tokens.",
+        "issueRef": "claude-code#97117"
+      }
+    ],
+    "uncertainFields": []
+  }
+}

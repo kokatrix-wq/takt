@@ -129,7 +129,8 @@
         {
           "harness": "codex",
           "severity": "warning",
-          "reason": "Codex en Plan mode sous Paseo perd ses consignes et édite du code si daemon.appendSystemPrompt global est défini (#2231 / #9604) ; le rôle Planner exige un provider read-only (Claude, Antigravity ou OpenCode).",
+          "affectedVersions": "avant Paseo 0.17",
+          "reason": "Avant Paseo 0.17 (0.16.2 incluse), Codex en Plan mode perd ses consignes et édite du code si daemon.appendSystemPrompt global est défini (#2231 / #9604). Bug corrigé le 16 nov. 2026 (PR #9781), livré à partir de 0.17. Sur une version antérieure, confier le Planner à un provider read-only (Claude, Antigravity ou OpenCode).",
           "issueRef": "paseo#2231 / #9604"
         }
       ],
@@ -183,9 +184,9 @@
         {
           "id": "paseo-2231",
           "severity": "critical",
-          "title": "Codex Plan mode édite du code avec System prompt global",
-          "trigger": "Settings -> Host -> Orchestration -> System prompt renseigné avec Codex Plan mode.",
-          "workaround": "Laisser appendSystemPrompt global vide et porter les directives dans agentProfiles ; assigner Claude/Antigravity/OpenCode au Planner read-only.",
+          "title": "Avant Paseo 0.17 : Codex Plan mode édite du code avec System prompt global",
+          "trigger": "Paseo 0.16.2 ou antérieur, Settings -> Host -> Orchestration -> System prompt renseigné avec Codex Plan mode. Corrigé le 16 nov. 2026 (PR #9781), livré à partir de 0.17.",
+          "workaround": "Mettre Paseo à jour (0.17 ou plus). Sinon, laisser appendSystemPrompt global vide et porter les directives dans agentProfiles ; assigner Claude/Antigravity/OpenCode au Planner read-only.",
           "issueRef": "paseo#2231 / #9604"
         },
         {
