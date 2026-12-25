@@ -12,7 +12,7 @@ Figé le 2026-12-25 par le Lead (agent `a6106454`), contexte estimé proche de 2
 - Le classement Joker utilise l'aptitude 256K–1M, plus le seuil chiffré : « Non documenté » ne vaut plus 0K. Le filtre de contexte de l'interface (`ModelsCatalogTab`) reste à corriger en 3A.
 - Paseo #2231 : corrigé le 16 nov. 2026 (PR #9781). Absent de 0.16.1 et 0.16.2, pourtant postérieures ; livré à partir de 0.17. Avertissement conservé, borné par `affectedVersions` (décision utilisateur).
 
-### Workers en cours (2026-12-25, 09:28)
+### Workers en cours (2026-12-25, après-midi)
 
 | Travail | Agent | Branche | État |
 |---|---|---|---|
@@ -20,10 +20,13 @@ Figé le 2026-12-25 par le Lead (agent `a6106454`), contexte estimé proche de 2
 | kimi-k3.1-pro | `0663f5e9` | `takt-v3/card-kimi` | mergé, vérifié |
 | deepseek-v4.1-flash-1214 | `c1f03878` | `takt-v3/card-deepseek` | mergé, vérifié |
 | muse-wonder-full-1.0 | `f04537e1` | `takt-v3/card-muse` | mergé, vérifié |
+| mistral-5-flash | `2c66b0da` (sonnet high) | `takt-v3/card-mistral` | en cours |
+| qwen4-max | `e749c92a` (sonnet high) | `takt-v3/card-qwen` | en cours |
+| grok-4.7 | `ec0dabab` (sonnet high) | `takt-v3/card-grok` | en cours |
 | Lot 3A | `f4458277` (opus high) | `takt-v3/3a-encyclopedie` | mergé (`8ae91b2`, finition mobile `8c11f26`) |
 | Lot 3B | `a26b698d` (sonnet high) | `takt-v3/3b-moteur` | mergé (`fc6ed5f`) |
 
-Reprise Gemini à 13:44 (minuteur `69f13445`). Puis, une fois ces quatre fiches mergées (décision utilisateur) : mistral-5-flash, qwen4-max, grok-4.7 sur `claude`/`sonnet` (Sonnet 5.6) high, comme les fiches Google (worktrees et `<outils>/briefs/<id>.mission.md` prêts). Briefs 3A et 3B : `<outils>/briefs/lot-3a.md` et `lot-3b.md`.
+Quatre fiches Gemini mergées. Trois dernières lancées sur Sonnet 5.6 high (décision utilisateur). Ensuite : radar `--update-issues`, catalogue, Phase 4.
 
 ### Incident navigateur
 
