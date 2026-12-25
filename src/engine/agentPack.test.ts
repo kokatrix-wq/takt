@@ -105,12 +105,15 @@ describe('pack pré-généré', () => {
   });
 
   it('sépare les guides des fichiers qui agissent, l’inconnu comptant comme une action', () => {
-    for (const path of ['AGENTS.md', 'INSTALL.md', 'docs/LEAD-GUIDE.md', '.agents/rules/takt-guards.md']) {
+    for (const path of ['AGENTS.md', 'CLAUDE.md', 'INSTALL.md', 'docs/LEAD-GUIDE.md']) {
       expect(classifyPackFile(path), path).toBe('guide');
     }
     for (const path of [
       '.claude/settings.json',
       '.claude/commands/x.md',
+      '.agents/rules/takt-guards.md',
+      '.traycer/agent-selection-guide.md',
+      'home/gt/directives/mayor.md',
       'scripts/takt-setup-worktree.mjs',
       'scripts/notes.md',
       '.traycer/environment.json',
@@ -128,8 +131,18 @@ describe('pack pré-généré', () => {
     expect(texts).toContain('- `AGENTS.md`');
     expect(texts).not.toContain('settings.json');
     expect(actions).toContain('- `.claude/settings.json`');
+    expect(actions).toContain('- `.traycer/agent-selection-guide.md`');
     expect(actions).toContain('- `scripts/takt-setup-worktree.mjs`');
   });
+
+  it(
+    'ne range parmi les guides que des Markdown de la racine ou de docs/',
+    () => {
+      const guides = packs.flatMap((ref) => build(ref).files.filter((f) => classifyPackFile(f.path) === 'guide'));
+      for (const { path } of guides) expect(path).toMatch(/^(docs\/)?[^./][^/]*\.md$/);
+    },
+    TIMEOUT,
+  );
 });
 
 describe('cible de chaque pack', () => {
@@ -152,7 +165,6 @@ describe('cible de chaque pack', () => {
     TIMEOUT,
   );
 
-  // Rouge tant que compileGuide remplace une cible sans orchestrateur par Traycer (lot 3).
   it(
     'compile les 6 packs d’outils seuls pour leur outil, sans fichier Traycer',
     () => {

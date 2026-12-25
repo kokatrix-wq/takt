@@ -21,12 +21,15 @@ export function resolvePackOrigin(env: Readonly<Record<string, string | undefine
   return (env.TAKT_ORIGIN?.trim() || preview || DEFAULT_PACK_ORIGIN).replace(/\/+$/, '');
 }
 
-/** `guide` : du texte à lire. `action` : exécute des commandes ou change des réglages. */
+/** `guide` : du texte à lire. `action` : exécute des commandes, change des réglages ou est chargé d’office. */
 export type PackFileKind = 'guide' | 'action';
 
-/** Seul un Markdown hors de `scripts/` et `.claude/` est un guide : tout fichier inconnu est une action. */
+/**
+ * Seul un Markdown est un guide, sauf sous un dossier caché (`.agents/`, `.claude/`, `.traycer/`…), `home/`
+ * ou `scripts/`, qu’un outil charge ou lance de lui-même. Tout fichier inconnu est une action.
+ */
 export function classifyPackFile(path: string): PackFileKind {
-  return path.endsWith('.md') && !/(^|\/)(scripts|\.claude)\//.test(path) ? 'guide' : 'action';
+  return path.endsWith('.md') && !/(^|\/)(\.[^/]*|home|scripts)\//.test(path) ? 'guide' : 'action';
 }
 
 const SIZE_LABELS: Readonly<Record<PackSize, string>> = { simple: 'projet simple', gros: 'gros chantier' };
