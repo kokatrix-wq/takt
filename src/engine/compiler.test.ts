@@ -559,7 +559,7 @@ describe('C3 — auditeurs (M-05, M-06)', () => {
       res.crossReview.pairs.map((p) => [p.producerHarness, [p.auditor.id, p.auditorEffort.split(' ')[0]]]),
     );
     expect(byProducer).toEqual({
-      claude: ['gemini-4-neon', 'high'],
+      claude: ['gemini-4-neon', 'medium–high'],
       codex: ['claude-opus-5-5', 'medium'],
       antigravity: ['gpt-6.3-astra', 'high'],
     });
@@ -708,7 +708,7 @@ describe('C3 — corrections (efforts, updatedAt, métriques)', () => {
   it('ne perd plus les consignes d’effort entre parenthèses en Token-Golf', () => {
     const res = compileGuide(DEFAULT_CONFIG);
     expect(res.markdown).toContain('claude-opus-5-5 (med (high captures UI/sécu))');
-    expect(res.markdown).toContain('`gemini-neon` (high (med <3 fich.))');
+    expect(res.markdown).toContain('`gemini-neon` (high (med si tâche cadrée))');
   });
 
   it('retire updatedAt de l’en-tête documenté et le place en pied de document', () => {

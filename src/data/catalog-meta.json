@@ -3,12 +3,12 @@
   "lastRadarAt": null,
   "counts": {
     "cards": 20,
-    "verified": 6,
+    "verified": 7,
     "audited": 0,
     "watch": 3,
     "backlog": 2,
-    "issuesTracked": 46,
-    "issuesOpen": 40
+    "issuesTracked": 48,
+    "issuesOpen": 42
   },
   "cards": [
     {
@@ -95,9 +95,9 @@
       "id": "gemini-4-neon",
       "name": "Gemini 4 Neon",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
-      "openBugs": 6
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "openBugs": 8
     },
     {
       "id": "gemini-4-carbon",

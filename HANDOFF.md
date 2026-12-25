@@ -4,42 +4,12 @@ Figé le 2026-12-25 par le Lead (agent `a6106454`), contexte estimé proche de 2
 
 ## Où on en est
 
-- Branche d'intégration : `feat/takt-v3`, état vérifié au commit `0b09317` (lint, typecheck, build, 470 tests : verts). Rien n'est poussé ; `main` n'est pas touchée.
-- Phases 0 et 1 terminées. Phase 2 en cours. Phases 3 et 4 non commencées.
-
-| Vague | Mergées | Restantes |
-|---|---|---|
-| 1 | opus-5-6, opus-5-5, fable-5-2, sonnet-5-6 | — |
-| 2 | — | sonnet-5-5, haiku-5-5 (en cours), gpt-6.3-astra, gpt-6.2-sol |
-| 3 | gemini-4-carbon | gemini-4-neon (livrée, à merger), gpt-6.1-terra, gpt-6-luna |
-| 4 | — | gemini-helium, gemini-4-hydrogen, deepseek-v4.1-flash-1214, kimi-k3.1-pro |
-| 5 | — | muse-wonder-full-1.0, mistral-5-flash, qwen4-max, grok-4.7 |
-
-L'état par fiche fait foi dans `research/registry.json` (`enrichment`).
-
-## Workers à récupérer
-
-Ils répondent à l'ancien Lead : lire leur branche et leur transcript (`traycer_get_transcript`), ne pas les relancer s'ils ont commité.
-
-| Fiche | Agent | Branche | État |
-|---|---|---|---|
-| claude-sonnet-5-5 | `6688910d` (gemini-neon high) | `takt-v3/card-sonnet-5-5` | en cours, pas encore de commit |
-| claude-haiku-5-5 | `8c3099a7` (gemini-neon high) | `takt-v3/card-haiku-5-5` | en cours, pas encore de commit |
-| gemini-4-neon | `721c1c41` (sonnet high) | `takt-v3/card-neon` | **livrée, `f111521`, à contrôler et merger** |
-| gpt-6.3-astra | `3dbefadd` (gemini-neon high) | `takt-v3/card-astra` | créé, **brief non envoyé** |
-| gpt-6.2-sol | aucun | `takt-v3/card-sol` | worktree prêt |
-
-### Quota Gemini : pause terminée
-
-- Quota épuisé vers 04:20, rétabli à 08:42 (2026-12-25). claude-sonnet-5-5 et claude-haiku-5-5 relancées à 08:48 par l'ancien Lead, même modèle.
-- **`routing: hold` n'a pas relancé les agents** : 5 min après le rétablissement, ils étaient toujours arrêtés. À chaque pause, lire `resetsAt` (`traycer_get_provider_profile_rate_limits`), armer un `traycer_run_shell` avec `sleep`, puis envoyer un message de reprise.
-- Ordre de grandeur : le radar et 5 à 6 fiches ont consommé un quota Gemini 5 h entier.
-
-### À trancher en mergeant gemini-4-neon
-
-- Le worker baisse `builders` de 5 à 4. Neon est le Bâtisseur principal du preset Traycer et de l'ordre arbitré : regarder l'effet sur les tests de classement avant d'accepter.
-- `reliableContextK` passe de 512 à `null` (512K est un plafond d'Antigravity, pas un seuil mesuré). `handlesMassiveContext` gère ce cas, mais le tri joker et le filtre de contexte de l'interface comptent `null` comme 0.
-- `auditor` 5 repose surtout sur Qodex, éditeur d'un outil de revue : le worker le signale lui-même comme fragile.
+- Repris le 2026-12-25 à 08:50 par le même Lead (`a6106454`), contexte libéré : **il reste l'unique Lead**.
+- Phases 0 et 1 terminées, Phase 2 en cours. Rien n'est poussé ; `main` n'est pas touchée.
+- L'état par fiche fait foi dans `research/registry.json` (`enrichment`). Une branche `takt-v3/card-<x>` par fiche.
+- Quota Gemini 5 h : `routing: hold` ne relance PAS les agents. À chaque pause, lire `resetsAt`, armer un `traycer_run_shell` avec `sleep`, puis envoyer un message de reprise.
+- Notes d'un worker qui déplaceraient un primaire du preset ou l'ordre arbitré : rétablies par le Lead (sonnet-5-5 chirurgiens 5, gemini-4-neon bâtisseurs 5).
+- Le classement Joker utilise l'aptitude 256K–1M, plus le seuil chiffré : « Non documenté » ne vaut plus 0K. Le filtre de contexte de l'interface (`ModelsCatalogTab`) reste à corriger en 3A.
 
 ### Incident navigateur
 

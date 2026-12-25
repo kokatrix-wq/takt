@@ -37,8 +37,8 @@
       "justification": "Planificateur par défaut d’Orchestrator dans Antigravity, 61 à l’AA Intelligence Index au lancement (xhigh) et 0,09 % de trajectoires désalignées (Google) ; freiné par le cache perdu au changement d’effort (#2713) et des passations muettes sur ACP (#2709)."
     },
     "builders": {
-      "score": 4,
-      "justification": "2e à l’AA Coding Agent Index (59, xhigh, Antigravity CLI) et 2e à CursorBench 4.1 (65,4 %) ; mais VulcanBench le place environ 3 points derrière Claude Opus 5.5 au score combiné, et un essai terrain a produit 1 189 lignes contre 207."
+      "score": 5,
+      "justification": "2e à l’AA Coding Agent Index (59, xhigh, Antigravity CLI) et 2e à CursorBench 4.1 (65,4 %), à 3 $/15 $ sans palier de contexte. Réserves : environ 3 points derrière Claude Opus 5.5 au score combiné VulcanBench, et un essai terrain a produit 1 189 lignes contre 207 pour GPT-6.3 Astra."
     },
     "ui_systems": {
       "score": 4,

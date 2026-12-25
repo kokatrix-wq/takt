@@ -73,9 +73,9 @@ function compareFamilyCapabilities(familyId: TaskFamilyId, a: ModelSpec, b: Mode
     case 'ui_systems':
       return compareBoolDesc(a.capabilities.uiGreenfield, b.capabilities.uiGreenfield);
     case 'joker': {
-      // Carbon (96,2 % GraphWalks 1M) -> Fable -> Astra -> Neon.
-      const ctxDiff = (b.reliableContextK ?? 0) - (a.reliableContextK ?? 0);
-      if (ctxDiff !== 0) return ctxDiff;
+      // Aptitude 256K–1M plutôt que le seuil chiffré : « Non documenté » ne doit pas valoir 0K.
+      const massiveDiff = compareBoolDesc(handlesMassiveContext(a), handlesMassiveContext(b));
+      if (massiveDiff !== 0) return massiveDiff;
       return compareBoolDesc(a.capabilities.cveSecurity, b.capabilities.cveSecurity);
     }
     case 'surgeons':
