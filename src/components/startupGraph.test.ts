@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * Graphe de démarrage : `ModelsCatalogTab` est chargé statiquement par App. Il ne doit atteindre ni
- * `reportsLoader` (≈ 384 Ko de rapports), ni `MarkdownView`, ni react-markdown par une chaîne
- * d'imports STATIQUES (les `import()` dynamiques / React.lazy sont volontairement ignorés).
+ * `reportsLoader` (≈ 384 Ko de rapports), ni `modelReportsLoader`, ni `MarkdownView`, ni react-markdown
+ * par une chaîne d'imports STATIQUES (les `import()` dynamiques / React.lazy sont volontairement ignorés).
  */
 const SRC = resolve(process.cwd(), 'src');
 const EXTENSIONS = ['', '.ts', '.tsx', '.json', '/index.ts', '/index.tsx'];
@@ -57,14 +57,17 @@ describe('graphe de démarrage (imports statiques)', () => {
   const entry = resolve(SRC, 'components/ModelsCatalogTab.tsx');
   const reached = reachableFrom(entry);
 
-  it('ModelsCatalogTab n’atteint pas reportsLoader', () => {
-    const hit = [...reached.keys()].find((k) => /data[\\/]reportsLoader\.ts$/.test(k));
-    expect(hit && show(reached.get(hit)), 'chaîne d’imports vers reportsLoader').toBeUndefined();
+  it('ModelsCatalogTab n’atteint ni reportsLoader ni modelReportsLoader', () => {
+    const hit = [...reached.keys()].find((k) => /data[\\/](reportsLoader|modelReportsLoader)\.ts$/.test(k));
+    expect(hit && show(reached.get(hit)), 'chaîne d’imports vers un chargeur de dossiers').toBeUndefined();
   });
 
-  it('ModelsCatalogTab n’atteint ni MarkdownView, ni les rapports Markdown, ni react-markdown', () => {
+  it('ModelsCatalogTab n’atteint ni MarkdownView, ni ReportReader, ni les rapports Markdown, ni react-markdown', () => {
     const hits = [...reached.keys()].filter(
-      (k) => /MarkdownView\.tsx$/.test(k) || /reports[\\/].+\.md$/.test(k) || /^(react-markdown|remark-gfm)$/.test(k),
+      (k) =>
+        /(MarkdownView|ReportReader|ModelDossiersSection)\.tsx$/.test(k) ||
+        /(reports|model-reports)[\\/].+\.md$/.test(k) ||
+        /^(react-markdown|remark-gfm)$/.test(k),
     );
     expect(hits.map((h) => show(reached.get(h)))).toEqual([]);
   });
@@ -75,10 +78,10 @@ describe('graphe de démarrage (imports statiques)', () => {
     expect([...reached.keys()].some((k) => /data[\\/]ssot\.ts$/.test(k))).toBe(true);
   });
 
-  it('App n’atteint ni les fiches complètes, ni les dossiers, ni le contenu de la fiche', () => {
+  it('App n’atteint ni les fiches complètes, ni les dossiers (rapports ou modèles), ni le contenu de la fiche', () => {
     const app = reachableFrom(resolve(SRC, 'App.tsx'));
     const hits = [...app.keys()].filter((k) =>
-      /data[\\/](models|backlog)[\\/]|reportsLoader\.ts$|(KnowledgeBaseTab|OrchestratorsTab|ModelCardBody)\.tsx$/.test(k),
+      /data[\\/](models|backlog|model-reports)[\\/]|(reportsLoader|modelReportsLoader)\.ts$|(KnowledgeBaseTab|OrchestratorsTab|ModelCardBody|ReportReader|ModelDossiersSection)\.tsx$/.test(k),
     );
     expect(hits.map((h) => show(app.get(h)))).toEqual([]);
     expect([...app.keys()].some((k) => /data[\\/]cards\.ts$/.test(k))).toBe(true);
@@ -94,8 +97,23 @@ describe('graphe de démarrage (imports statiques)', () => {
     expect(imports.filter((line) => !line.startsWith('import type '))).toEqual([]);
   });
 
-  it('détecte bien une chaîne vers reportsLoader (KnowledgeBaseTab, chargé en lazy)', () => {
+  it('modelReportsLoader charge les Markdown à la demande (import.meta.glob non eager) et n’importe pas reportsLoader', () => {
+    const loaderPath = resolve(SRC, 'data/modelReportsLoader.ts');
+    const source = readFileSync(loaderPath, 'utf8');
+    expect(source).toContain("import.meta.glob<string>('./model-reports/*.md'");
+    expect(source).not.toMatch(/\beager\s*:\s*true\b/);
+
+    const loaderReached = reachableFrom(loaderPath);
+    const bad = [...loaderReached.keys()].filter(
+      (k) => /data[\\/]reportsLoader\.ts$/.test(k) || /\.md$/.test(k),
+    );
+    expect(bad).toEqual([]);
+  });
+
+  it('détecte bien les chaînes vers reportsLoader, modelReportsLoader et ReportReader dans KnowledgeBaseTab (lazy)', () => {
     const kb = reachableFrom(resolve(SRC, 'components/KnowledgeBaseTab.tsx'));
     expect([...kb.keys()].some((k) => /data[\\/]reportsLoader\.ts$/.test(k))).toBe(true);
+    expect([...kb.keys()].some((k) => /data[\\/]modelReportsLoader\.ts$/.test(k))).toBe(true);
+    expect([...kb.keys()].some((k) => /components[\\/]ReportReader\.tsx$/.test(k))).toBe(true);
   });
 });

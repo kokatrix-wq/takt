@@ -54,6 +54,9 @@ interface EncyclopediaTabProps {
   /** Id demandé par `#fiche=<id>` ; peut ne correspondre à aucune fiche. */
   cardId: string | null;
   onCloseCard: () => void;
+  /** Id demandé par `#dossier=<id>` ; peut ne correspondre à aucun dossier publié. */
+  dossierId: string | null;
+  onClearDossierHash: () => void;
   enabledModelIds: string[];
   onToggleModelInConfig: (modelId: string, harness: HarnessId) => void;
 }
@@ -63,6 +66,8 @@ export function EncyclopediaTab({
   onSectionChange,
   cardId,
   onCloseCard,
+  dossierId,
+  onClearDossierHash,
   enabledModelIds,
   onToggleModelInConfig,
 }: EncyclopediaTabProps) {
@@ -150,7 +155,14 @@ export function EncyclopediaTab({
                 </p>
               }
             >
-              {section === 'orchestrators' ? <OrchestratorsTab /> : <KnowledgeBaseTab />}
+              {section === 'orchestrators' ? (
+                <OrchestratorsTab />
+              ) : (
+                <KnowledgeBaseTab
+                  initialDossierId={dossierId}
+                  onClearDossierHash={onClearDossierHash}
+                />
+              )}
             </Suspense>
           </ChunkErrorBoundary>
         )}

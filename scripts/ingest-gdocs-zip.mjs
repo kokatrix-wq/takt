@@ -316,7 +316,15 @@ function hasAnyClass(classAttr, set) {
   return classAttr.split(/\s+/).some((c) => set.has(c));
 }
 
-function cleanGoogleDocsHtml(html, reportId, extractedImageMeta) {
+function extractHtmlTitle(html) {
+  const $ = cheerio.load(html, { decodeEntities: true });
+  const raw = $('head > title').first().text() || $('title').first().text() || '';
+  const cleaned = raw.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+  return cleaned || null;
+}
+
+function cleanGoogleDocsHtml(html, reportId, extractedImageMeta, options = {}) {
+  const imageUrlPrefix = (options.imageUrlPrefix ?? '/reports').replace(/\/+$/, '');
   const $ = cheerio.load(html, { decodeEntities: true });
   const { boldClasses, italicClasses, codeClasses, strikeClasses, superClasses } =
     extractStyleSemantics($);
@@ -370,7 +378,7 @@ function cleanGoogleDocsHtml(html, reportId, extractedImageMeta) {
   // Must run after the anchor cleanup above, which drops "#..." links.
   const noteCalls = convertNoteCalls($, superClasses);
 
-  // Rewrite images to /reports/<id>/<filename>
+  // Rewrite images to <imageUrlPrefix>/<id>/<filename>
   let chartIndex = 0;
   $('img').each((_, el) => {
     const $img = $(el);
@@ -390,7 +398,7 @@ function cleanGoogleDocsHtml(html, reportId, extractedImageMeta) {
         ? `symbole-inline-${baseName}`
         : `Graphique ${chartIndex} — ${reportId}`;
       const alt = ($img.attr('alt') || $img.attr('title') || '').trim() || fallbackAlt;
-      $img.attr('src', `/reports/${reportId}/${baseName}`);
+      $img.attr('src', `${imageUrlPrefix}/${reportId}/${baseName}`);
       $img.attr('alt', alt);
       $img.attr('data-inline', isInlineGlyph ? 'true' : 'false');
       $img.removeAttr('style');
@@ -523,7 +531,7 @@ function cleanGoogleDocsHtml(html, reportId, extractedImageMeta) {
 }
 
 function escapeTableCellPipes(content) {
-  return content.replace(/(\\*)\|/g, (match, slashes) =>
+  return content.replace(/(\\*)(\|)/g, (match, slashes) =>
     slashes.length % 2 === 1 ? match : `${slashes}\\|`,
   );
 }
@@ -753,6 +761,13 @@ function validateAndReadHtmlSource(source) {
   return { htmlContent, imagePayloads };
 }
 
+function computeMarkdownStats(markdown) {
+  const lineCount = markdown.split('\n').length;
+  const wordCount = markdown.split(/\s+/).filter(Boolean).length;
+  const tableCount = (markdown.match(/^\|(?:\s*:?-+:?\s*\|)+$/gm) || []).length;
+  return { lineCount, wordCount, tableCount };
+}
+
 function stageSource(source, turndown, stageDirs, updatedAt) {
   const { id, type, fileName } = source;
   const { htmlContent, imagePayloads } =
@@ -787,9 +802,7 @@ function stageSource(source, turndown, stageDirs, updatedAt) {
 
   const title = extractTitle(markdown, id);
   console.log(`  [notes] ${id}: ${noteCalls} note call(s) converted to #source-N links`);
-  const lineCount = markdown.split('\n').length;
-  const wordCount = markdown.split(/\s+/).filter(Boolean).length;
-  const tableCount = (markdown.match(/^\|(?:\s*:?-+:?\s*\|)+$/gm) || []).length;
+  const { lineCount, wordCount, tableCount } = computeMarkdownStats(markdown);
 
   return {
     id,
@@ -835,24 +848,27 @@ function replaceDestinationsAtomically(replacements, backupDir) {
       ensureDir(path.dirname(item.dest));
       let hadOld = false;
       if (fs.existsSync(item.dest)) {
+        ensureDir(path.dirname(item.backup));
         fs.renameSync(item.dest, item.backup);
         hadOld = true;
       }
-      try {
-        fs.renameSync(item.staged, item.dest);
-      } catch (err) {
-        if (hadOld && fs.existsSync(item.backup) && !fs.existsSync(item.dest)) {
-          try {
-            fs.renameSync(item.backup, item.dest);
-          } catch (restoreErr) {
-            rollbackErrors.push(
-              `restore ${item.dest} from ${item.backup}: ${
-                restoreErr instanceof Error ? restoreErr.message : String(restoreErr)
-              }`,
-            );
+      if (item.staged !== null) {
+        try {
+          fs.renameSync(item.staged, item.dest);
+        } catch (err) {
+          if (hadOld && fs.existsSync(item.backup) && !fs.existsSync(item.dest)) {
+            try {
+              fs.renameSync(item.backup, item.dest);
+            } catch (restoreErr) {
+              rollbackErrors.push(
+                `restore ${item.dest} from ${item.backup}: ${
+                  restoreErr instanceof Error ? restoreErr.message : String(restoreErr)
+                }`,
+              );
+            }
           }
+          throw err;
         }
-        throw err;
       }
       completed.push({ ...item, hadOld });
     }
@@ -861,7 +877,7 @@ function replaceDestinationsAtomically(replacements, backupDir) {
     for (let i = completed.length - 1; i >= 0; i -= 1) {
       const prev = completed[i];
       try {
-        if (fs.existsSync(prev.dest)) {
+        if (prev.staged !== null && fs.existsSync(prev.dest)) {
           fs.renameSync(prev.dest, prev.staged);
         }
         if (prev.hadOld && fs.existsSync(prev.backup)) {
@@ -889,8 +905,8 @@ function replaceDestinationsAtomically(replacements, backupDir) {
   }
 }
 
-function main() {
-  const { date: cliDate, root: rootDir } = parseCliArgs(process.argv.slice(2));
+function main(argv = process.argv.slice(2)) {
+  const { date: cliDate, root: rootDir } = parseCliArgs(argv);
 
   const rawDir = path.join(rootDir, 'sources', 'raw');
   const cleanDirPath = path.join(rootDir, 'sources', 'clean');
@@ -980,7 +996,21 @@ function main() {
   }
 }
 
-export { cleanGoogleDocsHtml, createTurndown, postProcessMarkdown };
+export {
+  cleanGoogleDocsHtml,
+  computeMarkdownStats,
+  createTurndown,
+  ensureDir,
+  extractHtmlTitle,
+  isSafeImageName,
+  isSafeSourceId,
+  isValidIsoDate,
+  main as runIngestReports,
+  postProcessMarkdown,
+  replaceDestinationsAtomically,
+  stripTitleMarkup,
+  validateAndReadZipSource,
+};
 
 // Run only when executed directly (not when imported by the tests).
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {

@@ -24,6 +24,8 @@ afterEach(() => {
 const ACCEPTED_IMAGE_SOURCES = [
   '/reports/01-orchestrateurs-a2a/image1.png',
   '/reports/02-modeles-capacites/image6.png',
+  '/reports/modeles/gpt-6.2-sol/image1.png',
+  '/reports/modeles/deepseek-v4.1-flash-1214/image2.png',
   'reports/03-pieges-bugs-terrain/image4.png',
   './image.png',
   'image.png',
@@ -54,6 +56,8 @@ const REFUSED_IMAGE_SOURCES: [string, string][] = [
   // traversée
   ['..', '../secret.png'],
   ['/reports/..', '/reports/../secret.png'],
+  ['/reports/modeles/..', '/reports/modeles/../secret.png'],
+  ['/reports/modeles/id/../..', '/reports/modeles/gpt-6.2-sol/../../secret.png'],
   ['/reports/a/../../x', '/reports/a/../../x.png'],
   ['..\\', '..\\secret.png'],
   ['/reports/..\\', '/reports/..\\secret.png'],
@@ -109,6 +113,9 @@ describe('resolveSafeImageSrc — contrôle avant ET après résolution', () => 
     expect(resolveSafeImageSrc('/reports/01-orchestrateurs-a2a/image1.png')).toBe(
       '/reports/01-orchestrateurs-a2a/image1.png',
     );
+    expect(resolveSafeImageSrc('/reports/modeles/gpt-6.2-sol/image1.png')).toBe(
+      '/reports/modeles/gpt-6.2-sol/image1.png',
+    );
     expect(resolveSafeImageSrc('image.png')).toBe('/image.png');
   });
 
@@ -137,6 +144,9 @@ describe('resolveSafeImageSrc — contrôle avant ET après résolution', () => 
   it('accepts a sub-path base URL (deployment under /takt/)', () => {
     vi.stubEnv('BASE_URL', '/takt/');
     expect(resolveSafeImageSrc('/reports/a/image1.png')).toBe('/takt/reports/a/image1.png');
+    expect(resolveSafeImageSrc('/reports/modeles/gpt-6.2-sol/image1.png')).toBe(
+      '/takt/reports/modeles/gpt-6.2-sol/image1.png',
+    );
   });
 });
 

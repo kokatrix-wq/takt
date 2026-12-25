@@ -1,5 +1,7 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
-import { Check, Copy, ExternalLink } from 'lucide-react';
+import { BookOpen, Check, Copy, ExternalLink } from 'lucide-react';
+import { getModelDossierMeta } from '../../data/modelReportsLoader';
+import { dossierHref } from '../../dossierLink';
 import type { ModelCard } from '../../types/model-card.schema';
 import { HarnessTag } from '../catalog/ModelBadges';
 import { UNDOCUMENTED, formatDate, formatUsd } from '../catalog/format';
@@ -629,9 +631,18 @@ function RuleAndSources({ card }: { card: ModelCard }) {
   );
 }
 
-export function ModelCardBody({ card }: { card: ModelCard }) {
+export function ModelCardBody({
+  card,
+  hasDossier,
+}: {
+  card: ModelCard;
+  /** Surcharge optionnelle pour les tests ; par défaut, présence dans le manifeste des dossiers. */
+  hasDossier?: boolean;
+}) {
   const uid = useId();
   const domId = (id: string) => `${uid}-${id}`;
+  const dossierMeta = getModelDossierMeta(card.id);
+  const showDossierLink = hasDossier ?? dossierMeta !== undefined;
   // Des boutons, pas des ancres : un nouveau fragment d'URL fermerait la fiche.
   const goTo = (id: string) => {
     const target = document.getElementById(domId(id));
@@ -657,6 +668,28 @@ export function ModelCardBody({ card }: { card: ModelCard }) {
         ))}
       </nav>
       <div className="space-y-8 px-4 py-5 sm:px-6">
+        {showDossierLink && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-action/40 bg-action-surface/50 px-3.5 py-2.5">
+            <div className="flex min-w-0 items-center gap-2 text-sm text-ink-strong">
+              <BookOpen className="h-4 w-4 shrink-0 text-action-text" aria-hidden="true" />
+              <span className="min-w-0">
+                Recherche approfondie disponible
+                {dossierMeta && (
+                  <span className="text-ink-muted">
+                    {' '}
+                    · {formatDate(dossierMeta.researchedAt, 'short')}
+                  </span>
+                )}
+              </span>
+            </div>
+            <a
+              href={dossierHref(card.id)}
+              className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-action/55 bg-action-surface px-3 py-1.5 text-[13px] font-semibold text-action-text-strong transition hover:border-action hover:bg-action hover:text-action-ink"
+            >
+              Lire le dossier de fond
+            </a>
+          </div>
+        )}
         <Section id={domId('identite')} title="Identité, accès et notes">
           <Identity card={card} />
         </Section>
