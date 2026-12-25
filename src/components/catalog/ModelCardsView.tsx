@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { cardHref } from '../../cardLink';
 import { getCardMeta } from '../../data/cards';
 import type { ModelSpec, RoleId } from '../../types/schema';
+import { HARNESS_STYLES } from '../harnessStyles';
 import {
   CompareToggle,
   ConfigToggle,
@@ -26,10 +27,13 @@ function ModelCardTile({
   onToggleCompare,
 }: ModelListProps & { model: ModelSpec; highlightedRole: RoleId | null }) {
   const meta = getCardMeta(m.id);
+  const compared = compareIds.includes(m.id);
   return (
     <article
-      className={`flex min-w-0 flex-col gap-3 rounded-xl border p-4 ${
-        compareIds.includes(m.id) ? 'border-action/55 bg-action-surface/35' : 'border-border bg-bg'
+      className={`flex min-w-0 flex-col gap-3 rounded-xl border p-4 transition-colors duration-150 ${
+        compared
+          ? 'border-action/65 bg-action-surface/45 ring-1 ring-action/30'
+          : `bg-bg ${HARNESS_STYLES[m.harness].catalogCard}`
       }`}
     >
       <div className="min-w-0">
@@ -73,10 +77,13 @@ function ModelCardTile({
         <a
           href={cardHref(m.id)}
           aria-label={`Ouvrir la fiche ${modelName(m)}`}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border-strong bg-surface-active px-2.5 py-1.5 text-[13px] font-semibold text-ink transition hover:border-ink-muted"
+          className="group inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border-strong bg-surface-active px-2.5 py-1.5 text-[13px] font-semibold text-ink transition duration-150 ease-out hover:-translate-y-px hover:border-ink-muted hover:bg-white/[0.11] hover:text-white hover:shadow-[0_4px_14px_-4px_rgba(255,255,255,0.18)] active:translate-y-0 active:scale-[0.98] active:bg-white/[0.07] active:shadow-none"
         >
           Fiche
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <ArrowRight
+            className="h-3.5 w-3.5 shrink-0 text-ink-secondary transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:text-ink"
+            aria-hidden="true"
+          />
         </a>
         <ConfigToggle model={m} enabled={enabledSet.has(m.id)} onToggle={onToggleModelInConfig} />
         <CompareToggle model={m} compareIds={compareIds} onToggleCompare={onToggleCompare} />

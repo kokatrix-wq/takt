@@ -228,7 +228,7 @@ function Identity({ card }: { card: ModelCard }) {
 const EVIDENCE_STYLES = {
   independent: 'border-info/60 bg-info/[0.05]',
   vendor: 'border-warning/60 bg-warning/[0.05]',
-  field: 'border-brand-1/60 bg-brand-1/[0.06]',
+  field: 'border-evidence-field/60 bg-evidence-field/[0.06]',
 };
 
 function Evidence({

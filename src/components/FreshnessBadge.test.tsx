@@ -24,4 +24,12 @@ describe('FreshnessBadge', () => {
   it('lit catalog-meta.json par défaut', () => {
     expect(renderToStaticMarkup(<FreshnessBadge />)).toContain('Radar : ');
   });
+
+  it('rend une icône radar SVG décorative marquée aria-hidden', () => {
+    const $ = cheerio.load(renderToStaticMarkup(<FreshnessBadge />));
+    const svg = $('svg').first();
+    expect(svg.length).toBe(1);
+    expect(svg.attr('aria-hidden')).toBe('true');
+    expect(svg.find('.takt-radar-sweep').length).toBe(1);
+  });
 });

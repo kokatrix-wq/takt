@@ -49,6 +49,9 @@
   --color-info: var(--takt-info);
   --color-info-text: var(--takt-info-text);
 
+  /* Bloc « Notes de terrain » des fiches (distinct de l'identité rouge) */
+  --color-evidence-field: var(--takt-evidence-field);
+
   /* Pastilles de note 1–5 (couleurs exactes conservées) */
   --color-score-5-bg: var(--takt-score-5-bg);
   --color-score-5-text: var(--takt-score-5-text);
@@ -93,7 +96,7 @@
     --takt-surface-active: #1d201e;
 
     /* Identité Takt (4 temps / 4 lettres) — seule définition de la palette */
-    --takt-brand-1: #a78bfa;
+    --takt-brand-1: #ef4444;
     --takt-brand-2: #38bdf8;
     --takt-brand-3: #fbbf24;
     --takt-brand-4: #fb7185;
@@ -125,6 +128,9 @@
     --takt-warning-text: #ffd236;
     --takt-info: #00bcfe;
     --takt-info-text: #7dd3fc;
+
+    /* Bloc « Notes de terrain » (violet conservé, dissocié de --takt-brand-1) */
+    --takt-evidence-field: #a78bfa;
 
     /* Pastilles de note 1–5 (exactes) */
     --takt-score-5-bg: #0f301f;
@@ -220,6 +226,53 @@
   left: 22%;
   filter: blur(110px);
   background: radial-gradient(circle, #10b9811a 0%, #6366f114 45%, #0000 72%);
+}
+
+/* Icône radar du bandeau : balayage lent et discret (transform + opacity uniquement). */
+@keyframes takt-radar-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes takt-radar-blip {
+  0%,
+  100% {
+    opacity: 0.32;
+    transform: scale(0.85);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+  38% {
+    opacity: 0.52;
+    transform: scale(0.95);
+  }
+}
+
+.takt-radar-sweep {
+  transform-box: view-box;
+  transform-origin: 14px 14px;
+  animation: takt-radar-spin 4s linear infinite;
+}
+
+.takt-radar-blip {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.85;
+  animation: takt-radar-blip 4s ease-out infinite;
+}
+
+.takt-radar-blip-1 {
+  animation-delay: 0s;
+}
+
+.takt-radar-blip-2 {
+  animation-delay: -2s;
 }
 
 /* Respect de prefers-reduced-motion : plus d'animation ni de défilement animé. */

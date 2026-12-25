@@ -1,3 +1,4 @@
+import * as cheerio from 'cheerio';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App, readInitialHashState } from '../App';
@@ -10,10 +11,13 @@ import { CARD_TO_ENGINE_HARNESS, ModelCardSchema } from '../types/model-card.sch
 import skeletonCard from './__fixtures__/skeleton-card.json';
 import { CARD_HARNESS } from './card/labels';
 import { ModelCardBody } from './card/ModelCardBody';
+import { BacklogSection } from './catalog/BacklogSection';
 import { CatalogFilterBar } from './catalog/CatalogFilterBar';
 import { NO_FILTERS, countPanelFilters, filterModels, sortModels } from './catalog/filters';
 import { UNDOCUMENTED, formatDate, formatUsd } from './catalog/format';
+import { ModelCardsView } from './catalog/ModelCardsView';
 import { CAPABILITY_BADGES } from './catalog/roles';
+import { HARNESS_STYLES } from './harnessStyles';
 import { OrchestratorsTab } from './OrchestratorsTab';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -145,6 +149,13 @@ describe('fiches', () => {
     expect(html).not.toMatch(/\bnull\b|undefined|NaN|Invalid Date/);
   });
 
+  it('conserve le token violet dédié pour le bloc « Notes de terrain » (hors brand-1)', async () => {
+    const card = await loadCard('gpt-6.3-astra');
+    const html = renderToStaticMarkup(<ModelCardBody card={card} />);
+    expect(html).toContain('border-evidence-field/60 bg-evidence-field/[0.06]');
+    expect(html).not.toContain('brand-1');
+  });
+
   it('un squelette affiche « Non documenté » et prévient qu’il n’est pas enquêté', () => {
     // Tout le Top 20 est enquêté : ancienne fiche vide de qwen4-max, pour les futurs modèles entrants.
     const card = ModelCardSchema.parse(skeletonCard);
@@ -188,6 +199,52 @@ describe('fiches', () => {
     expect(formatDate('2026-12')).toBe('décembre 2026');
     expect(formatDate('2026-12-25')).toBe('25 décembre 2026');
     expect(formatDate(null)).toBe(UNDOCUMENTED);
+  });
+});
+
+describe('cartes modèles et teintes par harnais', () => {
+  const noop = () => undefined;
+
+  it('teinte chaque carte du Top 20 selon son harnais et passe en vert en comparaison', () => {
+    const sample = TOP_MODELS.slice(0, 3);
+    const comparedId = sample[0]!.id;
+    const html = renderToStaticMarkup(
+      <ModelCardsView
+        models={sample}
+        highlightedRole={null}
+        enabledSet={new Set()}
+        onToggleModelInConfig={noop}
+        compareIds={[comparedId]}
+        onToggleCompare={noop}
+      />,
+    );
+    const $ = cheerio.load(html);
+    const articles = $('article');
+    expect(articles.length).toBe(sample.length);
+    // Carte sélectionnée pour la comparaison : mise en valeur verte.
+    expect($(articles[0]).attr('class')).toContain('border-action/65');
+    expect($(articles[0]).attr('class')).not.toContain(HARNESS_STYLES[sample[0]!.harness].catalogCard);
+    // Cartes non sélectionnées : teinte de harnais dédiée.
+    for (let i = 1; i < sample.length; i += 1) {
+      expect($(articles[i]).attr('class')).toContain(HARNESS_STYLES[sample[i]!.harness].catalogCard);
+    }
+  });
+
+  it('teinte aussi les cartes Hors Top 20 selon leur harnais', () => {
+    const html = renderToStaticMarkup(
+      <BacklogSection
+        enabledSet={new Set()}
+        onToggleModelInConfig={noop}
+        compareIds={[]}
+        onToggleCompare={noop}
+      />,
+    );
+    const $ = cheerio.load(html);
+    const articles = $('article');
+    expect(articles.length).toBe(BACKLOG_MODELS.length);
+    BACKLOG_MODELS.forEach((model, i) => {
+      expect($(articles[i]).attr('class')).toContain(HARNESS_STYLES[model.harness].catalogCard);
+    });
   });
 });
 
