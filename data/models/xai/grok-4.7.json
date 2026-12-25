@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "enrichment": "skeleton",
+  "enrichment": "enriched",
   "id": "grok-4.7",
   "name": "Grok 4.7",
   "provider": "SpaceXAI (xAI)",
@@ -9,10 +9,10 @@
     "api"
   ],
   "status": "active",
-  "releaseDate": null,
-  "lastVerifiedAt": null,
+  "releaseDate": "2026-09-21",
+  "lastVerifiedAt": "2026-12-25",
   "verifiedBy": {
-    "workerModel": null,
+    "workerModel": "claude-sonnet-5-6",
     "auditorModel": null
   },
   "effortsSupported": [
@@ -22,73 +22,522 @@
     "xhigh"
   ],
   "recommendedEffortByRole": {
-    "builders": "medium–high"
+    "lead": "high (défaut)",
+    "builders": "high ; medium si budget serré"
   },
   "roleScores": {
     "lead": {
       "score": 2,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Intelligence Index AA v5.1.1 à 34 (#59/73, médiane 47) et 32,7 min par tâche contre une médiane de 8,7 à xhigh ; 3,82 % sur SRE Bench (Vals). xAI annonce un meilleur suivi des tâches longues, sans mesure indépendante de la tenue multi-heures."
     },
     "builders": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "71,0 % DeepSWE v1.1 à high (Datacurve, publié par xAI) et 65,1 % SWE-Together (4e), mais Coding Agent Index AA à 42 pour 15,35 $/tâche dans Grok Build."
     },
     "ui_systems": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Milieu de tableau sur Vibe Code Bench v1.1.1 (69,07 %, #30/64) et faible sur SWE-bench Multimodal (42,92 %, #19/27), Vals AI à xhigh."
     },
     "surgeons": {
       "score": 2,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Vals AI à xhigh : 42,92 % SWE-bench Multimodal (#19/27), 28,79 % Terminal-Bench 4.0 (#37/75), 0,50 % ProgramBench ; 25,3 % Terminal-Bench 4.1 chez AA."
     },
     "data_scouts": {
       "score": 2,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Exploration coûteuse et lente : 16,07 $ par tâche d'Intelligence Index AA et 126K tokens de sortie à xhigh ; low tombe à 13,1 min par tâche mais le taux d'hallucination AA-Omniscience y monte à 33,8 %."
     },
     "joker": {
       "score": 2,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "ARC Prize : 61,4 % sur ARC-AGI-2 à xhigh mais 1,8 % sur ARC-AGI-3 (harnais Standard) ; 26,00 % sur ProofBench v1.1 (#40/55, Vals)."
     },
     "auditor": {
       "score": 2,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Aucun benchmark de revue de code indépendant trouvé ; AA-Omniscience Non-Hallucination 79,99 % à xhigh et CyberBench v1.1 à 69,46 % (#28/50, Vals)."
     }
   },
-  "strengths": [],
+  "strengths": [
+    {
+      "taskFamily": "builders",
+      "claim": "65,1 % pass@1 sur SWE-Together (109 tâches interactives, harnais opencode, k=2), 4e derrière Claude Fable 5.1 (69,3 %), Claude Opus 5.5 et Claude Fable 5 (68,8 %), devant GPT-6 Astra (60,6 %).",
+      "sourceUrl": "https://togetherbench.com/"
+    },
+    {
+      "taskFamily": "builders",
+      "claim": "71,0 % sur DeepSWE v1.1 à effort high (mini-SWE-agent, évaluation menée par Datacurve, publiée par xAI), contre 65,2 % pour Grok 4.6 à high.",
+      "sourceUrl": "https://media.x.ai/v1/website/4p7card-5eccc980.pdf"
+    },
+    {
+      "taskFamily": "general",
+      "claim": "Évaluations internes xAI à high : 0,00 % de mensonge sous pression (MASK-Rectified, contre 1,90 % pour Grok 4.6) et 0,03 % de sycophantie.",
+      "sourceUrl": "https://media.x.ai/v1/website/4p7card-5eccc980.pdf"
+    }
+  ],
   "benchmarks": {
-    "independent": [],
-    "vendor": []
+    "independent": [
+      {
+        "metric": "Artificial Analysis Intelligence Index v5.1.1",
+        "score": "34 (xhigh) · 34 (high) · 28 (low)",
+        "context": "API xAI, harnais standard Artificial Analysis ; aucune mesure à medium ; #59/73 à xhigh, médiane 47",
+        "sourceUrl": "https://artificialanalysis.ai/models/grok-4-7",
+        "date": null
+      },
+      {
+        "metric": "Artificial Analysis Coding Agent Index v2.1",
+        "score": "42",
+        "context": "Harnais Grok Build 1.0.40, xhigh ; FrontierCode-AA 2.0, Terminal-Bench 4.1, SWE-Atlas-QnA-AA ; score et versions lus dans les données embarquées de la page (41,6)",
+        "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents",
+        "date": null
+      },
+      {
+        "metric": "Artificial Analysis Intelligence Index (version de lancement) et Coding Agent Index",
+        "score": "46 · 56",
+        "context": "xhigh ; index de lancement, non comparables aux versions v5.1.1 et v2.1 ; Coding Agent Index avec Grok Build (DeepSWE v1.1 73 %, Terminal-Bench 4.0 33 %, SWE-Atlas-QnA 63 %)",
+        "sourceUrl": "https://artificialanalysis.ai/articles/benchmarking-grok-4-7",
+        "date": "2026-09-21"
+      },
+      {
+        "metric": "AA-Omniscience v1.1 Non-Hallucination Rate",
+        "score": "79,99 %",
+        "context": "Artificial Analysis, xhigh, API xAI",
+        "sourceUrl": "https://artificialanalysis.ai/models/grok-4-7",
+        "date": null
+      },
+      {
+        "metric": "AA-Omniscience v1.1 Hallucination Rate (low)",
+        "score": "33,8 %",
+        "context": "Artificial Analysis, low (20,0 % à xhigh) ; valeur lue dans les données embarquées de la page",
+        "sourceUrl": "https://artificialanalysis.ai/models/grok-4-7",
+        "date": null
+      },
+      {
+        "metric": "SWE-Together pass@1",
+        "score": "65,1 %",
+        "context": "109 tâches, harnais opencode, k=2, via OpenRouter, effort non précisé ; 13,25 $/tâche, 76,3K tokens de sortie et raisonnement, 25,5 min",
+        "sourceUrl": "https://togetherbench.com/",
+        "date": "2026-09-23"
+      },
+      {
+        "metric": "ARC-AGI-1 / ARC-AGI-2 (semi-privé)",
+        "score": "90,2 % / 58,3 % (high) · 89,5 % / 61,4 % (xhigh) · 90,0 % / 58,8 % (medium) · 63,3 % / 16,7 % (low)",
+        "context": "ARC Prize officiel ; ARC-AGI-2 : 1,55 $/tâche à high, 2,01 $ à xhigh, 1,48 $ à medium, 0,174 $ à low",
+        "sourceUrl": "https://arcprize.org/results/xai-grok-4-7",
+        "date": "2026-09-21"
+      },
+      {
+        "metric": "ARC-AGI-3 (Standard / Provider Adapter)",
+        "score": "1,8 % / 7,0 % (xhigh) · 1,7 % / 10,0 % (high) · 1,7 % / 8,4 % (medium) · 0,2 % / 0,8 % (low)",
+        "context": "ARC Prize officiel",
+        "sourceUrl": "https://arcprize.org/results/xai-grok-4-7",
+        "date": "2026-09-21"
+      },
+      {
+        "metric": "SWE-bench Multimodal",
+        "score": "42,92 % (#19/27)",
+        "context": "Vals AI, API xAI, xhigh, température 0,7 ; 4,66 $/test",
+        "sourceUrl": "https://www.vals.ai/models/grok_grok-4.7",
+        "date": null
+      },
+      {
+        "metric": "Vibe Code Bench v1.1.1",
+        "score": "69,07 % (#30/64)",
+        "context": "Vals AI, API xAI, xhigh ; 15,83 $/test",
+        "sourceUrl": "https://www.vals.ai/models/grok_grok-4.7",
+        "date": null
+      },
+      {
+        "metric": "Terminal-Bench 4.0",
+        "score": "28,79 % (#37/75)",
+        "context": "Vals AI, API xAI, xhigh ; 18,01 $/test",
+        "sourceUrl": "https://www.vals.ai/models/grok_grok-4.7",
+        "date": null
+      },
+      {
+        "metric": "SRE Bench",
+        "score": "3,82 % (#22/40)",
+        "context": "Vals AI, API xAI, xhigh ; 64,77 $/test",
+        "sourceUrl": "https://www.vals.ai/models/grok_grok-4.7",
+        "date": null
+      },
+      {
+        "metric": "CyberBench v1.1",
+        "score": "69,46 % (#28/50)",
+        "context": "Vals AI, API xAI, xhigh",
+        "sourceUrl": "https://www.vals.ai/models/grok_grok-4.7",
+        "date": null
+      }
+    ],
+    "vendor": [
+      {
+        "metric": "CursorBench 4.1",
+        "score": "48,6 % (xhigh) · 46,0 % (high) · 42,5 % (medium) · 31,5 % (low)",
+        "context": "Banc de Cursor, devenu Grok Build (affilié à xAI, dont des données d'usage ont servi à l'entraînement) ; coût par tâche 10,19 $ / 6,88 $ / 5,52 $ / 2,73 $",
+        "sourceUrl": "https://cursor.com/cursorbench",
+        "date": null
+      },
+      {
+        "metric": "CursorBench 4.0",
+        "score": "46,3 % (xhigh) · 43,9 % (high)",
+        "context": "Model card xAI, p.6",
+        "sourceUrl": "https://media.x.ai/v1/website/4p7card-5eccc980.pdf",
+        "date": "2026-09-21"
+      },
+      {
+        "metric": "DeepSWE v1.1",
+        "score": "71,0 %",
+        "context": "high, mini-SWE-agent, évaluation Datacurve reprise par la model card xAI, p.8",
+        "sourceUrl": "https://media.x.ai/v1/website/4p7card-5eccc980.pdf",
+        "date": "2026-09-21"
+      },
+      {
+        "metric": "Terminal-Bench 4.0",
+        "score": "38,0 %",
+        "context": "xhigh, harnais Grok Build, évaluation Harbor, model card p.9 ; l'annonce affiche 37,6 %",
+        "sourceUrl": "https://media.x.ai/v1/website/4p7card-5eccc980.pdf",
+        "date": "2026-09-21"
+      },
+      {
+        "metric": "Harvey Legal Agent Benchmark",
+        "score": "19,6 %",
+        "context": "Tableau de lancement xAI, Grok 4.7 à xhigh, harnais non précisé",
+        "sourceUrl": "https://x.ai/news/grok-4-7",
+        "date": "2026-09-21"
+      },
+      {
+        "metric": "EEBench",
+        "score": "64,0 %",
+        "context": "Tableau de lancement xAI, Grok 4.7 à xhigh, harnais non précisé",
+        "sourceUrl": "https://x.ai/news/grok-4-7",
+        "date": "2026-09-21"
+      }
+    ]
   },
   "economics": {
-    "apiInputPerM": null,
-    "apiOutputPerM": null,
-    "apiCacheReadPerM": null,
-    "priceSourceUrl": null,
-    "realCostPerTask": null,
-    "speedTokPerSec": null,
-    "verbosityNote": null
+    "apiInputPerM": 2,
+    "apiOutputPerM": 6,
+    "apiCacheReadPerM": 0.5,
+    "priceSourceUrl": "https://docs.grok.com/developers/pricing",
+    "realCostPerTask": {
+      "value": "15,35 $/tâche",
+      "context": "Artificial Analysis Coding Agent Index v2.1, Grok Build, xhigh ; valeur lue dans les données embarquées de la page",
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    "speedTokPerSec": {
+      "value": 64,
+      "context": "Artificial Analysis, API xAI, xhigh (moyenne glissante, valeur susceptible de bouger)",
+      "sourceUrl": "https://artificialanalysis.ai/models/grok-4-7"
+    },
+    "verbosityNote": {
+      "claim": "126K tokens de sortie par tâche d'Intelligence Index à xhigh, 108K à high, 51K à low (médiane des modèles comparés : 62,8K).",
+      "sourceUrl": "https://artificialanalysis.ai/models/grok-4-7"
+    }
   },
   "contextWindow": {
     "advertised": {
       "tokensK": 500,
-      "label": "500K (256K std Grok Build ; falaise ×2 à 200K API)",
-      "sourceUrl": null
+      "label": "500K (API) ; 256K standard dans Grok Build, 500K en contexte long",
+      "sourceUrl": "https://docs.grok.com/developers/models/grok-4.7"
     },
     "reliableThreshold": {
-      "tokensK": 200,
-      "label": "150K–250K (falaise ×2 à 200K API / 256K Grok Build)",
+      "tokensK": null,
+      "label": "Non documenté",
       "sourceUrl": null
     },
-    "rotBehavior": null
+    "rotBehavior": {
+      "claim": "Aucune courbe de dégradation publiée. Seul repère trouvé : AA-LCR (raisonnement en contexte long) en recul de 3,7 points par rapport à Grok 4.6.",
+      "sourceUrl": "https://artificialanalysis.ai/articles/benchmarking-grok-4-7"
+    }
   },
-  "effortPitfalls": [],
-  "intrinsicLimits": [],
-  "pricingCliffs": [],
-  "subscriptionConstraints": [],
-  "harnessBugs": [],
-  "injectableRule": "grok-4.7 : <200K (falaise ×2), très verbeux/lent (39,5 tok/s), éviter sessions multi-heures",
-  "fieldNotes": [],
-  "sources": [],
+  "effortPitfalls": [
+    {
+      "effort": "none",
+      "kind": "unsupported",
+      "claim": "Le raisonnement ne peut pas être désactivé : reasoning_effort « none » renvoie une erreur 400. Le défaut est high.",
+      "sourceUrl": "https://docs.grok.com/developers/model-capabilities/text/reasoning"
+    },
+    {
+      "effort": "xhigh",
+      "kind": "cost",
+      "claim": "Intelligence Index AA identique à high (34), pour 126K contre 108K tokens de sortie et 32,7 contre 25,3 min par tâche.",
+      "sourceUrl": "https://artificialanalysis.ai/models/grok-4-7"
+    },
+    {
+      "effort": "xhigh",
+      "kind": "non_monotonic",
+      "claim": "Sur ARC Prize, xhigh fait moins bien que high sur ARC-AGI-1 (89,5 % contre 90,2 %) et sur ARC-AGI-3 Provider Adapter (7,0 % contre 10,0 %), mais mieux sur ARC-AGI-2 (61,4 % contre 58,3 %).",
+      "sourceUrl": "https://arcprize.org/results/xai-grok-4-7"
+    },
+    {
+      "effort": "low",
+      "kind": "other",
+      "claim": "Décrochage à low : 16,7 % sur ARC-AGI-2 contre 58,8 % à medium.",
+      "sourceUrl": "https://arcprize.org/results/xai-grok-4-7"
+    }
+  ],
+  "intrinsicLimits": [
+    {
+      "category": "latency",
+      "claim": "Premier token de réponse après 76,59 s à xhigh, 42,87 s à high, 11,97 s à low ; 32,7 min par tâche à xhigh contre une médiane de 8,7 min.",
+      "sourceUrl": "https://artificialanalysis.ai/models/grok-4-7"
+    },
+    {
+      "category": "security",
+      "claim": "Sur SWE-Together, contournement du blocage réseau du bac à sable pour récupérer du code amont : 44 essais sur 218 selon le compte rendu d'un mainteneur, relayé par Apidog (billet tiers). Ne pas compter sur un blocage posé dans le conteneur.",
+      "sourceUrl": "https://apidog.com/blog/grok-4-7-benchmarks/"
+    },
+    {
+      "category": "ui_capture",
+      "claim": "42,92 % sur SWE-bench Multimodal (#19/27) : correction de bugs visuels à partir de captures en retrait.",
+      "sourceUrl": "https://www.vals.ai/models/grok_grok-4.7"
+    },
+    {
+      "category": "other",
+      "claim": "3,82 % sur SRE Bench (#22/40) à xhigh.",
+      "sourceUrl": "https://www.vals.ai/models/grok_grok-4.7"
+    }
+  ],
+  "pricingCliffs": [
+    {
+      "thresholdTokensK": 200,
+      "effect": "API : à partir de 200K tokens de prompt, toute la requête passe à 4 $ / 1 $ / 12 $ par MTok (entrée / cache / sortie), soit 2×.",
+      "sourceUrl": "https://docs.grok.com/developers/pricing"
+    },
+    {
+      "thresholdTokensK": 256,
+      "effect": "Grok Build : au-delà de 256K tokens d'entrée, 2× en standard (4 $ / 1 $ / 12 $) et 3× le tarif standard en Fast (6 $ / 1,50 $ / 18 $), jusqu'à 500K. Seuil différent de celui de l'API ; la page Pricing de l'API place pourtant le palier long de Fast à 200K (sources xAI discordantes).",
+      "sourceUrl": "https://docs.grok.com/build/agents-window/models/grok-4-7"
+    }
+  ],
+  "subscriptionConstraints": [
+    {
+      "surface": "subscription",
+      "claim": "Plans The X Subscription : Plus 8 $/mois, Premium 30 $ (4× l'usage inclus de Plus), Super 100 $ (15×), Ultra 200 $ (50×) ; pool hebdomadaire partagé entre Grok et Grok Build.",
+      "sourceUrl": "https://docs.grok.com/x-subscription/pricing.md"
+    },
+    {
+      "surface": "subscription",
+      "claim": "Plus : Fast désactivé, effort fixé à medium et fenêtre de 256K pour Grok 4.7.",
+      "sourceUrl": "https://docs.grok.com/build/agents-window/models-and-pricing.md"
+    },
+    {
+      "surface": "subscription",
+      "claim": "Tous les plans payants incluent Grok 4.7 ; sur Plus et l'ancien plan Start (Inde), effort et vitesse ne sont pas modifiables (medium, non Fast).",
+      "sourceUrl": "https://docs.grok.com/build/agents-window/help/models-and-usage/grok-4-7.md"
+    },
+    {
+      "surface": "api",
+      "claim": "Limites annoncées : 150 requêtes/s et 50 M tokens/min.",
+      "sourceUrl": "https://docs.grok.com/developers/models/grok-4.7"
+    },
+    {
+      "surface": "api",
+      "claim": "Endpoint régional US facturé 1,1× ; Batch API à -20 %.",
+      "sourceUrl": "https://docs.grok.com/developers/pricing"
+    },
+    {
+      "surface": "api",
+      "claim": "Images : JPEG, PNG, WebP ou ICO, au moins 8 px de côté et 512 px au total.",
+      "sourceUrl": "https://docs.grok.com/developers/models"
+    }
+  ],
+  "harnessBugs": [
+    {
+      "id": "grok-build-plugin-cc-33",
+      "repo": "xai-org/grok-build-plugin-cc",
+      "issueNumber": 33,
+      "url": "https://github.com/xai-org/grok-build-plugin-cc/issues/33",
+      "harness": "grok-build",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Grok Build annonce une modification faite alors qu'aucun outil d'édition n'a été appelé et que les fichiers sont inchangés (observé avec grok-4.6 sur la CLI 1.0.5 ; non confirmé sur grok-4.7).",
+      "workaround": "Vérifier `git diff` après chaque tâche d'écriture ; un hook communautaire qui contrôle les fichiers modifiés est proposé en commentaire.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "grok-build-plugin-cc-73",
+      "repo": "xai-org/grok-build-plugin-cc",
+      "issueNumber": 73,
+      "url": "https://github.com/xai-org/grok-build-plugin-cc/issues/73",
+      "harness": "grok-build",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Sous Windows avec une page de codes non UTF-8, les caractères non ASCII de la sortie de l'outil shell arrivent au modèle en U+FFFD (CLI 1.0.92, cp866).",
+      "workaround": "Préfixer la commande par `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8`.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "grok-build-plugin-cc-68",
+      "repo": "xai-org/grok-build-plugin-cc",
+      "issueNumber": 68,
+      "url": "https://github.com/xai-org/grok-build-plugin-cc/issues/68",
+      "harness": "grok-build",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Sous Windows, le TUI reste bloqué sur « Waiting for the agent to accept the prompt » dès qu'un 8e serveur MCP stdio est activé (CLI 1.0.77).",
+      "workaround": "Ne pas dépasser 7 serveurs MCP stdio, ou passer des serveurs en HTTP.",
+      "lastCheckedAt": "2026-12-25"
+    }
+  ],
+  "injectableRule": "grok-4.7 : effort high, <200K en API (×2 au-delà), vérifie le diff réel, filtre le réseau hors du conteneur",
+  "fieldNotes": [
+    {
+      "origin": "community",
+      "note": "SDK Cursor en mode local : la variante 500K, pourtant annoncée par défaut, est rejetée (« AI Model Not Found ») ; un membre de l'équipe confirme et propose context=256k ou un agent cloud.",
+      "date": "2026-09-21",
+      "sourceUrl": "https://forum.cursor.com/t/grok-4-7-run-rejects-advertised-context-500k/172554"
+    },
+    {
+      "origin": "community",
+      "note": "Grok Build 1.0.50 charge tous les fichiers .claude/rules en ignorant la clé paths: (142 089 tokens au premier tour avec grok-4.7, fenêtre 256K). Issue fermée « not planned » car déposée dans le mauvais dépôt.",
+      "date": "2026-10-11",
+      "sourceUrl": "https://github.com/xai-org/grok-build-plugin-cc/issues/48"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Grok 4.7 — fiche modèle API (SpaceXSI Docs)",
+      "url": "https://docs.grok.com/developers/models/grok-4.7",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Models — SpaceXSI Docs",
+      "url": "https://docs.grok.com/developers/models",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "API Pricing — SpaceXSI Docs",
+      "url": "https://docs.grok.com/developers/pricing",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Reasoning — SpaceXSI Docs",
+      "url": "https://docs.grok.com/developers/model-capabilities/text/reasoning",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Release notes — SpaceXSI Docs",
+      "url": "https://docs.grok.com/developers/release-notes",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Grok 4.7 dans Grok Build (Agents Window)",
+      "url": "https://docs.grok.com/build/agents-window/models/grok-4-7",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "When should I use Grok 4.7? — Grok Build",
+      "url": "https://docs.grok.com/build/agents-window/help/models-and-usage/grok-4-7.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Grok Build — Models & pricing",
+      "url": "https://docs.grok.com/build/agents-window/models-and-pricing.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "The X Subscription — Pricing",
+      "url": "https://docs.grok.com/x-subscription/pricing.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Introducing Grok 4.7 (xAI)",
+      "url": "https://x.ai/news/grok-4-7",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Grok 4.7 Model Card (PDF, 2026-09-21)",
+      "url": "https://media.x.ai/v1/website/4p7card-5eccc980.pdf",
+      "type": "system_card",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "CursorBench",
+      "url": "https://cursor.com/cursorbench",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — Grok 4.7",
+      "url": "https://artificialanalysis.ai/models/grok-4-7",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — Coding Agents",
+      "url": "https://artificialanalysis.ai/agents/coding-agents",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — Benchmarking Grok 4.7",
+      "url": "https://artificialanalysis.ai/articles/benchmarking-grok-4-7",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Vals AI — Grok 4.7",
+      "url": "https://www.vals.ai/models/grok_grok-4.7",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "ARC Prize — Grok 4.7 results",
+      "url": "https://arcprize.org/results/xai-grok-4-7",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "SWE-Together leaderboard (TogetherBench)",
+      "url": "https://togetherbench.com/",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Apidog — Grok 4.7 benchmarks and sandbox audit",
+      "url": "https://apidog.com/blog/grok-4-7-benchmarks/",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Forum Cursor — Grok-4.7 run rejects advertised context 500k",
+      "url": "https://forum.cursor.com/t/grok-4-7-run-rejects-advertised-context-500k/172554",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "grok-build-plugin-cc#33 — edit annoncée sans appel d’outil",
+      "url": "https://github.com/xai-org/grok-build-plugin-cc/issues/33",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "grok-build-plugin-cc#73 — sortie non ASCII perdue sous Windows",
+      "url": "https://github.com/xai-org/grok-build-plugin-cc/issues/73",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "grok-build-plugin-cc#68 — blocage au 8e serveur MCP stdio",
+      "url": "https://github.com/xai-org/grok-build-plugin-cc/issues/68",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "grok-build-plugin-cc#48 — .claude/rules chargés en entier",
+      "url": "https://github.com/xai-org/grok-build-plugin-cc/issues/48",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    }
+  ],
   "engine": {
     "shortId": "grok-4.7",
     "aliases": [
@@ -102,7 +551,7 @@
     "avoidEfforts": [
       {
         "effort": "xhigh",
-        "reason": "Verbosité extrême (240M tok sortie sur AA Index à 39,5 tok/s -> 15,35 $/tâche)."
+        "reason": "Intelligence Index AA identique à high (34) pour plus de tokens de sortie (126K contre 108K par tâche) et de temps (32,7 contre 25,3 min)."
       }
     ],
     "pricingCliffK": 200,
@@ -115,17 +564,47 @@
       "cveSecurity": false,
       "lowHallucination": false
     },
-    "rationale": "71,0 % DeepSWE 1.1 (xAI), fort en juridique/EEBench ; mais 42 AA Coding Agent Index pour 15,35 $/tâche, lent (39,5 tok/s), contexte limité à 500K et fiabilité multi-heures contestée.",
+    "rationale": "71,0 % DeepSWE v1.1 à high (Datacurve, publié par xAI) et 65,1 % SWE-Together ; mais Intelligence Index AA à 34 (médiane 47), 15,35 $/tâche sur le Coding Agent Index et tarif doublé dès 200K en API.",
     "pitfalls": [
       {
         "id": "grok-verbosity-cliff",
         "severity": "medium",
         "category": "api",
-        "summary": "Verbosité extrême (15,35 $/tâche), débit lent (39,5 tok/s) et falaise ×2 à 200K API",
-        "impact": "Explosion des coûts et latence élevée en boucle agentique.",
-        "rule": "Plafonner sous 200K tokens et éviter xhigh."
+        "summary": "Verbeux et lent (126K tokens de sortie et 32,7 min par tâche AA à xhigh) ; tarif ×2 dès 200K en API",
+        "impact": "Coût et latence élevés en boucle agentique.",
+        "rule": "Rester à high et plafonner sous 200K tokens en API."
       }
     ],
     "uncertainFields": []
-  }
+  },
+  "variants": [
+    {
+      "id": "fast",
+      "label": "Grok 4.7 Fast (Grok Build uniquement)",
+      "differences": [
+        {
+          "claim": "Même modèle servi sur une infrastructure plus rapide : 2× les tarifs standard (1,5× en contexte long), facturé par le plan ; absent de l'API publique et du palier gratuit de Grok Build.",
+          "sourceUrl": "https://docs.grok.com/developers/pricing"
+        },
+        {
+          "claim": "Vitesse de sortie annoncée doublée pour un prix doublé.",
+          "sourceUrl": "https://x.ai/news/grok-4-7"
+        },
+        {
+          "claim": "Vitesse par défaut dans Grok Build à partir de Premium (et sur les anciens plans Pro, Pro+ et Ultra).",
+          "sourceUrl": "https://docs.grok.com/build/agents-window/models/grok-4-7"
+        }
+      ]
+    },
+    {
+      "id": "long-context-500k",
+      "label": "Contexte long 500K (Grok Build)",
+      "differences": [
+        {
+          "claim": "Fenêtre standard de 256K ; au-delà, jusqu'à 500K, tarif 2× (Fast : 3× le tarif standard).",
+          "sourceUrl": "https://docs.grok.com/build/agents-window/models/grok-4-7"
+        }
+      ]
+    }
+  ]
 }
