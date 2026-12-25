@@ -1035,3 +1035,114 @@ describe('C3 — harnais déconseillés en Lead : rétrogradés, pas exclus', ()
     );
   });
 });
+
+/** Exécute `run` avec des champs de modèles remplacés (données construites), puis restaure. */
+function withPatchedModels<T>(patch: (model: ModelSpec) => Partial<ModelSpec>, run: () => T): T {
+  const originals = MODELS.map((m) => ({ model: m, copy: { ...m } }));
+  try {
+    for (const m of MODELS) Object.assign(m, patch(m));
+    return run();
+  } finally {
+    for (const { model, copy } of originals) Object.assign(model, copy);
+  }
+}
+
+const DENSITIES = ['token-golf', 'documented'] as const;
+const count = (text: string, needle: string) => text.split(needle).length - 1;
+
+describe('règles injectables (`compactLimit` = `injectableRule`)', () => {
+  const marker = (m: ModelSpec) => `REGLE<${m.id}>`;
+  const marked = (run: () => void) => withPatchedModels((m) => ({ compactLimit: marker(m) }), run);
+
+  it.each(DENSITIES)('%s : chaque modèle actif et routable une seule fois, les autres aucune', (density) => {
+    marked(() => {
+      for (const preset of CONFIG_PRESETS) {
+        // Tout modèle non supporté par l'orchestrateur est aussi coché : il ne doit rien apporter.
+        const orchestrator = getOrchestratorById(preset.config.orchestratorId)!;
+        const incompatible = MODELS.filter((m) => getEffectiveHarness(m, orchestrator) === null);
+        const config = {
+          ...preset.config,
+          density,
+          selectiveLimitsOnly: true,
+          enabledModelIds: [...preset.config.enabledModelIds, ...incompatible.map((m) => m.id)],
+        };
+        const res = compileGuide(config);
+        const routable = new Set(res.routableModels.map((m) => m.id));
+        expect(routable.size).toBeGreaterThan(0);
+        for (const m of MODELS) {
+          expect(count(res.markdown, marker(m)), `${preset.id} ${m.id}`).toBe(routable.has(m.id) ? 1 : 0);
+        }
+      }
+    });
+  });
+
+  it.each(DENSITIES)('%s : Lead en tête, limites après la matrice, AUTO-MODELS en queue', (density) => {
+    marked(() => {
+      const { markdown, routableModels } = compileGuide({ ...DEFAULT_CONFIG, density });
+      const matrix = markdown.indexOf('| Famille & Tâches |');
+      const autoModels = markdown.indexOf('<!-- AUTO-MODELS-START');
+      const leadSection = markdown.indexOf(density === 'token-golf' ? '## Lead & règles' : '## 1. Souveraineté Lead');
+      expect(leadSection).toBeGreaterThan(-1);
+      expect(leadSection).toBeLessThan(matrix);
+      for (const m of routableModels) {
+        expect(markdown.indexOf(marker(m))).toBeGreaterThan(matrix);
+        expect(markdown.indexOf(marker(m))).toBeLessThan(autoModels);
+      }
+      expect(markdown.trimEnd().endsWith('<!-- AUTO-MODELS-END -->')).toBe(true);
+    });
+  });
+
+  it('token-golf : budget tenu même avec des règles à la longueur maximale du schéma (220)', () => {
+    const compileWithRules = (length: number) =>
+      withPatchedModels(
+        () => ({ compactLimit: 'r'.repeat(length) }),
+        () => compileGuide(DEFAULT_CONFIG),
+      );
+    const short = compileWithRules(1);
+    const long = compileWithRules(220);
+    const rules = long.routableModels.length;
+    // Aucune ligne ni enveloppe en plus : seules les règles elles-mêmes pèsent, une fois chacune.
+    expect(long.metrics.lineCount).toBe(short.metrics.lineCount);
+    expect(long.metrics.byteSize - short.metrics.byteSize).toBe(rules * 219);
+    expect(long.metrics.estimatedTokensO200k).toBeLessThanOrEqual(
+      governanceData.healthThresholds.orchestratorTokens.amberMax,
+    );
+  });
+});
+
+describe('alertes de bugs hors `.md`', () => {
+  const bug = (m: ModelSpec, harness: HarnessId) => ({
+    id: `test-${m.id}`,
+    ref: `acme/cli#${MODELS.indexOf(m) + 1}`,
+    url: 'https://github.com/acme/cli/issues/1',
+    harness,
+    severity: 'critical' as const,
+    status: 'open' as const,
+    symptom: `SYMPTOME<${m.id}>`,
+    workaround: `CONTOURNEMENT<${m.id}>`,
+    lastCheckedAt: '2026-12-25',
+  });
+
+  it('le guide compilé est identique avec et sans bugs ouverts, pour chaque preset et densité', () => {
+    for (const preset of CONFIG_PRESETS) {
+      for (const density of DENSITIES) {
+        const config = { ...preset.config, density };
+        const orchestrator = getOrchestratorById(config.orchestratorId)!;
+        const without = withPatchedModels(
+          () => ({ harnessBugs: [] }),
+          () => compileGuide(config),
+        );
+        const withBugs = withPatchedModels(
+          (m) => {
+            const harness = getEffectiveHarness(m, orchestrator);
+            return { harnessBugs: harness ? [bug(m, harness)] : [] };
+          },
+          () => compileGuide(config),
+        );
+        expect(withBugs.alerts.some((a) => a.code === 'HARNESS_BUG_OPEN')).toBe(true);
+        expect(withBugs.alerts.some((a) => a.code === 'HARNESS_BUG_OPEN' && a.severity === 'critical')).toBe(false);
+        expect(withBugs.markdown).toBe(without.markdown);
+      }
+    }
+  });
+});
