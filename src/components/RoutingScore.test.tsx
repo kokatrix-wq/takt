@@ -208,6 +208,21 @@ describe('RoutingScore — partition par harnais', () => {
     });
   });
 
+  it('affiche le Joker >250K dans la ligne de son harnais, sous la colonne Joker', () => {
+    const compiled = compileGuide(CONFIG_PRESETS.find((p) => p.id === 'traycer-reference')!.config);
+    const jokerIdx = compiled.routing.findIndex((r) => r.familyId === 'joker');
+    const massive = compiled.routing[jokerIdx]!.massiveContext!.model;
+    const { $ } = renderScore(compiled);
+    const harnessName = HARNESS_NAMES.get(getEffectiveHarness(massive, compiled.orchestrator)!)!;
+    const cell = $('tbody tr')
+      .filter((_, el) => $(el).find('th[scope="row"]').text().trim() === harnessName)
+      .first()
+      .find('td')
+      .eq(jokerIdx);
+    expect(cell.text()).toContain(massive.id);
+    expect(cell.text()).toContain('>250K');
+  });
+
   it('signale une famille dégradée par une icône et une mention textuelle (pas seulement une couleur)', () => {
     const duoPreset = CONFIG_PRESETS.find((p) => p.id === 'duo-claude-codex')!;
     const compiled = compileGuide(duoPreset.config);

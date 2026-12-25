@@ -22,7 +22,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > agent-orc
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -85,7 +85,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > agent-orc
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (med (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -224,7 +224,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > agent-orc
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) · kimi->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -289,7 +289,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > agent-orc
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (med (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) · kimi->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -333,7 +333,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > agent-orc
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -400,7 +400,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > agent-orc
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (med (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -442,7 +442,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > conductor
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -505,7 +505,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > conductor
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (med (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -644,7 +644,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > conductor
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -708,7 +708,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > conductor
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (med (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -751,7 +751,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > conductor
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -818,7 +818,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > conductor
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (med (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -860,7 +860,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > gastown �
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -923,7 +923,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > gastown �
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (med (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -1062,7 +1062,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > gastown �
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -1126,7 +1126,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > gastown �
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (med (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -1169,7 +1169,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > gastown �
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -1236,7 +1236,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > gastown �
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (med (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -1278,7 +1278,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > orca · a
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -1341,7 +1341,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > orca · a
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (med (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -1480,7 +1480,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > orca · p
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) · kimi->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -1545,7 +1545,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > orca · p
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (med (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) · kimi->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -1589,7 +1589,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > orca · t
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -1656,7 +1656,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > orca · t
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (med (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -1698,7 +1698,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paradev �
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -1761,7 +1761,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paradev �
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (med (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -1900,7 +1900,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paradev �
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) · kimi->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -1965,7 +1965,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paradev �
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (med (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) · kimi->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -2009,7 +2009,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paradev �
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -2076,7 +2076,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paradev �
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (med (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -2119,7 +2119,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -2182,7 +2182,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (med (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -2323,7 +2323,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) · kimi->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -2388,7 +2388,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (med (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) · kimi->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -2433,7 +2433,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -2500,7 +2500,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > paseo · 
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (med (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -2542,7 +2542,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > t3code ·
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -2605,7 +2605,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > t3code ·
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (med (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -2744,7 +2744,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > t3code ·
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -2808,7 +2808,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > t3code ·
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (med (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -2851,7 +2851,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > t3code ·
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -2918,7 +2918,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > t3code ·
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-4-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (med (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -2961,7 +2961,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -3024,7 +3024,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-carbon\` (med (high impasse)) | gemini-carbon (med (high impasse)) / gemini-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-neon\`(med–high) |
 
@@ -3165,7 +3165,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) · kimi->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -3230,7 +3230,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-carbon\` (med (high impasse)) | gemini-carbon (med (high impasse)) / gemini-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) · kimi->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-neon\`(med–high) |
 
@@ -3275,7 +3275,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 | **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
 | **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`gemini-4-carbon\` (medium (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-4-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
 
@@ -3342,7 +3342,7 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 | **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
 | **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-neon (med–high) |
 | **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`gemini-carbon\` (med (high impasse)) | claude-opus-5-6 (high–xhigh) / gemini-neon (xhigh (problème dur où high échoue)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-carbon\` (med (high impasse)) | gemini-carbon (med (high impasse)) / gemini-neon (xhigh (problème dur où high échoue)) |
 | **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-neon / claude-opus-5-6 |
 | **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-neon\`(med–high) |
 
