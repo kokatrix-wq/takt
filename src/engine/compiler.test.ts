@@ -365,7 +365,7 @@ describe('C3 — ranking.ts (M-12, m-17)', () => {
     const v1Models = MODELS.filter((m) => !['claude-opus-5-6', 'claude-sonnet-5-6'].includes(m.id));
     // Lead, Bâtisseurs, UI, Chirurgiens et Data suivent la matrice §2 du Rapport 02.
     // Joker et Auditeurs s'écartent VOLONTAIREMENT du Rapport 02 (décision utilisateur du 2026-12-22) :
-    // Takt garde son ordre (Joker : Neon avant Astra et Kimi en 4e ; Auditeurs : Kimi avant Opus).
+    // Takt garde son ordre (Joker : Neon avant Astra et Kimi en 4e ; Auditeurs : Neon en 2e).
     const top4 = Object.fromEntries(
       (['lead', 'builders', 'ui_systems', 'surgeons', 'data_scouts', 'joker', 'auditor'] as const).map((role) => [
         role,
@@ -379,9 +379,11 @@ describe('C3 — ranking.ts (M-12, m-17)', () => {
       // Fable 5.2 : chirurgiens 4 -> 5 (fiche V2 : FrontierCode 2.0, FrontierSWE v2, CWE-bench v2).
       surgeons: ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-2', 'gemini-4-neon'],
       // Hydrogen : éclaireur 5 -> 3 (fiche V2 : Helium lui succède au même prix, GraphWalks 58,5 % contre 86,8 %).
-      data_scouts: ['gemini-helium', 'claude-haiku-5-5', 'gpt-6-luna', 'deepseek-v4.1-flash-1214'],
+      // DeepSeek 5 -> 4 (décision utilisateur du 2026-12-25) : 64 % d’hallucinations, aucun seuil de contexte mesuré.
+      data_scouts: ['gemini-helium', 'claude-haiku-5-5', 'gpt-6-luna', 'muse-ember-1-1'],
       joker: ['gemini-4-carbon', 'claude-fable-5-2', 'gemini-4-neon', 'kimi-k3.1-pro'],
-      auditor: ['gpt-6.3-astra', 'gemini-4-neon', 'kimi-k3.1-pro', 'claude-opus-5-5'],
+      // Kimi 5 -> 4 (décision utilisateur du 2026-12-25) : données cyber retirées, vérification prétendue sans exécution.
+      auditor: ['gpt-6.3-astra', 'gemini-4-neon', 'claude-opus-5-5', 'kimi-k3.1-pro'],
     });
   });
 
