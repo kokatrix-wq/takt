@@ -295,6 +295,161 @@
       ]
     },
     {
+      "id": "claude-sonnet-5-6",
+      "shortId": "claude-sonnet-5-6",
+      "aliases": [
+        "sonnet",
+        "sonnet-5-6"
+      ],
+      "provider": "Anthropic",
+      "harness": "claude",
+      "compatibleHarnesses": [
+        "claude",
+        "copilot",
+        "opencode"
+      ],
+      "supportedEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "defaultEffort": "medium",
+      "recommendedEfforts": {
+        "lead": "high (basculer Opus 5.6 si complexe)",
+        "builders": "medium",
+        "ui_systems": "medium",
+        "surgeons": "medium–high",
+        "data_scouts": "medium",
+        "joker": "high (basculer Opus 5.6 au-delà)",
+        "auditor": "low–medium (filtrage recommandé)"
+      },
+      "avoidEfforts": [
+        {
+          "effort": "max",
+          "reason": "Coût et durée disproportionnés sans gain garanti : 223k tokens de sortie/tâche, 7,96 $/tâche et 21,9 min/tâche sur AA (+5 pts seulement vs high), risque d'épuisement max_tokens et d'overflow contexte."
+        },
+        {
+          "effort": "xhigh",
+          "reason": "Surclassé par Opus 5.6 au-delà de high sur la frontière Intelligence/Coût d'Artificial Analysis ; gain marginal en code review (+1,3 pt sur CodeRabbit vs low)."
+        }
+      ],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M (128K out ; tarif plat)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté",
+      "pricingCliffK": null,
+      "status": "recommended",
+      "inReferencePreset": false,
+      "scores": {
+        "lead": 3,
+        "builders": 4,
+        "ui_systems": 3,
+        "surgeons": 4,
+        "data_scouts": 4,
+        "joker": 3,
+        "auditor": 4
+      },
+      "capabilities": {
+        "visualUiDebug": true,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": false,
+        "cveSecurity": false,
+        "lowHallucination": true
+      },
+      "rationale": "Codage quotidien borné et revue de PR à 2 $/10 $ par MTok (1M plat) : 48,9 % FrontierCode-AA 2.0, 62,6 % TB 4.1, 70,3 % rappel CodeRabbit dès low (78,4 % critiques), 170 tok/s ; rester en low–high et basculer sur Opus 5.6 au-delà.",
+      "compactLimit": "sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR",
+      "pitfalls": [
+        {
+          "id": "sonnet-5-6-max-cost",
+          "severity": "high",
+          "category": "model",
+          "summary": "Explosion coût/latence à l'effort max et domination par Opus 5.6 au-delà de high",
+          "impact": "223k tokens de sortie/tâche (7,96 $, 21,9 min) à max sur AA contre 56,7k tokens (1,40 $, 5,9 min) à high ; risque d'épuisement max_tokens et d'overflow contexte en recherche web.",
+          "rule": "Plafonner Sonnet 5.6 à low–high (medium par défaut) ; basculer sur Opus 5.6 plutôt que monter en xhigh/max."
+        },
+        {
+          "id": "sonnet-5-6-safeguards-false-positives",
+          "severity": "high",
+          "category": "model",
+          "summary": "Faux positifs des nouveaux garde-fous bio et cryptanalysis (repli Sonnet 5.5)",
+          "impact": "Interruption de sous-agents ou sessions bénignes (généalogie, fermentation, cryptographie/maths) avec stop_reason='refusal'.",
+          "rule": "Activer le basculement automatique sur Sonnet 5.5 ou changer de modèle sur les dépôts sensibles aux classifieurs bio/cryptanalysis.",
+          "issueRef": "claude-code#119707 / #119566"
+        },
+        {
+          "id": "sonnet-5-6-api-breaking-changes",
+          "severity": "medium",
+          "category": "api",
+          "summary": "Réflexion adaptative obligatoire et vérification stricte du préfixe (HTTP 400)",
+          "impact": "thinking.type='disabled'/'between_tools' et toute édition du prompt système, des outils ou des tours précédents renvoient 400 ; stop_reason schema_enforcement_failed possible.",
+          "rule": "Laisser thinking en adaptatif (effort low si latence critique) et ne jamais modifier les tours ou outils déjà envoyés."
+        }
+      ],
+      "uncertainFields": [
+        "contextWindow.reliableThreshold"
+      ],
+      "cardStatus": "watch_j7",
+      "harnessBugs": [
+        {
+          "id": "claude-code-119462",
+          "ref": "anthropics/claude-code#119462",
+          "url": "https://github.com/anthropics/claude-code/issues/119462",
+          "harness": "claude",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Dans l'onglet Code de l'application Desktop Claude (v2.1.354 / Desktop 19.46022.0.0), demander d'utiliser Sonnet 5.6 laisse les sous-agents sur claude-sonnet-5-5 car l'outil Agent n'accepte que l'alias sonnet et sa liste interne s'arrête à 5.5.",
+          "workaround": "Aucun contournement confirmé dans l'issue ; vérifier le modèle effectif dans les logs de tâche en arrière-plan (ou forcer CLAUDE_CODE_SUBAGENT_MODEL=claude-sonnet-5-6 en CLI).",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "claude-code-120258",
+          "ref": "anthropics/claude-code#120258",
+          "url": "https://github.com/anthropics/claude-code/issues/120258",
+          "harness": "claude",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Sous Claude Code v2.1.358, /autocompact en mode auto affiche « 1m tokens (default for this model) » pour claude-sonnet-5-6 (ainsi qu'Opus/Sonnet 5.5 et Opus 5.6) au lieu des 400K documentés (~367K effectifs).",
+          "workaround": "Définir explicitement la fenêtre via /autocompact 400k ou CLAUDE_CODE_AUTO_COMPACT_WINDOW=400000.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "claude-code-120001",
+          "ref": "anthropics/claude-code#120001",
+          "url": "https://github.com/anthropics/claude-code/issues/120001",
+          "harness": "claude",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Sous Claude Code v2.1.357, après un appel d'outil sur claude-sonnet-5-6 (et claude-opus-5-6), le texte de réponse est retenu en bloc sur ~2 000 caractères (2 028 caractères retenus 6,4 s sur un test de 1 000 mots) avant que le streaming ne démarre.",
+          "workaround": "Aucun contournement connu (tester low/medium/high et les variables de désactivation thinking/betas reste sans effet dans l'issue).",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "claude-code-119707",
+          "ref": "anthropics/claude-code#119707",
+          "url": "https://github.com/anthropics/claude-code/issues/119707",
+          "harness": "claude",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Faux positifs du classifieur bio sur claude-sonnet-5-6 (Claude Code v2.1.355) interrompant deux sous-agents de généalogie lisant des registres paroissiaux scannés avec stop_reason='refusal' sans explication.",
+          "workaround": "Activer le basculement automatique sur modèle de repli ou passer manuellement sur Sonnet 5.5 pour ces tâches.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "claude-code-119566",
+          "ref": "anthropics/claude-code#119566",
+          "url": "https://github.com/anthropics/claude-code/issues/119566",
+          "harness": "claude",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Arrêts répétés du garde-fou bio sur du code Python bénin d'analyse de fermentation (Claude Code v2.1.354, claude-sonnet-5-6 ainsi qu'Opus 5.5 et Fable 5.2), coupant réponses et sous-agents sans exposer la catégorie en mode headless.",
+          "workaround": "Aucun contournement fiable sur plans individuels (le Life Sciences Verification Program exclut Free/Pro/Max/Ultra selon l'issue) ; basculer sur un modèle sans classifieur bio.",
+          "lastCheckedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
       "id": "claude-sonnet-5-5",
       "shortId": "claude-sonnet-5-5",
       "aliases": [

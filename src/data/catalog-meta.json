@@ -3,12 +3,12 @@
   "lastRadarAt": null,
   "counts": {
     "cards": 20,
-    "verified": 1,
+    "verified": 2,
     "audited": 0,
     "watch": 3,
     "backlog": 2,
-    "issuesTracked": 26,
-    "issuesOpen": 20
+    "issuesTracked": 31,
+    "issuesOpen": 25
   },
   "cards": [
     {
@@ -31,9 +31,9 @@
       "id": "claude-sonnet-5-6",
       "name": "Claude Sonnet 5.6",
       "status": "watch_j7",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
-      "openBugs": 0
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "openBugs": 5
     },
     {
       "id": "claude-sonnet-5-5",

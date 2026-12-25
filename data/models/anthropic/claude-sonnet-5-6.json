@@ -88,6 +88,11 @@
       "taskFamily": "general",
       "claim": "Rapport intelligence/coût compétitif jusqu'à high : 54 sur AA Intelligence Index pour 1,40 $/tâche à high et 57 pour 2,80 $/tâche à xhigh (~23 % du coût d'Opus 5.5 max à 12,22 $).",
       "sourceUrl": "https://artificialanalysis.ai/articles/claude-opus-5-6-and-sonnet-5-6"
+    },
+    {
+      "taskFamily": "ui_systems",
+      "claim": "Pilotage d'interface proche d'Opus 5.6 : 89,1 % partiel sur OSWorld 2.1 contre 84,0 % pour Sonnet 5.5 (mesure Anthropic, effort max, p. 243).",
+      "sourceUrl": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card"
     }
   ],
   "benchmarks": {
@@ -205,6 +210,34 @@
         "context": "Tâche de code avec réponse divulguée, effort et harnais non précisés (vs 11,7 % sur Sonnet 5.5)",
         "sourceUrl": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
         "date": "2026-12-21"
+      },
+      {
+        "metric": "FrontierCode 2.0",
+        "score": "52.1% (xhigh)",
+        "context": "Effort xhigh, meilleur score de la table 8.1.A, p. 218",
+        "sourceUrl": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Terminal-Bench 4.1",
+        "score": "67.9%",
+        "context": "Effort max, Claude Code --bare, 660 essais, hors ligne ; sous Sonnet 5.5 (68,8 %), p. 224",
+        "sourceUrl": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Terminal-Bench-Science 0.1",
+        "score": "74.9%",
+        "context": "Garde-fous actifs, table 8.1.A, p. 218",
+        "sourceUrl": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card",
+        "date": "2026-12"
+      },
+      {
+        "metric": "OSWorld 2.1 (offline)",
+        "score": "89.1% partiel / 56.1% strict",
+        "context": "Effort max, p. 243",
+        "sourceUrl": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card",
+        "date": "2026-12"
       }
     ]
   },
@@ -311,6 +344,16 @@
       "category": "context",
       "claim": "Pas de context awareness natif (balises de budget réservées à Sonnet 4.5 / Haiku 4.5) ; les blocs de réflexion des tours précédents restent conservés dans la fenêtre de contexte par défaut.",
       "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+    },
+    {
+      "category": "context",
+      "claim": "Sur ProgramBench, 60 % des tâches épuisent le contexte avant de rendre une réponse (80,5 %) ; afficher les tokens restants à chaque étape porte le score à 92,6 % (system card, p. 231).",
+      "sourceUrl": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card"
+    },
+    {
+      "category": "security",
+      "claim": "Injection de prompt sur navigateur : 10,8 % des nouvelles attaques réussissent sans garde-fous, 1,1 % avec sondes et auto mode (system card, p. 96).",
+      "sourceUrl": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card"
     }
   ],
   "pricingCliffs": [],
@@ -513,6 +556,12 @@
       "url": "https://github.com/anthropics/claude-code/issues/119566",
       "type": "github_issue",
       "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "System Card: Claude Opus 5.6 & Claude Sonnet 5.6",
+      "url": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card",
+      "type": "system_card",
+      "accessedAt": "2026-12-25"
     }
   ],
   "engine": {
@@ -539,7 +588,7 @@
       }
     ],
     "pricingCliffK": null,
-    "status": "preview",
+    "status": "recommended",
     "inReferencePreset": false,
     "capabilities": {
       "visualUiDebug": true,

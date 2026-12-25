@@ -118,6 +118,11 @@
       "taskFamily": "general",
       "claim": "Fenêtre 1M native (128K sortie) au tarif plat 4 $/M entrée, 20 $/M sortie et 0,20 $/M lecture cache sans surtaxe long contexte.",
       "sourceUrl": "https://platform.claude.com/docs/en/models/opus-5-6/overview"
+    },
+    {
+      "taskFamily": "auditor",
+      "claim": "Modèle le plus résistant testé par Anthropic à l'injection de prompt en codage : 2,0 % d'attaques connues et 1,9 % de nouvelles réussies sans garde-fous (13,7 % et 9,4 % pour Opus 5.5), effort medium, p. 94.",
+      "sourceUrl": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card"
     }
   ],
   "benchmarks": {
@@ -242,6 +247,41 @@
         "context": "audit comportemental automatisé Anthropic sur tâche de code à réponse divulguée (vs 17,3 % pour Opus 5.5)",
         "sourceUrl": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
         "date": "2026-12-21"
+      },
+      {
+        "metric": "FrontierCode 2.0",
+        "score": "57.6% (xhigh)",
+        "context": "Effort xhigh, meilleur score de la table 8.1.A, p. 218",
+        "sourceUrl": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Terminal-Bench 4.1",
+        "score": "73.0%",
+        "context": "Effort max, Claude Code --bare, 660 essais, hors ligne ; repli de sécurité sur 15,2 % des requêtes, p. 224",
+        "sourceUrl": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Terminal-Bench-Science 0.1",
+        "score": "79.3%",
+        "context": "Garde-fous actifs, p. 225",
+        "sourceUrl": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card",
+        "date": "2026-12"
+      },
+      {
+        "metric": "OSWorld 2.1 (offline)",
+        "score": "89.9% partiel / 57.6% strict",
+        "context": "Effort max, p. 243",
+        "sourceUrl": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card",
+        "date": "2026-12"
+      },
+      {
+        "metric": "CVE Rediscovery",
+        "score": "91.2%",
+        "context": "Garde-fous cyber et bio désactivés : score non reproductible en production, p. 219",
+        "sourceUrl": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card",
+        "date": "2026-12"
       }
     ]
   },
@@ -359,6 +399,16 @@
       "category": "tooling",
       "claim": "Ruptures API strictes vs Opus 5.5 : blocs de réflexion liés à la conversation (HTTP 400 « bound to a different conversation » si édition de tours/prompt système/outils MCP), stop_reason schema_enforcement_failed sur sorties structurées, rejet de mots-clés JSON Schema non standard (ex. nullable) et noms de serveurs MCP avec deux-points (ex. localhost:8080), résumés de réflexion non streamés et en-tête batch output-300k-2026-03-24 ignoré.",
       "sourceUrl": "https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6"
+    },
+    {
+      "category": "other",
+      "claim": "Surprudence : retarde, réduit ou refuse parfois un travail sûr et clairement demandé, sans toujours le signaler (system card, p. 4).",
+      "sourceUrl": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card"
+    },
+    {
+      "category": "security",
+      "claim": "Une attaque peut déclencher volontairement les garde-fous cyber pour faire basculer la requête vers un modèle antérieur, plus vulnérable à l'injection de prompt (system card, p. 4).",
+      "sourceUrl": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card"
     }
   ],
   "pricingCliffs": [
@@ -642,6 +692,12 @@
       "title": "anomalyco/opencode#75354",
       "url": "https://github.com/anomalyco/opencode/issues/75354",
       "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "System Card: Claude Opus 5.6 & Claude Sonnet 5.6",
+      "url": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card",
+      "type": "system_card",
       "accessedAt": "2026-12-25"
     }
   ],
