@@ -2,7 +2,7 @@ import { strToU8, unzipSync } from 'fflate';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
 import { describe, expect, it } from 'vitest';
-import { ORCHESTRATORS, governanceData } from '../data/ssot';
+import { ORCHESTRATORS, TARGETS, getTargetById, governanceData } from '../data/ssot';
 import {
   DEFAULT_PACK_ORIGIN,
   buildAgentPack,
@@ -105,15 +105,22 @@ describe('pack pré-généré', () => {
   });
 
   it('sépare les guides des fichiers qui agissent, l’inconnu comptant comme une action', () => {
-    for (const path of ['AGENTS.md', 'CLAUDE.md', 'INSTALL.md', 'docs/LEAD-GUIDE.md']) {
+    for (const path of [
+      'AGENTS.md',
+      'CLAUDE.md',
+      'INSTALL.md',
+      'docs/LEAD-GUIDE.md',
+      '.traycer/agent-selection-guide.md',
+      'home/gt/directives/mayor.md',
+    ]) {
       expect(classifyPackFile(path), path).toBe('guide');
     }
     for (const path of [
       '.claude/settings.json',
       '.claude/commands/x.md',
       '.agents/rules/takt-guards.md',
-      '.traycer/agent-selection-guide.md',
-      'home/gt/directives/mayor.md',
+      '.traycer/autre.md',
+      'home/gt/directives/autre.md',
       'scripts/takt-setup-worktree.mjs',
       'scripts/notes.md',
       '.traycer/environment.json',
@@ -131,15 +138,31 @@ describe('pack pré-généré', () => {
     expect(texts).toContain('- `AGENTS.md`');
     expect(texts).not.toContain('settings.json');
     expect(actions).toContain('- `.claude/settings.json`');
-    expect(actions).toContain('- `.traycer/agent-selection-guide.md`');
     expect(actions).toContain('- `scripts/takt-setup-worktree.mjs`');
   });
 
   it(
-    'ne range parmi les guides que des Markdown de la racine ou de docs/',
+    'liste le guide du Lead de chaque pack parmi les guides',
     () => {
+      for (const ref of packs) {
+        const where = packPath(ref, 'md');
+        const lead = getTargetById(ref.targetId)!.targetFile.bundlePath;
+        const texts = build(ref).markdown.split('\n### Fichiers qui exécutent')[0]!;
+        const suffix = lead.startsWith('home/') ? ' (hors du dépôt)' : '';
+        expect(texts, where).toContain(`\n- \`${lead}\`${suffix}\n`);
+      }
+    },
+    TIMEOUT,
+  );
+
+  it(
+    'ne range parmi les guides, hors guide du Lead, que des Markdown de la racine ou de docs/',
+    () => {
+      const leads = new Set(TARGETS.map((t) => t.targetFile.bundlePath));
       const guides = packs.flatMap((ref) => build(ref).files.filter((f) => classifyPackFile(f.path) === 'guide'));
-      for (const { path } of guides) expect(path).toMatch(/^(docs\/)?[^./][^/]*\.md$/);
+      for (const { path } of guides) {
+        if (!leads.has(path)) expect(path).toMatch(/^(docs\/)?[^./][^/]*\.md$/);
+      }
     },
     TIMEOUT,
   );

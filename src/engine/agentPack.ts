@@ -2,7 +2,7 @@
  * Contenu d'un pack pré-généré : ses fichiers, son ZIP et sa version « un seul fichier » en Markdown.
  * Module pur : ni React, ni E/S, ni date, ni hasard.
  */
-import { governanceData } from '../data/ssot';
+import { TARGETS, governanceData } from '../data/ssot';
 import {
   PACK_DONE_CHECKS_CMD,
   PACK_PROJECT_CONTEXT,
@@ -24,11 +24,16 @@ export function resolvePackOrigin(env: Readonly<Record<string, string | undefine
 /** `guide` : du texte à lire. `action` : exécute des commandes, change des réglages ou est chargé d’office. */
 export type PackFileKind = 'guide' | 'action';
 
+/** Guides du Lead des cibles : sans eux, un pack réduit à ses guides n’aurait que des renvois cassés. */
+const LEAD_GUIDES: ReadonlySet<string> = new Set(TARGETS.map((t) => t.targetFile.bundlePath));
+
 /**
- * Seul un Markdown est un guide, sauf sous un dossier caché (`.agents/`, `.claude/`, `.traycer/`…), `home/`
- * ou `scripts/`, qu’un outil charge ou lance de lui-même. Tout fichier inconnu est une action.
+ * Le guide du Lead est un guide où qu’il soit. Sinon seul un Markdown l’est, sauf sous un dossier caché
+ * (`.agents/`, `.claude/`…), `home/` ou `scripts/`, qu’un outil charge ou lance de lui-même. Tout fichier
+ * inconnu est une action.
  */
 export function classifyPackFile(path: string): PackFileKind {
+  if (LEAD_GUIDES.has(path)) return 'guide';
   return path.endsWith('.md') && !/(^|\/)(\.[^/]*|home|scripts)\//.test(path) ? 'guide' : 'action';
 }
 
@@ -55,7 +60,9 @@ function fenceFor(content: string): string {
 export function renderPackMarkdown(ref: PackRef, files: readonly InstallPackFile[]): string {
   const subscriptions = ref.harnesses.map((id) => governanceData.harnesses.find((h) => h.id === id)?.name ?? id);
   const listing = (title: string, kind: PackFileKind) => {
-    const paths = files.filter((f) => classifyPackFile(f.path) === kind).map((f) => `- \`${f.path}\``);
+    const paths = files
+      .filter((f) => classifyPackFile(f.path) === kind)
+      .map((f) => `- \`${f.path}\`${f.path.startsWith('home/') ? ' (hors du dépôt)' : ''}`);
     return [`### ${title}`, '', ...(paths.length > 0 ? paths : ['Aucun.']), ''];
   };
 
