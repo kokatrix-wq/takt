@@ -2,6 +2,7 @@ import { governanceData } from '../data/ssot';
 import { PROJECT_CONTEXT_LIMITS, type GeneratorConfig, type HarnessId } from '../types/schema';
 import { computeDocumentMetrics, sanitizeInlineLabel, type DocumentMetrics } from './analyzer';
 import { compileChantierDocuments, compileLargeSop } from './chantier';
+import { isStandalone, ofName, toolTexts, unusableLeadNote } from './chantierGuide';
 import { sanitizeDoneChecksCmd, toInlineCode, type CompiledGuideResult } from './compiler';
 import { getEffectiveHarness } from './ranking';
 
@@ -152,8 +153,10 @@ export function compileProjectSop(
   project: ProjectContextInput,
 ): CompanionDocumentResult {
   const ctx = normalizeProjectContext(project);
+  const tool = toolTexts(compiled.orchestrator);
   if (config.projectScale === 'large') {
-    return compileLargeSop(config, compiled, ctx, config.includeWorktreeIsolation ? describeIsolation(compiled) : null);
+    const isolation = tool ? tool.isolation : describeIsolation(compiled);
+    return compileLargeSop(config, compiled, ctx, config.includeWorktreeIsolation ? isolation : null);
   }
   const { projectName: name, stackSummary: stack, keyPaths: paths, nonGoals, sopTarget } = ctx;
   const doneCmd = sanitizeDoneChecksCmd(config.customDoneChecksCmd).value;
@@ -165,12 +168,14 @@ export function compileProjectSop(
 
   const lines: string[] = [
     `# ${name} — SOP Projet (${fileName})`,
-    `> **Portée :** Workers & agents de code. Ne pas dupliquer ici la matrice de sélection du Lead (${toInlineCode(leadGuideReference(compiled, fileName))}).`,
+    `> **Portée :** ${tool ? 'Sous-agents' : 'Workers'} & agents de code. Ne pas dupliquer ici la matrice de sélection du Lead (${toInlineCode(leadGuideReference(compiled, fileName))}).`,
     '',
     '## 1. Stack & Cartographie',
     `- **Stack :** ${stack}`,
     `- **Répertoires clés :** ${paths}`,
-    `- **Orchestrateur :** ${orch.name} (${toInlineCode(orch.worktreeSupport.pathPattern)})`,
+    tool
+      ? `- **Outil :** ${orch.shortName}, sans orchestrateur`
+      : `- **Orchestrateur :** ${orch.name} (${toInlineCode(orch.worktreeSupport.pathPattern)})`,
     '',
     '## 2. Commandes & Preuves obligatoires (Done Checks)',
     '```bash',
@@ -186,11 +191,13 @@ export function compileProjectSop(
 
   if (config.includeWorktreeIsolation) {
     lines.push(
-      `- **Isolation :** 1 worker = 1 worktree dédié (${describeIsolation(compiled)}). Ne jamais écrire sur la branche principale.`,
+      tool
+        ? `- **Isolation :** ${tool.isolation} Jamais d’écriture sur la branche principale.`
+        : `- **Isolation :** 1 worker = 1 worktree dédié (${describeIsolation(compiled)}). Ne jamais écrire sur la branche principale.`,
     );
   }
 
-  if (isClaudeMd) {
+  if (isClaudeMd && (!tool || orch.id === 'claude-code')) {
     lines.push(
       '- **Note Claude Code (`#59309`) :** les sous-agents n’héritent pas toujours de `CLAUDE.md` après `/compact` ; placer les interdits de sécurité dans `.claude/settings.json` (`permissions.deny` + hooks `PreToolUse`).',
     );
@@ -204,7 +211,9 @@ export function compileProjectSop(
     '',
     '## 4. Escalade & Blocage',
     '- Signaler immédiatement tout prérequis manquant, ambiguïté de spec ou échec bloquant au lieu de contourner un test.',
-    '- Au bout de 2 échecs sur la même erreur ou si le contexte approche la zone critique, figer l’état dans `HANDOFF.md` et rendre la main.',
+    tool
+      ? '- Au bout de 2 échecs sur la même erreur ou si le contexte approche la zone critique : un sous-agent rend la main au Lead avec l’état exact ; le Lead fige cet état dans `HANDOFF.md`.'
+      : '- Au bout de 2 échecs sur la même erreur ou si le contexte approche la zone critique, figer l’état dans `HANDOFF.md` et rendre la main.',
   );
 
   const markdown = `${lines.join('\n')}\n`;
@@ -229,26 +238,27 @@ export function compileHandoffTemplate(
 ): CompanionDocumentResult {
   const { projectName: name, nonGoals } = normalizeProjectContext(project);
   const doneCmd = sanitizeDoneChecksCmd(config.customDoneChecksCmd).value;
-  const leadId = toInlineCode(
+  const tool = toolTexts(compiled.orchestrator);
+  const leadId = `${toInlineCode(
     compiled.leadModel?.id ?? (sanitizeInlineLabel(config.leadModelId) || 'Lead inconnu'),
-  );
+  )}${unusableLeadNote(compiled.orchestrator, compiled.leadModel)}`;
   const reliable = compiled.leadModel?.reliableContextK;
   const contextTrigger = reliable
     ? `seuil contexte fiable Lead (${reliable}K)`
-    : 'seuil de contexte fiable du Lead non documenté : surveiller la jauge du harnais';
+    : `seuil de contexte fiable du Lead non documenté : surveiller la jauge ${tool ? `de contexte ${ofName(compiled.orchestrator.shortName)}` : 'du harnais'}`;
   const fallbackNames =
     compiled.leadFallbacks.length > 0
       ? compiled.leadFallbacks.map((m) => toInlineCode(m.id)).join(' → ')
       : 'bascule humaine requise';
 
   const relayLine = config.singleLeadStrict
-    ? `**Mode Lead unique strict :** aucun sous-orchestrateur A2A. Attendre validation humaine avant d’ouvrir une nouvelle session ${leadId}.`
+    ? `**Mode Lead unique strict :** ${tool ? 'un seul Lead à la fois' : 'aucun sous-orchestrateur A2A'}. Attendre validation humaine avant d’ouvrir une nouvelle session ${leadId}.`
     : `**Repli Lead autorisé :** ouvrir une **session neuve** (ne jamais \`/compact\` une session contaminée) sur ${fallbackNames}.`;
 
   const lines: string[] = [
     `# HANDOFF — ${name}`,
     `> **Déclencheur :** ${contextTrigger}, quota ≥ 80 %, 3e échec de retry, ou dérive *Non-Goals*.`,
-    `> **Orchestrateur :** ${compiled.orchestrator.name} · **Lead sortant :** ${leadId} (${config.leadEffort})`,
+    `> **${tool ? 'Outil' : 'Orchestrateur'} :** ${compiled.orchestrator.name} · **Lead sortant :** ${leadId} (${config.leadEffort})`,
     `> ${relayLine}`,
     '',
     '## 1. Objectif immuable (ne pas reformuler)',
@@ -275,10 +285,12 @@ export function compileHandoffTemplate(
     '',
     '## 6. Prochaine tâche atomique (1 seul lot)',
     '- **Action exacte :** [1 tâche précise, fichiers ciblés, critère de sortie mesurable]',
-    `- **Revue croisée prévue :** ${
-      config.includeCrossReview
-        ? `${toInlineCode(compiled.orchestrator.nativeReview.command)} sur harnais distinct${config.requireExplicitReviewApproval ? ' (**accord utilisateur requis**)' : ''}`
-        : 'désactivée'
+    `- **${tool ? 'Relecture' : 'Revue croisée'} prévue :** ${
+      !config.includeCrossReview
+        ? 'désactivée'
+        : tool
+          ? `${tool.review}, sur **accord utilisateur**, puis CI et relecture humaine`
+          : `${toInlineCode(compiled.orchestrator.nativeReview.command)} sur harnais distinct${config.requireExplicitReviewApproval ? ' (**accord utilisateur requis**)' : ''}`
     }`,
   ];
 
@@ -287,7 +299,7 @@ export function compileHandoffTemplate(
 
   return {
     fileName: 'HANDOFF.md',
-    pathHint: '<repo>/HANDOFF.md (ou Artifact Markdown)',
+    pathHint: tool ? '<repo>/HANDOFF.md' : '<repo>/HANDOFF.md (ou Artifact Markdown)',
     markdown,
     metrics,
   };
@@ -321,8 +333,9 @@ export function compileCompanionDocuments(
     ];
   }
   const handoff = compileHandoffTemplate(config, compiled, project);
+  const audience = isStandalone(compiled.orchestrator) ? 'sous-agents' : 'workers';
   return [
-    { ...sop, id: 'sop', bundlePath: sop.fileName, role: 'SOP des workers : stack, Done Checks, Non-Goals' },
+    { ...sop, id: 'sop', bundlePath: sop.fileName, role: `SOP des ${audience} : stack, Done Checks, Non-Goals` },
     { ...handoff, id: 'handoff', bundlePath: handoff.fileName, role: 'Gabarit de passation entre sessions' },
   ];
 }
@@ -463,6 +476,26 @@ function pushWorktreeSnippets(
 ): void {
   const wt = orch.worktreeSupport;
 
+  // Outil seul : jamais de script d'initialisation ; `none` = aucune copie documentée, donc aucun fichier.
+  if (isStandalone(orch)) {
+    if (wt.worktreeInclude === 'gitignore-patterns') {
+      snippets.push({
+        id: 'worktree-include-patterns',
+        title: `${orch.shortName} — .worktreeinclude`,
+        fileName: '.worktreeinclude',
+        pathHint: '<repo>/.worktreeinclude',
+        bundlePath: '.worktreeinclude',
+        language: 'text',
+        harness: 'orchestrator',
+        badge: 'Isolation Worktree',
+        reason: `${wt.summary} Le fichier liste les fichiers ignorés par Git à copier dans le worktree : adaptez-le aux vôtres.`,
+        issueRefs: [],
+        content: `${WORKTREE_LOCAL_FILES.join('\n')}\n`,
+      });
+    }
+    return;
+  }
+
   if (wt.worktreeInclude === 'literal-only') {
     snippets.push({
       id: 'worktree-include-literal',
@@ -602,11 +635,12 @@ export function generateHarnessSnippets(
   project?: Pick<ProjectContextInput, 'sopTarget'>,
 ): HarnessSnippet[] {
   const snippets: HarnessSnippet[] = [];
-  const activeHarnesses = new Set<HarnessId>([
-    ...config.enabledHarnesses,
-    ...compiled.activeModels.map((m) => m.harness),
-  ]);
   const orch = compiled.orchestrator;
+  const activeHarnesses = new Set<HarnessId>(
+    [...config.enabledHarnesses, ...compiled.activeModels.map((m) => m.harness)].filter(
+      (h) => !isStandalone(orch) || orch.supportedHarnesses.includes(h),
+    ),
+  );
   const sopTarget: SopTargetFile = project?.sopTarget === 'CLAUDE.md' ? 'CLAUDE.md' : 'AGENTS.md';
 
   // 1. Claude Code (.claude/settings.json)
@@ -654,16 +688,20 @@ export function generateHarnessSnippets(
 
   // 2. Codex CLI (.codex/config.toml)
   if (activeHarnesses.has('codex')) {
+    // Outil seul : le réglage de session suit le Lead du guide, pour ne pas le contredire.
+    const guideLead = isStandalone(orch) && compiled.leadModel?.harness === 'codex' ? compiled.leadModel : undefined;
     const codexLead =
+      guideLead?.id ??
       compiled.activeModels.find((m) => m.id === 'gpt-6.3-astra')?.id ??
       compiled.activeModels.find((m) => m.harness === 'codex')?.id ??
       'gpt-6.3-astra';
+    const codexEffort = guideLead?.supportedEfforts.includes(config.leadEffort) ? config.leadEffort : 'high';
 
     const tomlLines = [
       '# Généré par Takt — Garde-fous Codex CLI (Rapport 03)',
       '# Maintenir AGENTS.md sous 32 KiB (plafond dur Codex, project_doc_max_bytes) : voir la SOP.',
       `model = "${codexLead}"`,
-      'model_reasoning_effort = "high"',
+      `model_reasoning_effort = "${codexEffort}"`,
       '',
       '# Évite la falaise tarifaire rétroactive ×2 entrée / ×1,5 sortie dès 272K tokens (codex#32486)',
       'model_auto_compact_token_limit = 270000',

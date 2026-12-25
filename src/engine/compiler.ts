@@ -2,7 +2,7 @@ import {
   MODELS,
   ORCHESTRATORS,
   getModelById,
-  getOrchestratorById,
+  getTargetById,
   governanceData,
 } from '../data/ssot';
 import {
@@ -23,9 +23,13 @@ import {
 import {
   CHANTIER_PATH,
   LARGE_GUIDE_TEMPLATES,
+  hasChantierLeads,
   largeLeadNotice,
   largeModelLimit,
   largeOrchestratorText,
+  standaloneTemplates,
+  toolTexts,
+  unusableLeadNote,
 } from './chantierGuide';
 import {
   handlesMassiveContext,
@@ -96,6 +100,8 @@ export interface CrossReviewMatrixResult {
   criticalPrOverrides: CriticalPrOverride[];
   /** Producteurs sans auditeur IA éligible (revue humaine + CI). */
   humanReviewProducers: HumanReviewProducer[];
+  /** Outil utilisé seul : modèle de la relecture en session neuve (`null` : aucun assez fort). */
+  sameToolReviewer?: CriticalPrReviewer | null;
 }
 
 export interface CompiledGuideResult {
@@ -312,6 +318,21 @@ export function computeCrossReviewMatrix(
     (a, b) => harnessOrder.indexOf(a) - harnessOrder.indexOf(b),
   );
 
+  if (orchestrator && orchestrator.kind === 'standalone') {
+    const reviewer = rankModelsForRole('auditor', models.filter((m) => m.scores.auditor >= minScore))[0];
+    return {
+      possible: false,
+      pairs: [],
+      criticalPrAuditor: null,
+      criticalPrEffort: null,
+      criticalPrHarness: null,
+      criticalPrOverrides: [],
+      humanReviewProducers: [],
+      sameToolReviewer: reviewer ? { model: reviewer, effort: getRecommendedEffort(reviewer, 'auditor') } : null,
+      degradationReason: `Avec ${orchestrator.shortName} seul, l’auteur et le relecteur viennent du même fournisseur : relecture par une session neuve (moins indépendante), sur votre accord, plus CI et relecture humaine.`,
+    };
+  }
+
   if (producerHarnesses.length < 2) {
     return {
       possible: false,
@@ -461,7 +482,7 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
   const config: GeneratorConfig = { ...inputConfig, customDoneChecksCmd: cmd.value };
   const configWarnings = [...cmd.warnings];
 
-  const orchestrator = getOrchestratorById(config.orchestratorId) ?? ORCHESTRATORS[0]!;
+  const orchestrator = getTargetById(config.orchestratorId) ?? ORCHESTRATORS[0]!;
   const enabledSet = new Set(config.enabledModelIds);
   const activeModels = MODELS.filter((m) => enabledSet.has(m.id));
   const { routable: routableModels, incompatible: incompatibleModels } = partitionRoutableModels(
@@ -499,9 +520,14 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
 
   const compact = config.density === 'token-golf';
   const large = config.projectScale === 'large';
-  const templates = large
+  const tool = toolTexts(orchestrator);
+  const chantierLeads = hasChantierLeads(orchestrator);
+  const scaledTemplates = large
     ? { ...governanceData.contractTemplates, ...LARGE_GUIDE_TEMPLATES }
     : governanceData.contractTemplates;
+  const templates = tool ? standaloneTemplates(scaledTemplates, tool, large) : scaledTemplates;
+  // Outil seul : la relecture en session neuve exige toujours un accord.
+  const reviewApproval = tool !== null || config.requireExplicitReviewApproval;
   const leadNotice = large ? largeLeadNotice(orchestrator) : orchestrator.injectionRules.leadOnlyNotice;
   const native = (text: string) => (large ? largeOrchestratorText(orchestrator, text) : text);
   const fx = (effort: string) => (compact ? formatShortEffort(effort) : effort);
@@ -510,16 +536,17 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
 
   // Title & Lead-only directive (aucune date en tête : préserve le cache préfixe)
   if (compact) {
-    sections.push(`# Agent Selection Guide — ${orchestrator.shortName}\n> ${leadNotice}`);
+    const title = tool ? 'Guide de délégation' : 'Agent Selection Guide';
+    sections.push(`# ${title} — ${orchestrator.shortName}\n> ${leadNotice}`);
   } else {
     sections.push(
       [
-        `# Guide d'Orchestration Multi-Agents — ${orchestrator.name}`,
+        `# ${tool ? 'Guide du Lead et de ses sous-agents' : "Guide d'Orchestration Multi-Agents"} — ${orchestrator.name}`,
         `> **Portée :** ${leadNotice}`,
         `> **Cible :** ${toInlineCode(native(orchestrator.targetFile.pathHint))} · ${
           large
             ? `**Gros chantier :** ${toInlineCode(CHANTIER_PATH)}`
-            : `**SOP Workers :** ${toInlineCode(orchestrator.sopFile)}`
+            : `**SOP ${tool ? 'sous-agents' : 'Workers'} :** ${toInlineCode(orchestrator.sopFile)}`
         }`,
       ].join('\n'),
     );
@@ -529,7 +556,7 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
   const leadIdText = leadModel
     ? modelLabel(leadModel, orchestrator, compact)
     : sanitizeInlineLabel(config.leadModelId) || 'Lead inconnu';
-  const leadIdCode = toInlineCode(leadIdText);
+  const leadIdCode = `${toInlineCode(leadIdText)}${unusableLeadNote(orchestrator, leadModel)}`;
   const leadEffortShort = fx(config.leadEffort);
   const fallbackListText =
     leadFallbacks.length > 0
@@ -543,13 +570,16 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
 
   if (compact) {
     const leadLines: string[] = ['## Lead & règles'];
-    const levels = `Un seul niveau de leads de chantier (\`${CHANTIER_PATH}\`)`;
+    const levels = chantierLeads
+      ? `Un seul niveau de leads de chantier (\`${CHANTIER_PATH}\`)`
+      : `Chantiers menés l’un après l’autre (\`${CHANTIER_PATH}\`)`;
     const simpleHeader = config.singleLeadStrict
-      ? `- **Lead unique (#1) :** ${leadIdCode} (${leadEffortShort}) — jamais délégué (0 sous-orchestrateur A2A).`
+      ? `- **Lead unique (#1) :** ${leadIdCode} (${leadEffortShort}) — jamais délégué${tool ? '' : ' (0 sous-orchestrateur A2A)'}.`
       : `- **Lead (#1) :** ${leadIdCode} (${leadEffortShort}). Repli : ${fallbackListText}.`;
+    const leadTitle = chantierLeads ? 'Lead global' : 'Lead';
     const largeHeader = config.singleLeadStrict
-      ? `- **Lead global unique (#1) :** ${leadIdCode} (${leadEffortShort}) — rôle jamais délégué ni doublé. ${levels}.`
-      : `- **Lead global (#1) :** ${leadIdCode} (${leadEffortShort}). Repli : ${fallbackListText} (un seul Lead global à la fois). ${levels}.`;
+      ? `- **${leadTitle} unique (#1) :** ${leadIdCode} (${leadEffortShort}) — rôle jamais délégué ni doublé. ${levels}.`
+      : `- **${leadTitle} (#1) :** ${leadIdCode} (${leadEffortShort}). Repli : ${fallbackListText} (un seul ${leadTitle} à la fois). ${levels}.`;
     const leadHeader = large ? largeHeader : simpleHeader;
     leadLines.push(forbiddenClause ? `${leadHeader} ${forbiddenClause}.` : leadHeader);
 
@@ -560,29 +590,39 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
           : boldLabel(templates.handoff.compactFallbackAllowed, { fallbacks: fallbackListText })
       }`,
     );
-    leadLines.push(
-      large
-        ? `- ${LARGE_GUIDE_TEMPLATES.delegation.compact}`
-        : '- **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.',
-    );
+    if (tool) {
+      const split = large ? `découper en lots ou chantiers (\`${CHANTIER_PATH}\`)` : 'découper en lots';
+      leadLines.push(
+        `- **Délégation :** ${split}, lots confiés à des sous-agents ; vérifier diffs + sorties brutes, arbitrer. Non classifié -> bloquer/signaler.`,
+        `- **Modèle d’un sous-agent :** ${tool.subagentModel(routableModels)}`,
+      );
+    } else {
+      leadLines.push(
+        large
+          ? `- ${LARGE_GUIDE_TEMPLATES.delegation.compact}`
+          : '- **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.',
+      );
+    }
     if (config.includeUpstreamFlow) {
       leadLines.push(`- ${boldLabel(templates.upstreamFlow.compact)}`);
     }
-    if (config.includeCrossReview && config.requireExplicitReviewApproval) {
+    if (config.includeCrossReview && reviewApproval) {
       leadLines.push(`- ${boldLabel(templates.crossReview.approvalGateCompact)}`);
     }
     sections.push(leadLines.join('\n'));
   } else {
-    const leadLines: string[] = ['## 1. Souveraineté Lead & Règles d’Orchestration'];
+    const leadLines: string[] = [tool ? '## 1. Lead & délégation' : '## 1. Souveraineté Lead & Règles d’Orchestration'];
     const relay = config.singleLeadStrict
       ? ' — **Lead unique**, rôle jamais délégué.'
       : ` — repli autorisé vers ${fallbackListText}.`;
     leadLines.push(
-      `- **${large ? 'Lead global' : 'Lead principal'} :** ${leadIdCode} (effort ${toInlineCode(leadEffortShort)})${relay}`,
+      `- **${large && chantierLeads ? 'Lead global' : 'Lead principal'} :** ${leadIdCode} (effort ${toInlineCode(leadEffortShort)})${relay}`,
     );
     if (large) {
       leadLines.push(
-        `- **Leads de chantier :** un seul Lead global et exactement un niveau sous lui (Lead → Lead de chantier → Workers) ; dimensionnement, briefs et déroulé dans \`${CHANTIER_PATH}\`.`,
+        chantierLeads
+          ? `- **Leads de chantier :** un seul Lead global et exactement un niveau sous lui (Lead → Lead de chantier → ${tool ? 'sous-agents' : 'Workers'}) ; dimensionnement, briefs et déroulé dans \`${CHANTIER_PATH}\`.`
+          : `- **Chantiers :** menés l’un après l’autre par le Lead, qui confie directement les lots à ses sous-agents ; dimensionnement, briefs et déroulé dans \`${CHANTIER_PATH}\`.`,
       );
     }
     if (forbiddenClause) {
@@ -600,7 +640,8 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
         ? `- ${LARGE_GUIDE_TEMPLATES.delegation.documented}`
         : '- **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.',
     );
-    if (config.includeCrossReview && config.requireExplicitReviewApproval) {
+    if (tool) leadLines.push(`- **Modèle d’un sous-agent :** ${tool.subagentModel(routableModels)}`);
+    if (config.includeCrossReview && reviewApproval) {
       leadLines.push(`- ${templates.crossReview.approvalGateDocumented}`);
     }
     sections.push(leadLines.join('\n'));
@@ -616,7 +657,7 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
     : `## ${config.includeUpstreamFlow ? '3' : '2'}. Matrice de routage (Familles pérennes)`;
   const matrixRows: string[] = [
     matrixHeading,
-    '| Famille & Tâches | Principal (effort) | Repli |',
+    `| Famille & Tâches | ${tool?.matrixColumn ?? 'Principal (effort)'} | Repli |`,
     '|---|---|---|',
   ];
   const row3 = (a: string, b: string, c: string) => `| ${cell(a)} | ${cell(b)} | ${cell(c)} |`;
@@ -641,7 +682,23 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
     matrixRows.push(row3(labelCell, primaryCell, fallbackCell));
   }
 
-  if (config.includeCrossReview) {
+  if (config.includeCrossReview && tool) {
+    const reviewer = crossReview.sameToolReviewer;
+    matrixRows.push(
+      row3(
+        '**Relecture** · Session neuve (**accord utilisateur requis**)',
+        reviewer
+          ? `${codeLabel(reviewer.model)} (${fx(reviewer.effort)}) · ${tool.reviewShort} · moins indépendante`
+          : `⚠️ Aucun modèle actif ≥ ${governanceData.rolePreferences.minAuditorScore}/5 en relecture`,
+        'CI + relecture humaine',
+      ),
+      row3(
+        '**PR critique** · Sécu/Auth/Paiement/Concurrence',
+        'Relecture humaine + SAST/CI obligatoires',
+        'Relecture en session neuve en complément (accord requis)',
+      ),
+    );
+  } else if (config.includeCrossReview) {
     const reviewTitle = config.requireExplicitReviewApproval
       ? '**Auditeurs** · Revue croisée (**accord utilisateur requis**)'
       : '**Auditeurs** · Revue croisée (harnais ≠ auteur)';
@@ -735,9 +792,9 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
       `${idx++}. **Preuves :** ${fillTemplate(templates.doneChecks.compact, { cmd: doneCmd }).replace(/^Preuves :\s*/, '')}`,
     );
     if (config.includeCrossReview) {
-      const gateTag = config.requireExplicitReviewApproval ? ' (accord requis)' : '';
+      const gateTag = reviewApproval ? ' (accord requis)' : '';
       contractLines.push(
-        `${idx++}. **Revue${gateTag} :** ${fillTemplate(templates.crossReview.compact, { reviewCmd }).replace(/^Revue croisée :\s*/, '')}`,
+        `${idx++}. **${tool ? 'Relecture' : 'Revue'}${gateTag} :** ${fillTemplate(templates.crossReview.compact, { reviewCmd }).replace(/^(Revue croisée|Relecture) :\s*/, '')}`,
       );
     }
     if (limitModels.length > 0) {
@@ -781,9 +838,10 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
       contractLines.push(`### Échelle de Retry & Escalade\n${templates.retryLadder.documented}`);
     }
     if (config.includeCrossReview) {
+      const heading = tool ? 'Relecture par une session neuve' : `Revue aveugle inter-harnais (${reviewCmd})`;
       contractLines.push(
-        `### Revue aveugle inter-harnais (${reviewCmd})\n${fillTemplate(templates.crossReview.documented, { reviewCmd })}${
-          config.requireExplicitReviewApproval
+        `### ${heading}\n${fillTemplate(templates.crossReview.documented, { reviewCmd })}${
+          reviewApproval
             ? `\n- ${templates.crossReview.approvalGateDocumented}`
             : ''
         }`,
@@ -895,8 +953,8 @@ export function normalizeConfig(raw: unknown): NormalizedConfigResult {
     warnings.push(`Modèle(s) en double retiré(s) : ${Array.from(new Set(duplicateIds)).map(quote).join(', ')}.`);
   }
 
-  // Orchestrateur
-  let orchestrator = getOrchestratorById(parsed.orchestratorId);
+  // Orchestrateur ou outil seul
+  let orchestrator = getTargetById(parsed.orchestratorId);
   if (!orchestrator) {
     orchestrator = ORCHESTRATORS[0]!;
     warnings.push(

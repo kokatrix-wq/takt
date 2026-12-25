@@ -11,7 +11,15 @@ import {
   type HarnessSnippet,
   type ProjectContextInput,
 } from './companion';
-import { CHANTIER_PATH, SPEC_PATH, STATE_PATH, leadGuideLocation } from './chantierGuide';
+import {
+  CHANTIER_PATH,
+  SPEC_PATH,
+  STATE_PATH,
+  hasChantierLeads,
+  isStandalone,
+  leadGuideLocation,
+  toolTexts,
+} from './chantierGuide';
 
 /** Un fichier du pack : chemin relatif POSIX (racine du dépôt) + contenu texte UTF-8. */
 export interface InstallPackFile {
@@ -181,6 +189,8 @@ function describeLeadChannel(compiled: CompiledGuideResult): string[] {
 
 function describeWorktreeStep(compiled: CompiledGuideResult, snippets: readonly HarnessSnippet[]): string[] {
   const orch = compiled.orchestrator;
+  const tool = toolTexts(orch);
+  if (tool) return [tool.installWorktrees];
   const ids = new Set(snippets.map((s) => s.id));
   const out: string[] = [];
   if (ids.has('worktree-include-literal')) {
@@ -222,11 +232,15 @@ function buildInstallMarkdown(
 ): string {
   const orch = compiled.orchestrator;
   const large = config.projectScale === 'large';
+  const standalone = isStandalone(orch);
+  const leads = hasChantierLeads(orch);
+  const agents = standalone ? 'sous-agents' : 'workers';
   const done = sanitizeDoneChecksCmd(config.customDoneChecksCmd);
-  const active = new Set<HarnessId>([
-    ...config.enabledHarnesses,
-    ...compiled.activeModels.map((m) => m.harness),
-  ]);
+  const active = new Set<HarnessId>(
+    [...config.enabledHarnesses, ...compiled.activeModels.map((m) => m.harness)].filter(
+      (h) => !standalone || orch.supportedHarnesses.includes(h),
+    ),
+  );
   const paths = files.map((f) => f.path);
   const hasOutOfRepo = paths.some((p) => p.startsWith(`${OUT_OF_REPO_DIR}/`));
   const mergeable = paths.filter((p) => Object.prototype.hasOwnProperty.call(MERGE_TIPS, p));
@@ -244,7 +258,12 @@ function buildInstallMarkdown(
       ? [
           'Fichiers concernés dans ce pack :',
           '',
-          ...mergeable.map((p) => `- ${toInlineCode(p)} : ${MERGE_TIPS[p]}`),
+          ...mergeable.map(
+            (p) =>
+              `- ${toInlineCode(p)} : ${
+                standalone && p === '.worktreeinclude' ? 'ajoutez les lignes manquantes (syntaxe `.gitignore`).' : MERGE_TIPS[p]
+              }`,
+          ),
           '',
         ]
       : []),
@@ -268,19 +287,25 @@ function buildInstallMarkdown(
   steps.push([
     'Dézippez le pack dans un dossier temporaire, puis comparez-le à votre dépôt (`git status`, `git diff`). Travaillez sur une branche dédiée.',
   ]);
+  const openStandard = standalone ? `lue par ${orch.shortName}` : 'standard ouvert lu par Codex et la plupart des harnais';
   steps.push([
-    `Copiez les fichiers du dépôt à leur emplacement (tableau ci-dessus), en **fusionnant** ceux qui existent déjà. ${large ? 'Règles communes à tous les agents' : 'SOP des workers'} : ${toInlineCode(project.sopTarget)} (${project.sopTarget === 'CLAUDE.md' ? 'lue par Claude Code' : 'standard ouvert lu par Codex et la plupart des harnais'}).`,
+    `Copiez les fichiers du dépôt à leur emplacement (tableau ci-dessus), en **fusionnant** ceux qui existent déjà. ${large ? 'Règles communes à tous les agents' : `SOP des ${agents}`} : ${toInlineCode(project.sopTarget)} (${project.sopTarget === 'CLAUDE.md' ? 'lue par Claude Code' : openStandard}).`,
     ...(paths.includes('.codex/config.toml')
       ? ['   - Codex ne lit le `.codex/config.toml` d’un projet que si ce projet est approuvé (*trusted*) ; sinon, fusionnez-le dans `~/.codex/config.toml`.']
       : []),
   ]);
   if (project.sopTarget === 'AGENTS.md' && active.has('claude')) {
     steps.push([
-      'Claude Code lit `CLAUDE.md`, pas `AGENTS.md` : ajoutez ce **pont** dans `CLAUDE.md` à la racine (créez le fichier s’il n’existe pas ; préférable à un lien symbolique, cassé sous Windows) :',
+      'Claude Code lit `AGENTS.md` (depuis la version 2.1.277) si le dépôt n’a ni `CLAUDE.md` ni `CLAUDE.local.md` ; s’il en a un, `AGENTS.md` est masqué. **Dans ce cas seulement** (ou avec une version plus ancienne), ajoutez ce **pont** dans `CLAUDE.md` à la racine (préférable à un lien symbolique, cassé sous Windows) :',
       '',
       '   ```md',
       '   @AGENTS.md',
       '   ```',
+    ]);
+  }
+  if (project.sopTarget === 'CLAUDE.md' && orch.id === 'antigravity') {
+    steps.push([
+      'Antigravity ne lit pas le `CLAUDE.md` d’un projet : choisissez `AGENTS.md` comme SOP (régénérez le pack) ou copiez la SOP sous ce nom.',
     ]);
   }
   if (project.sopTarget === 'CLAUDE.md' && active.has('codex')) {
@@ -288,13 +313,14 @@ function buildInstallMarkdown(
       'Codex lit `AGENTS.md`, pas `CLAUDE.md` : si Codex est actif, choisissez `AGENTS.md` comme SOP (régénérez le pack) ou copiez la SOP sous ce nom.',
     ]);
   }
-  const audience = large
-    ? 'ce guide est destiné au Lead et aux leads de chantier, jamais aux workers.'
-    : 'ce guide n’est destiné qu’au Lead, jamais aux workers.';
+  const audience =
+    large && leads
+      ? `ce guide est destiné au Lead et aux leads de chantier, jamais aux ${agents}.`
+      : `ce guide n’est destiné qu’au Lead, jamais aux ${agents}.`;
   steps.push([
     `**Chargez le guide du Lead** — ${audience}`,
     ...describeLeadChannel(compiled).map((l) => `   - ${l}`),
-    ...(large
+    ...(large && leads
       ? [`   - Les leads de chantier lisent ${toInlineCode(leadGuideLocation(orch))}, chemin indiqué dans ${toInlineCode(CHANTIER_PATH)} : le fichier doit s’y trouver.`]
       : []),
   ]);
@@ -313,7 +339,7 @@ function buildInstallMarkdown(
   if (large) {
     steps.push([
       '**Gros chantier — démarrage :**',
-      `   - Ouvrez la session Lead en lui parlant directement : il lit ${toInlineCode(CHANTIER_PATH)}. Il n’y a qu’un Lead pour tout le projet ; les briefs qu’il écrit commencent par « Worker » ou « Lead de chantier ».`,
+      `   - Ouvrez la session Lead en lui parlant directement : il lit ${toInlineCode(CHANTIER_PATH)}. Il n’y a qu’un Lead pour tout le projet ; les briefs qu’il écrit commencent par « Worker »${leads ? ' ou « Lead de chantier »' : ''}.`,
       `   - Demandez-lui de remplir ${toInlineCode(SPEC_PATH)}, puis validez ce fichier avant tout code.`,
       `   - ${toInlineCode(STATE_PATH)} est tenu par le Lead seul : c’est lui qui permet de reprendre le projet dans une nouvelle session.`,
       '   - Projet neuf ou dépôt existant : dites-le au Lead. Sur un dépôt existant, il relève l’état des Done Checks avant de toucher au code.',
@@ -324,7 +350,7 @@ function buildInstallMarkdown(
     '   - `git status` : seuls les fichiers attendus sont modifiés ; aucun secret (`.env*`) n’est ajouté.',
     large
       ? `   - Lancez la commande Done Checks (étape 1) : elle doit se terminer en \`exit 0\` (projet neuf : à la fin du socle ; dépôt existant : notez l’état constaté dans ${toInlineCode(STATE_PATH)}).`
-      : `   - Lancez la commande Done Checks (étape 1) : elle doit se terminer en \`exit 0\`.`,
+      : `   - Lancez la commande Done Checks (étape 1) : elle doit se terminer en \`exit 0\` (projet neuf : dès que le projet a du code ; dépôt existant : notez l’état constaté).`,
     '   - Ouvrez une session Lead **neuve** et demandez-lui de résumer sa matrice de routage : elle doit correspondre au guide du pack.',
     ...(active.has('claude') && snippets.some((s) => s.id === 'claude-settings')
       ? [
