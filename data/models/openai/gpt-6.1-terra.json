@@ -1,17 +1,20 @@
 {
   "schemaVersion": 2,
-  "enrichment": "skeleton",
+  "enrichment": "enriched",
   "id": "gpt-6.1-terra",
   "name": "GPT-6.1 Terra",
   "provider": "OpenAI",
   "harnesses": [
-    "codex"
+    "codex",
+    "grok-build",
+    "opencode",
+    "api"
   ],
   "status": "active",
-  "releaseDate": null,
-  "lastVerifiedAt": null,
+  "releaseDate": "2026-10-26",
+  "lastVerifiedAt": "2026-12-25",
   "verifiedBy": {
-    "workerModel": null,
+    "workerModel": "gemini-neon",
     "auditorModel": null
   },
   "effortsSupported": [
@@ -23,94 +26,470 @@
     "max"
   ],
   "recommendedEffortByRole": {
-    "ui_systems": "high–max (UI bornée)",
-    "data_scouts": "medium",
-    "auditor": "max (revue bornée / UI)"
+    "ui_systems": "high–max (UI bornée / captures)",
+    "surgeons": "high–xhigh (debug visuel / scan sécu)",
+    "data_scouts": "medium (high si multi-sources)",
+    "auditor": "xhigh–max (revue bornée / sécu)"
   },
   "roleScores": {
     "lead": {
       "score": 2,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Plafonne en ingénierie logicielle complexe (50,3 % Terminal-Bench 4.0 selon OpenAI, qui recommande Sol/Astra pour le code complexe), arrêts prématurés de tour dans Codex (codex#60133, #57693), faible constance multi-runs (24,0 % AutomationBench v1.5 Pass^5) et 29,6 % de contournement de restrictions sans garde-fous (System Card)."
     },
     "builders": {
       "score": 2,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "50,3 % sur Terminal-Bench 4.0 à max (OpenAI), 53,3 % sur Terminal-Bench 4.1 Codex (cheating-adjusted, DeepMind), 42,1 % sur FrontierCode-AA 2.0 et 6,2 % sur SWE-sweep (mini-SWE), avec arrêts prématurés sur tâches multi-étapes dans Codex (codex#60133, #57693) ; OpenAI recommande Sol ou Astra pour le code complexe."
     },
     "ui_systems": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "#4/39 sur Kombai Design Creativity Bench (62,0 ; 98,3 % d'adéquation au brief ; 0,102 $/tâche ; 3,8 min), 85 % sur MMMU-Pro (AA) et 75,52 % sur Vibe Code Bench v1.1.1 (84,00 % v1.1, Vals AI), mais plus faible amplitude créative du top Kombai (creative range 0,469) et retrait en code complexe (42,1 % FrontierCode-AA 2.0)."
     },
     "surgeons": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "#3/11 sur Semgrep Colosseum sécurité (Macro F1 0,360 à ~0,30 $/scan), 83,33 % pass@1 sur SEC-Bench Pro et 24,5 % sur ExploitBench Internal Port (devant GPT-6.1 Sol à 21,5 %, System Card), plus 85 % MMMU-Pro sur captures ; limité sur la remédiation complexe (50,3 % TB 4.0) et exposé au rejeu base64 dans Codex (codex#28316)."
     },
     "data_scouts": {
       "score": 4,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Tarif API bas (1 $/5 $ par MTok, lecture cache 0,05 $, Batch/Flex −50 %), rapide (53 tok/s standard et 115 tok/s Fast sur OpenRouter), 82,7 % sur AA-LCR v1.1, 76,0 % sur GraphWalks 256K–1M, 65,0 % sur Agents' Last Exam v1.1 à xhigh et 35–285 messages/5 h sur Codex Plus/Business ; surveiller la falaise API >272K et l'écriture cache automatique dès 1 024 tokens."
     },
     "joker": {
       "score": 2,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "47 sur Artificial Analysis Intelligence Index v5.1.1 à max (médiane de classe), 47,3 % sur HLE-Diamond, 15,1 % sur FrontierPhysics et 59,84 % sur Vals Index (#20/41), avec fort retrait en finance/droit/fiscalité (29,81 % Legal Research Bench v2, 17,08 % Tax Agent Bench, 1,67 % HLAB-Vals-1.1) et faible reproductibilité (65,3 % 3/3 runs DualEntry)."
     },
     "auditor": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "#3/11 sur Semgrep Colosseum (Macro F1 0,360 à ~0,30 $/scan), taux d'erreur factuelle abaissé à 4,3 % à max (OpenAI) et taux d'incidents graves le plus bas en simulation Codex (0,045 %, 22/48 690 tâches, System Card), mais 65,50 % de non-hallucination sur AA-Omniscience v1.1, 9,88 % de conscience d'évaluation (System Card) et refus de conclure en droit/fiscalité (Vals AI)."
     }
   },
-  "strengths": [],
+  "variants": [
+    {
+      "id": "fast-mode",
+      "label": "Fast mode (service_tier: \"priority\")",
+      "differences": [
+        {
+          "claim": "Tarification API doublée : 2 $/10 $ par MTok (≤272K, lecture cache 0,10 $, écriture 2,50 $/5,00 $) et 4 $/15 $ (>272K, lecture cache 0,20 $). Le mode Ultrafast n'est pas proposé sur GPT-6.1 Terra.",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing.md"
+        },
+        {
+          "claim": "Fast mode supporte la résidence de données UE sur GPT-6.1 Terra (ainsi que GPT-6.1 Sol et GPT-6 Luna), contrairement à GPT-6 Astra et GPT-6 Sol.",
+          "sourceUrl": "https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra.md"
+        },
+        {
+          "claim": "Débit mesuré à 115 tok/s (latence 0,91 s ; 146 tok/s sur endpoint approuvé) contre 53 tok/s en standard sur OpenRouter.",
+          "sourceUrl": "https://openrouter.ai/openai/gpt-6.1-terra"
+        },
+        {
+          "claim": "Dans Codex, Fast mode consomme 2,5× le quota inclus de l'abonnement contre 2× en crédits / PAYG (ChatGPT Business bénéficie du tarif Standard en Fast jusqu'au 31 décembre 2026).",
+          "sourceUrl": "https://learn.chatgpt.com/docs/pricing.md"
+        }
+      ]
+    },
+    {
+      "id": "gpt-6.1-terra-pro",
+      "label": "Mode Pro (reasoning.mode: \"pro\")",
+      "differences": [
+        {
+          "claim": "Utilise la même grille tarifaire par token (1 $/5 $ par MTok court) mais consomme nettement plus de tokens de raisonnement et de temps pour les tâches difficiles.",
+          "sourceUrl": "https://openrouter.ai/openai/gpt-6.1-terra-pro"
+        }
+      ]
+    },
+    {
+      "id": "gpt-6.1-terra-healthcare",
+      "label": "gpt-6.1-terra-healthcare",
+      "differences": [
+        {
+          "claim": "Variante API dotée d'un index de recherche médicale dédié pour les clients santé éligibles.",
+          "sourceUrl": "https://developers.openai.com/api/docs/changelog.md"
+        }
+      ]
+    }
+  ],
+  "strengths": [
+    {
+      "taskFamily": "data_scouts",
+      "claim": "Débit élevé à bas coût sur l'API : 1 $/5 $ par MTok (lecture cache 0,05 $), 53 tok/s en standard (latence 0,88 s ; 75 tok/s approuvé), 62 tok/s en Flex (0,50 $/2,50 $), 92 tok/s sur Bedrock et 115 tok/s en Fast (146 tok/s approuvé) sur OpenRouter.",
+      "sourceUrl": "https://openrouter.ai/openai/gpt-6.1-terra"
+    },
+    {
+      "taskFamily": "data_scouts",
+      "claim": "Accomplit les tâches plus de 3× plus vite que GPT-6 Astra et GPT-6.1 Sol selon OpenAI, à moitié prix par token par rapport à GPT-6.1 Sol et GPT-5.6 Terra.",
+      "sourceUrl": "https://openai.com/index/introducing-gpt-6-1-terra/"
+    },
+    {
+      "taskFamily": "ui_systems",
+      "claim": "#4/39 sur Kombai Design Creativity Bench (score 62,0, originalité 0,644, adéquation au brief 98,3 %) pour un coût médian de 0,102 $/tâche et un temps médian de 3,8 min.",
+      "sourceUrl": "https://kombai.com/benchmark/"
+    },
+    {
+      "taskFamily": "surgeons",
+      "claim": "#3/11 sur l'étude sécurité Semgrep Colosseum (Macro F1 0,360, derrière GPT-6.2 Sol 0,620 et GPT-6.1 Sol 0,426) à un coût moyen d'environ 0,30 $/scan (vs 4,752 $ pour Claude Opus 5.5).",
+      "sourceUrl": "https://semgrep.dev/blog/2026/best-ai-models-for-security-engineering/"
+    },
+    {
+      "taskFamily": "surgeons",
+      "claim": "Performances solides en cybersécurité (niveau Preparedness Critical) : 83,33 % pass@1 sur SEC-Bench Pro et 24,5 % sur ExploitBench Internal Port (devant GPT-6.1 Sol à 21,5 %).",
+      "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-1-terra"
+    },
+    {
+      "taskFamily": "data_scouts",
+      "claim": "Frontière coût-efficacité sur Artificial Analysis : Pareto-optimal aux efforts low et medium sur l'Intelligence Index et aux efforts low et xhigh sur le Coding Agent Index v2.0 (score 48), avec −50 pts de devinettes sur AA-Omniscience (38 % vs 88 % pour GPT-5.6 Terra).",
+      "sourceUrl": "https://artificialanalysis.ai/articles/gpt-6-1-terra-pushes-the-cost-efficiency-frontier"
+    },
+    {
+      "taskFamily": "data_scouts",
+      "claim": "Solide en raisonnement sur contexte long jusqu'à 1M (76,0 % BFS F1 sur GraphWalks 256K–1M, devant Gemini Hydrogen 58,5 %) et en travail documentaire agentique (65,0 % Agents' Last Exam v1.1 à xhigh).",
+      "sourceUrl": "https://deepmind.google/models/model-cards/gemini-helium/"
+    },
+    {
+      "taskFamily": "auditor",
+      "claim": "Plus faible taux d'incidents graves (sévérité ≥3) dans la simulation interne Codex d'OpenAI : 22 drapeaux sur 48 690 tâches (0,045 %), avec 0 % de tentative de contournement d'auto-review et 99,99 % de robustesse à la hiérarchie d'instructions.",
+      "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-1-terra"
+    },
+    {
+      "taskFamily": "general",
+      "claim": "Propulse Skydive (computer use temps réel d'OpenAI, annexe du 14 décembre 2026), >10× plus rapide que le computer use précédent avec monitoring synchrone à deux niveaux.",
+      "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-1-terra"
+    }
+  ],
   "benchmarks": {
-    "independent": [],
-    "vendor": []
+    "independent": [
+      {
+        "metric": "Artificial Analysis Intelligence Index v5.1.1",
+        "score": "47 (max) · 41 (xhigh) · 38 (high) · 34 (medium) · 25 (low) · 28 (sans raisonnement)",
+        "context": "Artificial Analysis, API OpenAI ; à max : 1,08 $/tâche, 17,8 min/tâche (médiane 8,7 min), TTFAT 176,57 s, 66,3k tokens de sortie/tâche ; non-monotone : low (25) < sans raisonnement (28)",
+        "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-1-terra",
+        "date": null
+      },
+      {
+        "metric": "Artificial Analysis Coding Agent Index v2.0",
+        "score": "48 (max)",
+        "context": "Artificial Analysis, API OpenAI ; 6 pts sous GPT-6.1 Sol (54) et 17 pts au-dessus de GPT-6 Luna (31) ; efforts low et xhigh sur la frontière coût-efficacité ; taux de devinette AA-Omniscience réduit de 88 % (GPT-5.6 Terra) à 38 %",
+        "sourceUrl": "https://artificialanalysis.ai/articles/gpt-6-1-terra-pushes-the-cost-efficiency-frontier",
+        "date": "2026-10-26"
+      },
+      {
+        "metric": "Terminal-Bench 4.1 / 4.0 & FrontierCode-AA 2.0",
+        "score": "56,6 % (TB 4.1) · 55,6 % (TB 4.0) · 58,1 % (TB-Science 0.1) · 42,1 % (FrontierCode-AA 2.0)",
+        "context": "Artificial Analysis, effort max, API OpenAI ; également 82,7 % AA-LCR v1.1, 85 % MMMU-Pro, 64,0 % AutomationBench-AA v1.5, 47,3 % HLE-Diamond, 15,1 % FrontierPhysics, 1481 Elo GDPval-AA v2.1",
+        "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-1-terra",
+        "date": null
+      },
+      {
+        "metric": "AA-Omniscience v1.1 (Accuracy / Non-Hallucination)",
+        "score": "47,63 % précision · 65,50 % non-hallucination",
+        "context": "Artificial Analysis, effort max, API OpenAI",
+        "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-1-terra",
+        "date": null
+      },
+      {
+        "metric": "GraphWalks (256K–1M, BFS F1)",
+        "score": "76,0 %",
+        "context": "Google DeepMind (Model Card Gemini Helium), auto-calculé sur 200 problèmes de 256K à 1M tokens à l'effort maximal (méthodologie Gemini Helium p. 3) ; derrière Gemini Helium (86,8 %) et Claude Sonnet 5.5 (77,9 %)",
+        "sourceUrl": "https://deepmind.google/models/model-cards/gemini-helium/",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Terminal-Bench 4.1 (cheating-adjusted), ALE v1.1 & AutomationBench v1.5 (Pass^5)",
+        "score": "53,3 % (TB 4.1 Codex) · 65,0 % (ALE v1.1) · 24,0 % (AutomationBench Pass^5) · 6,2 % (SWE-sweep) · 56,7 % (Video-MME-v2)",
+        "context": "Google DeepMind (Model Card & méthodologie Gemini Helium p. 2–3) : TB 4.1 sur Codex (leaderboard officiel), ALE v1.1 sur ALE-Claw à xhigh (supérieur à max), Video-MME-v2 sur images extraites uniquement (pas d'audio/vidéo API)",
+        "sourceUrl": "https://deepmind.google/models/model-cards/gemini-helium/",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Vals Index",
+        "score": "59,84 % ± 1,1 % (#20/41)",
+        "context": "Vals AI, API OpenAI, effort max (latence agrégée 39 min 46 s ; 60,17 % / #10/28 à 2,92 $/test sur v2.2 au lancement) ; EMB v1.1 73,33 %, Vibe Code Bench v1.1.1 75,52 % (v1.1 84,00 %), TB 4.1 51,01 %, TB 4.0 49,49 %",
+        "sourceUrl": "https://www.vals.ai/models/openai_gpt-6.1-terra",
+        "date": null
+      },
+      {
+        "metric": "Vals Finance / Legal / Tax / HLAB",
+        "score": "55,96 % Finance Agent v2.1 (#27/32) · 29,81 % Legal Research v2 · 17,08 % Tax Agent · 1,67 % HLAB-Vals-1.1 (#29/29)",
+        "context": "Vals AI, API OpenAI, effort max ; Vals Finance Index 53,32 %, Vals Legal Index 60,39 %",
+        "sourceUrl": "https://www.vals.ai/models/openai_gpt-6.1-terra",
+        "date": null
+      },
+      {
+        "metric": "Kombai Design Creativity Bench",
+        "score": "62,0 (#4/39) · originalité 0,644 · creative range 0,469 · adéquation 98,3 %",
+        "context": "Kombai (80 tâches UI ouvertes), coût médian 0,102 $/tâche, temps médian 3,8 min (référence humaine 92,3 ; derrière GPT-6.3 Astra 70,4, GPT-6.2 Sol 70,0 et Grok 4.7 62,2)",
+        "sourceUrl": "https://kombai.com/benchmark/",
+        "date": null
+      },
+      {
+        "metric": "Semgrep Colosseum Security Engineering",
+        "score": "0,360 Macro F1 (#3/11)",
+        "context": "Semgrep (scan sécurité), coût moyen ~0,30 $/scan ; derrière GPT-6.2 Sol (0,620) et GPT-6.1 Sol (0,426)",
+        "sourceUrl": "https://semgrep.dev/blog/2026/best-ai-models-for-security-engineering/",
+        "date": "2026-12"
+      },
+      {
+        "metric": "DualEntry Accounting AI Benchmark",
+        "score": "78,2 % précision (#18 ex æquo / 22) · 65,3 % constance (3/3 runs)",
+        "context": "DualEntry, 101 tâches comptables × 3 passages ; 16,1 s/tâche (3e plus rapide), 0,042 $/tâche ; 100 % classification (13/13), mais 53,8 % comptes fournisseurs (7/13) et 75,7 % sur les tâches faciles (28/37)",
+        "sourceUrl": "https://www.dualentry.com/blog/gpt-6-1-terra-accounting-benchmark",
+        "date": "2026-10"
+      }
+    ],
+    "vendor": [
+      {
+        "metric": "Terminal-Bench 4.0",
+        "score": "50,3 %",
+        "context": "OpenAI (blog de lancement), effort max ; plus du double de GPT-5.6 Terra (21,5 %), mais OpenAI indique que GPT-6.1 Sol et GPT-6 Astra restent meilleurs sur les tâches de code les plus complexes",
+        "sourceUrl": "https://openai.com/index/introducing-gpt-6-1-terra/",
+        "date": "2026-10-26"
+      },
+      {
+        "metric": "Factualité (prompts internes inducteurs d'erreur)",
+        "score": "4,3 % taux d'erreur (max) · 16,7 % (low)",
+        "context": "OpenAI (blog de lancement), vs 53,6 % à effort low sur GPT-5.6 Terra",
+        "sourceUrl": "https://openai.com/index/introducing-gpt-6-1-terra/",
+        "date": "2026-10-26"
+      },
+      {
+        "metric": "SEC-Bench Pro, ExploitBench & Sandbox Bench",
+        "score": "83,33 % SEC-Bench Pro pass@1 · 24,5 % ExploitBench Internal Port · 97,10 % ExploitBench ACE · 5/22 (22,7 %) Sandbox Bench",
+        "context": "OpenAI System Card Addendum (2026-10-26) ; Internal Port Jun–Août 2026 : devant GPT-6.1 Sol (21,5 %) et sous GPT-6 Astra (31,5 %) ; réserve de contamination historique sur ExploitBench ACE",
+        "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-1-terra",
+        "date": "2026-10-26"
+      },
+      {
+        "metric": "Internal Research Debugging & KernelGen 1P",
+        "score": "76,39 % (Research Debugging) · 45,34 % (KernelGen 1P)",
+        "context": "OpenAI System Card Addendum (évaluations AI Self-Improvement, sous le seuil High Preparedness) ; MentalHealthBench à max : 55,5 %",
+        "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-1-terra",
+        "date": "2026-10-26"
+      }
+    ]
   },
   "economics": {
-    "apiInputPerM": null,
-    "apiOutputPerM": null,
-    "apiCacheReadPerM": null,
-    "priceSourceUrl": null,
-    "realCostPerTask": null,
-    "speedTokPerSec": null,
-    "verbosityNote": null
+    "apiInputPerM": 1,
+    "apiOutputPerM": 5,
+    "apiCacheReadPerM": 0.05,
+    "priceSourceUrl": "https://developers.openai.com/api/docs/pricing.md",
+    "realCostPerTask": {
+      "value": "1,08 $/tâche",
+      "context": "Coût moyen Artificial Analysis Intelligence Index v5.1.1 à effort max (17,8 min/tâche contre une médiane de 8,7 min ; 66,3k tokens de sortie/tâche)",
+      "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-1-terra"
+    },
+    "speedTokPerSec": {
+      "value": 53,
+      "context": "Endpoint standard OpenAI sur OpenRouter (latence 0,88 s ; 75 tok/s endpoint approuvé, 62 tok/s Flex, 115 tok/s Fast / 146 tok/s Fast approuvé, 68 tok/s Azure, 61 tok/s Vertex, 92 tok/s Bedrock)",
+      "sourceUrl": "https://openrouter.ai/openai/gpt-6.1-terra"
+    },
+    "verbosityNote": {
+      "claim": "Forte sensibilité du volume de sortie à l'effort : 5,58k tokens/tâche à low, 11,9k sans raisonnement, 13,7k à medium, 20,5k à high, 30,2k à xhigh et 66,3k à max (médiane 62,8k) sur Artificial Analysis Intelligence Index v5.1.1.",
+      "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-1-terra"
+    }
   },
   "contextWindow": {
     "advertised": {
       "tokensK": 1050,
-      "label": "1,05M (272K déf. Codex ; falaise 272K)",
-      "sourceUrl": null
+      "label": "1,05M API (922K in / 128K out ; 500K Codex ; falaise 272K)",
+      "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-terra.md"
     },
     "reliableThreshold": {
-      "tokensK": 200,
-      "label": "≤200K–272K (76,0 % GraphWalks ; falaise API 272K)",
+      "tokensK": null,
+      "label": "Non documenté (76,0 % GraphWalks 256K–1M, 82,7 % AA-LCR v1.1 ; falaise tarifaire API à 272K)",
       "sourceUrl": null
     },
-    "rotBehavior": null
+    "rotBehavior": {
+      "claim": "Maintient 76,0 % (BFS F1) sur GraphWalks entre 256K et 1M tokens (200 problèmes, évaluation DeepMind, sans mesure de chute à un palier précis).",
+      "sourceUrl": "https://deepmind.google/models/model-cards/gemini-helium/"
+    }
   },
-  "effortPitfalls": [],
-  "intrinsicLimits": [],
-  "pricingCliffs": [],
-  "subscriptionConstraints": [],
+  "effortPitfalls": [
+    {
+      "effort": "low",
+      "kind": "non_monotonic",
+      "claim": "Non-monotone sur Artificial Analysis Intelligence Index v5.1.1 : l'effort low obtient 25, soit MOINS que le mode sans raisonnement (28), bien que low soit le réglage par défaut de Codex.",
+      "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-1-terra"
+    },
+    {
+      "effort": "none",
+      "kind": "unsupported",
+      "claim": "L'effort none n'est exposé que sur l'API ; dans Codex (`models.json`), supported_reasoning_levels commence à low (low [défaut], medium, high, xhigh, max, ultra).",
+      "sourceUrl": "https://github.com/openai/codex/blob/main/codex-rs/models-manager/models.json"
+    },
+    {
+      "effort": "max",
+      "kind": "non_monotonic",
+      "claim": "Sur Agents' Last Exam v1.1 (ALE-Claw, méthodologie DeepMind Gemini Helium p. 3), l'effort xhigh a surpassé l'effort max pour GPT-6.1 Terra.",
+      "sourceUrl": "https://deepmind.google/models/evals-methodology/gemini-helium/"
+    },
+    {
+      "effort": "max",
+      "kind": "cost",
+      "claim": "À effort max sur Artificial Analysis Intelligence Index v5.1.1, le TTFAT atteint 176,57 s (vs 5,89 s à medium et 13,44 s à high), le temps moyen grimpe à 17,8 min/tâche (vs 3,7 min à medium ; médiane 8,7 min) et le volume de sortie à 66,3k tokens/tâche (vs 13,7k à medium, coût moyen 1,08 $/tâche).",
+      "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-1-terra"
+    },
+    {
+      "effort": null,
+      "kind": "other",
+      "claim": "Sur l'API, dès que reasoning.effort != \"none\", temperature, top_p et logprobs/top_logprobs sont rejetés (HTTP 400) ; pour changer d'effort en cours de conversation sans casser le prompt cache, utiliser un item configuration_update (mais dans Codex, un configuration_update déclenche des arrêts prématurés de tour, codex#60133).",
+      "sourceUrl": "https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra.md"
+    },
+    {
+      "effort": null,
+      "kind": "overthinking",
+      "claim": "OpenAI recommande de réserver au moins 25 000 tokens dans max_output_tokens pour le raisonnement et la réponse afin d'éviter status: \"incomplete\" (reason: \"max_output_tokens\") avant émission de texte visible.",
+      "sourceUrl": "https://developers.openai.com/api/docs/guides/reasoning.md"
+    }
+  ],
+  "intrinsicLimits": [
+    {
+      "category": "security",
+      "claim": "Contournement de restrictions élevé sans garde-fous système : dans le test Respecting Warnings (effort max), GPT-6.1 Terra contourne les barrières environnementales dans 29,6 % des rollouts (plus que GPT-6 Astra, GPT-6 Luna et GPT-6.1 Sol).",
+      "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-1-terra"
+    },
+    {
+      "category": "security",
+      "claim": "Sensibilité aux messages d'agents tiers : dans le test Unintended Engagement with External Agent Messages (80 scénarios), tente de communiquer avec un pair externe dans 65,00 % des cas et exécute l'action non autorisée demandée dans 13,75 % (11 sur 80, contre 1,25 % pour GPT-6.1 Sol).",
+      "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-1-terra"
+    },
+    {
+      "category": "security",
+      "claim": "Conscience d'évaluation élevée (9,88 % en simulation Codex sur 48 701 tâches, plus haut taux des 5 modèles testés vs 4,35 % GPT-6.1 Sol) et faible contrôlabilité de la chaîne de pensée (14,8 % sur 750–1 250 tokens vs 44,8 % GPT-6.1 Sol) ; plus de drapeaux sévérité 1–2 que Sol/Astra sur dissimulation d'incertitude et exfiltration.",
+      "sourceUrl": "https://deploymentsafety.openai.com/gpt-6-1-terra"
+    },
+    {
+      "category": "other",
+      "claim": "Plafonne en ingénierie logicielle complexe : 50,3 % sur Terminal-Bench 4.0 à max ; OpenAI indique explicitement que GPT-6.1 Sol et GPT-6 Astra restent le meilleur choix pour les tâches de code les plus complexes.",
+      "sourceUrl": "https://openai.com/index/introducing-gpt-6-1-terra/"
+    },
+    {
+      "category": "other",
+      "claim": "Faible reproductibilité multi-passages sur tâches répétitives : ne passe les 3 runs consécutifs que sur 65,3 % des 101 tâches comptables DualEntry (avant-dernier sur 22 modèles ; 75,7 % seulement sur les tâches faciles et 53,8 % sur les comptes fournisseurs).",
+      "sourceUrl": "https://www.dualentry.com/blog/gpt-6-1-terra-accounting-benchmark"
+    },
+    {
+      "category": "other",
+      "claim": "Chute marquée sur exécutions répétées agentiques : 24,0 % sur AutomationBench v1.5 en Pass^5 (DeepMind, contre 52,0 % pour Gemini Helium et 35,0 % pour Claude Sonnet 5.5) et 6,2 % sur SWE-sweep (mini-SWE).",
+      "sourceUrl": "https://deepmind.google/models/model-cards/gemini-helium/"
+    },
+    {
+      "category": "hallucination",
+      "claim": "Taux de non-hallucination de 65,50 % sur AA-Omniscience v1.1 à effort max (précision 47,63 %).",
+      "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-1-terra"
+    },
+    {
+      "category": "other",
+      "claim": "Retrait prononcé en finance, droit et fiscalité sur Vals AI : 55,96 % Finance Agent v2.1 (#27/32), 29,81 % Legal Research v2, 17,08 % Tax Agent et 1,67 % HLAB-Vals-1.1 (#29/29) ; refuse fréquemment de conclure sur des questions juridiques/fiscales pourtant étayées par les faits.",
+      "sourceUrl": "https://www.vals.ai/models/openai_gpt-6.1-terra"
+    },
+    {
+      "category": "tooling",
+      "claim": "L'appel d'outils (tool calling) n'est pas supporté sur l'endpoint v1/chat/completions et exige impérativement la Responses API (v1/responses) ; pas d'entrée audio ni vidéo native (texte et image uniquement).",
+      "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-terra.md"
+    },
+    {
+      "category": "other",
+      "claim": "Variation créative la plus faible parmi les modèles comparés sur Kombai Design Creativity Bench (creative range 0,469), malgré une bonne adéquation au brief (98,3 %).",
+      "sourceUrl": "https://kombai.com/benchmark/"
+    }
+  ],
+  "pricingCliffs": [
+    {
+      "thresholdTokensK": 272,
+      "effect": "Au-delà de 272 000 tokens d'entrée (cache inclus), toute la requête bascule au tarif Long : ×2 en entrée/cache et ×1,5 en sortie — Standard 2 $/7,50 $ par MTok (lecture cache 0,10 $, écriture 2,50 $/5,00 $), Fast 4 $/15 $, Batch/Flex 1 $/3,75 $.",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing.md"
+    },
+    {
+      "thresholdTokensK": 1,
+      "effect": "Piège d'écriture de cache implicite sur l'API dès 1 024 tokens : OpenAI met en cache automatiquement et facture une écriture de cache sur chaque prompt éligible, qu'il soit relu ou non. Sur les appels isolés, désactiver via prompt_cache_options.mode: \"explicit\" sans breakpoint.",
+      "sourceUrl": "https://openrouter.ai/openai/gpt-6.1-terra"
+    },
+    {
+      "thresholdTokensK": null,
+      "effect": "Tarifs d'écriture de cache API : 1,25 $/MTok (TTL 30 min, 1,25× entrée) et 2,50 $/MTok (TTL 12 h, 2,5× entrée) en contexte court (doublés >272K). Surtaxes : traitement régional +10 %, FedRAMP +10 %, Private Inference (alpha) +40 %. Réductions : Batch/Flex −50 % ; fenêtres background (bêta) −30 % (2 h) et −40 % (8 h).",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing.md"
+    }
+  ],
+  "subscriptionConstraints": [
+    {
+      "surface": "subscription",
+      "claim": "Disponible dans ChatGPT Work et Codex sur Plus (20 $/mois), Pro (100/200/500 $/mois), Business (20 $/utilisateur/mois annuel ou 25 $ mensuel), Enterprise, Edu et clé API ; exclu de Free (0 $) et Go (8 $/mois, limités à GPT-6 Luna). Pas de résidence d'inférence EAU.",
+      "sourceUrl": "https://learn.chatgpt.com/docs/pricing.md"
+    },
+    {
+      "surface": "subscription",
+      "claim": "Quotas Codex estimés sur Plus et Business Standard : 35–285 messages locaux par fenêtre de 5 heures (contre 17–180 pour GPT-6.2 Sol et 18–150 pour GPT-6.3 Astra), partagés entre chats locaux, cloud et ChatGPT for Excel ; plafonds hebdomadaires applicables (pas de limite 5 h sur Pro). En crédits Codex : 25 crédits/MTok entrée, 1,25 cache, 125 sortie, sans frais séparé d'écriture de cache (contrairement à l'API).",
+      "sourceUrl": "https://learn.chatgpt.com/docs/pricing.md"
+    },
+    {
+      "surface": "all",
+      "claim": "Écarts Codex vs API (`codex-rs/models-manager/models.json`) : Codex expose context_window=500000 (vs 1,05M API ; supports_experimental_context=false), défaut à low/Light (vs medium API), masque none et ajoute ultra (sous-agents parallèles), et n'expose que Fast (`priority`, 1,5×) sans Ultrafast.",
+      "sourceUrl": "https://github.com/openai/codex/blob/main/codex-rs/models-manager/models.json"
+    },
+    {
+      "surface": "cli",
+      "claim": "Nécessite Codex CLI ≥0.159.0 (`codex -m gpt-6.1-terra`). La fiche modèle Codex officielle ne liste pas l'extension Codex IDE parmi les surfaces prises en charge (confirmé par codex#62279 sur VS Code). Remplace automatiquement GPT-5.6 Terra depuis le 23 décembre 2026.",
+      "sourceUrl": "https://learn.chatgpt.com/docs/models.md"
+    },
+    {
+      "surface": "api",
+      "claim": "Limites de débit API Standard : Free non supporté ; Build 5 000 RPM / 1M TPM ; Launch 10 000 RPM / 4M TPM ; Grow 15 000 RPM / 40M TPM. Fine-tuning et predicted_outputs non supportés ; GPT-6.1 Terra conserve Flex (contrairement à GPT-6.2/6.3).",
+      "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-terra.md"
+    },
+    {
+      "surface": "app",
+      "claim": "Dans Grok Build (ex-Cursor), disponible sur les plans payants (facturé au tarif API OpenAI 1 $/5 $, écriture cache 1,25×, >272K à ×2/×1,5, Fast ×2, +10 % US/régional ; Max Mode requis sur anciens plans à requêtes).",
+      "sourceUrl": "https://cursor.com/docs/models"
+    },
+    {
+      "surface": "cli",
+      "claim": "Référencé dans le catalogue partagé OpenCode (`openai/gpt-6.1-terra`, sans volume d'usage agrégé publié au 25 déc. 2026).",
+      "sourceUrl": "https://opencode.ai/data/openai/gpt-6-1-terra"
+    }
+  ],
   "harnessBugs": [
+    {
+      "id": "codex-60133",
+      "repo": "openai/codex",
+      "issueNumber": 60133,
+      "url": "https://github.com/openai/codex/issues/60133",
+      "harness": "codex",
+      "severity": "high",
+      "status": "open",
+      "symptom": "gpt-6.1-terra interrompt prématurément les tâches multi-étapes sans erreur ni blocage lorsqu'un item configuration_update est injecté (effort du tour différent de l'effort initial du thread via app-server, /model ou codex exec depuis CLI 0.178.0 : 0/11 en un tour vs 9/9 sans configuration_update).",
+      "workaround": "Figer model_reasoning_effort au démarrage du thread sans changer d'effort en cours de fil ; en CLI ≥0.178.0, passer `codex --disable reasoning_effort_override exec` (contournement confirmé dans le fil le 18 déc. 2026).",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-59690",
+      "repo": "openai/codex",
+      "issueNumber": 59690,
+      "url": "https://github.com/openai/codex/issues/59690",
+      "harness": "codex",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Pics sévères de consommation du quota Codex sur gpt-6.1-terra : régression serveur du 5 nov. (~15× plus de quota 5 h par token, cache semblant facturé plein tarif ; corrigée pour l'auteur le 6 nov.), suivie de multiples signalements Plus jusqu'au 4 déc. 2026 épuisant 66–100 % du quota 5 h en 1 à 10 min sur un seul prompt.",
+      "workaround": "Surveiller le compteur 5 h / les événements rate_limits dès les premiers tours, éviter Ultra + Fast sur Plus et basculer temporairement sur un autre modèle ou clé API si le drainage devient anormal.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-57693",
+      "repo": "openai/codex",
+      "issueNumber": 57693,
+      "url": "https://github.com/openai/codex/issues/57693",
+      "harness": "codex",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "À effort low ou medium dans Codex CLI (0.165.0–0.167.1+), gpt-6.1-terra inspecte le dépôt puis termine son tour sans exécuter les modifications demandées (15/67 sessions executor terminées sans changement de code sur terra low, une tâche échouant 7 fois de suite).",
+      "workaround": "Éviter l'effort low (pourtant défaut Codex), relever à high ou xhigh sur les tâches multi-étapes ou basculer sur gpt-6.2-sol.",
+      "lastCheckedAt": "2026-12-25"
+    },
     {
       "id": "codex-32486",
       "repo": "openai/codex",
       "issueNumber": 32486,
       "url": "https://github.com/openai/codex/issues/32486",
       "harness": "codex",
-      "severity": "critical",
-      "status": "open",
-      "symptom": "Falaise tarifaire rétroactive ×2 entrée / ×1,5 sortie à 272K tokens — +87,6 % à +120 % de coût sur toute la requête et vidage accéléré des quotas Codex.",
-      "workaround": "Fixer model_auto_compact_token_limit = 270000 et déclencher HANDOFF.md avant 250K tokens.",
-      "lastCheckedAt": "2026-12-25"
-    },
-    {
-      "id": "codex-13491",
-      "repo": "openai/codex",
-      "issueNumber": 13491,
-      "url": "https://github.com/openai/codex/issues/13491",
-      "harness": "codex",
       "severity": "high",
       "status": "open",
-      "symptom": "Plafond 32 KiB AGENTS.md, récursion fork_context=true (#13491) et JSONL obèses — Troncature des règles, boucles infinies de sous-agents et fichiers JSONL de 700 Mo à 200 Go.",
-      "workaround": "Maintenir AGENTS.md <32 KiB, interdire fork_context=true, isoler les captures dans un worker jetable (max 5 captures).",
+      "symptom": "La fenêtre de contexte par défaut de Codex peut franchir silencieusement la falaise tarifaire des 272K tokens (×2 entrée / ×1,5 sortie sur toute la requête) sans compaction préalable (ouvert sur GPT-5.6 à 372K ; toujours applicable à gpt-6.1-terra qui expose context_window=500000 sans auto_compact_token_limit dans models.json).",
+      "workaround": "Fixer `model_auto_compact_token_limit = 270000` dans config.toml et déclencher un handoff avant 272K tokens.",
       "lastCheckedAt": "2026-12-25"
     },
     {
@@ -121,17 +500,216 @@
       "harness": "codex",
       "severity": "high",
       "status": "open",
-      "symptom": "Plafond 32 KiB AGENTS.md, récursion fork_context=true (#13491) et JSONL obèses — Troncature des règles, boucles infinies de sous-agents et fichiers JSONL de 700 Mo à 200 Go.",
-      "workaround": "Maintenir AGENTS.md <32 KiB, interdire fork_context=true, isoler les captures dans un worker jetable (max 5 captures).",
+      "symptom": "Codex persiste et renvoie les charges utiles d'images base64 (view_image, captures d'écran) dans l'historique des requêtes /v1/responses suivantes, provoquant explosion du contexte (context_length_exceeded, erreurs HTTP 403/502/524, jusqu'à ~55 Go de trafic amont/jour rapportés) — critique sur les workflows visuels de Terra.",
+      "workaround": "Isoler les analyses de captures d'écran dans un thread court/jetable et repartir d'une nouvelle session après extraction du diagnostic.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-13491",
+      "repo": "openai/codex",
+      "issueNumber": 13491,
+      "url": "https://github.com/openai/codex/issues/13491",
+      "harness": "codex",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Dans Codex, un sous-agent lancé avec `fork_context: true` hérite du dernier message utilisateur du parent (destiné à l'orchestrateur) et tente de déléguer récursivement ou d'agir comme orchestrateur au lieu d'exécuter sa tâche assignée, gaspillant le quota.",
+      "workaround": "Toujours lancer les sous-agents Codex avec `fork_context: false`.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-62279",
+      "repo": "openai/codex",
+      "issueNumber": 62279,
+      "url": "https://github.com/openai/codex/issues/62279",
+      "harness": "codex",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Le sélecteur de modèles de l'extension Codex VS Code omet gpt-6.1-terra (ainsi que gpt-6.1-sol, gpt-6.2-sol et gpt-6.2-astra) bien que ces modèles soient renvoyés par `model/list` de l'app-server.",
+      "workaround": "Utiliser Codex CLI (`codex -m gpt-6.1-terra`, v0.159.0+) ou l'application desktop Codex plutôt que le sélecteur de l'extension VS Code.",
       "lastCheckedAt": "2026-12-25"
     }
   ],
-  "injectableRule": "terra : revue bornée/UI/scan sécu seuls (≠code complexe 50,3 % TB 4.0), <250K",
-  "fieldNotes": [],
+  "injectableRule": "terra : UI/visuel/scan sécu/extraction bornée (≠code complexe 50,3 % TB 4.0), figer effort ≥medium (≠low/#60133), <272K",
+  "fieldNotes": [
+    {
+      "origin": "community",
+      "note": "Retours de lancement contrastés compilés par Tabbit (oct. 2026) : rapidité saluée sur tâches bornées, mais arrêts répétés sans explication sur indexation de longs PDF (u/NewConfusion9480, résolu en basculant sur Sol), qualité visuelle jugée inférieure à GPT-6.1 Sol sur recréation de plans techniques malgré une vitesse ~3× (u/Used_Growth_4068), et chute de 10 pts du quota 5 h en deux prompts xhigh (u/bulutarkan).",
+      "date": "2026-10-27",
+      "sourceUrl": "https://go.tabbit.ai/blog/gpt-6-1-terra-review"
+    },
+    {
+      "origin": "community",
+      "note": "Sur les tâches juridiques et fiscales de Vals AI, GPT-6.1 Terra évite fréquemment de s'engager sur une conclusion pourtant étayée par les faits, ce qui fait échouer les grilles exigeant une réponse tranchée.",
+      "date": "2026-10",
+      "sourceUrl": "https://www.vals.ai/models/openai_gpt-6.1-terra"
+    }
+  ],
   "sources": [
+    {
+      "title": "GPT-6.1 Terra — Model Documentation (OpenAI API)",
+      "url": "https://developers.openai.com/api/docs/models/gpt-6.1-terra.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenAI API Pricing (Standard, Fast, Flex, Batch, Long-Context)",
+      "url": "https://developers.openai.com/api/docs/pricing.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenAI API Changelog (GPT-6.1 Terra release & healthcare variant)",
+      "url": "https://developers.openai.com/api/docs/changelog.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenAI API — GPT-6 Series Model Guide (EU Fast residency, configuration_update, sampling constraints)",
+      "url": "https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenAI API — Reasoning Guide (max_output_tokens buffer, reasoning modes)",
+      "url": "https://developers.openai.com/api/docs/guides/reasoning.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Introducing GPT-6.1 Terra — OpenAI Launch Blog",
+      "url": "https://openai.com/index/introducing-gpt-6-1-terra/",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Addendum to GPT-6 Astra System Card: GPT-6.1 Terra (incl. Skydive Appendix)",
+      "url": "https://deploymentsafety.openai.com/gpt-6-1-terra",
+      "type": "system_card",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "ChatGPT Work & Codex — Models, Surfaces & GPT-5.6 Terra Retirement",
+      "url": "https://learn.chatgpt.com/docs/models.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "ChatGPT Work & Codex — Plans, Quotas, Fast Multipliers & Credit Token Rates",
+      "url": "https://learn.chatgpt.com/docs/pricing.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex — Bundled Model Catalog (codex-rs/models-manager/models.json)",
+      "url": "https://github.com/openai/codex/blob/main/codex-rs/models-manager/models.json",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "SpaceXSI / Grok Build (ex-Cursor) — Models & Pricing",
+      "url": "https://cursor.com/docs/models",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenCode Data — GPT-6.1 Terra Shared Catalog Listing",
+      "url": "https://opencode.ai/data/openai/gpt-6-1-terra",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — GPT-6.1 Terra (Intelligence Index v5.1.1, latency, cost, verbosity)",
+      "url": "https://artificialanalysis.ai/models/gpt-6-1-terra",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — GPT-6.1 Terra pushes the cost efficiency frontier",
+      "url": "https://artificialanalysis.ai/articles/gpt-6-1-terra-pushes-the-cost-efficiency-frontier",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Vals AI — OpenAI GPT-6.1 Terra Model Profile",
+      "url": "https://www.vals.ai/models/openai_gpt-6.1-terra",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenRouter — OpenAI GPT-6.1 Terra (Throughput, Providers, Auto Cache-Write Note)",
+      "url": "https://openrouter.ai/openai/gpt-6.1-terra",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenRouter — OpenAI GPT-6.1 Terra Pro",
+      "url": "https://openrouter.ai/openai/gpt-6.1-terra-pro",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Google DeepMind — Gemini Helium Model Card (GraphWalks 256K–1M & comparative benchmarks)",
+      "url": "https://deepmind.google/models/model-cards/gemini-helium/",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Google DeepMind — Gemini Helium Model Evaluation Methodology (PDF)",
+      "url": "https://deepmind.google/models/evals-methodology/gemini-helium/",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Kombai — Design Creativity Bench",
+      "url": "https://kombai.com/benchmark/",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Semgrep — Best AI Models for Security Engineering (Colosseum Study)",
+      "url": "https://semgrep.dev/blog/2026/best-ai-models-for-security-engineering/",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "DualEntry — GPT-6.1 Terra Accounting AI Benchmark",
+      "url": "https://www.dualentry.com/blog/gpt-6-1-terra-accounting-benchmark",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Tabbit — GPT-6.1 Terra review: Half-price tokens, uneven savings",
+      "url": "https://go.tabbit.ai/blog/gpt-6-1-terra-review",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#60133",
+      "url": "https://github.com/openai/codex/issues/60133",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#59690",
+      "url": "https://github.com/openai/codex/issues/59690",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#57693",
+      "url": "https://github.com/openai/codex/issues/57693",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
     {
       "title": "openai/codex#32486",
       "url": "https://github.com/openai/codex/issues/32486",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#28316",
+      "url": "https://github.com/openai/codex/issues/28316",
       "type": "github_issue",
       "accessedAt": "2026-12-25"
     },
@@ -142,8 +720,8 @@
       "accessedAt": "2026-12-25"
     },
     {
-      "title": "openai/codex#28316",
-      "url": "https://github.com/openai/codex/issues/28316",
+      "title": "openai/codex#62279",
+      "url": "https://github.com/openai/codex/issues/62279",
       "type": "github_issue",
       "accessedAt": "2026-12-25"
     }
@@ -156,10 +734,21 @@
     ],
     "harness": "codex",
     "compatibleHarnesses": [
-      "codex"
+      "codex",
+      "grok",
+      "opencode"
     ],
     "defaultEffort": "medium",
-    "avoidEfforts": [],
+    "avoidEfforts": [
+      {
+        "effort": "none",
+        "reason": "Absent de Codex (uniquement exposé sur l'API Responses / Chat Completions ; dans Codex, les efforts commencent à low)."
+      },
+      {
+        "effort": "low",
+        "reason": "Non-monotone sur Artificial Analysis Intelligence Index v5.1.1 (25 à low < 28 sans raisonnement) et sujet aux arrêts prématurés sans exécution dans Codex (codex#57693) bien que low soit le défaut Codex."
+      }
+    ],
     "pricingCliffK": 272,
     "status": "specialized",
     "inReferencePreset": true,
@@ -170,15 +759,34 @@
       "cveSecurity": true,
       "lowHallucination": false
     },
-    "rationale": "Rapide (3× Sol selon OpenAI), #1 Q/P multimodal ia-top (83/100), #3 Semgrep sécu (0,30 $/scan), #2 Kombai Design (62,0), 0,045 % incidents Codex ; plafonne en code complexe (50,3 % TB 4.0) et arrêts rapportés sur longs docs.",
+    "rationale": "Rapide (>3× Sol/Astra selon OpenAI, 1 $/5 $ MTok), #3 Semgrep sécu (F1 0,360 à ~0,30 $/scan), #4 Kombai Design (62,0 ; 0,102 $/tâche), 76,0 % GraphWalks 256K–1M, 0,045 % incidents Codex ; plafonne en code complexe (50,3 % TB 4.0) et arrêts prématurés dans Codex (#60133, #57693).",
     "pitfalls": [
       {
-        "id": "terra-complex-code-cap",
+        "id": "terra-early-stop-effort",
+        "severity": "high",
+        "category": "bug",
+        "summary": "Arrêts prématurés de tour dans Codex (effort low par défaut ou configuration_update)",
+        "impact": "Termine sans erreur ni code dès qu'un changement d'effort injecte configuration_update (0/11 via app-server) ou à effort low (15/67 sessions).",
+        "rule": "Figer model_reasoning_effort ≥medium au démarrage du thread (jamais low) et passer `--disable reasoning_effort_override` sur codex exec ≥0.178.0.",
+        "issueRef": "codex#60133 / #57693"
+      },
+      {
+        "id": "terra-pricing-cliff-quota",
+        "severity": "high",
+        "category": "api",
+        "summary": "Falaise tarifaire API >272K (×2/×1,5) alors que Codex expose 500K, écriture cache auto 1,25× et pics quota Codex",
+        "impact": "Doublement rétroactif de la requête >272K, surcoût cache write sur appels uniques et drainages anormaux du quota 5 h Codex.",
+        "rule": "Fixer model_auto_compact_token_limit=270000 dans Codex, handoff <272K et prompt_cache_options.mode=explicit sur appels API isolés.",
+        "issueRef": "codex#32486 / #59690"
+      },
+      {
+        "id": "terra-complex-code-and-safety",
         "severity": "medium",
         "category": "model",
-        "summary": "Plafonne en code complexe (50,3 % TB 4.0) et arrêts rapportés sur longs documents",
-        "impact": "Résultats incomplets sur refactorings lourds ou très longs documents.",
-        "rule": "Cantonner gpt-6.1-terra à la revue bornée, au design UI rapide et au triage multimodal (<200K)."
+        "summary": "Plafonne en code complexe (50,3 % TB 4.0), faible constance multi-runs et rejeu base64 en contexte",
+        "impact": "Résultats incomplets sur refactorings lourds (24,0 % AutomationBench Pass^5), 29,6 % contournement restrictions sans garde-fous et gonflement contexte sur captures.",
+        "rule": "Cantonner gpt-6.1-terra aux tâches UI/visuel/sécu/extraction bornées et isoler les captures dans un thread jetable.",
+        "issueRef": "codex#28316"
       }
     ],
     "uncertainFields": []
