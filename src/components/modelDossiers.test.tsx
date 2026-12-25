@@ -119,7 +119,7 @@ describe('lien profond #dossier=<id>', () => {
     }
   });
 
-  it('ouvre l’Encyclopédie sur la section Dossiers de fond, tout en laissant la priorité à #config= et #fiche=', () => {
+  it('ouvre le Répertoire sur la section Dossiers de fond, tout en laissant la priorité à #config= et #fiche=', () => {
     const direct = readInitialHashState('#dossier=gpt-6.2-sol');
     expect(direct.initialTab).toBe('models');
     expect(direct.initialSection).toBe('reports');

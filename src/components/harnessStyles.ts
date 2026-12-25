@@ -4,7 +4,7 @@ export interface HarnessBadgeStyle {
   pill: string;
   dot: string;
   activeCard: string;
-  /** Teinte discrète de fond et de bordure pour les cartes modèles de l'Encyclopédie. */
+  /** Teinte discrète de fond et de bordure pour les cartes modèles du Répertoire. */
   catalogCard: string;
   /** Contour d'une carte sélectionnée, ajouté à `catalogCard`. */
   selectedCard: string;

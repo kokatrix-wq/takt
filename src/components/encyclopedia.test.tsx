@@ -249,7 +249,7 @@ describe('cartes modèles et teintes par harnais', () => {
 });
 
 describe('lien #fiche=<id>', () => {
-  it('ouvre la fiche au chargement, sur l’Encyclopédie', () => {
+  it('ouvre la fiche au chargement, sur le Répertoire', () => {
     const html = renderAppAt(cardHref('gpt-6.3-astra'));
     expect(html).toContain('id="takt-panel-models"');
     expect(html).toContain('role="dialog"');

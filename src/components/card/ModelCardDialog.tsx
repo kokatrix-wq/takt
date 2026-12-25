@@ -47,7 +47,7 @@ export function ModelCardDialog({ meta, enabled, onToggleModelInConfig, onClose 
 
   useEffect(() => {
     const previous = document.title;
-    document.title = `${meta.name} — Encyclopédie Takt`;
+    document.title = `${meta.name} — Répertoire Takt`;
     return () => {
       document.title = previous;
     };

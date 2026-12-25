@@ -77,13 +77,13 @@ export function EncyclopediaTab({
   return (
     <div className="mx-auto max-w-[1520px] px-4 py-5 sm:px-6">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="text-2xl font-semibold tracking-tight text-ink">Encyclopédie</h2>
+        <h2 className="text-2xl font-semibold tracking-tight text-ink">Répertoire</h2>
         <p className="text-[13px] text-ink-muted">Données du {formatDate(SECTION_META[section].updatedAt)}</p>
       </div>
 
       <div
         role="tablist"
-        aria-label="Sections de l’Encyclopédie"
+        aria-label="Sections du Répertoire"
         onKeyDown={(e) => tabKeyDown(e, ENCYCLOPEDIA_SECTIONS, section, onSectionChange, sectionTabId)}
         className="mb-5 flex flex-wrap gap-x-1 border-b border-border"
       >
@@ -122,7 +122,7 @@ export function EncyclopediaTab({
           <p className="min-w-0 [overflow-wrap:anywhere]">
             {getModelById(cardId)
               ? `« ${cardId} » est hors Top 20 : il n’a pas de fiche détaillée. Ses données sont en bas de cette page.`
-              : `Aucune fiche « ${cardId.slice(0, 80)} » dans l’Encyclopédie. Voici la liste complète.`}
+              : `Aucune fiche « ${cardId.slice(0, 80)} » dans le Répertoire. Voici la liste complète.`}
           </p>
           <button
             type="button"

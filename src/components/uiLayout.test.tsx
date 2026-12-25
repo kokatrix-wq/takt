@@ -59,9 +59,9 @@ afterEach(() => {
 });
 
 describe('Navigation, page d’accueil et liens partagés', () => {
-  it('place l’Encyclopédie en premier dans le menu, suivie de Configurateur .md, sans autre onglet', () => {
+  it('place le Répertoire en premier dans le menu, suivi de Configurateur .md, sans autre onglet', () => {
     expect(TABS.map((t) => ({ id: t.id, label: t.label }))).toEqual([
-      { id: 'models', label: 'Encyclopédie' },
+      { id: 'models', label: 'Répertoire' },
       { id: 'configurator', label: 'Configurateur .md' },
     ]);
 
@@ -82,7 +82,7 @@ describe('Navigation, page d’accueil et liens partagés', () => {
     expect(footer).not.toMatch(/SSOT|rapports?\b|orchestrateurs?\b/);
   });
 
-  it('ouvre l’Encyclopédie au chargement par défaut et sur une ancre non-config (#source-N)', () => {
+  it('ouvre le Répertoire au chargement par défaut et sur une ancre non-config (#source-N)', () => {
     expect(readInitialHashState('').initialTab).toBe('models');
     expect(readInitialHashState('#source-12').initialTab).toBe('models');
 
@@ -203,7 +203,7 @@ describe('Résumé du générateur', () => {
   });
 });
 
-describe('Encyclopédie des modèles', () => {
+describe('Répertoire des modèles', () => {
   it('la légende couvre toutes les notes présentes dans le catalogue', () => {
     const html = renderToStaticMarkup(
       <ModelsCatalogTab enabledModelIds={[]} onToggleModelInConfig={noop} />,

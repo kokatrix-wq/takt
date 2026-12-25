@@ -262,7 +262,7 @@ export function ModelDossiersSection({
                 )}
               </>
             ) : (
-              `Aucun dossier « ${missingDossierId.slice(0, 80)} » dans l’Encyclopédie.`
+              `Aucun dossier « ${missingDossierId.slice(0, 80)} » dans le Répertoire.`
             )}
           </p>
           <button

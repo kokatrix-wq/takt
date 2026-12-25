@@ -4,7 +4,7 @@ import { governanceData } from '../data/ssot';
 import { FreshnessBadge } from './FreshnessBadge';
 import { Logo, Wordmark } from './Logo';
 
-/** `models` désigne l'Encyclopédie (id conservé). */
+/** `models` désigne le Répertoire (id conservé). */
 export type AppTab = 'models' | 'configurator';
 
 interface HeaderProps {
@@ -13,7 +13,7 @@ interface HeaderProps {
 }
 
 export const TABS: readonly { id: AppTab; label: string; icon: LucideIcon }[] = [
-  { id: 'models', label: 'Encyclopédie', icon: BookOpen },
+  { id: 'models', label: 'Répertoire', icon: BookOpen },
   { id: 'configurator', label: 'Configurateur .md', icon: SlidersHorizontal },
 ];
 

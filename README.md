@@ -16,7 +16,7 @@
 
 ## Ce que vous pouvez faire avec Takt
 
-### 1. Encyclopédie (Page d’accueil)
+### 1. Répertoire (Page d’accueil)
 Onglet ouvert au chargement (premier du menu), organisé en trois sous-onglets :
 - **Modèles** : le Top 20 en cartes ou en tableau dense, avec recherche instantanée et filtres combinables (fournisseur, harnais, famille de tâches, statut, contexte, bugs ouverts, effort, capacités). Le filtre « Contexte » propose : Tous, Seuil fiable documenté, Aucun palier de prix connu, Annoncé ≥ 1M.
   - **Fiche détaillée par modèle** : notes par rôle, mesures indépendantes séparées des chiffres de l’éditeur, prix, limites, bugs suivis, règle prête à copier et sources. Une donnée absente est affichée « Non documenté ». Chaque fiche a son lien direct (`#fiche=<id>`).

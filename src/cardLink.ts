@@ -1,4 +1,4 @@
-/** Lien profond vers une fiche de l'Encyclopédie : `#fiche=<id>`. Partagé entre l'Onglet 1 (alertes) et l'Onglet 2. */
+/** Lien profond vers une fiche du Répertoire : `#fiche=<id>`. Partagé entre l'Onglet 1 (alertes) et l'Onglet 2. */
 const CARD_HASH_PREFIX = 'fiche=';
 
 export function cardHref(modelId: string): string {
