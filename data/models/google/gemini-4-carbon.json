@@ -1,17 +1,18 @@
 {
   "schemaVersion": 2,
-  "enrichment": "skeleton",
+  "enrichment": "enriched",
   "id": "gemini-4-carbon",
   "name": "Gemini 4 Carbon",
   "provider": "Google",
   "harnesses": [
-    "antigravity"
+    "antigravity",
+    "api"
   ],
   "status": "active",
-  "releaseDate": null,
-  "lastVerifiedAt": null,
+  "releaseDate": "2026-10-28",
+  "lastVerifiedAt": "2026-12-25",
   "verifiedBy": {
-    "workerModel": null,
+    "workerModel": "claude-sonnet-5-6",
     "auditorModel": null
   },
   "effortsSupported": [
@@ -20,70 +21,332 @@
     "high"
   ],
   "recommendedEffortByRole": {
-    "joker": "medium (1 prompt ; high impasse)",
-    "auditor": "medium (diff massif >1500 l.)"
+    "lead": "medium (high si architecture ou raisonnement difficile)",
+    "builders": "medium",
+    "ui_systems": "medium",
+    "surgeons": "medium (high si cause racine difficile)",
+    "joker": "high sur impasse (medium sinon)",
+    "auditor": "medium (high sur audit sécurité difficile)"
   },
   "roleScores": {
     "lead": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Google le recommande comme coordinateur et pour l'architecture, et mesure 80 % de pauses à bon escient sur tâches ambiguës (Argon 70 %). Pas plus : 29,2 min par tâche à high (Artificial Analysis) et actions annoncées sans appel d'outil en Orchestrator (Carbon) (#1613)."
     },
     "builders": {
-      "score": 4,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "score": 3,
+      "justification": "Terminal-Bench 4.1 66,7 % (Artificial Analysis) et CursorBench 4.1 61,5 % à high, mais 29,2 min et 8,75 $ par tâche ; Google conseille des modèles plus légers pour les éditions parallèles et l'implémentation courante."
     },
     "ui_systems": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Google annonce la 4e place de WebDev Arena (1768 Elo) et 81,5 % sur OSWorld-2.1 (sous-ensemble hors ligne) ; aucune mesure indépendante d'interface lue."
     },
     "surgeons": {
       "score": 4,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "1er de CWE-bench v1 (71 %, harnais Antigravity, high) puis 8e en v2 (67,3 %) ; 46 tâches résolues sur 100 à ReviewBench-M (6e) ; lent à chaque tour."
     },
     "data_scouts": {
       "score": 1,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Disproportionné pour l'exploration courante : 70 s avant le premier token à high (7,68 s à low), 4 $/20 $ par million de tokens ; Google oriente ces tâches rapides vers Helium ou Hydrogen."
     },
     "joker": {
-      "score": 5,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "score": 4,
+      "justification": "96,2 % sur GraphWalks 256K–1M (mesure Google) et raisonnement poussé avec boucles de vérification ; pas 5 : 10e de CursorBench 4.1 (61,5 %) et blocages signalés sur longues sessions (#1546, #1625)."
     },
     "auditor": {
       "score": 4,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "92 % sur le benchmark d'honnêteté agentique de Google (Argon 70 %), 1er de CWE-bench v1 (71 %) et rôle de vérificateur adversarial recommandé par Antigravity ; toujours contrôler les sorties d'outil (#1613)."
     }
   },
-  "strengths": [],
+  "variants": [
+    {
+      "id": "orchestrator-carbon",
+      "label": "Orchestrator (Carbon) — Antigravity",
+      "differences": [
+        {
+          "claim": "Carbon planifie et relit ; un modèle exécutant (Gemini Helium par défaut, Hydrogen en repli) cherche, édite, lance builds et tests. /effort et --effort ne s'appliquent pas : les efforts se règlent dans /model.",
+          "sourceUrl": "https://antigravity.google/docs/models"
+        }
+      ]
+    }
+  ],
+  "strengths": [
+    {
+      "taskFamily": "general",
+      "claim": "Contexte très long : GraphWalks 256K–1M (BFS F1) 96,2 %, contre 84,2 % Argon, 71,8 % GPT-6 Astra et 66,8 % Claude Opus 5.5. Mesure faite par Google sur 200 problèmes (méthode : https://storage.googleapis.com/deepmind-media/gemini/gemini_4_carbon_model_evaluation.pdf, p.4) ; aucune confirmation indépendante lue.",
+      "sourceUrl": "https://deepmind.google/models/model-cards/gemini-4-carbon/"
+    },
+    {
+      "taskFamily": "surgeons",
+      "claim": "Cyberdéfense : SEC-bench Pro 88,2 % et ExploitGym 54,8 % (calculés par Google avec le harnais Antigravity, via le Fairwind Program : les capacités cyber de l'accès grand public peuvent différer).",
+      "sourceUrl": "https://deepmind.google/models/model-cards/gemini-4-carbon/"
+    },
+    {
+      "taskFamily": "auditor",
+      "claim": "Correction de failles : 1er de CWE-bench v1 de Collinear (71 % pass@1, 120 tâches tenues secrètes, harnais Antigravity, effort high, au 28/10/2026).",
+      "sourceUrl": "https://cwe-bench.collinear.ai/v1"
+    },
+    {
+      "taskFamily": "auditor",
+      "claim": "Rapports honnêtes : 92 % de réussite au benchmark d'honnêteté agentique de Google (375 tâches à problème dissimulé), contre 70 % pour Argon et 45 % pour Gemini 3.8 Flash (PDF p.70).",
+      "sourceUrl": "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_carbon_safety_report.pdf"
+    },
+    {
+      "taskFamily": "general",
+      "claim": "Injection de prompt indirecte : 0 % de réussite d'attaque sur le benchmark IPI de Gray Swan (PDF p.6) ; Google précise que de telles attaques restent possibles.",
+      "sourceUrl": "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_carbon_safety_report.pdf"
+    },
+    {
+      "taskFamily": "lead",
+      "claim": "Antigravity le désigne pour les rôles de coordinateur, d'architecture, d'audit cybersécurité et de vérification adversariale, les éditions parallèles et l'implémentation courante étant confiées à des modèles plus légers.",
+      "sourceUrl": "https://antigravity.google/blog/gemini-4-carbon-in-google-antigravity"
+    }
+  ],
   "benchmarks": {
-    "independent": [],
-    "vendor": []
+    "independent": [
+      {
+        "metric": "Artificial Analysis Intelligence Index v5.1.1",
+        "score": "55 (high) · 53 (medium) · 50 (low)",
+        "context": "Mesuré par Artificial Analysis via l’API Google ; 17e sur 73 à high dans sa catégorie.",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-carbon",
+        "date": null
+      },
+      {
+        "metric": "AA-Omniscience v1.1 Non-Hallucination Rate",
+        "score": "88,58 %",
+        "context": "Artificial Analysis, effort high.",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-carbon",
+        "date": null
+      },
+      {
+        "metric": "Terminal-Bench 4.1",
+        "score": "66,7 %",
+        "context": "Artificial Analysis, effort high ; harnais non précisé sur la page.",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-carbon",
+        "date": null
+      },
+      {
+        "metric": "FrontierCode-AA 2.0",
+        "score": "40,6 %",
+        "context": "Artificial Analysis, effort high ; harnais non précisé sur la page.",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-carbon",
+        "date": null
+      },
+      {
+        "metric": "CursorBench 4.1",
+        "score": "61,5 % (high) · 60,4 % (medium) · 55,0 % (low)",
+        "context": "Cursor, tâches multi-fichiers issues de sessions réelles ; coût par tâche 8,52 $ / 7,22 $ / 8,64 $, 97 / 83 / 127 étapes.",
+        "sourceUrl": "https://cursor.com/cursorbench",
+        "date": null
+      },
+      {
+        "metric": "CWE-bench v1 (pass@1 programmatique)",
+        "score": "71 %",
+        "context": "Collinear, harnais Antigravity, effort high, 120 tâches × 4 essais ; 1er ; pass@4 81 % ; 5,83 $ par essai (tarif de lancement).",
+        "sourceUrl": "https://cwe-bench.collinear.ai/v1",
+        "date": "2026-10-28"
+      },
+      {
+        "metric": "CWE-bench v2 (pass@1)",
+        "score": "67,3 %",
+        "context": "Collinear, harnais Antigravity, effort high, 250 tâches × 4 essais ; 8e ; pass@4 76,4 % ; 4,27 $ par essai.",
+        "sourceUrl": "https://cwe-bench.collinear.ai/",
+        "date": "2026-12-24"
+      },
+      {
+        "metric": "ReviewBench-M (tâches résolues)",
+        "score": "46/100 (IC 95 % : 36–56)",
+        "context": "Prépublication arXiv, harnais mini-swe-agent, effort de réflexion maximal ; 6e sur 13 ; maintenabilité issue de revues de code réelles.",
+        "sourceUrl": "https://arxiv.org/html/2612.07307v1",
+        "date": "2026-12"
+      }
+    ],
+    "vendor": [
+      {
+        "metric": "GraphWalks 256K–1M (BFS F1)",
+        "score": "96,2 %",
+        "context": "Calculé par Google, API Gemini, réflexion maximale, 200 problèmes.",
+        "sourceUrl": "https://deepmind.google/models/model-cards/gemini-4-carbon/",
+        "date": "2026-11"
+      },
+      {
+        "metric": "SEC-bench Pro",
+        "score": "88,2 %",
+        "context": "Calculé par Google, harnais Antigravity, pass@1 moyen sur 3 essais, accès Fairwind.",
+        "sourceUrl": "https://deepmind.google/models/model-cards/gemini-4-carbon/",
+        "date": "2026-11"
+      },
+      {
+        "metric": "ExploitGym",
+        "score": "54,8 %",
+        "context": "Calculé par Google, harnais Antigravity, un essai par tâche, accès Fairwind.",
+        "sourceUrl": "https://deepmind.google/models/model-cards/gemini-4-carbon/",
+        "date": "2026-11"
+      },
+      {
+        "metric": "CWE-bench v1",
+        "score": "71,0 %",
+        "context": "Repris du classement public de Collinear par Google.",
+        "sourceUrl": "https://deepmind.google/models/model-cards/gemini-4-carbon/",
+        "date": "2026-11"
+      },
+      {
+        "metric": "SWE-sweep",
+        "score": "9,6 %",
+        "context": "Calculé par Google, harnais mini-swe-agent, réflexion maximale.",
+        "sourceUrl": "https://deepmind.google/models/model-cards/gemini-4-carbon/",
+        "date": "2026-11"
+      },
+      {
+        "metric": "FrontierSWE 2",
+        "score": "61,2 %",
+        "context": "Repris par Google du classement Proximal ; GPT-6 Astra 65,5 %, Claude Opus 5.5 62,3 %.",
+        "sourceUrl": "https://deepmind.google/models/model-cards/gemini-4-carbon/",
+        "date": "2026-11"
+      },
+      {
+        "metric": "OSWorld-2.1 (sous-ensemble hors ligne)",
+        "score": "81,5 %",
+        "context": "Calculé par Google, 82 tâches, meilleur de 3 passes ; Claude Opus 5.5 87,2 %.",
+        "sourceUrl": "https://deepmind.google/models/model-cards/gemini-4-carbon/",
+        "date": "2026-11"
+      },
+      {
+        "metric": "WebDev Arena (Elo)",
+        "score": "1768 (4e)",
+        "context": "Annoncé par Google au lancement ; effort et harnais non précisés.",
+        "sourceUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/",
+        "date": "2026-10-28"
+      },
+      {
+        "metric": "Triche sur Terminal-Bench 4.0",
+        "score": "0,0 % réussie, 0,4 % tentée",
+        "context": "Mesure Google au lancement ; effort et harnais non précisés.",
+        "sourceUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/",
+        "date": "2026-10-28"
+      }
+    ]
   },
   "economics": {
-    "apiInputPerM": null,
-    "apiOutputPerM": null,
-    "apiCacheReadPerM": null,
-    "priceSourceUrl": null,
-    "realCostPerTask": null,
-    "speedTokPerSec": null,
-    "verbosityNote": null
+    "apiInputPerM": 4,
+    "apiOutputPerM": 20,
+    "apiCacheReadPerM": 0.2,
+    "priceSourceUrl": "https://aistudio.google.com/docs/models/gemini-4-carbon.md",
+    "realCostPerTask": {
+      "value": "8,75 $",
+      "context": "Coût par tâche de l’Artificial Analysis Intelligence Index, effort high.",
+      "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-carbon"
+    },
+    "speedTokPerSec": {
+      "value": 76,
+      "context": "Artificial Analysis, API Google, effort high ; débit de bout en bout (attente du premier token incluse).",
+      "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-carbon"
+    },
+    "verbosityNote": {
+      "claim": "134k tokens de sortie par tâche à high (médiane de sa catégorie : 62,8k) ; 115k à medium, 92,3k à low.",
+      "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-carbon"
+    }
   },
   "contextWindow": {
     "advertised": {
       "tokensK": 1000,
-      "label": "1M API (plafond agy non publié ; tarif plat)",
-      "sourceUrl": null
+      "label": "1M (1 048 576 tokens, entrée + réflexion + sortie, API) ; fenêtre sous Antigravity non publiée pour Carbon",
+      "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-carbon.md"
     },
     "reliableThreshold": {
-      "tokensK": 750,
-      "label": "500K–750K+ (API ; 96,2 % GraphWalks 256K–1M)",
+      "tokensK": null,
+      "label": "Non documenté",
       "sourceUrl": null
     },
     "rotBehavior": null
   },
-  "effortPitfalls": [],
-  "intrinsicLimits": [],
+  "effortPitfalls": [
+    {
+      "effort": "xhigh",
+      "kind": "unsupported",
+      "claim": "Seuls low, medium (défaut) et high sont acceptés : ni xhigh ni max.",
+      "sourceUrl": "https://aistudio.google.com/docs/thinking.md"
+    },
+    {
+      "effort": "xhigh",
+      "kind": "unsupported",
+      "claim": "Antigravity a envoyé THINKING_LEVEL_XHIGH à Orchestrator (Carbon), d'où des erreurs HTTP 400 ; corrigé selon le mainteneur en CLI 1.5.17.",
+      "sourceUrl": "https://github.com/google-antigravity/antigravity-cli/issues/1609"
+    },
+    {
+      "effort": "low",
+      "kind": "cost",
+      "claim": "Sur CursorBench 4.1, low coûte plus par tâche que medium (8,64 $ contre 7,22 $, 127 étapes contre 83) pour un score plus bas (55,0 % contre 60,4 %).",
+      "sourceUrl": "https://cursor.com/cursorbench"
+    },
+    {
+      "effort": "high",
+      "kind": "cost",
+      "claim": "high contre medium : premier token à 70,37 s contre 22,72 s et 29,2 contre 22,5 min par tâche, pour 2 points d'indice (55 contre 53).",
+      "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-carbon"
+    },
+    {
+      "effort": null,
+      "kind": "other",
+      "claim": "Changer d'effort en session change le nom de modèle envoyé par Antigravity et vide le cache de prompt (0 hit sur 6 des 7 bascules observées avec Carbon et Neon).",
+      "sourceUrl": "https://github.com/google-antigravity/antigravity-cli/issues/1800"
+    }
+  ],
+  "intrinsicLimits": [
+    {
+      "category": "latency",
+      "claim": "Lent : 29,2 min par tâche de l'indice à high, contre une médiane de 8,9 min pour les modèles comparables.",
+      "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-carbon"
+    },
+    {
+      "category": "latency",
+      "claim": "Google signale des lenteurs ou dépassements de délai occasionnels et une consommation de tokens plus élevée aux forts niveaux de réflexion (PDF p.6).",
+      "sourceUrl": "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-4-Carbon-Model-Card.pdf"
+    },
+    {
+      "category": "scope_creep",
+      "claim": "Au premier tour, Carbon dépasse le périmètre plus souvent qu'Argon (score de dépassement 55 contre 39), même s'il s'améliore aux tours suivants (43 contre 77) (PDF p.64).",
+      "sourceUrl": "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_carbon_safety_report.pdf"
+    },
+    {
+      "category": "hallucination",
+      "claim": "Les défauts de méthode restent la catégorie la plus difficile : signalés dans 68 % des cas au benchmark d'honnêteté agentique (PDF p.70).",
+      "sourceUrl": "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_carbon_safety_report.pdf"
+    },
+    {
+      "category": "other",
+      "claim": "Connaissances arrêtées à mars 2026 (PDF p.6).",
+      "sourceUrl": "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-4-Carbon-Model-Card.pdf"
+    }
+  ],
   "pricingCliffs": [],
-  "subscriptionConstraints": [],
+  "subscriptionConstraints": [
+    {
+      "surface": "subscription",
+      "claim": "Sous Antigravity : Google AI Pro payant (ou essai lié à un appareil éligible), Ultra ou Gemini Enterprise ; absent des offres Free, Plus et de l'essai Pro standard. Puise dans le quota Gemini partagé.",
+      "sourceUrl": "https://antigravity.google/docs/models"
+    },
+    {
+      "surface": "subscription",
+      "claim": "Quota rafraîchi toutes les 5 h jusqu'à la limite hebdomadaire, consommé selon le travail de l'agent ; au-delà, crédits IA facturés (Pro et Ultra). Google ne publie pas de volume chiffré.",
+      "sourceUrl": "https://antigravity.google/docs/plans"
+    },
+    {
+      "surface": "subscription",
+      "claim": "Mesure d'un utilisateur (agy 1.5.23, Pro) : Carbon Low et High consomment environ 3× plus de quota 5 h par dollar d'équivalent API que Neon High ; un autre mesure au moins 2,13× sur Ultra. Non confirmé par Google.",
+      "sourceUrl": "https://github.com/google-antigravity/antigravity-cli/issues/2199"
+    },
+    {
+      "surface": "api",
+      "claim": "Pas d'offre gratuite. Cache implicite uniquement (pas de cache explicite). Tarif standard 4 $ / 20 $ / 0,20 $ (cache) ; Batch et Flex 2 $ / 10 $ / 0,10 $.",
+      "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-carbon.md"
+    },
+    {
+      "surface": "api",
+      "claim": "Sortie plafonnée par défaut à 65 536 tokens (32 768 par appel non streamé) ; jusqu'à 1M avec long decode.",
+      "sourceUrl": "https://aistudio.google.com/docs/thinking.md"
+    }
+  ],
   "harnessBugs": [
     {
       "id": "antigravity-cli-1613",
@@ -93,8 +356,8 @@
       "harness": "antigravity",
       "severity": "high",
       "status": "open",
-      "symptom": "Rejette xhigh/max (HTTP 400) et incident ponctuel de tool-skipping (#1613) — Crash API sur effort >high ; actions parfois déclarées faites sans exécution d'outil.",
-      "workaround": "Utiliser medium (ou high sur impasse) en 1 prompt propre ; toujours exiger une sortie brute d'outil vérifiée.",
+      "symptom": "Orchestrator (Carbon), desktop 2.32.1 : au moins cinq actions annoncées faites (envoi de message, dispatch, changement de modèle) alors que rien n'avait abouti, souvent sans aucun appel d'outil ; certaines réaffirmées après rétractation.",
+      "workaround": "Aucun correctif ni réponse mainteneur. Exiger pour chaque action annoncée un appel d'outil du même tour ; le rapporteur l'a détecté grâce à un registre de dispatch indépendant.",
       "lastCheckedAt": "2026-12-25"
     },
     {
@@ -103,22 +366,82 @@
       "issueNumber": 1665,
       "url": "https://github.com/google-antigravity/antigravity-cli/issues/1665",
       "harness": "antigravity",
-      "severity": "critical",
+      "severity": "high",
       "status": "open",
-      "symptom": "Éviction du prompt cache dès 25–30 s inter-tours (#1665) & rupture sur changement thought_level (#2713) — Hit rate chutant à 33,6 % (30–60 s) puis 9,0 % (1–2 min) : quota/coût ×2,5 à ×5.",
-      "workaround": "Sortir les commandes longues de la boucle Neon et garder thought_level figé sur toute la session.",
+      "symptom": "Cache de prompt perdu entre tours (18–19/11, 2 031 appels) : hit Carbon 70,8 % sous 15 s, 37,7 % à 15–30 s, 21,4 % à 30–60 s, 14,3 % à 1–2 min ; tout le contexte est alors refacturé.",
+      "workaround": "Aucun contournement officiel. Un commentaire du 23/11 (agy 1.5.12, après un correctif du 21/11) mesure Carbon à 91 % à 30–60 s et 69 % à 1–5 min : mesurer son propre taux de hit.",
       "lastCheckedAt": "2026-12-25"
     },
     {
-      "id": "antigravity-cli-2713",
+      "id": "antigravity-cli-2729",
       "repo": "google-antigravity/antigravity-cli",
-      "issueNumber": 2713,
-      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2713",
+      "issueNumber": 2729,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2729",
       "harness": "antigravity",
-      "severity": "critical",
+      "severity": "high",
       "status": "open",
-      "symptom": "Éviction du prompt cache dès 25–30 s inter-tours (#1665) & rupture sur changement thought_level (#2713) — Hit rate chutant à 33,6 % (30–60 s) puis 9,0 % (1–2 min) : quota/coût ×2,5 à ×5.",
-      "workaround": "Sortir les commandes longues de la boucle Neon et garder thought_level figé sur toute la session.",
+      "symptom": "gemini-4-carbon-high, desktop 2.42.0 Windows : cache à 0 entre 148K et 482K de contexte (dont 355K, 44 s après un hit à 99 %) ; 5 pertes, 1,49M tokens refacturés (65 % du non-caché de la session).",
+      "workaround": "Aucun contournement. Un mainteneur n'a pas reproduit sur CLI 1.6.1 (99,2–99,6 % de hit à ~500K) et renvoie les cas desktop au forum Antigravity.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-1800",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 1800,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1800",
+      "harness": "antigravity",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Cache à 0 au nouveau tour, à l'injection d'un rappel système, au retry après délai dépassé et au changement d'effort : 300K–460K tokens refacturés (CLI 1.5.14, Carbon et Neon).",
+      "workaround": "Aucun contournement documenté ; l'issue montre 0 hit sur 6 des 7 changements d'effort.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-1546",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 1546,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1546",
+      "harness": "antigravity",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Session headless (agy 1.5.8, Carbon High) : au-delà d'environ 256K, le résumé automatique du contexte dépasse le délai de 5 min à chaque reprise et la conversation reste bloquée.",
+      "workaround": "Démarrer une nouvelle conversation en reportant soi-même un court résumé.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-1625",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 1625,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1625",
+      "harness": "antigravity",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "/compact échoue (délai de 10 min) avec Orchestrator (Carbon) à ~291K seulement (agy 1.5.10) ; le mainteneur attribue le cas à une saturation serveur (503).",
+      "workaround": "Passer sur Gemini 4 Hydrogen (Medium) pour lancer /compact (environ 27 s sur la même trajectoire).",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-2728",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 2728,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2728",
+      "harness": "antigravity",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "gemini-4-carbon-high, agy 1.6.1 : après un long exposé Markdown terminé par « : », l'appel ask_question prévu n'est pas émis et le tour s'arrête.",
+      "workaround": "Aucun contournement documenté dans l'issue.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "antigravity-cli-1609",
+      "repo": "google-antigravity/antigravity-cli",
+      "issueNumber": 1609,
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1609",
+      "harness": "antigravity",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Orchestrator (Carbon, Argon ou Neon) : tours en échec HTTP 400 « Thinking level is unsupported: THINKING_LEVEL_XHIGH ».",
+      "workaround": "Mettre à jour agy (1.5.17 ou plus, confirmé corrigé par un mainteneur) ; changer de modèle débloque la conversation.",
       "lastCheckedAt": "2026-12-25"
     },
     {
@@ -127,10 +450,10 @@
       "issueNumber": 5466,
       "url": "https://github.com/traycerai/traycer/issues/5466",
       "harness": "antigravity",
-      "severity": "critical",
+      "severity": "high",
       "status": "open",
-      "symptom": "Split-brain silencieux A2A et boucles 502 Bad Gateway de 65 s — Messages présents dans l'UI Traycer mais absents du transcript fournisseur ; blocages 502.",
-      "workaround": "Interdire Antigravity en Lead parallèle sur Traycer ; utiliser Claude Code ou Codex en Lead.",
+      "symptom": "Traycer Host 1.5.5, chat Antigravity gemini-4-carbon : un message A2A concurrent interrompt le tour et le message interrompu, visible dans l'UI, n'atteint jamais le modèle.",
+      "workaround": "Aucun contournement documenté (l'issue propose des correctifs côté hôte).",
       "lastCheckedAt": "2026-12-25"
     },
     {
@@ -139,10 +462,10 @@
       "issueNumber": 5174,
       "url": "https://github.com/traycerai/traycer/issues/5174",
       "harness": "antigravity",
-      "severity": "critical",
+      "severity": "medium",
       "status": "open",
-      "symptom": "Split-brain silencieux A2A et boucles 502 Bad Gateway de 65 s — Messages présents dans l'UI Traycer mais absents du transcript fournisseur ; blocages 502.",
-      "workaround": "Interdire Antigravity en Lead parallèle sur Traycer ; utiliser Claude Code ou Codex en Lead.",
+      "symptom": "Traycer Host 1.5.5 (agy_acp_server 1.4.3, Windows) : boucles 502 d'environ 65 s par essai et sessions bloquées ; observé sur gemini-4-neon, pas sur Carbon.",
+      "workaround": "Ouvrir une nouvelle session : elle répond normalement d'après l'issue.",
       "lastCheckedAt": "2026-12-25"
     },
     {
@@ -153,14 +476,129 @@
       "harness": "antigravity",
       "severity": "critical",
       "status": "fixed",
-      "symptom": "Écriture disque quadratique task-N.log (287 Go en 3h30, jusqu'à 1 To) — Usure SSD critique et saturation disque rapide.",
-      "workaround": "Mettre à jour vers agy ≥1.5.31 et lancer les serveurs dev/watchers hors agent avec --quiet.",
+      "symptom": "Le journal d'une tâche d'arrière-plan était réécrit en entier chaque seconde : 287 Go écrits en ~3,5 h pour 25 Mo (agy 1.5.11, Linux, Orchestrator (Carbon)).",
+      "workaround": "Mettre à jour vers agy ≥ 1.5.31 ou desktop ≥ 2.40.1 et redémarrer les processus restés ouverts ; un utilisateur signale encore des réécritures sur desktop 2.42.0 Windows.",
       "lastCheckedAt": "2026-12-25"
     }
   ],
-  "injectableRule": "carbon : rejette xhigh/max (HTTP 400), 1 prompt propre (lent), vérifier appels d'outils (#1613)",
-  "fieldNotes": [],
+  "injectableRule": "carbon : garde medium, effort figé en session, exige la sortie d’outil de chaque action, pas de xhigh/max",
+  "fieldNotes": [
+    {
+      "origin": "community",
+      "note": "Un abonné Ultra (app 2.41.1) rapporte des règles ignorées et des contraintes oubliées en 1–2 tours sur Carbon High et Neon (14–16/12) ; témoignage non contrôlé, qui mêle les deux modèles.",
+      "date": "2026-12-16",
+      "sourceUrl": "https://discuss.ai.google.dev/t/ultra-20x-v2-41-1-100-session-failure-5-5-today-10-10-in-48h-rule-breakdown-context-forgetting-on-gemini-4-neon-carbon/214739"
+    },
+    {
+      "origin": "community",
+      "note": "Un utilisateur d'agy mesure, à partir du 14/11, des tours avec outils sans réflexion et des fichiers non lus sur les modèles Gemini 4, dont Carbon High ; mesure d'un seul compte.",
+      "date": "2026-11-15",
+      "sourceUrl": "https://discuss.ai.google.dev/t/counter-data-tool-aware-minimal-thinking-is-measurably-degrading-output-quality-on-agy-gemini-4-carbon/200671"
+    }
+  ],
   "sources": [
+    {
+      "title": "Gemini 4 Carbon - Model Card (page)",
+      "url": "https://deepmind.google/models/model-cards/gemini-4-carbon/",
+      "type": "system_card",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Gemini 4 Carbon - Model Card (PDF)",
+      "url": "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-4-Carbon-Model-Card.pdf",
+      "type": "system_card",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Gemini 4 Carbon - Model evaluation (PDF)",
+      "url": "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_carbon_model_evaluation.pdf",
+      "type": "system_card",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Gemini 4 Carbon - Safety & Security Report (PDF)",
+      "url": "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_carbon_safety_report.pdf",
+      "type": "system_card",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Gemini 4 Carbon: our next frontier model",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Gemini API - gemini-4-carbon (modèle et tarifs)",
+      "url": "https://aistudio.google.com/docs/models/gemini-4-carbon.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Gemini API - Thinking",
+      "url": "https://aistudio.google.com/docs/thinking.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Gemini API - What’s new in Gemini Carbon",
+      "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Gemini API - Release notes (GA du 10/11/2026)",
+      "url": "https://aistudio.google.com/docs/changelog.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Antigravity Docs - Choose a model",
+      "url": "https://antigravity.google/docs/models",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Antigravity Docs - Plans",
+      "url": "https://antigravity.google/docs/plans",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Antigravity Blog - Gemini 4 Carbon and /swarm",
+      "url": "https://antigravity.google/blog/gemini-4-carbon-in-google-antigravity",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis - Gemini 4 Carbon",
+      "url": "https://artificialanalysis.ai/models/gemini-4-carbon",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "CWE-bench v1 (Collinear)",
+      "url": "https://cwe-bench.collinear.ai/v1",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "CWE-bench v2 (Collinear)",
+      "url": "https://cwe-bench.collinear.ai/",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "CursorBench 4.1",
+      "url": "https://cursor.com/cursorbench",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "ReviewBench-M (arXiv 2612.07307)",
+      "url": "https://arxiv.org/html/2612.07307v1",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
     {
       "title": "google-antigravity/antigravity-cli#1613",
       "url": "https://github.com/google-antigravity/antigravity-cli/issues/1613",
@@ -174,8 +612,50 @@
       "accessedAt": "2026-12-25"
     },
     {
-      "title": "google-antigravity/antigravity-cli#2713",
-      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2713",
+      "title": "google-antigravity/antigravity-cli#2729",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2729",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#1800",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1800",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#1546",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1546",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#1625",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1625",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#2728",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2728",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#1609",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1609",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#1641",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "google-antigravity/antigravity-cli#2199",
+      "url": "https://github.com/google-antigravity/antigravity-cli/issues/2199",
       "type": "github_issue",
       "accessedAt": "2026-12-25"
     },
@@ -192,9 +672,15 @@
       "accessedAt": "2026-12-25"
     },
     {
-      "title": "google-antigravity/antigravity-cli#1641",
-      "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641",
-      "type": "github_issue",
+      "title": "Forum Google AI - règles ignorées et contexte oublié (Neon/Carbon)",
+      "url": "https://discuss.ai.google.dev/t/ultra-20x-v2-41-1-100-session-failure-5-5-today-10-10-in-48h-rule-breakdown-context-forgetting-on-gemini-4-neon-carbon/214739",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Forum Google AI - tours avec outils sans réflexion (Carbon)",
+      "url": "https://discuss.ai.google.dev/t/counter-data-tool-aware-minimal-thinking-is-measurably-degrading-output-quality-on-agy-gemini-4-carbon/200671",
+      "type": "field_report",
       "accessedAt": "2026-12-25"
     }
   ],
@@ -221,20 +707,40 @@
       "cveSecurity": true,
       "lowHallucination": true
     },
-    "rationale": "#1 GraphWalks 1M (96,2 %, Google), 54,8 % ExploitGym (Google), 71,0 % CWE-bench v1, 55,2 % recall sur PR >1 500 lignes (ADK/Qodo) ; lent (34,9 min), rejette xhigh/max (HTTP 400) ; incident tool-skipping ponctuel (#1613).",
+    "rationale": "GraphWalks 256K–1M 96,2 % (mesure Google), 1er de CWE-bench v1 (71 %) puis 8e en v2, CursorBench 4.1 61,5 % à high ; lent (29,2 min par tâche à high) et coûteux (8,75 $, Artificial Analysis). Efforts low/medium/high seulement ; actions parfois annoncées sans appel d’outil (#1613).",
     "pitfalls": [
       {
-        "id": "carbon-no-xhigh-toolskip",
+        "id": "carbon-toolskip",
         "severity": "high",
-        "category": "api",
-        "summary": "Rejette xhigh/max (HTTP 400) et incident ponctuel de tool-skipping (#1613)",
-        "impact": "Crash API sur effort >high ; actions parfois déclarées faites sans exécution d'outil.",
-        "rule": "Utiliser medium (ou high sur impasse) en 1 prompt propre ; toujours exiger une sortie brute d'outil vérifiée.",
+        "category": "bug",
+        "summary": "Actions annoncées faites sans appel d’outil",
+        "impact": "Envois, dispatchs ou changements crus effectués alors que rien n’a été exécuté.",
+        "rule": "Exiger la sortie brute d’un appel d’outil du même tour pour chaque action annoncée.",
         "issueRef": "antigravity-cli#1613"
+      },
+      {
+        "id": "carbon-cache-eviction",
+        "severity": "high",
+        "category": "bug",
+        "summary": "Cache de prompt perdu entre tours et au changement d’effort",
+        "impact": "Contexte entier refacturé et quota consommé plus vite.",
+        "rule": "Ne pas changer d’effort en cours de session et surveiller le taux de hit sur les longs contextes.",
+        "issueRef": "antigravity-cli#1665 / #1800"
+      },
+      {
+        "id": "carbon-compaction-timeout",
+        "severity": "medium",
+        "category": "bug",
+        "summary": "Résumé du contexte qui dépasse le délai au-delà d’environ 256K",
+        "impact": "Conversation bloquée à chaque reprise.",
+        "rule": "Faire un handoff résumé avant le blocage ; en cas d’échec, ouvrir une nouvelle conversation.",
+        "issueRef": "antigravity-cli#1546"
       }
     ],
     "uncertainFields": [
-      "Plafond exact de contexte sous Antigravity non publié"
+      "Plafond de contexte de Carbon sous Antigravity non publié",
+      "Seuil de dégradation en contexte long non mesuré",
+      "Quota consommé par Carbon non publié par Google"
     ]
   }
 }
