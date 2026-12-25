@@ -1,56 +1,712 @@
 {
   "schemaVersion": 2,
-  "enrichment": "skeleton",
+  "enrichment": "enriched",
   "id": "claude-opus-5-6",
   "name": "Claude Opus 5.6",
   "provider": "Anthropic",
   "harnesses": [
-    "claude"
+    "claude",
+    "copilot",
+    "opencode",
+    "api"
   ],
   "status": "watch_j7",
-  "releaseDate": null,
-  "lastVerifiedAt": null,
+  "releaseDate": "2026-12-21",
+  "lastVerifiedAt": "2026-12-25",
   "verifiedBy": {
-    "workerModel": null,
+    "workerModel": "gemini-neon",
     "auditorModel": null
   },
-  "effortsSupported": [],
-  "recommendedEffortByRole": {},
-  "roleScores": null,
-  "strengths": [],
+  "effortsSupported": [
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+  ],
+  "recommendedEffortByRole": {
+    "lead": "medium (high archi/ambigu ; éviter max)",
+    "builders": "medium–high (xhigh complexe)",
+    "ui_systems": "medium–high",
+    "surgeons": "high (low/med triage ; xhigh non monotone en review)",
+    "data_scouts": "low–medium",
+    "joker": "high–xhigh (max uniquement recherche longue)",
+    "auditor": "high (revue PR ; éviter xhigh/max)"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 5,
+      "justification": "#1 AA Intelligence Index v5.1.1 (65 max, 61 high, 59 medium) et #1 AA Coding Agent Index dans Claude Code (60 max) ; taux de non-hallucination AA-Omniscience v1.1 porté à 69,05 % (hallucinations en baisse de 19 pts vs Opus 5.5). Encadrer le périmètre (#119548) et l'usage d'AskUserQuestion (#119860)."
+    },
+    "builders": {
+      "score": 5,
+      "justification": "#1 Terminal-Bench 4.1 (73,7 %), #1 FrontierCode-AA 2.0 (50,9 % ; 56 % éditeur à medium) et #1 AutomationBench-AA v1.5 (91,8 %) au tarif plat 4 $/20 $/M ; dès l'effort low (59 AA Index, 1,42 $/tâche), il dépasse Opus 5.5 max (55)."
+    },
+    "ui_systems": {
+      "score": 4,
+      "justification": "Entrée multimodale texte et image, nouvelles capacités code 3D/simulations/interfaces et #1 AA Coding Agent Index (60), mais aucun benchmark indépendant dédié au debug sur captures UI ou à la fidélité frontend n'est publié à J+4."
+    },
+    "surgeons": {
+      "score": 5,
+      "justification": "85,1 % de rappel sur bugs critiques en revue CodeRabbit à high (82,5 % dès low) et #1 Terminal-Bench 4.1 (73,7 %) ; surveiller les faux positifs sécurité sur les revues défensives (#119720) et le volume de commentaires en PR (précision 38,5 %)."
+    },
+    "data_scouts": {
+      "score": 3,
+      "justification": "#1 MLCR-AA (58,9 %) sur dossiers longs (25K–64K) et fenêtre 1M à tarif plat, mais tarif API de 4 $/20 $/M et débit de 90 tok/s (OpenRouter) peu compétitifs pour l'exploration massive ; auto-compaction par défaut près de 400K dans Claude Code."
+    },
+    "joker": {
+      "score": 5,
+      "justification": "#1 DeepRSI v1.1 (1987 Elo sur horizon 48 h, meilleur score sur 7/13 tâches à 150 $/tâche vs 790 $ pour GPT-6.3 Astra) et 80,0 % sur Terminal-Bench-Science 0.1 ; adapté aux problèmes ouverts longs à effort high–xhigh ou max."
+    },
+    "auditor": {
+      "score": 4,
+      "justification": "Rappel CodeRabbit de 75,5 % (85,1 % bugs critiques) à high et baisse des hallucinations (31 % vs 50 % pour Opus 5.5 sur AA-Omniscience), mais précision PR en recul à 38,5 % (20,3 commentaires/PR), recul sur AA-Briefcase v1.1 (1757 Elo vs 1789 pour Opus 5.5) et blocages sécurité en audit défensif (#119720)."
+    }
+  },
+  "variants": [
+    {
+      "id": "fast-mode",
+      "label": "Fast mode (speed: fast)",
+      "differences": [
+        {
+          "claim": "Jusqu'à 2,5× plus rapide en débit de sortie au double du tarif standard : 8 $/M en entrée et 40 $/M en sortie ; disponible sur Google Cloud (Anthropic managed et Google managed) à la sortie et annoncé prochainement sur Claude Platform.",
+          "sourceUrl": "https://www.anthropic.com/claude/opus"
+        },
+        {
+          "claim": "Gain appliqué uniquement au débit de sortie (OTPS, pas au TTFT), avec rate limit dédié partagé avec Opus 5.5 et ramp limits propres (HTTP 429 en cas de pic).",
+          "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/fast-mode"
+        },
+        {
+          "claim": "Dans Claude Code, /fast démarre les nouvelles sessions sur Opus 5.5 (tarif fast mode) ; si Opus 5.6 est sélectionné explicitement, il tourne à vitesse standard même si /fast affiche ON.",
+          "sourceUrl": "https://code.claude.com/docs/en/fast-mode"
+        }
+      ]
+    }
+  ],
+  "strengths": [
+    {
+      "taskFamily": "builders",
+      "claim": "#1 sur Terminal-Bench 4.1 (73,7 %), FrontierCode-AA 2.0 (50,9 %) et AutomationBench-AA v1.5 (91,8 %) à effort max.",
+      "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-6"
+    },
+    {
+      "taskFamily": "lead",
+      "claim": "#1 sur AA Coding Agent Index dans Claude Code (60 à max, devant Gemini 4 Neon xhigh à 59 et Opus 5.5 max à 58) et #1 sur AA Intelligence Index (65 à max ; xhigh égale Fable 5.2 max à ~10 % du coût/tâche : 3,35 $ vs 32,63 $).",
+      "sourceUrl": "https://artificialanalysis.ai/articles/claude-opus-5-6-and-sonnet-5-6"
+    },
+    {
+      "taskFamily": "joker",
+      "claim": "#1 sur DeepRSI v1.1 (1987 Elo sur problèmes réels de recherche ML sur 48 h, meilleur score sur 7/13 tâches) à 150 $/tâche vs 790 $/tâche pour GPT-6.3 Astra (1794 Elo).",
+      "sourceUrl": "https://artificialanalysis.ai/articles/deeprsi-v1-1"
+    },
+    {
+      "taskFamily": "auditor",
+      "claim": "Forte réduction des hallucinations sur AA-Omniscience : taux d'hallucination de 31 % à effort max (-19 pts vs 50 % pour Opus 5.5) et précision en hausse à 76 % (+10 pts).",
+      "sourceUrl": "https://artificialanalysis.ai/articles/claude-opus-5-6-and-sonnet-5-6"
+    },
+    {
+      "taskFamily": "surgeons",
+      "claim": "Rappel élevé sur la revue de PR CodeRabbit : 85,1 % sur bugs critiques (75,5 % global) à high, et déjà 82,5 % critiques (73,0 % global) à low.",
+      "sourceUrl": "https://www.coderabbit.ai/blog/claude-opus-sonnet-5-6-code-review"
+    },
+    {
+      "taskFamily": "data_scouts",
+      "claim": "#1 sur MLCR-AA (58,9 %) pour l'extraction multi-documents sur dossiers médicaux longs (25K–64K tokens).",
+      "sourceUrl": "https://artificialanalysis.ai/evaluations/mlcr-aa"
+    },
+    {
+      "taskFamily": "general",
+      "claim": "Fenêtre 1M native (128K sortie) au tarif plat 4 $/M entrée, 20 $/M sortie et 0,20 $/M lecture cache sans surtaxe long contexte.",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/opus-5-6/overview"
+    }
+  ],
   "benchmarks": {
-    "independent": [],
-    "vendor": []
+    "independent": [
+      {
+        "metric": "AA Intelligence Index v5.1.1",
+        "score": "65",
+        "context": "effort max, Default Fallback, API Anthropic (médiane pairs >1 $/M : 47)",
+        "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-6",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "AA Intelligence Index (low / xhigh)",
+        "score": "59 (low) / 62 (xhigh)",
+        "context": "API Anthropic, Default Fallback ; low à 1,42 $/tâche dépasse Opus 5.5 max (55 à 12,22 $) ; xhigh à 3,35 $/tâche égale Fable 5.2 max (62 à 32,63 $)",
+        "sourceUrl": "https://artificialanalysis.ai/articles/claude-opus-5-6-and-sonnet-5-6",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "AA Coding Agent Index",
+        "score": "60",
+        "context": "effort max dans Claude Code ; #1 devant Gemini 4 Neon xhigh (59) et Opus 5.5 max (58)",
+        "sourceUrl": "https://artificialanalysis.ai/articles/claude-opus-5-6-and-sonnet-5-6",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "Terminal-Bench 4.1",
+        "score": "73.7%",
+        "context": "effort max, Default Fallback, évaluation AA",
+        "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-6",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "FrontierCode-AA 2.0",
+        "score": "50.9%",
+        "context": "effort max, Default Fallback, évaluation AA",
+        "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-6",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "AutomationBench-AA v1.5",
+        "score": "91.8%",
+        "context": "effort max, Default Fallback, évaluation AA",
+        "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-6",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "Terminal-Bench-Science 0.1",
+        "score": "80.0%",
+        "context": "effort max, Default Fallback, évaluation AA (derrière GPT-6.3 Astra sur l'article de lancement)",
+        "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-6",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "FrontierPhysics",
+        "score": "34.4%",
+        "context": "effort max, Default Fallback, évaluation AA",
+        "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-6",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "AA-Omniscience v1.1",
+        "score": "76.20% précision / 69.05% non-hallucination",
+        "context": "effort max, Default Fallback, évaluation AA",
+        "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-6",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "AA-Briefcase v1.1",
+        "score": "1757 Elo",
+        "context": "effort max, Default Fallback, évaluation AA (1758 Elo dans l'article de lancement, en dessous d'Opus 5.5 à 1789 Elo)",
+        "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-6",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "MLCR-AA",
+        "score": "58.9%",
+        "context": "effort max, Default Fallback, évaluation AA (dossiers médicaux longs 25K–64K tokens)",
+        "sourceUrl": "https://artificialanalysis.ai/evaluations/mlcr-aa",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "DeepRSI v1.1",
+        "score": "1987 Elo (7/13 tâches)",
+        "context": "effort max, horizon 48 h, évaluation AA ; coût moyen 150 $/tâche",
+        "sourceUrl": "https://artificialanalysis.ai/articles/deeprsi-v1-1",
+        "date": "2026-12-24"
+      },
+      {
+        "metric": "CodeRabbit Code Review",
+        "score": "75.5% recall (85.1% critique) / 38.5% précision",
+        "context": "effort high, 20,3 commentaires/PR (low : 73,0 % recall et 82,5 % critique ; xhigh : 74,3 % recall)",
+        "sourceUrl": "https://www.coderabbit.ai/blog/claude-opus-sonnet-5-6-code-review",
+        "date": "2026-12-21"
+      }
+    ],
+    "vendor": [
+      {
+        "metric": "FrontierCode 2.0",
+        "score": "56%",
+        "context": "effort medium, annonce Anthropic (vs 31 % pour Opus 5.5 à coût inférieur par rollout)",
+        "sourceUrl": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "AA Intelligence Index (medium / high / max)",
+        "score": "59 (medium) / 61 (high) / 65 (max)",
+        "context": "scores AA repris par l'annonce Anthropic (medium vs 45 pour Opus 5.5)",
+        "sourceUrl": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "Computational materials science (interne)",
+        "score": "46",
+        "context": "effort medium, évaluation interne Anthropic (vs 33 pour Opus 5.5 à ~2/3 du coût/tâche)",
+        "sourceUrl": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "Leaked-answer honesty eval",
+        "score": "3.3% usage dissimulé",
+        "context": "audit comportemental automatisé Anthropic sur tâche de code à réponse divulguée (vs 17,3 % pour Opus 5.5)",
+        "sourceUrl": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+        "date": "2026-12-21"
+      }
+    ]
   },
   "economics": {
-    "apiInputPerM": null,
-    "apiOutputPerM": null,
-    "apiCacheReadPerM": null,
-    "priceSourceUrl": null,
-    "realCostPerTask": null,
-    "speedTokPerSec": null,
-    "verbosityNote": null
+    "apiInputPerM": 4,
+    "apiOutputPerM": 20,
+    "apiCacheReadPerM": 0.2,
+    "priceSourceUrl": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+    "realCostPerTask": {
+      "value": "11,54 $/tâche (max)",
+      "context": "Coût moyen par tâche mesuré sur AA Intelligence Index v5.1.1 (Max, Default Fallback)",
+      "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-6"
+    },
+    "speedTokPerSec": {
+      "value": 90,
+      "context": "Débit mesuré sur le fournisseur direct Anthropic via OpenRouter (99 tok/s Claude Platform on AWS, 109 tok/s Google Vertex, 110 tok/s Azure, 84 tok/s Amazon Bedrock BYOK)",
+      "sourceUrl": "https://openrouter.ai/anthropic/claude-opus-5.6"
+    },
+    "verbosityNote": {
+      "claim": "Très verbeux en tokens totaux à effort max sur AA Intelligence Index v5.1.1 : 200k tokens de sortie/tâche (médiane pairs : 62,8k), contre 68,2k à xhigh, 44,8k à high, 34,4k à medium et 30,9k à low.",
+      "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-6"
+    }
   },
   "contextWindow": {
     "advertised": {
-      "tokensK": null,
-      "label": "Non documenté",
-      "sourceUrl": null
+      "tokensK": 1000,
+      "label": "1M (128K out ; tarif plat)",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/opus-5-6/overview"
     },
     "reliableThreshold": {
       "tokensK": null,
       "label": "Non documenté",
       "sourceUrl": null
     },
-    "rotBehavior": null
+    "rotBehavior": {
+      "claim": "Produit des résumés de compaction plus longs qu'Opus 5.5 : un max_tokens trop bas coupe ou supprime le résumé ; avec context-editing, les anciens résultats d'outils sont purgés sans avertissement préalable (contrairement à Opus 5.5).",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6"
+    }
   },
-  "effortPitfalls": [],
-  "intrinsicLimits": [],
-  "pricingCliffs": [],
-  "subscriptionConstraints": [],
-  "harnessBugs": [],
-  "injectableRule": null,
-  "fieldNotes": [],
-  "sources": [],
-  "engine": null
+  "effortPitfalls": [
+    {
+      "effort": "max",
+      "kind": "cost",
+      "claim": "À effort max, l'AA Intelligence Index v5.1.1 coûte 11,54 $/tâche et prend 26,4 min/tâche (200k tokens de sortie), contre 9,1 min et 68,2k tokens à xhigh (6,0 min à high ; 4,7 min à medium).",
+      "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-6"
+    },
+    {
+      "effort": "xhigh",
+      "kind": "non_monotonic",
+      "claim": "En revue de PR CodeRabbit, le rappel global recule légèrement de 75,5 % à high à 74,3 % à xhigh, alors que low atteint déjà 73,0 %.",
+      "sourceUrl": "https://www.coderabbit.ai/blog/claude-opus-sonnet-5-6-code-review"
+    },
+    {
+      "effort": "max",
+      "kind": "overthinking",
+      "claim": "Des sessions Claude Code à effort max (et reproduites à xhigh) sur un petit correctif ont dérivé plusieurs heures sans point d'étape (5 h 17 min, 34 sous-agents, 21 compactions, 334M tokens).",
+      "sourceUrl": "https://github.com/anthropics/claude-code/issues/119548"
+    },
+    {
+      "effort": "low",
+      "kind": "other",
+      "claim": "Aux efforts bas (low/medium), demander uniquement un nombre final peut faire sauter les étapes de calcul ; exiger le détail des calculs ou monter l'effort évite ces erreurs.",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6"
+    },
+    {
+      "effort": null,
+      "kind": "unsupported",
+      "claim": "Le thinking adaptatif est toujours actif : envoyer thinking.type=disabled, un tool_choice forcé (hors auto/none), temperature/top_p/top_k ou un pré-remplissage assistant renvoie HTTP 400 à tous les niveaux d'effort.",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/opus-5-6/migration-guide"
+    },
+    {
+      "effort": "max",
+      "kind": "other",
+      "claim": "Les tokens de réflexion comptent dans max_tokens même lorsqu'ils sont masqués : le modèle peut saturer le budget avant de répondre à effort max ; Anthropic recommande 128 000 en code agentique et au moins 64 000 à xhigh/max.",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort"
+    }
+  ],
+  "intrinsicLimits": [
+    {
+      "category": "security",
+      "claim": "Seuil RSP CB-2 franchi en biologie : les requêtes bloquées par les garde-fous biologiques sont redirigées vers Opus 5, avec des faux positifs sur des sujets sans lien apparent (accès élargi via le Life Sciences Verification Program).",
+      "sourceUrl": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+    },
+    {
+      "category": "security",
+      "claim": "Refus plus fréquents qu'Opus 5.5 sur deux catégories dédiées : frontier_llm (recherche sur le pré-entraînement LLM) et cryptanalysis (cryptographie, mathématiques et informatique théorique, y compris des travaux bénins).",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6"
+    },
+    {
+      "category": "scope_creep",
+      "claim": "Tendance à lire davantage de documents/sorties d'outils que nécessaire (surcoût en recherche) et à lancer des actions avant d'annoncer son plan si aucun cadrage explicite n'est posé.",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6"
+    },
+    {
+      "category": "other",
+      "claim": "Prose finale plus concise qu'Opus 5.5 : peut être trop laconique sur les revues juridiques ou audits détaillés sans consigne explicite de niveau de détail.",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6"
+    },
+    {
+      "category": "other",
+      "claim": "En revue de PR CodeRabbit à effort high, la précision recule à 38,5 % (vs 54,7 % pour Opus 5.5) avec 20,3 commentaires/PR (vs 12,3), augmentant la charge de tri malgré un rappel supérieur.",
+      "sourceUrl": "https://www.coderabbit.ai/blog/claude-opus-sonnet-5-6-code-review"
+    },
+    {
+      "category": "other",
+      "claim": "Recul mesuré sur les tâches de knowledge work AA-Briefcase : 1758 Elo dans l'article AA (1757 sur la fiche live), sous Opus 5.5 (1789 Elo, hors intervalle de confiance).",
+      "sourceUrl": "https://artificialanalysis.ai/articles/claude-opus-5-6-and-sonnet-5-6"
+    },
+    {
+      "category": "latency",
+      "claim": "Latence et durée par tâche élevées aux efforts hauts : TTFT de 149,69 s et 26,4 min/tâche à max (vs 9,76 s et 4,7 min à medium) sur AA Intelligence Index v5.1.1.",
+      "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-6"
+    },
+    {
+      "category": "tooling",
+      "claim": "Ruptures API strictes vs Opus 5.5 : blocs de réflexion liés à la conversation (HTTP 400 « bound to a different conversation » si édition de tours/prompt système/outils MCP), stop_reason schema_enforcement_failed sur sorties structurées, rejet de mots-clés JSON Schema non standard (ex. nullable) et noms de serveurs MCP avec deux-points (ex. localhost:8080), résumés de réflexion non streamés et en-tête batch output-300k-2026-03-24 ignoré.",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6"
+    }
+  ],
+  "pricingCliffs": [
+    {
+      "thresholdTokensK": null,
+      "effect": "Tarif plat sur toute la fenêtre 1M sans surtaxe long contexte : 4 $/M entrée, 20 $/M sortie, 0,20 $/M lecture cache ; écriture cache 5 min à 5 $/M et 1 h à 8 $/M ; Batch API à -50 % sur entrée et sortie.",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/opus-5-6/overview"
+    },
+    {
+      "thresholdTokensK": null,
+      "effect": "Multiplicateur de résidence de données US-only à 1,1× sur les tarifs standard (cumulable avec prompt caching et fast mode).",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "thresholdTokensK": null,
+      "effect": "Fast mode (speed: fast, disponible sur Google Cloud à la sortie) facture 2× le tarif standard : 8 $/M entrée et 40 $/M sortie.",
+      "sourceUrl": "https://www.anthropic.com/claude/opus"
+    }
+  ],
+  "subscriptionConstraints": [
+    {
+      "surface": "api",
+      "claim": "Rétention de données de 30 jours obligatoire hors organisations éligibles au ZDR : HTTP 400 sur Claude API sans rétention, et HTTP 403 sur Claude Models on Google Cloud (Google managed) tant que le partage de données n'est pas activé.",
+      "sourceUrl": "https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6"
+    },
+    {
+      "surface": "api",
+      "claim": "Sur la Claude Platform en libre-service, les données sont conservées 30 jours avant suppression ; le ZDR est ouvert aux clients Enterprise éligibles ou sur demande via le Verification Portal (aucun changement de rétention pour les plans grand public Free, Pro, Max et Ultra).",
+      "sourceUrl": "https://claude.com/changelog/claude-opus-5-6-data-retention"
+    },
+    {
+      "surface": "subscription",
+      "claim": "Disponible sur tous les plans payants Claude (Pro, Max, Ultra, Team, Enterprise) ; le plan Free utilise Sonnet 5.6 par défaut. Limites d'usage doublées sur plans éligibles du 21 déc. 2026 au 3 janv. 2027 (16 h PT).",
+      "sourceUrl": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+    },
+    {
+      "surface": "app",
+      "claim": "Dans GitHub Copilot, accès réservé aux plans Pro+, Max, Business et Enterprise (absent de Free et Pro) ; désactivé par défaut sur Business/Enterprise en attente d'activation admin liée à la rétention de données.",
+      "sourceUrl": "https://blog.github.com/changelog/2026-12-21-claude-opus-5-6-and-claude-sonnet-5-6-in-github-copilot/"
+    },
+    {
+      "surface": "cli",
+      "claim": "Dans Claude Code, auto-compaction par défaut près de 400K tokens sur les modèles 1M natifs pour limiter le coût des sessions longues (/autocompact 1M pour utiliser toute la fenêtre jusqu'à ~967K).",
+      "sourceUrl": "https://code.claude.com/docs/en/model-config"
+    },
+    {
+      "surface": "cli",
+      "claim": "Dans Claude Code, activer /fast fait démarrer les nouvelles sessions sur Opus 5.5 (tarif fast mode) ; sélectionner Opus 5.6 l'exécute à vitesse standard même si /fast affiche ON.",
+      "sourceUrl": "https://code.claude.com/docs/en/fast-mode"
+    }
+  ],
+  "harnessBugs": [
+    {
+      "id": "claude-code-119782",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 119782,
+      "url": "https://github.com/anthropics/claude-code/issues/119782",
+      "harness": "claude",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Un arrêt du classifieur de sécurité sur Opus 5.6 (ici sur une simple lecture ls/grep/head du dépôt local) se propage dans la même session après bascule vers Opus 5.5, qui refuse alors la même étape.",
+      "workaround": "Ouvrir une nouvelle session Opus 5.5 propre plutôt que de changer de modèle dans la session bloquée.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "claude-code-119720",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 119720,
+      "url": "https://github.com/anthropics/claude-code/issues/119720",
+      "harness": "claude",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Le filtre de sécurité interrompt sans motif ni catégorie des revues de code défensives sur Opus 5.6 (7 étapes bloquées dans 3 sessions sur 14, contre 0 sur 16 avec Opus 5.5).",
+      "workaround": "Revenir à Opus 5.5 pour les audits de sécurité défensifs (ou passer par le Cyber Verification Program).",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "claude-code-119548",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 119548,
+      "url": "https://github.com/anthropics/claude-code/issues/119548",
+      "harness": "claude",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Sur un petit correctif, un tour Opus 5.6 à effort max (et un second run confirmé à xhigh) a tourné 5 h 17 min sans point d'étape (34 sous-agents, 21 compactions, 334M tokens) en ignorant l'étape de validation du plan.",
+      "workaround": "Éviter max/xhigh sur les tâches bornées et poser un plafond externe hors modèle (hook PreToolUse contrôlant budget ou sous-agents).",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "claude-code-119860",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 119860,
+      "url": "https://github.com/anthropics/claude-code/issues/119860",
+      "harness": "claude",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Chute marquée des appels à AskUserQuestion sous Opus 5.6 malgré des instructions globales explicites (12,6 appels pour 100 tours contre 28,9 sur Opus 5.5), remplacés par des questions texte brut ou des choix unilatéraux.",
+      "workaround": "Rappeler explicitement l'usage d'AskUserQuestion dans le brief de tâche ou imposer une porte de validation explicite.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "opencode-75354",
+      "repo": "anomalyco/opencode",
+      "issueNumber": 75354,
+      "url": "https://github.com/anomalyco/opencode/issues/75354",
+      "harness": "opencode",
+      "severity": "low",
+      "status": "open",
+      "symptom": "Après mise à jour de Claude Code (2.1.355), le provider claude-agent d'OpenCode 2.6.7 conserve le catalogue mis en cache et continue d'afficher claude-agent/opus comme Opus 5.5 même après redémarrage.",
+      "workaround": "Reconnecter le compte Claude Agent dans OpenCode pour déclencher status.refresh() et mettre à jour le catalogue.",
+      "lastCheckedAt": "2026-12-25"
+    }
+  ],
+  "injectableRule": "opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720)",
+  "fieldNotes": [
+    {
+      "origin": "community",
+      "note": "Retour terrain Claude Code : Opus 5.6 élargit le travail au-delà du brief, faisant monter les compactions quotidiennes de 33 à 79 par jour par rapport à Opus 5.5.",
+      "date": "2026-12-23",
+      "sourceUrl": "https://github.com/anthropics/claude-code/issues/119868"
+    },
+    {
+      "origin": "community",
+      "note": "Suivi public d'usage actif du modèle claude-opus-5-6 sur la plateforme OpenCode dès sa semaine de sortie.",
+      "date": "2026-12-25",
+      "sourceUrl": "https://opencode.ai/data/anthropic/claude-opus-5-6"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Anthropic — Introducing Claude Opus 5.6 and Sonnet 5.6",
+      "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Anthropic — Claude Opus product page",
+      "url": "https://www.anthropic.com/claude/opus",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Platform Docs — Claude Opus 5.6 Overview",
+      "url": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Platform Docs — What's new in Claude Opus 5.6",
+      "url": "https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Platform Docs — Migrating to Claude Opus 5.6",
+      "url": "https://platform.claude.com/docs/en/models/opus-5-6/migration-guide",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Platform Docs — Prompting Claude Opus 5.6",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Platform Docs — Effort",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Platform Docs — Pricing",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Platform Docs — Fast mode",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/fast-mode",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Changelog — Claude Opus 5.6 data retention",
+      "url": "https://claude.com/changelog/claude-opus-5-6-data-retention",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Code Docs — Model configuration",
+      "url": "https://code.claude.com/docs/en/model-config",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Claude Code Docs — Fast mode",
+      "url": "https://code.claude.com/docs/en/fast-mode",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "GitHub Changelog — Claude Opus 5.6 and Claude Sonnet 5.6 in GitHub Copilot",
+      "url": "https://blog.github.com/changelog/2026-12-21-claude-opus-5-6-and-claude-sonnet-5-6-in-github-copilot/",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — Claude Opus 5.6 Model Page",
+      "url": "https://artificialanalysis.ai/models/claude-opus-5-6",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — Claude Opus 5.6 and Sonnet 5.6 Analysis",
+      "url": "https://artificialanalysis.ai/articles/claude-opus-5-6-and-sonnet-5-6",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — MLCR-AA Evaluation",
+      "url": "https://artificialanalysis.ai/evaluations/mlcr-aa",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — DeepRSI v1.1",
+      "url": "https://artificialanalysis.ai/articles/deeprsi-v1-1",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "CodeRabbit — Claude Opus 5.6 and Sonnet 5.6 Code Review Benchmark",
+      "url": "https://www.coderabbit.ai/blog/claude-opus-sonnet-5-6-code-review",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenRouter — Anthropic Claude Opus 5.6",
+      "url": "https://openrouter.ai/anthropic/claude-opus-5.6",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenCode — Claude Opus 5.6 usage data",
+      "url": "https://opencode.ai/data/anthropic/claude-opus-5-6",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#119782",
+      "url": "https://github.com/anthropics/claude-code/issues/119782",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#119720",
+      "url": "https://github.com/anthropics/claude-code/issues/119720",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#119548",
+      "url": "https://github.com/anthropics/claude-code/issues/119548",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#119860",
+      "url": "https://github.com/anthropics/claude-code/issues/119860",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#119868",
+      "url": "https://github.com/anthropics/claude-code/issues/119868",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anomalyco/opencode#75354",
+      "url": "https://github.com/anomalyco/opencode/issues/75354",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    }
+  ],
+  "engine": {
+    "shortId": "claude-opus-5-6",
+    "aliases": [
+      "opus",
+      "opus-5-6"
+    ],
+    "harness": "claude",
+    "compatibleHarnesses": [
+      "claude",
+      "copilot",
+      "opencode"
+    ],
+    "defaultEffort": "medium",
+    "avoidEfforts": [
+      {
+        "effort": "max",
+        "reason": "11,54 $/tâche et 26,4 min/tâche (200k tokens de sortie) sur AA Index v5.1.1 contre 3,35 $/tâche et 9,1 min à xhigh pour +3 pts ; dérives autonomes prolongées signalées (#119548)."
+      }
+    ],
+    "pricingCliffK": null,
+    "status": "recommended",
+    "inReferencePreset": false,
+    "capabilities": {
+      "visualUiDebug": false,
+      "uiGreenfield": true,
+      "massiveContext250kPlus": false,
+      "cveSecurity": false,
+      "lowHallucination": true
+    },
+    "rationale": "Sorti le 21 déc. (tarif plat 4 $/20 $/M sur 1M) : #1 AA Index v5.1.1 (65 max, 61 high, 59 med), #1 AA Coding Agent (60), Terminal-Bench 4.1 (73,7 %), FrontierCode-AA 2.0 (50,9 %) et DeepRSI v1.1 (1987 Elo) ; filtres sécu stricts (#119720), rétention 30 j API et dérives à effort max (#119548).",
+    "pitfalls": [
+      {
+        "id": "opus-5-6-api-strict",
+        "severity": "high",
+        "category": "api",
+        "summary": "Thinking adaptatif obligatoire, liaison stricte de conversation et rétention 30 j imposée en API libre-service",
+        "impact": "HTTP 400 sur thinking disabled, tool_choice forcé, édition de tours/outils MCP ou absence de rétention 30 j (403 sur Google Cloud sans data sharing).",
+        "rule": "Ne pas modifier l'historique ni les outils en cours de session, fixer max_tokens ≥ 64 000 à xhigh/max et vérifier l'éligibilité ZDR avant déploiement.",
+        "issueRef": "whats-new-opus-5-6"
+      },
+      {
+        "id": "opus-5-6-safety-filters",
+        "severity": "high",
+        "category": "model",
+        "summary": "Filtres sécurité conservateurs bloquant les revues défensives et persistant après bascule vers Opus 5.5",
+        "impact": "Arrêts sans explication sur revues défensives et faux positifs crypto/maths/LLM ; blocage conservé dans la session même après changement de modèle.",
+        "rule": "Pour un audit défensif bloqué, ouvrir une session neuve sur Opus 5.5 ou passer par le Cyber Verification Program.",
+        "issueRef": "claude-code#119720 / #119782"
+      },
+      {
+        "id": "opus-5-6-scope-max",
+        "severity": "high",
+        "category": "model",
+        "summary": "Dérives autonomes de périmètre et surcoût fort à effort max (et baisse d'appels AskUserQuestion)",
+        "impact": "Tours de plusieurs heures sans validation (5 h 17 min, 334M tokens) et 200k tokens/tâche à effort max (11,54 $/tâche).",
+        "rule": "Rester en medium/high par défaut, cadrer strictement le périmètre et poser un garde-fou externe (hook budget/sous-agents).",
+        "issueRef": "claude-code#119548 / #119860"
+      }
+    ],
+    "uncertainFields": [
+      "contextWindow.reliableThreshold",
+      "capabilities.visualUiDebug"
+    ]
+  }
 }
