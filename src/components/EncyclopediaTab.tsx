@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { BookMarked, Cpu, Layers, X, type LucideIcon } from 'lucide-react';
 import { CATALOG_COUNTS, CATALOG_UPDATED_AT, getCardMeta } from '../data/cards';
+import { DOSSIER_COUNT } from '../data/dossierCount';
 import { ORCHESTRATORS, getModelById, governanceData, orchestratorsData } from '../data/ssot';
 import type { HarnessId } from '../types/schema';
 import { ModelCardDialog } from './card/ModelCardDialog';
@@ -39,7 +40,7 @@ const SECTION_META: Record<
   },
   reports: {
     label: 'Dossiers',
-    detail: `de fond (${governanceData.reportMeta.length})`,
+    detail: `de fond (${DOSSIER_COUNT})`,
     icon: BookMarked,
     updatedAt: governanceData.updatedAt,
   },

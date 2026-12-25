@@ -9,6 +9,7 @@ import {
   loadModelDossierMarkdown,
   type ModelDossierMeta,
 } from '../data/modelReportsLoader';
+import { DOSSIER_COUNT } from '../data/dossierCount';
 import { LOADED_REPORTS } from '../data/reportsLoader';
 import { MODELS } from '../data/ssot';
 import { dossierHref, parseDossierHash } from '../dossierLink';
@@ -163,6 +164,10 @@ describe('Dossiers de fond — sous-onglet Modèles', () => {
     expect(details.find('summary').text()).toContain(`Modèles sans dossier pour le moment (${MODELS.length})`);
   });
 
+  it('compte les rapports sources et les dossiers par modèle dans le total', () => {
+    expect(DOSSIER_COUNT).toBe(LOADED_REPORTS.length + MODEL_DOSSIERS.length);
+  });
+
   it('conserve le rendu et les contrôles des 4 rapports sources via le lecteur commun', () => {
     const html = renderToStaticMarkup(<KnowledgeBaseTab />);
     expect(html).toContain('Rapports sources (4)');
@@ -191,6 +196,12 @@ describe('Dossiers de fond — sous-onglet Modèles', () => {
     expect(html).toContain(HARNESS_STYLES.codex.dot);
     expect(html).toContain(HARNESS_STYLES.deepseek.dot);
     expect(html).toContain(HARNESS_STYLES.deepseek.catalogCard);
+    // Le bloc sélectionné garde la couleur de son modèle
+    expect(html).toContain(`${HARNESS_STYLES.codex.catalogCard} ${HARNESS_STYLES.codex.selectedCard}`);
+
+    // Mêmes informations que les blocs des rapports sources
+    const stats = cheerio.load(html)('[aria-label="Dossiers modèles publiés"] [role="tab"]').first().text();
+    expect(stats).toMatch(/\d mots·\d+ tableaux·\d+ graph\./);
 
     // Date de recherche et date de sortie (et « Non documenté » pour un modèle backlog sans date)
     expect(html).toContain('24 déc. 2026');

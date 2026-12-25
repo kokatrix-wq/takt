@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react';
-import { BookOpen, ChevronDown, ExternalLink, Search, X } from 'lucide-react';
+import { BookOpen, ChevronDown, ExternalLink, FileText, Image as ImageIcon, Search, X } from 'lucide-react';
 import { cardHref } from '../cardLink';
 import { getCardMeta } from '../data/cards';
 import {
@@ -376,6 +376,7 @@ export function ModelDossiersSection({
                       {group.items.map((item) => {
                         const selected = activeItem?.dossier.id === item.dossier.id;
                         const style = item.harness ? HARNESS_STYLES[item.harness] : null;
+                        const chartCount = item.dossier.images.filter((img) => img.bytes >= 5000).length;
                         const activeVisibleId =
                           activeItem && visibleIds.includes(activeItem.dossier.id)
                             ? activeItem.dossier.id
@@ -394,10 +395,10 @@ export function ModelDossiersSection({
                             }
                             onClick={() => onSelectDossier(item.dossier.id)}
                             className={`w-full min-w-0 rounded-xl border px-3 py-2.5 text-left transition sm:w-80 ${
-                              selected
-                                ? 'border-action/55 bg-action-surface/75 shadow-md'
-                                : style
-                                  ? style.catalogCard
+                              style
+                                ? `${style.catalogCard} ${selected ? style.selectedCard : ''}`
+                                : selected
+                                  ? 'border-action/55 bg-action-surface/75 shadow-md'
                                   : 'border-border bg-surface hover:border-border-strong'
                             }`}
                           >
@@ -416,6 +417,19 @@ export function ModelDossiersSection({
                               <span>Recherche : {formatDate(item.dossier.researchedAt, 'short')}</span>
                               <span aria-hidden="true">·</span>
                               <span>Sortie : {formatDate(item.dossier.releaseDate, 'short')}</span>
+                            </div>
+                            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs tabular-nums text-ink-muted">
+                              <span className="inline-flex items-center gap-1">
+                                <FileText className="h-3 w-3" aria-hidden="true" />
+                                {item.dossier.wordCount.toLocaleString('fr-FR')} mots
+                              </span>
+                              <span aria-hidden="true">·</span>
+                              <span>{item.dossier.tableCount} tableaux</span>
+                              <span aria-hidden="true">·</span>
+                              <span className="inline-flex items-center gap-1 text-ink-secondary">
+                                <ImageIcon className="h-3 w-3 text-ink-muted" aria-hidden="true" />
+                                {chartCount} graph.
+                              </span>
                             </div>
                           </button>
                         );
