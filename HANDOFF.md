@@ -11,6 +11,19 @@ Figé le 2026-12-25 par le Lead (agent `a6106454`), contexte estimé proche de 2
 - Notes d'un worker qui déplaceraient un primaire du preset ou l'ordre arbitré : rétablies par le Lead (sonnet-5-5 chirurgiens 5, gemini-4-neon bâtisseurs 5).
 - Le classement Joker utilise l'aptitude 256K–1M, plus le seuil chiffré : « Non documenté » ne vaut plus 0K. Le filtre de contexte de l'interface (`ModelsCatalogTab`) reste à corriger en 3A.
 
+### Workers en cours (2026-12-25, 09:28)
+
+| Travail | Agent | Branche | État |
+|---|---|---|---|
+| gpt-6-luna | `61f57411` | `takt-v3/card-luna` | pause quota, fiche partielle non commitée |
+| kimi-k3.1-pro | `0663f5e9` | `takt-v3/card-kimi` | pause quota, rien sur disque |
+| deepseek-v4.1-flash-1214 | `c1f03878` | `takt-v3/card-deepseek` | pause quota, rien sur disque |
+| muse-wonder-full-1.0 | `f04537e1` | `takt-v3/card-muse` | pause quota, rien sur disque |
+| Lot 3A | `f4458277` (opus high) | `takt-v3/3a-encyclopedie` | en cours |
+| Lot 3B | `a26b698d` (sonnet high) | `takt-v3/3b-moteur` | en cours |
+
+Reprise Gemini à 13:44 (minuteur `69f13445`). Restent à lancer : mistral-5-flash, qwen4-max, grok-4.7 (worktrees et `<outils>/briefs/<id>.mission.md` prêts). Briefs 3A et 3B : `<outils>/briefs/lot-3a.md` et `lot-3b.md`.
+
 ### Incident navigateur
 
 Le worker de gemini-4-neon a fermé par erreur 3 sessions `isolated` du navigateur Traycer qui n'étaient pas les siennes. Les workers sonnet-5-5 et haiku-5-5 ont été prévenus. Session `primary` et fichiers intacts.
