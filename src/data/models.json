@@ -2600,22 +2600,25 @@
       ],
       "defaultEffort": "high",
       "recommendedEfforts": {
-        "lead": "high",
-        "builders": "high",
-        "ui_systems": "high (hors 3D/spatial)"
+        "lead": "high (xhigh/max sur plan complexe)",
+        "builders": "high (max sur tâches longues)",
+        "ui_systems": "high (web 2D uniquement, hors 3D/spatial)",
+        "surgeons": "high–max",
+        "joker": "max",
+        "auditor": "high"
       },
       "avoidEfforts": [],
       "announcedContextK": 1000,
-      "announcedContextLabel": "1M (1 048 576, tarif plat)",
-      "reliableContextK": 400,
-      "reliableContextLabel": "250K–400K (85,5 % MemoryBench 64K–100K ; 1M non publié)",
+      "announcedContextLabel": "1M (tarif plat sur muse-wonder-1.0, sans palier contexte long)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté >100K (MemoryBench 85,5 % et AA-LCR v1.1 83,7 % limités à ≤100K ; aucune courbe >100K–1M publiée)",
       "pricingCliffK": null,
       "status": "recommended",
       "inReferencePreset": false,
       "scores": {
         "lead": 4,
         "builders": 4,
-        "ui_systems": 4,
+        "ui_systems": 3,
         "surgeons": 3,
         "data_scouts": 2,
         "joker": 3,
@@ -2624,28 +2627,92 @@
       "capabilities": {
         "visualUiDebug": false,
         "uiGreenfield": true,
-        "massiveContext250kPlus": true,
+        "massiveContext250kPlus": false,
         "cveSecurity": false,
         "lowHallucination": false
       },
-      "rationale": "#1 DeepSWE 1.1 (79,0 %) & SWE-Marathon (57,5 %), 54 AA Coding Agent Index, #3 Code Arena ; verrouillé à Muse Code (50 $/m+), faible en 3D/spatial ; variante API 1.0 en retrait (−4 pts).",
-      "compactLimit": "muse-wonder : rejette effort=none (HTTP 400), faible en 3D/spatial, Full verrouillé Muse Code",
+      "rationale": "54 AA Coding Agent Index v2.1 (68,8 % SWE-Atlas-QnA, 59,6 % TB v4) & 79,0 % DeepSWE 1.1 (vendeur), mais 46 AA v5.1.1, #18 WebDev Arena (1722 Elo) et 47,29 % SWE-bench Multimodal ; verrouillé Muse Code 50–200 $/m (Contributor mode ON), faible 3D/spatial, >100K non prouvé ; variante API 1.0 à −10 pts en coding agent.",
+      "compactLimit": "muse-wonder-full : effort high (≥minimal, ≠none 400), hors 3D/spatial, couper Contributor mode, MCP sans $ref récursif (#157)",
       "pitfalls": [
         {
           "id": "muse-wonder-none-3d",
           "severity": "medium",
           "category": "api",
           "summary": "Rejette reasoning_effort=none (HTTP 400) et faiblesse documentée en 3D/spatial",
-          "impact": "Erreur 400 sur none ; résultats en retrait sur rendus 3D/WebGPU et revue brownfield non benchmarkée.",
-          "rule": "Utiliser ≥minimal (high conseillé) et exclure Muse Wonder des tâches 3D/spatial."
+          "impact": "Erreur 400 sur none ; résultats faibles en visuel/spatial (47,29 % SWE-bench Multimodal, Model Card p. 11) et >100K non mesuré.",
+          "rule": "Utiliser ≥minimal (high conseillé), exclure Muse Wonder des tâches 3D/spatial/debug visuel et ne pas dépasser 100K sans contrôle."
+        },
+        {
+          "id": "muse-code-mcp-recursive-schema",
+          "severity": "high",
+          "category": "bug",
+          "summary": "Un seul outil MCP avec $ref récursif casse 100 % des sessions Muse Code au tour 1 (HTTP 400)",
+          "impact": "Échec immédiat sur muse-wonder-full-1.0 quand ≤128 outils sont chargés (ex. serveur Apify MCP).",
+          "rule": "Retirer tout serveur MCP exposant un schéma JSON $ref récursif avant d'ouvrir une session Muse Code.",
+          "issueRef": "muse-code-sdk#157"
+        },
+        {
+          "id": "muse-code-french-and-windows-sandbox",
+          "severity": "medium",
+          "category": "bug",
+          "summary": "Réécritures en français (foreign-script-guard) et bugs de sandbox Windows (muse serve / ports TCP)",
+          "impact": "Surconsommation de quota sur les prompts français (#146) ; commandes shell bloquées sous muse serve (#149) ou gel TCP Windows (#162).",
+          "rule": "Préférer l'anglais sur prompts longs (ou v1.4.14), utiliser muse exec sous Windows et conserver la plage TCP dynamique par défaut (49152+16384).",
+          "issueRef": "muse-code-sdk#146 / #149 / #162"
         }
       ],
       "uncertainFields": [
-        "Courbe 1M non publiée",
-        "Absence de benchmark public de revue brownfield"
+        "Seuil de contexte fiable au-delà de 100K (aucune courbe publique 100K–1M)",
+        "Absence de benchmark public de revue de code brownfield",
+        "Coût réel par tâche et débit API indisponibles pour muse-wonder-full-1.0 (réservé Muse Code)"
       ],
       "cardStatus": "active",
-      "harnessBugs": []
+      "harnessBugs": [
+        {
+          "id": "muse-code-sdk-157",
+          "ref": "meta-models/muse-code-sdk#157",
+          "url": "https://github.com/meta-models/muse-code-sdk/issues/157",
+          "harness": "muse",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Reproduit directement sur muse-wonder-full-1.0 (Muse Code 1.4.25+, Windows) : dès qu'un serveur MCP expose un outil contenant un cycle $ref récursif dans son inputSchema (ex. Apify MCP) et que le total d'outils est ≤128 (chargement immédiat), 100 % des sessions échouent dès le tour 1 avec HTTP 400 « Recursive JSON schemas are not currently supported [param=parameters] ».",
+          "workaround": "Désactiver le serveur MCP portant un $ref récursif ou normaliser ses schémas avant de lancer Muse Code.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "muse-code-sdk-146",
+          "ref": "meta-models/muse-code-sdk#146",
+          "url": "https://github.com/meta-models/muse-code-sdk/issues/146",
+          "harness": "muse",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "À partir de Muse Code 1.4.15, le garde-fou foreign-script-guard annule et réécrit 2 à 5 fois par tour des réponses normales en français (stream guard resample (foreign-script)), brûlant le quota d'abonnement ; non désactivable via MUSE_EXPERIMENTAL_PLUGINS=0 ni muse plugins reject.",
+          "workaround": "Rédiger les prompts longs en anglais (aucune réécriture observée) ou revenir à Muse Code 1.4.14.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "muse-code-sdk-149",
+          "ref": "meta-models/muse-code-sdk#149",
+          "url": "https://github.com/meta-models/muse-code-sdk/issues/149",
+          "harness": "muse",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Sous Windows, toute commande shell dans une session muse serve (MSP sur stdio, Muse Code 1.4.20) échoue avant démarrage avec « windows elevated sandbox setup has not run » alors que muse sandbox windows check renvoie status=ready.",
+          "workaround": "Utiliser muse exec à la place de muse serve (éviter --disable-sandbox qui supprime aussi le confinement des écritures de fichiers au workspace).",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "muse-code-sdk-162",
+          "ref": "meta-models/muse-code-sdk#162",
+          "url": "https://github.com/meta-models/muse-code-sdk/issues/162",
+          "harness": "muse",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Sous Windows 11 (Muse Code 1.4.25–1.4.28), --sandbox-network restricted sur un PC dont la plage de ports dynamiques TCP a été élargie (ex. start=1024 num=64511) bloque la commande indéfiniment et fige toutes les nouvelles connexions TCP du système entier (redémarrage matériel requis).",
+          "workaround": "Restaurer la plage dynamique TCP Windows par défaut (netsh int ipv4/ipv6 set dynamicport tcp start=49152 num=16384) avant d'utiliser --sandbox-network restricted.",
+          "lastCheckedAt": "2026-12-25"
+        }
+      ]
     },
     {
       "id": "muse-ember-1-1",

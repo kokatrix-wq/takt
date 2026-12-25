@@ -3,12 +3,12 @@
   "lastRadarAt": null,
   "counts": {
     "cards": 20,
-    "verified": 16,
+    "verified": 17,
     "audited": 0,
     "watch": 3,
     "backlog": 2,
-    "issuesTracked": 105,
-    "issuesOpen": 100
+    "issuesTracked": 109,
+    "issuesOpen": 104
   },
   "cards": [
     {
@@ -127,9 +127,9 @@
       "id": "muse-wonder-full-1.0",
       "name": "Muse Wonder Full 1.0",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
-      "openBugs": 0
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "openBugs": 4
     },
     {
       "id": "kimi-k3.1-pro",

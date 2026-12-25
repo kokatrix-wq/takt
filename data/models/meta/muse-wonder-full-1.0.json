@@ -112,8 +112,8 @@
     },
     {
       "taskFamily": "builders",
-      "claim": "Performances annoncées élevées sur les tâches d'ingénierie logicielle longues (évaluations tierces citées par Meta) : 79,0 % sur DeepSWE 1.1 (pass@1, 113 tâches / 91 dépôts, Datacurve) et 57,5 % sur SWE-Marathon à effort xhigh (Abundant AI).",
-      "sourceUrl": "https://research.meta.ai/static/muse-wonder-model-card/"
+      "claim": "Performances annoncées élevées sur les tâches d'ingénierie logicielle longues (tableau officiel Meta) : 79,0 % sur DeepSWE 1.1 et 57,5 % sur SWE-Marathon.",
+      "sourceUrl": "https://dev.meta.ai/models/muse-wonder"
     },
     {
       "taskFamily": "ui_systems",
@@ -221,7 +221,7 @@
         "metric": "SWE-Marathon",
         "score": "57,5 %",
         "context": "Meta Model Card / page modèle, évaluation tierce Abundant AI, effort xhigh ; muse-wonder-1.0 à 53,1 %",
-        "sourceUrl": "https://research.meta.ai/static/muse-wonder-model-card/",
+        "sourceUrl": "https://dev.meta.ai/models/muse-wonder",
         "date": "2026-10-12"
       },
       {

@@ -191,8 +191,8 @@
       "wave": 5,
       "path": "data/models/meta/muse-wonder-full-1.0.json",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
       "lastCheckedAt": null,
       "openrouterId": "meta/muse-wonder",
       "note": null

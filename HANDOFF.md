@@ -19,7 +19,7 @@ Figé le 2026-12-25 par le Lead (agent `a6106454`), contexte estimé proche de 2
 | gpt-6-luna | `61f57411` | `takt-v3/card-luna` | mergé (`f69d0d9`) |
 | kimi-k3.1-pro | `0663f5e9` | `takt-v3/card-kimi` | mergé, vérifié |
 | deepseek-v4.1-flash-1214 | `c1f03878` | `takt-v3/card-deepseek` | mergé, vérifié |
-| muse-wonder-full-1.0 | `f04537e1` | `takt-v3/card-muse` | relancé à 13:44, en cours |
+| muse-wonder-full-1.0 | `f04537e1` | `takt-v3/card-muse` | mergé, vérifié |
 | Lot 3A | `f4458277` (opus high) | `takt-v3/3a-encyclopedie` | mergé (`8ae91b2`, finition mobile `8c11f26`) |
 | Lot 3B | `a26b698d` (sonnet high) | `takt-v3/3b-moteur` | mergé (`fc6ed5f`) |
 
