@@ -3,12 +3,12 @@
   "lastRadarAt": null,
   "counts": {
     "cards": 20,
-    "verified": 8,
+    "verified": 9,
     "audited": 0,
     "watch": 3,
     "backlog": 2,
-    "issuesTracked": 53,
-    "issuesOpen": 47
+    "issuesTracked": 58,
+    "issuesOpen": 52
   },
   "cards": [
     {
@@ -111,9 +111,9 @@
       "id": "gemini-helium",
       "name": "Gemini Helium",
       "status": "watch_j7",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
-      "openBugs": 3
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "openBugs": 9
     },
     {
       "id": "gemini-4-hydrogen",

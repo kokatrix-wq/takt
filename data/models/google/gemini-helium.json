@@ -47,8 +47,8 @@
       "justification": "Implémentation à 66,0 % en xhigh contre 83,5 % pour Opus 5.5 (Bito) ; une panne Redis manquée aux deux efforts testés."
     },
     "data_scouts": {
-      "score": 4,
-      "justification": "Traçage de code à 94,5 % à l'effort par défaut et 233 tok/s en xhigh ; mais 1,70 affirmation trompeuse par réponse sur les sessions longues par défaut (Bito)."
+      "score": 5,
+      "justification": "Traçage de code à 94,5 % à l’effort par défaut (Bito), 233 tok/s en xhigh et 1M de contexte en API. Résultats à vérifier : 1,70 affirmation trompeuse par réponse sur les sessions longues à l’effort par défaut (Bito)."
     },
     "joker": {
       "score": 3,
