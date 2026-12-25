@@ -59,23 +59,21 @@ afterEach(() => {
 });
 
 describe('Navigation, page d’accueil et liens partagés', () => {
-  it('place Modèles & Capacités en premier dans le menu, suivi de Configurateur .md puis Base de Connaissance', () => {
+  it('place l’Encyclopédie en premier dans le menu, suivie de Configurateur .md, sans autre onglet', () => {
     expect(TABS.map((t) => ({ id: t.id, label: t.label }))).toEqual([
-      { id: 'models', label: 'Modèles & Capacités' },
+      { id: 'models', label: 'Encyclopédie' },
       { id: 'configurator', label: 'Configurateur .md' },
-      { id: 'knowledge', label: 'Base de Connaissance' },
     ]);
 
     const html = renderToStaticMarkup(<Header activeTab="models" onTabChange={noop} />);
     const modelsPos = html.indexOf('id="takt-tab-models"');
     const configPos = html.indexOf('id="takt-tab-configurator"');
-    const knowledgePos = html.indexOf('id="takt-tab-knowledge"');
     expect(modelsPos).toBeGreaterThan(-1);
     expect(configPos).toBeGreaterThan(modelsPos);
-    expect(knowledgePos).toBeGreaterThan(configPos);
+    expect(html.match(/role="tab"/g)).toHaveLength(2);
   });
 
-  it('ouvre Modèles & Capacités au chargement par défaut et sur une ancre non-config (#source-N)', () => {
+  it('ouvre l’Encyclopédie au chargement par défaut et sur une ancre non-config (#source-N)', () => {
     expect(readInitialHashState('').initialTab).toBe('models');
     expect(readInitialHashState('#source-12').initialTab).toBe('models');
 
@@ -186,12 +184,15 @@ describe('Résumé du générateur', () => {
   });
 });
 
-describe('Modèles & Capacités', () => {
+describe('Encyclopédie des modèles', () => {
   it('la légende couvre toutes les notes présentes dans le catalogue', () => {
     const html = renderToStaticMarkup(
       <ModelsCatalogTab enabledModelIds={[]} onToggleModelInConfig={noop} />,
     );
-    const legend = html.slice(html.indexOf('Notes (Rapport 02)'), html.indexOf('Densité du tableau'));
+    const [start, end] = [html.indexOf('Notes (Rapport 02)'), html.indexOf('Affichage du catalogue')];
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    const legend = html.slice(start, end);
     const used = new Set(MODELS.flatMap((m) => Object.values(m.scores)));
     for (const score of used) expect(legend).toContain(`>${score}</span>`);
   });
