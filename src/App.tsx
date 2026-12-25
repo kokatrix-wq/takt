@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AlertTriangle, ExternalLink, Github, Link2, X } from 'lucide-react';
 import { parseCardHash } from './cardLink';
+import { parseDossierHash } from './dossierLink';
 import { ConfiguratorTab } from './components/ConfiguratorTab';
 import {
   ENCYCLOPEDIA_SECTIONS,
@@ -69,8 +70,11 @@ function readHistoryView(): AppView | null {
 
 export interface InitialState {
   initialTab: AppTab;
+  initialSection: EncyclopediaSection;
   /** Fiche demandée par `#fiche=<id>` (existence non vérifiée). */
   cardId: string | null;
+  /** Dossier modèle demandé par `#dossier=<id>` (existence non vérifiée). */
+  dossierId: string | null;
   config: GeneratorConfig;
   projectContext: ProjectContextInput;
   presetId: string | null;
@@ -81,7 +85,9 @@ export interface InitialState {
 export function readInitialHashState(hash?: string): InitialState {
   const fallback: InitialState = {
     initialTab: 'models',
+    initialSection: 'models',
     cardId: null,
+    dossierId: null,
     config: DEFAULT_CONFIG,
     projectContext: DEFAULT_PROJECT_CONTEXT,
     presetId: CONFIG_PRESETS[0]?.id ?? null,
@@ -96,7 +102,9 @@ export function readInitialHashState(hash?: string): InitialState {
     const parts = splitLoadedConfig(decoded.config);
     return {
       initialTab: 'configurator',
+      initialSection: 'models',
       cardId: null,
+      dossierId: null,
       config: parts.config,
       projectContext: parts.projectContext ?? DEFAULT_PROJECT_CONTEXT,
       presetId: null,
@@ -116,7 +124,15 @@ export function readInitialHashState(hash?: string): InitialState {
       banner: { type: 'err', text: `${decoded.error} Profil par défaut restauré.` },
     };
   }
-  return { ...fallback, cardId: parseCardHash(effectiveHash) };
+  const cardId = parseCardHash(effectiveHash);
+  if (cardId !== null) {
+    return { ...fallback, cardId };
+  }
+  const dossierId = parseDossierHash(effectiveHash);
+  if (dossierId !== null) {
+    return { ...fallback, initialSection: 'reports', dossierId };
+  }
+  return fallback;
 }
 
 export type HashChangeOutcome =
@@ -151,8 +167,9 @@ function pluralize(count: number, singular: string, plural: string): string {
 export function App() {
   const [initial] = useState(() => readInitialHashState());
   const [activeTab, setActiveTab] = useState<AppTab>(initial.initialTab);
-  const [section, setSection] = useState<EncyclopediaSection>('models');
+  const [section, setSection] = useState<EncyclopediaSection>(initial.initialSection);
   const [cardId, setCardId] = useState<string | null>(initial.cardId);
+  const [dossierId, setDossierId] = useState<string | null>(initial.dossierId);
   const [config, setConfig] = useState<GeneratorConfig>(initial.config);
   const [projectContext, setProjectContext] = useState<ProjectContextInput>(initial.projectContext);
   const [activePresetId, setActivePresetId] = useState<string | null>(initial.presetId);
@@ -164,8 +181,8 @@ export function App() {
   const [urlBanner, setUrlBanner] = useState<UrlBanner | null>(initial.banner);
   const [urlWarnings, setUrlWarnings] = useState<string[]>(initial.warnings);
 
-  // Réagit à un autre lien `#config=...` ou `#fiche=...` collé, suivi, ou retrouvé par Précédent/Suivant
-  // (sans stockage local). Les autres ancres (`#source-N`, titres) ne changent pas d'onglet.
+  // Réagit à un autre lien `#config=...`, `#fiche=...` ou `#dossier=...` collé, suivi, ou retrouvé
+  // par Précédent/Suivant (sans stockage local). Les autres ancres (`#source-N`, titres) ne changent pas d'onglet.
   useEffect(() => {
     const handleHashChange = () => {
       const outcome = parseHashChange(window.location.hash);
@@ -184,18 +201,30 @@ export function App() {
             : 'Configuration mise à jour depuis le lien partagé (contexte projet courant conservé).',
         });
         setUrlWarnings(warnings);
+        setCardId(null);
+        setDossierId(null);
+        return;
       } else if (outcome.kind === 'err') {
         setActiveTab(outcome.nextTab);
         setUrlBanner({ type: 'err', text: `${outcome.error} Configuration courante conservée.` });
         setUrlWarnings([]);
+        setCardId(null);
+        setDossierId(null);
+        return;
       }
 
-      const nextCardId = outcome.kind === 'ignore' ? parseCardHash(window.location.hash) : null;
+      const nextCardId = parseCardHash(window.location.hash);
+      const nextDossierId = nextCardId === null ? parseDossierHash(window.location.hash) : null;
       setCardId(nextCardId);
       if (nextCardId !== null) {
+        setDossierId(null);
         setActiveTab('models');
         setSection('models');
-      } else if (cardId !== null && outcome.kind === 'ignore') {
+      } else if (nextDossierId !== null) {
+        setDossierId(nextDossierId);
+        setActiveTab('models');
+        setSection('reports');
+      } else if (cardId !== null) {
         const view = readHistoryView();
         if (view) {
           setActiveTab(view.tab);
@@ -210,12 +239,24 @@ export function App() {
   useEffect(() => {
     const taktView: AppView = { tab: activeTab, section };
     window.history.replaceState({ ...window.history.state, taktView }, '');
-  }, [activeTab, section, cardId]);
+  }, [activeTab, section, cardId, dossierId]);
 
   /** Nouvelle entrée d'historique : « Précédent » rouvre la fiche. */
   const handleCloseCard = () => {
     window.history.pushState(null, '', urlKeeping((p) => parseCardHash(p) === null));
     setCardId(null);
+  };
+
+  /** Retire `#dossier=...` de l'URL sans créer une nouvelle entrée d'historique. */
+  const handleClearDossierHash = () => {
+    if (typeof window !== 'undefined' && parseDossierHash(window.location.hash) !== null) {
+      window.history.replaceState(
+        window.history.state,
+        '',
+        urlKeeping((p) => parseDossierHash(p) === null),
+      );
+    }
+    setDossierId(null);
   };
 
   const handleConfigChange = (next: GeneratorConfig, markCustom = true) => {
@@ -381,6 +422,8 @@ export function App() {
             onSectionChange={setSection}
             cardId={cardId}
             onCloseCard={handleCloseCard}
+            dossierId={dossierId}
+            onClearDossierHash={handleClearDossierHash}
             enabledModelIds={config.enabledModelIds}
             onToggleModelInConfig={handleToggleModelFromCatalog}
           />

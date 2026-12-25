@@ -17,6 +17,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "ingest": "node scripts/ingest-gdocs-zip.mjs",
+    "ingest:model": "node scripts/ingest-model-zip.mjs",
     "radar": "node scripts/radar.mjs"
   },
   "dependencies": {

@@ -23,7 +23,7 @@ Onglet ouvert au chargement (premier du menu), organisé en trois sous-onglets :
   - **Comparateur côte à côte (2 à 3 modèles)** : sélectionnez vos modèles ou lancez un duel en un clic.
   - **Assistant de choix** : cliquez sur un type de tâche pour voir le #1 recommandé, l’alternative, l’effort conseillé et l’auditeur de revue croisée idéal (sur un autre harnais).
 - **Orchestrateurs A2A** : une fiche structurée pour chacun des 8 orchestrateurs, avec recherche et filtres.
-- **Dossiers de fond** : les 4 rapports Deep Research complets (sommaire qui suit la lecture, recherche rapide, graphiques agrandissables, appels de note menant aux sources) et le registre filtrable des pièges & contournements terrain.
+- **Dossiers de fond** : les 4 rapports Deep Research complets, les dossiers approfondis par modèle (lien direct `#dossier=<id>`, même lecteur avec sommaire suivi au défilement, recherche rapide, graphiques agrandissables et appels de note) et le registre filtrable des pièges & contournements terrain.
 
 ### 2. Configurateur `.md` & Studio de sorties
 Cochez votre orchestrateur, vos abonnements actifs et vos préférences à gauche ; vos fichiers se mettent à jour instantanément à droite dans un studio à 5 onglets (ouvert automatiquement lors de la visite d’un lien partagé `#config=...`).
@@ -72,6 +72,12 @@ sources/raw/*.zip
         ├── src/data/reports/<id>.md + manifest.json
         └── public/reports/<id>/*.png
 
+sources/raw/modeles/<id>.zip
+   └── npm run ingest:model -- <id> [<zip>] --date=AAAA-MM-JJ (scripts/ingest-model-zip.mjs)
+        ├── sources/clean/modeles/<id>.md
+        ├── src/data/model-reports/<id>.md + manifest.json
+        └── public/reports/modeles/<id>/*
+
 src/data/
    ├── orchestrators.json  (8 orchestrateurs A2A — validé Zod)
    └── governance.json     (5 familles pérennes, seuils & registre — validé Zod)
@@ -80,6 +86,32 @@ research/
    ├── registry.json  (état suivi par le radar)
    └── delta.json     (dernier résultat du radar)
 ```
+
+## Ajouter un dossier de modèle
+
+Chaque dossier de modèle vient d’un export Google Docs au format ZIP (un fichier `.html` et un dossier `images/`).
+
+### Commande
+
+```bash
+npm run ingest:model -- <model-id> "<chemin-du-zip>" --date=AAAA-MM-JJ
+```
+
+- `<model-id>` doit exister dans `data/models/` ou `data/backlog/`.
+- `--date` indique la date de la recherche. Elle est obligatoire pour un nouveau dossier et ne peut pas être dans le futur.
+- Le ZIP source est copié dans `sources/raw/modeles/<model-id>.zip`. Son nom d’origine peut contenir des espaces ou des accents.
+- Le script génère `sources/clean/modeles/<model-id>.md`, `src/data/model-reports/<model-id>.md`, `src/data/model-reports/manifest.json` et `public/reports/modeles/<model-id>/`. Si une étape échoue, rien n’est écrit.
+- Pour ré-ingérer un dossier déjà archivé, omettez le chemin du ZIP (et `--date` pour conserver la date existante) : `npm run ingest:model -- <model-id>`.
+
+### Marche à suivre après une recherche
+
+1. Dans Google Docs, exportez le document via **Fichier > Télécharger > Page Web (.html, compressé)**.
+2. Lancez `npm run ingest:model -- <model-id> "<chemin-du-zip>" --date=AAAA-MM-JJ`.
+3. Vérifiez le rendu local avec `npm run dev` (onglet **Dossiers de fond > Modèles**, ou lien `#dossier=<model-id>`).
+4. Contrôlez avec `npm run lint`, `npm run typecheck`, `npm run test` et `npm run build`.
+5. Committez les fichiers générés avec le ZIP archivé dans `sources/raw/modeles/<model-id>.zip`.
+
+`npm run ingest` reste dédié aux 4 rapports globaux et ne touche pas aux dossiers de modèles.
 
 ## Maintenance
 
@@ -115,13 +147,14 @@ Il faut Node.js 22.18 ou plus récent.
 
 ```bash
 npm install
-npm run dev         # Serveur de développement Vite
-npm run lint        # Contrôle ESLint
-npm run typecheck   # Vérification TypeScript stricte (tsc --noEmit)
-npm run test        # Suite de tests Vitest (schémas, compilateur, SOP/HANDOFF, URL)
-npm run build       # Compile le catalogue, vérifie les types, construit dist/
-npm run ingest      # Ré-ingère les exports Google Docs depuis sources/raw/*.zip
-npm run radar       # Signale ce qui a changé (research/delta.json)
+npm run dev            # Serveur de développement Vite
+npm run lint           # Contrôle ESLint
+npm run typecheck      # Vérification TypeScript stricte (tsc --noEmit)
+npm run test           # Suite de tests Vitest (schémas, compilateur, SOP/HANDOFF, URL)
+npm run build          # Compile le catalogue, vérifie les types, construit dist/
+npm run ingest         # Ré-ingère les 4 rapports Google Docs depuis sources/raw/*.zip
+npm run ingest:model   # Ingère un dossier de modèle (-- <id> [<zip>] --date=AAAA-MM-JJ)
+npm run radar          # Signale ce qui a changé (research/delta.json)
 npm run factory:plan   # Prépare les briefs de revérification (research/runs/)
 npm run build:catalog  # Régénère src/data/models.json depuis data/
 ```
