@@ -38,9 +38,10 @@ export interface BlindSpotAlert {
 
 /**
  * Profil de mesure : densité du guide Lead (`token-golf` / `documented`), SOP Workers
- * (`AGENTS.md` / `CLAUDE.md`) ou gabarit `HANDOFF.md`.
+ * (`AGENTS.md` / `CLAUDE.md`), gabarit `HANDOFF.md` ou document « Gros chantier » (`docs/*.md`),
+ * lu à la demande et donc mesuré avec les seuils documentés.
  */
-export type MetricsProfile = DensityMode | 'sop' | 'handoff';
+export type MetricsProfile = DensityMode | 'sop' | 'handoff' | 'chantier';
 
 interface LineOrTokenLimits {
   greenMax: number;
@@ -84,6 +85,20 @@ function resolveProfileLimits(
         label: `plafond cumulé Antigravity ${(t.antigravityMaxBytes / 1000).toFixed(0)} Ko`,
       },
       targetLabel: profile === 'sop' ? 'SOP Workers' : 'HANDOFF.md',
+    };
+  }
+
+  if (profile === 'chantier') {
+    return {
+      lines: t.documentedLines,
+      tokens: t.documentedTokens,
+      hardLines: null,
+      hardBytes: {
+        limit: t.portableMaxBytes,
+        label: `plafond portable ${(t.portableMaxBytes / 1024).toFixed(0)} Ko`,
+      },
+      warnBytes: null,
+      targetLabel: 'Document Gros chantier',
     };
   }
 
