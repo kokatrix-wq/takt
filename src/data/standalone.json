@@ -1,0 +1,237 @@
+{
+  "updatedAt": "2026-12-26",
+  "targets": [
+    {
+      "id": "claude-code",
+      "kind": "standalone",
+      "name": "Claude Code (sans orchestrateur)",
+      "shortName": "Claude Code",
+      "nestedAgents": true,
+      "type": "Outil seul (CLI, application desktop, extensions IDE)",
+      "maturity": "Outil officiel d'Anthropic",
+      "license": "Conditions commerciales ou grand public d'Anthropic",
+      "platforms": ["macOS 13.0+", "Windows 10 1809+ / Server 2019+", "Ubuntu 20.04+", "Debian 10+", "Alpine Linux 3.19+"],
+      "webLoginHarnessesSummary": "Claude Code seul : ses sous-agents tournent sur des modèles Claude",
+      "supportedHarnesses": ["claude"],
+      "forbiddenLeadHarnesses": [],
+      "targetFile": {
+        "fileName": "LEAD-GUIDE.md",
+        "pathHint": "<repo>/docs/LEAD-GUIDE.md",
+        "bundlePath": "docs/LEAD-GUIDE.md",
+        "channelNote": "Pas chargé automatiquement : mentionnez @docs/LEAD-GUIDE.md dans le premier message au Lead. Les sous-agents démarrent sans l'historique de la conversation.",
+        "maxBytes": null,
+        "maxLines": null,
+        "limitNote": "Aucun plafond documenté pour un fichier mentionné à la main. CLAUDE.md : cible de moins de 200 lignes, fichier ignoré au-delà de 4 MiB ; règles et CLAUDE.md de sous-dossier : 40 000 caractères avec une fenêtre de 200K."
+      },
+      "sopFile": "AGENTS.md",
+      "guideSopStrategy": "separate-files",
+      "worktreeSupport": {
+        "native": true,
+        "pathPattern": ".claude/worktrees/<name>/",
+        "worktreeInclude": "gitignore-patterns",
+        "setupFile": null,
+        "summary": "Natif : claude --worktree, outil EnterWorktree et isolation: worktree par sous-agent. .worktreeinclude (syntaxe .gitignore) copie les fichiers ignorés par Git."
+      },
+      "nativeReview": {
+        "supported": true,
+        "command": "/code-review",
+        "inlineDiffComments": true,
+        "summary": "/code-review relit le diff (/review en est l'alias ; --fix, --comment, ultra dans le cloud) ; /security-review pour la sécurité. L'application desktop permet de commenter des lignes du diff."
+      },
+      "injectionRules": {
+        "mechanism": "CLAUDE.md du répertoire et des parents au démarrage ; AGENTS.md est lu à sa place (v2.1.277+) en l'absence de CLAUDE.md et CLAUDE.local.md. Le guide du Lead se mentionne avec @docs/LEAD-GUIDE.md.",
+        "precedence": "CLAUDE.md prime sur AGENTS.md : si un CLAUDE.md existe, importez AGENTS.md avec @AGENTS.md.",
+        "htmlCommentsStripped": "unknown",
+        "leadOnlyNotice": "Lead seul (la session principale). Ne pas transmettre aux sous-agents."
+      },
+      "nativePrimitives": ["Agent", ".claude/agents/*.md", "isolation: worktree", "/code-review", "claude --worktree"],
+      "peculiarities": [
+        "Sous-agents définis dans .claude/agents/ : champs model (alias ou identifiant complet) et effort (low à max selon le modèle). Au lancement, l'outil Agent n'accepte qu'un alias de modèle.",
+        "Un sous-agent peut créer les siens, jusqu'à 3 niveaux par défaut sous la conversation principale (CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH).",
+        "La variable CLAUDE_CODE_EFFORT_LEVEL l'emporte sur l'effort demandé pour un sous-agent.",
+        "Les sous-agents chargent la hiérarchie CLAUDE.md / AGENTS.md (sauf Explore, Plan et web-fetch)."
+      ],
+      "knownPitfalls": [
+        {
+          "id": "claude-code-claude-md-masks-agents-md",
+          "severity": "high",
+          "title": "Un CLAUDE.md masque AGENTS.md",
+          "trigger": "Le dépôt a un CLAUDE.md ou un CLAUDE.local.md : par défaut, AGENTS.md n'est plus lu.",
+          "workaround": "Ajouter une ligne @AGENTS.md dans CLAUDE.md."
+        }
+      ],
+      "sources": [
+        { "fact": "Sous-agents : champs model et effort, alias au lancement, priorité de CLAUDE_CODE_EFFORT_LEVEL", "url": "https://code.claude.com/docs/en/sub-agents", "consultedAt": "2026-12-26" },
+        { "fact": "Imbrication : 3 niveaux par défaut ; démarrage sans historique ; chargement de CLAUDE.md et AGENTS.md", "url": "https://code.claude.com/docs/en/sub-agents", "consultedAt": "2026-12-26" },
+        { "fact": "Niveaux d'effort par modèle", "url": "https://code.claude.com/docs/en/model-config", "consultedAt": "2026-12-26" },
+        { "fact": "Worktrees natifs, isolation par sous-agent, .worktreeinclude", "url": "https://code.claude.com/docs/en/worktrees", "consultedAt": "2026-12-26" },
+        { "fact": "Commandes /code-review, /review, /security-review", "url": "https://code.claude.com/docs/en/commands", "consultedAt": "2026-12-26" },
+        { "fact": "Commentaires sur les lignes du diff dans l'application desktop", "url": "https://code.claude.com/docs/en/desktop", "consultedAt": "2026-12-26" },
+        { "fact": "Chargement de CLAUDE.md et AGENTS.md, plafonds de taille", "url": "https://code.claude.com/docs/en/memory", "consultedAt": "2026-12-26" },
+        { "fact": "Mention @ d'un fichier dans un message", "url": "https://code.claude.com/docs/en/common-workflows", "consultedAt": "2026-12-26" },
+        { "fact": "Plateformes prises en charge", "url": "https://code.claude.com/docs/en/setup", "consultedAt": "2026-12-26" },
+        { "fact": "Conditions d'utilisation", "url": "https://code.claude.com/docs/en/legal-and-compliance", "consultedAt": "2026-12-26" }
+      ]
+    },
+    {
+      "id": "codex",
+      "kind": "standalone",
+      "name": "Codex (sans orchestrateur)",
+      "shortName": "Codex",
+      "type": "Outil seul (CLI, extension IDE, application desktop ChatGPT)",
+      "maturity": "Outil officiel d'OpenAI",
+      "license": "CLI open source (Apache-2.0) ; extension IDE et Codex cloud non open source",
+      "platforms": ["macOS", "Windows", "Linux"],
+      "webLoginHarnessesSummary": "Codex seul : ses sous-agents tournent sur les modèles de Codex",
+      "supportedHarnesses": ["codex"],
+      "forbiddenLeadHarnesses": [],
+      "targetFile": {
+        "fileName": "LEAD-GUIDE.md",
+        "pathHint": "<repo>/docs/LEAD-GUIDE.md",
+        "bundlePath": "docs/LEAD-GUIDE.md",
+        "channelNote": "Pas chargé automatiquement : mentionnez @docs/LEAD-GUIDE.md dans le premier message au Lead (le @ ajoute le chemin) et demandez-lui de le lire en entier.",
+        "maxBytes": null,
+        "maxLines": null,
+        "limitNote": "Aucun plafond documenté pour un fichier lu à la demande. Chaîne des AGENTS.md : 32 KiB au total par défaut (project_doc_max_bytes)."
+      },
+      "sopFile": "AGENTS.md",
+      "guideSopStrategy": "separate-files",
+      "worktreeSupport": {
+        "native": true,
+        "pathPattern": "$CODEX_HOME/worktrees",
+        "worktreeInclude": "gitignore-patterns",
+        "setupFile": null,
+        "summary": "Worktrees gérés (application, /worktree, --worktree). .worktreeinclude (chemins ou motifs .gitignore) vaut pour les worktrees gérés localement par l'application desktop. Isolation par sous-agent : non documentée."
+      },
+      "nativeReview": {
+        "supported": true,
+        "command": "/review",
+        "inlineDiffComments": true,
+        "summary": "/review lance un relecteur dédié sur le diff choisi sans modifier les fichiers ; codex review en non interactif. Le panneau de revue de l'application permet de commenter des lignes."
+      },
+      "injectionRules": {
+        "mechanism": "AGENTS.md global (~/.codex) puis du projet, de la racine au répertoire courant. Le guide du Lead se mentionne avec @docs/LEAD-GUIDE.md.",
+        "precedence": "Le plus proche du répertoire courant prime ; AGENTS.override.md prime sur AGENTS.md dans un même dossier.",
+        "htmlCommentsStripped": "unknown",
+        "leadOnlyNotice": "Lead seul (la conversation principale). Ne pas transmettre aux sous-agents."
+      },
+      "nativePrimitives": ["/subagents", ".codex/agents/*.toml", "[agents]", "/review", "/worktree"],
+      "peculiarities": [
+        "Codex délègue sur demande directe ou quand AGENTS.md ou une skill le demande.",
+        "Sans réglage, un sous-agent hérite du modèle et de l'effort du parent ; on les fixe dans la demande, dans [agents] ou avec model et model_reasoning_effort dans .codex/agents/.",
+        "Les sous-agents héritent du bac à sable et des approbations du parent.",
+        "Imbrication des sous-agents : non documentée."
+      ],
+      "knownPitfalls": [
+        {
+          "id": "codex-standalone-agents-md-cap",
+          "severity": "medium",
+          "title": "Consignes AGENTS.md coupées au plafond",
+          "trigger": "La chaîne des AGENTS.md atteint 32 KiB (valeur par défaut de project_doc_max_bytes).",
+          "workaround": "Raccourcir AGENTS.md ou relever project_doc_max_bytes."
+        },
+        {
+          "id": "codex-standalone-untrusted-project",
+          "severity": "medium",
+          "title": "Réglages .codex/ ignorés",
+          "trigger": "Le projet n'est pas marqué comme approuvé (trusted).",
+          "workaround": "Approuver le projet avant de compter sur .codex/config.toml ou ses règles."
+        }
+      ],
+      "sources": [
+        { "fact": "Sous-agents, modèle et effort par sous-agent, héritage, déclenchement, agents personnalisés", "url": "https://learn.chatgpt.com/docs/agent-configuration/subagents", "consultedAt": "2026-12-26" },
+        { "fact": "Imbrication non documentée (page sous-agents et référence de configuration)", "url": "https://learn.chatgpt.com/docs/config-file/config-reference", "consultedAt": "2026-12-26" },
+        { "fact": "Projets non approuvés : couches .codex/ ignorées", "url": "https://learn.chatgpt.com/docs/config-file/config-reference", "consultedAt": "2026-12-26" },
+        { "fact": "Worktrees gérés, $CODEX_HOME/worktrees, .worktreeinclude", "url": "https://learn.chatgpt.com/docs/environments/git-worktrees", "consultedAt": "2026-12-26" },
+        { "fact": "Commandes /worktree, --worktree, codex review", "url": "https://learn.chatgpt.com/docs/developer-commands", "consultedAt": "2026-12-26" },
+        { "fact": "Commande /review et commentaires sur les lignes", "url": "https://learn.chatgpt.com/docs/code-review", "consultedAt": "2026-12-26" },
+        { "fact": "Chargement d'AGENTS.md et plafond de 32 KiB", "url": "https://learn.chatgpt.com/docs/agent-configuration/agents-md", "consultedAt": "2026-12-26" },
+        { "fact": "Mention @ d'un fichier", "url": "https://learn.chatgpt.com/docs/developer-commands", "consultedAt": "2026-12-26" },
+        { "fact": "Composants open source", "url": "https://learn.chatgpt.com/docs/open-source", "consultedAt": "2026-12-26" },
+        { "fact": "Licence Apache-2.0 du dépôt Codex", "url": "https://github.com/openai/codex/blob/main/LICENSE", "consultedAt": "2026-12-26" },
+        { "fact": "Plateformes : installation CLI macOS, Linux, Windows", "url": "https://learn.chatgpt.com/docs/codex/cli", "consultedAt": "2026-12-26" }
+      ]
+    },
+    {
+      "id": "antigravity",
+      "kind": "standalone",
+      "name": "Antigravity (sans orchestrateur)",
+      "shortName": "Antigravity",
+      "nestedAgents": true,
+      "type": "Outil seul (application, CLI, extensions IDE, IDE)",
+      "maturity": "Outil officiel de Google",
+      "license": "Conditions d'utilisation Google Antigravity",
+      "platforms": ["macOS 13+", "Windows 10 (64 bits) / 11", "Linux (glibc 2.28+)", "ChromeOS"],
+      "webLoginHarnessesSummary": "Antigravity seul : ses sous-agents se règlent par niveau de modèle (inherit, flash, pro)",
+      "supportedHarnesses": ["antigravity"],
+      "forbiddenLeadHarnesses": [],
+      "targetFile": {
+        "fileName": "LEAD-GUIDE.md",
+        "pathHint": "<repo>/docs/LEAD-GUIDE.md",
+        "bundlePath": "docs/LEAD-GUIDE.md",
+        "channelNote": "Pas chargé automatiquement : mentionnez @docs/LEAD-GUIDE.md dans le premier message au Lead et demandez-lui de le lire en entier.",
+        "maxBytes": null,
+        "maxLines": null,
+        "limitNote": "Aucun plafond documenté pour un fichier mentionné à la main. Fichiers de règles (dont AGENTS.md) : 24 000 octets chacun et 20 000 tokens au total pour les règles toujours actives."
+      },
+      "sopFile": "AGENTS.md",
+      "guideSopStrategy": "separate-files",
+      "worktreeSupport": {
+        "native": true,
+        "pathPattern": "worktrees/ (données de l'application)",
+        "worktreeInclude": "none",
+        "setupFile": null,
+        "summary": "Mode New Worktree par conversation et espace branch par sous-agent. Copie des fichiers ignorés par Git : non documentée."
+      },
+      "nativeReview": {
+        "supported": false,
+        "command": "relecture par un sous-agent neuf",
+        "inlineDiffComments": true,
+        "summary": "Aucune commande de revue de code intégrée documentée. Le panneau Review et /diff (CLI) permettent à l'utilisateur de lire le diff et de commenter des lignes."
+      },
+      "injectionRules": {
+        "mechanism": "AGENTS.md, GEMINI.md et .agents/rules/ du dossier jusqu'à la racine du dépôt ; CLAUDE.md du projet n'est pas lu. Le guide du Lead se mentionne avec @docs/LEAD-GUIDE.md.",
+        "precedence": "Règles cumulées ; ordre de priorité non documenté.",
+        "htmlCommentsStripped": "unknown",
+        "leadOnlyNotice": "Lead seul (l'agent principal). Ne pas transmettre aux sous-agents."
+      },
+      "nativePrimitives": ["invoke_subagent", ".agents/agents/*.md", "/agents", "/swarm", "/diff"],
+      "peculiarities": [
+        "Un sous-agent se règle par niveau de modèle (inherit, flash, pro) ; l'effort par sous-agent n'est pas documenté.",
+        "Espace de travail d'un sous-agent : inherit, branch (worktree isolé) ou share ; il ne reçoit pas l'historique du parent.",
+        "Jusqu'à 10 niveaux de sous-agents sous l'agent principal.",
+        "/effort et --effort règlent l'effort de la session dans la CLI."
+      ],
+      "knownPitfalls": [
+        {
+          "id": "antigravity-standalone-rule-truncated",
+          "severity": "medium",
+          "title": "Règle coupée à 24 000 octets",
+          "trigger": "Un fichier de règles (dont AGENTS.md) dépasse 24 000 octets.",
+          "workaround": "Raccourcir le fichier ou le découper."
+        },
+        {
+          "id": "antigravity-standalone-unknown-tool",
+          "severity": "medium",
+          "title": "Sous-agent bloqué par un nom d'outil inconnu",
+          "trigger": "La liste tools d'un agent personnalisé contient un nom mal orthographié (problème connu signalé par la documentation).",
+          "workaround": "Vérifier les noms exacts (read_file, run_command…)."
+        }
+      ],
+      "sources": [
+        { "fact": "Sous-agents, niveaux de modèle, espaces de travail, imbrication à 10 niveaux, problème connu des outils", "url": "https://antigravity.google/docs/subagents/", "consultedAt": "2026-12-26" },
+        { "fact": "Réglage de l'effort de la session (/effort, --effort)", "url": "https://antigravity.google/docs/cli/commands/effort/", "consultedAt": "2026-12-26" },
+        { "fact": "Mode New Worktree", "url": "https://antigravity.google/docs/projects/", "consultedAt": "2026-12-26" },
+        { "fact": "Emplacement des worktrees de sous-agents", "url": "https://antigravity.google/docs/changelog/", "consultedAt": "2026-12-26" },
+        { "fact": "Panneau Review et commentaires sur les lignes", "url": "https://antigravity.google/docs/review-changes/", "consultedAt": "2026-12-26" },
+        { "fact": "Commande /diff", "url": "https://antigravity.google/docs/cli/commands/diff/", "consultedAt": "2026-12-26" },
+        { "fact": "Liste des commandes : aucune commande de revue de code", "url": "https://antigravity.google/docs/slash-commands/", "consultedAt": "2026-12-26" },
+        { "fact": "Chargement des règles et plafonds", "url": "https://antigravity.google/docs/rules/", "consultedAt": "2026-12-26" },
+        { "fact": "CLAUDE.md du projet ignoré", "url": "https://antigravity.google/docs/migration/claude-code/", "consultedAt": "2026-12-26" },
+        { "fact": "Mention @ d'un fichier", "url": "https://antigravity.google/docs/at-mentions/", "consultedAt": "2026-12-26" },
+        { "fact": "Plateformes et configuration requise", "url": "https://antigravity.google/docs/getting-started/", "consultedAt": "2026-12-26" },
+        { "fact": "Conditions d'utilisation", "url": "https://antigravity.google/docs/faq/", "consultedAt": "2026-12-26" }
+      ]
+    }
+  ]
+}
