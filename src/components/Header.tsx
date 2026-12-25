@@ -1,12 +1,5 @@
 import { useRef, type KeyboardEvent } from 'react';
-import {
-  BookOpen,
-  CalendarClock,
-  ExternalLink,
-  Github,
-  SlidersHorizontal,
-  type LucideIcon,
-} from 'lucide-react';
+import { BookOpen, CalendarClock, SlidersHorizontal, type LucideIcon } from 'lucide-react';
 import { governanceData } from '../data/ssot';
 import { FreshnessBadge } from './FreshnessBadge';
 import { Logo, Wordmark } from './Logo';
@@ -108,33 +101,21 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
           </div>
         </nav>
 
-        {/* Right Controls: Freshness, Prominent GitHub */}
-        <div className="flex shrink-0 items-center gap-2">
-          {/* Data Freshness */}
-          {/* Masqué de md à xl : la ligne n'a pas la place (date des rapports : à partir de 2xl). */}
-          <FreshnessBadge className="md:hidden xl:flex" />
+        {/* Fraîcheur du catalogue et date des rapports */}
+        <div className="flex shrink-0 items-stretch gap-2">
+          {/* Visible en mobile et dès `lg` (masqué à `md`, où marque + onglets occupent la ligne). */}
+          <FreshnessBadge className="md:hidden lg:flex" />
           <div
-            className="hidden items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-[13px] text-ink-secondary 2xl:inline-flex"
+            className="hidden items-center gap-2 rounded-lg border border-border bg-surface/90 px-3 py-1 text-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] 2xl:inline-flex"
             title={`Date des ${reportCount} rapports Deep Research et des JSON SSOT, distincte de la fraîcheur du catalogue`}
           >
-            <CalendarClock className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-            <span className="whitespace-nowrap tabular-nums">Rapports : {governanceData.updatedAt}</span>
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border bg-surface-active/80 text-ink-secondary">
+              <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+            <span className="whitespace-nowrap tabular-nums text-ink-muted">
+              Rapports : <span className="font-semibold text-ink">{governanceData.updatedAt}</span>
+            </span>
           </div>
-
-          {/* Prominent GitHub Link */}
-          <a
-            href="https://github.com/kokatrix-wq/takt"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-action/45 bg-action-surface/80 px-3 py-1.5 text-sm font-semibold text-action-text-strong transition hover:border-action-hover hover:bg-action hover:text-action-ink"
-            title="Voir le code source et contribuer sur GitHub (kokatrix-wq/takt)"
-            aria-label="Code source sur GitHub (kokatrix-wq/takt, nouvel onglet)"
-          >
-            <Github className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline 2xl:hidden">GitHub</span>
-            <span className="hidden font-mono text-[13px] 2xl:inline">kokatrix-wq/takt</span>
-            <ExternalLink className="h-3 w-3 shrink-0 opacity-75 max-sm:hidden" aria-hidden="true" />
-          </a>
         </div>
       </div>
     </header>

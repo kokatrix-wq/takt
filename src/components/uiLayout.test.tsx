@@ -73,6 +73,14 @@ describe('Navigation, page d’accueil et liens partagés', () => {
     expect(html.match(/role="tab"/g)).toHaveLength(2);
   });
 
+  it('retire le lien GitHub de l’en-tête tout en le conservant dans le pied de page', () => {
+    const html = renderToStaticMarkup(<App />);
+    const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
+    const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
+    expect(header).not.toContain('github.com/kokatrix-wq/takt');
+    expect(footer).toContain('href="https://github.com/kokatrix-wq/takt"');
+  });
+
   it('ouvre l’Encyclopédie au chargement par défaut et sur une ancre non-config (#source-N)', () => {
     expect(readInitialHashState('').initialTab).toBe('models');
     expect(readInitialHashState('#source-12').initialTab).toBe('models');
