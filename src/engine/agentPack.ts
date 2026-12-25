@@ -2,7 +2,7 @@
  * Contenu d'un pack pré-généré : ses fichiers, son ZIP et sa version « un seul fichier » en Markdown.
  * Module pur : ni React, ni E/S, ni date, ni hasard.
  */
-import { governanceData } from '../data/ssot';
+import { TARGETS, governanceData } from '../data/ssot';
 import {
   PACK_DONE_CHECKS_CMD,
   PACK_PROJECT_CONTEXT,
@@ -21,12 +21,20 @@ export function resolvePackOrigin(env: Readonly<Record<string, string | undefine
   return (env.TAKT_ORIGIN?.trim() || preview || DEFAULT_PACK_ORIGIN).replace(/\/+$/, '');
 }
 
-/** `guide` : du texte à lire. `action` : exécute des commandes ou change des réglages. */
+/** `guide` : du texte à lire. `action` : exécute des commandes, change des réglages ou est chargé d’office. */
 export type PackFileKind = 'guide' | 'action';
 
-/** Seul un Markdown hors de `scripts/` et `.claude/` est un guide : tout fichier inconnu est une action. */
+/** Guides du Lead des cibles : sans eux, un pack réduit à ses guides n’aurait que des renvois cassés. */
+const LEAD_GUIDES: ReadonlySet<string> = new Set(TARGETS.map((t) => t.targetFile.bundlePath));
+
+/**
+ * Le guide du Lead est un guide où qu’il soit. Sinon seul un Markdown l’est, sauf sous un dossier caché
+ * (`.agents/`, `.claude/`…), `home/` ou `scripts/`, qu’un outil charge ou lance de lui-même. Tout fichier
+ * inconnu est une action.
+ */
 export function classifyPackFile(path: string): PackFileKind {
-  return path.endsWith('.md') && !/(^|\/)(scripts|\.claude)\//.test(path) ? 'guide' : 'action';
+  if (LEAD_GUIDES.has(path)) return 'guide';
+  return path.endsWith('.md') && !/(^|\/)(\.[^/]*|home|scripts)\//.test(path) ? 'guide' : 'action';
 }
 
 const SIZE_LABELS: Readonly<Record<PackSize, string>> = { simple: 'projet simple', gros: 'gros chantier' };
@@ -52,7 +60,9 @@ function fenceFor(content: string): string {
 export function renderPackMarkdown(ref: PackRef, files: readonly InstallPackFile[]): string {
   const subscriptions = ref.harnesses.map((id) => governanceData.harnesses.find((h) => h.id === id)?.name ?? id);
   const listing = (title: string, kind: PackFileKind) => {
-    const paths = files.filter((f) => classifyPackFile(f.path) === kind).map((f) => `- \`${f.path}\``);
+    const paths = files
+      .filter((f) => classifyPackFile(f.path) === kind)
+      .map((f) => `- \`${f.path}\`${f.path.startsWith('home/') ? ' (hors du dépôt)' : ''}`);
     return [`### ${title}`, '', ...(paths.length > 0 ? paths : ['Aucun.']), ''];
   };
 
