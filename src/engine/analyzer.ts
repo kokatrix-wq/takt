@@ -1,4 +1,5 @@
 import { cardHref } from '../cardLink';
+import { ofName } from './chantierGuide';
 import { MODELS, governanceData } from '../data/ssot';
 import type {
   DensityMode,
@@ -448,10 +449,21 @@ export function analyzeBlindSpots(
 
   const routableModels = context.routableModels ?? activeModels;
   const incompatibleModels = context.incompatibleModels ?? [];
+  const standalone = orchestrator.kind === 'standalone';
+  /** Outil seul : ne conseiller que des modèles du catalogue qu'il exécute ; `fallback` s'il n'y en a aucun. */
+  const toolRemediation = (suits: (m: ModelSpec) => boolean, general: string, fallback: string) => {
+    if (!standalone) return general;
+    const ids = MODELS.filter((m) => getEffectiveHarness(m, orchestrator) !== null && suits(m))
+      .slice(0, 3)
+      .map((m) => m.id);
+    return ids.length > 0 ? `Activez ${ids.join(', ')}.` : fallback;
+  };
 
   // 0. Compatibilité modèle × orchestrateur (M-04)
   if (incompatibleModels.length > 0) {
-    const names = incompatibleModels.map((m) => `${m.id} (${m.compatibleHarnesses.join('/')})`).join(', ');
+    const names = incompatibleModels
+      .map((m) => `${m.id} (${standalone ? m.harness : m.compatibleHarnesses.join('/')})`)
+      .join(', ');
     const noneLeft = routableModels.length === 0;
     alerts.push({
       id: 'model-incompatible',
@@ -460,10 +472,16 @@ export function analyzeBlindSpots(
       title: noneLeft
         ? `Aucun modèle actif n'est exécutable sur ${orchestrator.shortName}`
         : `${incompatibleModels.length} modèle(s) écarté(s) : non exécutable(s) sur ${orchestrator.shortName}`,
-      detail: `Écartés du routage (workers, auditeurs, replis Lead) : ${names}. Harnais supportés par ${orchestrator.shortName} : ${orchestrator.supportedHarnesses.join(', ')}.`,
-      remediation: noneLeft
-        ? `Activez au moins un modèle dont un harnais compatible est supporté par ${orchestrator.shortName}, ou changez d'orchestrateur.`
-        : `Décochez ces modèles ou choisissez un orchestrateur qui supporte leur harnais.`,
+      detail: standalone
+        ? `Ignorés par le guide : ${names}. ${orchestrator.shortName} seul n’exécute que les modèles du harnais ${orchestrator.supportedHarnesses.join(', ')}.`
+        : `Écartés du routage (workers, auditeurs, replis Lead) : ${names}. Harnais supportés par ${orchestrator.shortName} : ${orchestrator.supportedHarnesses.join(', ')}.`,
+      remediation: standalone
+        ? noneLeft
+          ? `Cochez au moins un modèle ${ofName(orchestrator.shortName)}, ou choisissez une autre cible.`
+          : `Laissez-les cochés (ils sont ignorés), décochez-les, ou choisissez une cible qui les exécute.`
+        : noneLeft
+          ? `Activez au moins un modèle dont un harnais compatible est supporté par ${orchestrator.shortName}, ou changez d'orchestrateur.`
+          : `Décochez ces modèles ou choisissez un orchestrateur qui supporte leur harnais.`,
     });
     if (noneLeft) {
       return alerts;
@@ -500,17 +518,20 @@ export function analyzeBlindSpots(
     }
 
     // Check if lead harness is supported by orchestrator
-    const harnessSupported = leadModel.compatibleHarnesses.some((h) =>
-      orchestrator.supportedHarnesses.includes(h),
-    );
-    if (!harnessSupported) {
+    if (getEffectiveHarness(leadModel, orchestrator) === null) {
       alerts.push({
         id: 'lead-harness-unsupported',
         severity: 'critical',
         code: 'HARNESS_UNSUPPORTED',
-        title: `Harnais ${leadModel.harness} non listé nativement sur ${orchestrator.shortName}`,
-        detail: `${leadModel.id} (${leadModel.provider}) ne figure pas dans les harnais nativement intégrés de ${orchestrator.name}.`,
-        remediation: `Sélectionnez un Lead sur l'un des harnais supportés par ${orchestrator.shortName} (${orchestrator.supportedHarnesses.join(', ')}).`,
+        title: standalone
+          ? `Le Lead ${leadModel.id} ne tourne pas dans ${orchestrator.shortName}`
+          : `Harnais ${leadModel.harness} non listé nativement sur ${orchestrator.shortName}`,
+        detail: standalone
+          ? `${leadModel.id} (${leadModel.provider}) n’est pas un modèle ${ofName(orchestrator.shortName)} : le guide ne peut pas l’utiliser tel quel.`
+          : `${leadModel.id} (${leadModel.provider}) ne figure pas dans les harnais nativement intégrés de ${orchestrator.name}.`,
+        remediation: standalone
+          ? `Choisissez un Lead ${ofName(orchestrator.shortName)}, ou une cible qui exécute ce modèle.`
+          : `Sélectionnez un Lead sur l'un des harnais supportés par ${orchestrator.shortName} (${orchestrator.supportedHarnesses.join(', ')}).`,
       });
     }
 
@@ -555,7 +576,18 @@ export function analyzeBlindSpots(
   const activeHarnesses = new Set(
     routableModels.map((m) => getEffectiveHarness(m, orchestrator) ?? m.harness),
   );
-  if (config.includeCrossReview && activeHarnesses.size < 2) {
+  if (config.includeCrossReview && standalone) {
+    // Limite propre à la cible, pas un défaut de la sélection : information, jamais bloquante.
+    alerts.push({
+      id: 'single-harness-cross-review',
+      severity: 'info',
+      code: 'MONO_HARNESS',
+      title: `Relecture moins indépendante avec ${orchestrator.shortName} seul`,
+      detail:
+        'L’auteur et le relecteur viennent du même fournisseur : ils partagent une partie de leurs angles morts.',
+      remediation: 'Relecture par une session neuve sur votre accord, plus CI et relecture humaine.',
+    });
+  } else if (config.includeCrossReview && activeHarnesses.size < 2) {
     const onlyHarness = Array.from(activeHarnesses)[0] ?? 'unique';
     alerts.push({
       id: 'single-harness-cross-review',
@@ -606,8 +638,11 @@ export function analyzeBlindSpots(
       title: 'Angle mort : aucun modèle adapté au rôle Joker >250K indivisible',
       detail:
         'Aucun modèle actif ne maintient une fiabilité prouvée >250K sans falaise tarifaire (GPT-6 double à 272K, Opus 5.5 décline à 66,8 % GraphWalks).',
-      remediation:
+      remediation: toolRemediation(
+        handlesMassiveContext,
         'Activez gemini-4-carbon (96,2 % GraphWalks 1M), gemini-4-neon (95,2 %) ou claude-fable-5-2, ou imposez un découpage strict <250K.',
+        'Imposez un découpage strict <250K.',
+      ),
     });
   }
 
@@ -625,7 +660,11 @@ export function analyzeBlindSpots(
       title: 'Angle mort : aucun Architecte UI / Systèmes dédié (score ≥ 4/5)',
       detail:
         'Votre pile active ne contient pas de modèle de référence pour la création UI/SVG/3D ou les migrations lourdes.',
-      remediation: 'Activez gpt-6.3-astra (#1 WebDev/ThreeJS/Migration), claude-fable-5-2 ou gemini-4-neon.',
+      remediation: toolRemediation(
+        (m) => m.capabilities.uiGreenfield && m.scores.ui_systems >= 4,
+        'Activez gpt-6.3-astra (#1 WebDev/ThreeJS/Migration), claude-fable-5-2 ou gemini-4-neon.',
+        'Faites valider l’interface par un humain.',
+      ),
     });
   }
 
@@ -637,7 +676,11 @@ export function analyzeBlindSpots(
       title: 'Angle mort : aucun modèle fiable pour le debug UI sur captures d’écran',
       detail:
         'gpt-6.3-astra chute à 43,1 % sur les captures UI statiques (Vals AI), contre 70,2 % pour claude-opus-5-5.',
-      remediation: 'Activez claude-sonnet-5-6, claude-opus-5-5 ou gemini-4-neon pour le debug visuel brownfield.',
+      remediation: toolRemediation(
+        (m) => m.capabilities.visualUiDebug,
+        'Activez claude-sonnet-5-6, claude-opus-5-5 ou gemini-4-neon pour le debug visuel brownfield.',
+        'Vérifiez vous-même les captures d’écran.',
+      ),
     });
   }
 

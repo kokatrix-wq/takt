@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import { App, parseHashChange, readInitialHashState } from '../App';
-import { MODELS, ORCHESTRATORS } from '../data/ssot';
+import { MODELS, ORCHESTRATORS, TARGETS } from '../data/ssot';
 import { DEFAULT_PROJECT_CONTEXT } from '../engine/companion';
 import { compileGuide } from '../engine/compiler';
 import { DEFAULT_CONFIG } from '../engine/presets';
@@ -155,7 +155,7 @@ describe('Identité 4 couleurs (logo et nom Takt)', () => {
 });
 
 describe('Configurateur', () => {
-  it('donne une hauteur uniforme aux 8 cadres « Orchestrateur cible » via auto-rows-fr et h-full', () => {
+  it('donne une hauteur uniforme aux cadres « Orchestrateur cible » et « Sans orchestrateur »', () => {
     const html = renderConfigurator(DEFAULT_CONFIG);
     expect(ORCHESTRATORS).toHaveLength(8);
     expect(html).toContain('grid grid-cols-2 auto-rows-fr gap-2 sm:grid-cols-4');
@@ -164,7 +164,7 @@ describe('Configurateur', () => {
       html.indexOf('02 ·'),
     );
     const cardButtons = orchestratorSection.match(/class="flex h-full flex-col justify-start/g) ?? [];
-    expect(cardButtons).toHaveLength(ORCHESTRATORS.length);
+    expect(cardButtons).toHaveLength(TARGETS.length);
   });
 
   it('place « Accord explicite » juste après la revue croisée, avant l’option suivante', () => {

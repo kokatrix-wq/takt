@@ -1,9 +1,11 @@
 /**
- * Variantes « Gros chantier » du guide du Lead. Les gabarits de `governance.json` parlent de Lead sans
- * aucun sous-orchestrateur et de passation par un fichier dédié : les deux sont faux dès qu'il existe des
- * leads de chantier et que `docs/STATE.md` porte l'état. Les gabarits `simple` restent dans `governance.json`.
+ * Variantes de textes du guide du Lead.
+ * - « Gros chantier » : les gabarits de `governance.json` parlent de Lead sans aucun sous-orchestrateur et de
+ *   passation par un fichier dédié, deux choses fausses dès qu'il existe des leads de chantier et que
+ *   `docs/STATE.md` porte l'état. Les gabarits `simple` restent dans `governance.json`.
+ * - Outil utilisé seul (`kind: 'standalone'`) : ni orchestrateur, ni autre harnais.
  */
-import type { Orchestrator } from '../types/schema';
+import type { GovernanceData, ModelSpec, Orchestrator } from '../types/schema';
 
 export const CHANTIER_PATH = 'docs/CHANTIER.md';
 export const SPEC_PATH = 'docs/SPEC.md';
@@ -17,6 +19,11 @@ export function leadGuideLocation(orchestrator: Orchestrator): string {
 
 /** En-tête du guide : la notice de l'orchestrateur, élargie aux leads de chantier. */
 export function largeLeadNotice(orchestrator: Orchestrator): string {
+  if (isStandalone(orchestrator)) {
+    return hasChantierLeads(orchestrator)
+      ? 'Lead et leads de chantier seulement. Ne pas transmettre aux autres sous-agents.'
+      : orchestrator.injectionRules.leadOnlyNotice;
+  }
   const notice =
     orchestrator.id === 'conductor'
       ? `Guide d'orchestration Conductor (état durable dans ${STATE_PATH} ; notes éphémères dans <workspace>/.context/).`
@@ -67,3 +74,147 @@ export const LARGE_GUIDE_TEMPLATES = {
     documented: `**Périmètre & Délégation :** découper en lots indépendants ou en chantiers selon \`${CHANTIER_PATH}\`, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.`,
   },
 } as const;
+
+// ---------------------------------------------------------------------------
+// Outils utilisés seuls
+// ---------------------------------------------------------------------------
+
+export function isStandalone(orchestrator: Orchestrator): boolean {
+  return orchestrator.kind === 'standalone';
+}
+
+/** Leads de chantier : sous un orchestrateur, ou seul si les sous-agents peuvent eux-mêmes en créer. */
+export function hasChantierLeads(orchestrator: Orchestrator): boolean {
+  return !isStandalone(orchestrator) || orchestrator.nestedAgents === true;
+}
+
+/** Mention à accoler au Lead quand l'outil seul ne peut pas l'exécuter ; chaîne vide sinon. */
+/** « de Codex », « d’Antigravity ». */
+export function ofName(name: string): string {
+  return /^[aeiouh]/i.test(name) ? `d’${name}` : `de ${name}`;
+}
+
+export function unusableLeadNote(orchestrator: Orchestrator, lead: ModelSpec | undefined): string {
+  if (!lead || !isStandalone(orchestrator) || orchestrator.supportedHarnesses.includes(lead.harness)) return '';
+  return ` (⚠️ ne tourne pas dans ${orchestrator.shortName} : à remplacer)`;
+}
+
+export interface ToolTexts {
+  /** Isolation des sous-agents qui écrivent, précédée de « Isolation : ». */
+  isolation: string;
+  /** Suite de « les lots parallèles ont des fichiers disjoints ». */
+  parallelLots: string;
+  /** Qui relit, à la suite de « relecture par ». */
+  review: string;
+  /** Forme courte du même, pour la matrice. */
+  reviewShort: string;
+  /** Titre de la colonne « modèle » de la matrice. */
+  matrixColumn: string;
+  /** Comment fixer le modèle d'un sous-agent ; `models` : modèles routables. */
+  subagentModel: (models: readonly ModelSpec[]) => string;
+  /** Étape « worktrees » d'INSTALL.md. */
+  installWorktrees: string;
+}
+
+const CLAUDE_ALIASES = ['opus', 'sonnet', 'haiku'] as const;
+
+/** L'outil `Agent` de Claude Code ne prend qu'un alias, qui suit la version courante de sa famille. */
+function claudeSubagentModel(models: readonly ModelSpec[]): string {
+  const aliasOf = (m: ModelSpec) =>
+    m.inReferencePreset ? CLAUDE_ALIASES.find((alias) => m.id.startsWith(`claude-${alias}-`)) : undefined;
+  const mapped = models.flatMap((m) => {
+    const alias = aliasOf(m);
+    return alias ? [`\`${alias}\` → ${m.id}`] : [];
+  });
+  const unmapped = models.filter((m) => !aliasOf(m)).map((m) => `\`${m.id}\``);
+  const list = mapped.length > 0 ? mapped.join(', ') : CLAUDE_ALIASES.map((a) => `\`${a}\``).join(', ');
+  const others = unmapped.length > 0 ? ` Sans alias (${unmapped.join(', ')}) : identifiant complet.` : '';
+  return `au lancement, l'outil \`Agent\` n'accepte qu'un alias (${list} ; l'alias suit la version courante). Identifiant complet et effort : \`.claude/agents/<nom>.md\` (\`model\`, \`effort\` ; \`CLAUDE_CODE_EFFORT_LEVEL\` prime sur l'effort).${others}`;
+}
+
+const TOOL_TEXTS: Readonly<Record<string, ToolTexts>> = {
+  'claude-code': {
+    isolation: 'un sous-agent qui écrit en parallèle a son worktree (`isolation: worktree`) ; le Lead fusionne un worktree à la fois.',
+    parallelLots: ' et chacun son worktree (`isolation: worktree`)',
+    review: 'une session neuve de Claude Code (`/code-review`)',
+    reviewShort: 'session neuve, `/code-review`',
+    matrixColumn: 'Principal (effort)',
+    subagentModel: claudeSubagentModel,
+    installWorktrees:
+      'Worktrees natifs : `claude --worktree`, ou `isolation: worktree` pour un sous-agent. `.worktreeinclude` (syntaxe `.gitignore`) liste les fichiers ignorés par Git à copier : adaptez-le aux vôtres.',
+  },
+  codex: {
+    isolation:
+      'les sous-agents partagent le dossier de travail (isolation par sous-agent non documentée) : fichiers disjoints en parallèle ; pour isoler, une session par worktree (`/worktree`), à fusionner une par une.',
+    parallelLots: ' (les sous-agents partagent le dossier de travail)',
+    review: 'une session neuve de Codex (`/review`)',
+    reviewShort: 'session neuve, `/review`',
+    matrixColumn: 'Principal (effort)',
+    subagentModel: () =>
+      'donne modèle et effort dans la demande de délégation, ou fixe-les dans `[agents]` ou `.codex/agents/<nom>.toml` (`model`, `model_reasoning_effort` ; projet approuvé requis). Sans réglage, il hérite du parent.',
+    installWorktrees:
+      'Worktrees gérés : application, `/worktree` ou `--worktree`. `.worktreeinclude` ne vaut que pour les worktrees gérés localement par l’application desktop ; ailleurs, copiez à la main vos fichiers locaux. L’isolation par sous-agent n’est pas documentée.',
+  },
+  antigravity: {
+    isolation: 'un sous-agent qui écrit en parallèle prend l’espace `branch` (worktree isolé) ; le Lead fusionne un espace à la fois.',
+    parallelLots: ' et chacun son espace `branch`',
+    review: 'une conversation neuve ou un sous-agent neuf (aucune commande de revue intégrée documentée)',
+    reviewShort: 'conversation ou sous-agent neuf',
+    matrixColumn: 'Modèle de session conseillé (effort)',
+    subagentModel: () =>
+      'la matrice conseille le modèle de la SESSION (effort : `/effort`, `--effort`). Un sous-agent se règle par `inherit` | `flash` | `pro` : `inherit` par défaut (aucun modèle ne correspond officiellement à `flash` ou `pro`), sans effort propre. Lot qui justifie un autre modèle : propose à l’utilisateur une conversation sur ce modèle.',
+    installWorktrees:
+      'Worktrees : mode *New Worktree* par conversation, espace `branch` par sous-agent. La copie des fichiers ignorés par Git n’est pas documentée : copiez à la main vos fichiers locaux (`.env.local`…) dans le worktree, sans les committer.',
+  },
+};
+
+/** Textes de l'outil seul ; `null` pour un orchestrateur. */
+export function toolTexts(orchestrator: Orchestrator): ToolTexts | null {
+  return isStandalone(orchestrator) ? (TOOL_TEXTS[orchestrator.id] ?? null) : null;
+}
+
+/** Gabarits de contrat d'un outil seul, dérivés de ceux du guide (`large` : variantes « Gros chantier »). */
+export function standaloneTemplates(
+  base: GovernanceData['contractTemplates'],
+  tool: ToolTexts,
+  large: boolean,
+): GovernanceData['contractTemplates'] {
+  const stop = large ? `état dans ${STATE_PATH} (tenu par le Lead)` : 'HANDOFF.md';
+  const distinct = large ? ' Compteur distinct des 3 tours de finition.' : '';
+  return {
+    ...base,
+    upstreamFlow: {
+      compact: base.upstreamFlow.compact,
+      documented: base.upstreamFlow.documented.replace('1 worker', '1 sous-agent'),
+    },
+    isolation: {
+      compact: `Isolation : ${tool.isolation}`,
+      documented: `Isolation : ${tool.isolation} Prévoir l'isolation des ports et bases si des tests tournent en parallèle.`,
+    },
+    retryLadder: {
+      compact: `1->même sous-agent (sortie brute) · 2->session neuve sur le modèle Joker · 3 (ou 3 refus / dérive Non-Goals)->STOP + ${stop} + humain.${distinct}`,
+      documented: [
+        '- **Échec 1 :** même sous-agent avec la sortie d’erreur brute (zéro résumé narratif).',
+        '- **Échec 2 :** session neuve sur le modèle **Joker**.',
+        `- **Échec 3 (ou 3 refus de permission consécutifs / dérive Non-Goals) :** arrêt immédiat, ${stop} et arbitrage humain.`,
+        ...(large ? [`- Ce compteur de retry est distinct des 3 tours de finition de \`${CHANTIER_PATH}\`.`] : []),
+      ].join('\n'),
+    },
+    handoff: large
+      ? base.handoff
+      : {
+          ...base.handoff,
+          compactSingleLead:
+            'Passation (Lead unique, jamais délégué) : si bloqué (>seuil contexte, quota 80 %, cyber), figer l’état dans HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander une bascule humaine.',
+          documentedSingleLead:
+            '**Lead unique (rôle jamais délégué) :** en cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l’état dans `HANDOFF.md` (objectif, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.',
+        },
+    crossReview: {
+      compact: `Relecture : ${tool.review}, lecture seule ; même fournisseur que l’auteur, donc moins indépendante : CI et relecture humaine restent nécessaires. Entrées = git diff brut + demande + règles + sorties brutes (0 résumé du producteur).`,
+      documented: `Confier la relecture à ${tool.review}, en lecture seule, qui n’a rien produit de ce travail. Auteur et relecteur viennent du même fournisseur : cette relecture est **moins indépendante** et ne remplace ni la CI ni la relecture humaine. Entrées exclusives : \`git diff\` brut, demande ou spec figée, règles du dépôt et sorties brutes des Done Checks (**zéro résumé narratif du producteur**). Max 1 tour de débat ; trancher tout désaccord par test reproductible ou arbitrage humain.`,
+      approvalGateCompact: 'Relecture : JAMAIS auto — accord explicite utilisateur obligatoire avant tout lancement.',
+      approvalGateDocumented:
+        '**Garde-fou obligatoire :** ne jamais lancer la relecture automatiquement ; obtenir l’**accord explicite de l’utilisateur** avant d’ouvrir la session de relecture.',
+    },
+  };
+}

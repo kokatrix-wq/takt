@@ -1,7 +1,7 @@
 import * as cheerio from 'cheerio';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { MODELS, ORCHESTRATORS } from '../data/ssot';
+import { MODELS, ORCHESTRATORS, STANDALONE_TARGETS, getTargetById } from '../data/ssot';
 import type { BlindSpotAlert, DocumentMetrics } from '../engine/analyzer';
 import * as companionModule from '../engine/companion';
 import type { CompanionDocument, CompanionDocumentId } from '../engine/companion';
@@ -9,9 +9,11 @@ import { compileGuide } from '../engine/compiler';
 import { CONFIG_PRESETS, DEFAULT_CONFIG } from '../engine/presets';
 import type { GeneratorConfig } from '../types/schema';
 import { ConfiguratorTab } from './ConfiguratorTab';
+import { RoutingSummary } from './RoutingSummary';
 import {
   groupAlertsBySeverity,
   isAlertGroupExpanded,
+  proposeToolFix,
   resolveActiveStudioDoc,
   resolveCompanionStudioDocs,
   resolveProjectScale,
@@ -521,3 +523,78 @@ describe('Partie B — Regroupement des alertes et ouverture automatique', () =>
     expect(html).toContain('Sélectionner le meilleur Lead actif');
   });
 });
+
+describe('Outils sans orchestrateur', () => {
+  const codex = getTargetById('codex')!;
+  const codexConfig: GeneratorConfig = { ...DEFAULT_CONFIG, orchestratorId: 'codex' };
+  const render = (config: GeneratorConfig) =>
+    renderToStaticMarkup(
+      <ConfiguratorTab
+        config={config}
+        onChange={noop}
+        projectContext={companionModule.DEFAULT_PROJECT_CONTEXT}
+        onProjectContextChange={noop}
+        activePresetId={null}
+        onApplyPreset={noop}
+        onUndoPreset={null}
+        onImportConfig={() => false}
+      />,
+    );
+
+  it('propose les 3 outils sous « Sans orchestrateur »', () => {
+    const html = render(DEFAULT_CONFIG);
+    const section = cheerio.load(html.slice(html.indexOf('Sans orchestrateur'), html.indexOf('02 ·')));
+    const names = section('button[aria-pressed]').map((_, el) => section(el).children().first().text()).get();
+    expect(names).toEqual(STANDALONE_TARGETS.map((t) => t.shortName));
+    expect(html).toContain('Orchestrateur cible');
+    expect(html).not.toContain('Inutilisable dans');
+  });
+
+  it('signale les modèles inutilisables et propose un Lead de l’outil', () => {
+    const html = render(codexConfig);
+    expect(html).toContain('Outil cible');
+    expect(html).toContain('Inutilisable dans Codex');
+    expect(html).toContain('[hors Codex]');
+    expect(html).toContain('ne tourne pas dans Codex.');
+    expect(html).toMatch(/Prendre gpt-[\w.-]+ comme Lead/);
+    expect(html).toContain('chantiers menés l’un après l’autre');
+    expect(html).not.toContain('leads de chantier');
+  });
+
+  it('corrige le Lead sans rien retirer des réglages', () => {
+    const fix = proposeToolFix(codexConfig, codex)!;
+    expect(fix.leadChanged).toBe(true);
+    expect(fix.lead.harness).toBe('codex');
+    expect(fix.patch.enabledModelIds).toEqual(expect.arrayContaining(codexConfig.enabledModelIds));
+    expect(fix.patch.enabledHarnesses).toEqual(expect.arrayContaining(codexConfig.enabledHarnesses));
+    expect(proposeToolFix({ ...codexConfig, ...fix.patch }, codex)).toBeNull();
+  });
+
+  it('coche les modèles de l’outil quand aucun ne l’est', () => {
+    const claudeOnly: GeneratorConfig = {
+      ...codexConfig,
+      enabledHarnesses: ['claude'],
+      enabledModelIds: ['claude-opus-5-6'],
+    };
+    const fix = proposeToolFix(claudeOnly, codex)!;
+    expect(fix.addedModelIds.length).toBeGreaterThan(0);
+    expect(fix.patch.enabledHarnesses).toContain('codex');
+    expect(compileGuide({ ...claudeOnly, ...fix.patch }).routableModels.length).toBeGreaterThan(0);
+  });
+
+  it('ne propose rien quand le Lead tourne dans l’outil, ni pour un orchestrateur', () => {
+    expect(proposeToolFix(DEFAULT_CONFIG, getTargetById('claude-code')!)).toBeNull();
+    expect(proposeToolFix(DEFAULT_CONFIG, getTargetById('traycer')!)).toBeNull();
+  });
+
+  it('résume une relecture par session neuve, pas une revue croisée', () => {
+    const compiled = compileGuide(codexConfig);
+    const html = renderToStaticMarkup(
+      <RoutingSummary compiled={compiled} leadEffort={codexConfig.leadEffort} includeCrossReview />,
+    );
+    expect(html).toContain('Session neuve, sur votre accord');
+    expect(html).toContain('ne tourne pas dans Codex');
+    expect(html).not.toContain('Code écrit par');
+  });
+});
+

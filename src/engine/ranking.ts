@@ -169,10 +169,12 @@ export function getRecommendedEffort(model: ModelSpec, role: RoleId): string {
 /**
  * Harnais effectif d'un modèle sur un orchestrateur : son harnais natif s'il est supporté,
  * sinon le premier `compatibleHarnesses` supporté, sinon `null` (non routable).
+ * Un outil utilisé seul (`standalone`) n'exécute que les modèles de son propre harnais.
  */
 export function getEffectiveHarness(model: ModelSpec, orchestrator: Orchestrator): HarnessId | null {
   const supported = orchestrator.supportedHarnesses;
   if (supported.includes(model.harness)) return model.harness;
+  if (orchestrator.kind === 'standalone') return null;
   return model.compatibleHarnesses.find((h) => supported.includes(h)) ?? null;
 }
 

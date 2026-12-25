@@ -32,8 +32,9 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { MODELS, ORCHESTRATORS, governanceData } from '../data/ssot';
+import { MODELS, ORCHESTRATORS, STANDALONE_TARGETS, governanceData } from '../data/ssot';
 import type { BlindSpotAlert } from '../engine/analyzer';
+import { hasChantierLeads, toolTexts } from '../engine/chantierGuide';
 import {
   MAX_DONE_CHECKS_CMD_LENGTH,
   compileGuide,
@@ -71,6 +72,7 @@ import {
   LEAD_FIX_CODES,
   groupAlertsBySeverity,
   isAlertGroupExpanded,
+  proposeToolFix,
   resolveActiveStudioDoc,
   resolveCompanionStudioDocs,
   resolveProjectScale,
@@ -114,6 +116,12 @@ const MAX_IMPORT_BYTES = 1_000_000;
 // Choix du meilleur Lead actif (M-07)
 // ---------------------------------------------------------------------------
 const EFFORT_PREFIX_RE = /^(none|minimal|low|medium|high|xhigh|max)\b/;
+
+/** Phrase du moteur (Markdown, minuscule initiale) affichée en texte d'interface. */
+function asUiText(text: string): string {
+  const plain = text.replace(/`/g, '');
+  return plain.charAt(0).toUpperCase() + plain.slice(1);
+}
 
 /** Effort Lead supporté (et non déconseillé si possible) : recommandé Lead, sinon défaut du modèle. */
 function pickLeadEffort(model: ModelSpec): EffortLevel {
@@ -396,6 +404,11 @@ export function ConfiguratorTab({
   const [ioWarnings, setIoWarnings] = useState<{ title: string; items: string[] } | null>(null);
   const [zipLoading, setZipLoading] = useState(false);
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null);
+  // Correction appliquée pour un outil seul ; annulable tant que rien d'autre n'a changé.
+  const [toolFixUndo, setToolFixUndo] = useState<{
+    previous: GeneratorConfig;
+    applied: GeneratorConfig;
+  } | null>(null);
 
   const [shareOpen, setShareOpen] = useState(false);
   const [includeContextInLink, setIncludeContextInLink] = useState(false);
@@ -475,6 +488,15 @@ export function ConfiguratorTab({
     [compiled.routableModels, orchestrator],
   );
   const blockedLeadHarnesses = useMemo(() => getBlockedLeadHarnesses(orchestrator), [orchestrator]);
+  /** `null` pour les orchestrateurs : seuls les outils utilisés seuls ont leurs propres textes. */
+  const tool = toolTexts(orchestrator);
+  const toolName = orchestrator.shortName;
+  const unusableCheckedCount = tool
+    ? MODELS.filter(
+        (m) => config.enabledModelIds.includes(m.id) && getEffectiveHarness(m, orchestrator) === null,
+      ).length
+    : 0;
+  const toolFix = useMemo(() => proposeToolFix(config, orchestrator), [config, orchestrator]);
   const doneCmdCheck = sanitizeDoneChecksCmd(config.customDoneChecksCmd);
 
   const outputTabs: readonly {
@@ -519,8 +541,8 @@ export function ConfiguratorTab({
     config.includeCrossReview,
     config.selectiveLimitsOnly,
     config.includeAutoModelsBlock,
-    // La sous-option n'existe à l'écran que si la revue croisée est active.
-    ...(config.includeCrossReview ? [config.requireExplicitReviewApproval] : []),
+    // La sous-option n'existe à l'écran que si la revue est active ; un outil seul l'impose.
+    ...(config.includeCrossReview ? [tool !== null || config.requireExplicitReviewApproval] : []),
   ];
   const optionCount = optionValues.length;
   const activeOptionCount = optionValues.filter(Boolean).length;
@@ -580,6 +602,17 @@ export function ConfiguratorTab({
         : [...config.enabledHarnesses, modelHarness];
       update({ enabledModelIds: nextModels, enabledHarnesses: nextHarnesses });
     }
+  };
+
+  const applyToolFix = () => {
+    if (!toolFix) return;
+    const next = {
+      ...config,
+      ...toolFix.patch,
+      leadEffort: toolFix.leadChanged ? pickLeadEffort(toolFix.lead) : config.leadEffort,
+    };
+    setToolFixUndo({ previous: config, applied: next });
+    onChange(next, true);
   };
 
   const applySuggestedLead = () => {
@@ -989,6 +1022,90 @@ export function ConfiguratorTab({
     );
   };
 
+  const renderTargetCard = (target: Orchestrator) => {
+    const selected = target.id === orchestrator.id;
+    return (
+      <button
+        key={target.id}
+        type="button"
+        aria-pressed={selected}
+        onClick={() => update({ orchestratorId: target.id })}
+        className={`flex h-full flex-col justify-start rounded-lg border px-3 py-2.5 text-left transition ${
+          selected
+            ? 'border-action/60 bg-action-surface text-ink shadow-xs'
+            : 'border-border-subtle bg-bg text-ink-secondary hover:border-border-strong hover:text-ink'
+        }`}
+      >
+        <div className="text-sm font-semibold">{target.shortName}</div>
+        <div
+          className={`mt-0.5 font-mono text-xs [overflow-wrap:anywhere] ${
+            selected ? 'text-action-text' : 'text-ink-muted'
+          }`}
+        >
+          {target.targetFile.fileName}
+        </div>
+      </button>
+    );
+  };
+
+  const renderToolNotice = () => {
+    const undo = toolFixUndo && toolFixUndo.applied === config ? toolFixUndo : null;
+    const showWarning = tool !== null && (unusableCheckedCount > 0 || toolFix !== null);
+    return (
+      <div role="status">
+        {showWarning && (
+          <div className="mt-3 space-y-1.5 rounded-lg border border-warning/40 bg-warning/[0.07] px-3 py-2 text-[13px] text-warning-text">
+            {unusableCheckedCount > 0 && (
+              <p>
+                {unusableCheckedCount > 1
+                  ? `${unusableCheckedCount} modèles cochés ne tournent pas dans ${toolName} : le guide les ignore.`
+                  : `1 modèle coché ne tourne pas dans ${toolName} : le guide l’ignore.`}{' '}
+                Vos réglages sont conservés.
+              </p>
+            )}
+            {toolFix && (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <span>
+                  {toolFix.leadChanged
+                    ? `Le Lead ${config.leadModelId} ne tourne pas dans ${toolName}.`
+                    : `Aucun modèle de ${toolName} n’est coché.`}
+                </span>
+                <button
+                  type="button"
+                  onClick={applyToolFix}
+                  className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-action/50 bg-action-surface px-3 py-1 text-left font-semibold text-action-text-strong transition hover:border-action"
+                >
+                  <Crown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  {toolFix.leadChanged ? `Prendre ${toolFix.lead.id} comme Lead` : 'Cocher ses modèles'}
+                  {toolFix.leadChanged && toolFix.addedModelIds.length > 0 ? ' et cocher ses modèles' : ''}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+        {undo && (
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-border-strong bg-surface-active px-3 py-1.5 text-[13px] text-ink-strong">
+            <span className="inline-flex items-center gap-1.5">
+              <Check className="h-3.5 w-3.5 shrink-0 text-ink-secondary" aria-hidden="true" />
+              Lead : {undo.applied.leadModelId}, effort {undo.applied.leadEffort}.
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setToolFixUndo(null);
+                onChange(undo.previous, true);
+              }}
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-action/50 bg-action-surface px-3 py-1 font-semibold text-action-text-strong transition hover:border-action"
+            >
+              <Undo2 className="h-4 w-4" aria-hidden="true" />
+              Annuler
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="mx-auto max-w-[1520px] px-4 py-5 sm:px-6">
       {/* Démarrage rapide : les presets en 1 clic */}
@@ -1091,9 +1208,11 @@ export function ConfiguratorTab({
             <div className="mb-3.5 flex items-center justify-between gap-2">
               <div>
                 <span className="text-xs font-semibold uppercase tracking-widest text-ink-muted">
-                  01 · Outil d’orchestration
+                  01 · {tool ? 'Outil seul' : 'Outil d’orchestration'}
                 </span>
-                <h2 className="text-lg font-semibold text-ink">Orchestrateur cible</h2>
+                <h2 className="text-lg font-semibold text-ink">
+                  {tool ? 'Outil cible' : 'Orchestrateur cible'}
+                </h2>
               </div>
               <span className="rounded-md border border-border bg-bg px-2 py-1 font-mono text-[13px] text-ink-strong">
                 {orchestrator.targetFile.fileName}
@@ -1101,32 +1220,15 @@ export function ConfiguratorTab({
             </div>
 
             <div className="grid grid-cols-2 auto-rows-fr gap-2 sm:grid-cols-4">
-              {ORCHESTRATORS.map((orch) => {
-                const selected = orch.id === orchestrator.id;
-                return (
-                  <button
-                    key={orch.id}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => update({ orchestratorId: orch.id })}
-                    className={`flex h-full flex-col justify-start rounded-lg border px-3 py-2.5 text-left transition ${
-                      selected
-                        ? 'border-action/60 bg-action-surface text-ink shadow-xs'
-                        : 'border-border-subtle bg-bg text-ink-secondary hover:border-border-strong hover:text-ink'
-                    }`}
-                  >
-                    <div className="text-sm font-semibold">{orch.shortName}</div>
-                    <div
-                      className={`mt-0.5 font-mono text-xs [overflow-wrap:anywhere] ${
-                        selected ? 'text-action-text' : 'text-ink-muted'
-                      }`}
-                    >
-                      {orch.targetFile.fileName}
-                    </div>
-                  </button>
-                );
-              })}
+              {ORCHESTRATORS.map(renderTargetCard)}
             </div>
+            <h3 className="mb-2 mt-3.5 text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+              Sans orchestrateur
+            </h3>
+            <div className="grid grid-cols-2 auto-rows-fr gap-2 sm:grid-cols-4">
+              {STANDALONE_TARGETS.map(renderTargetCard)}
+            </div>
+            {renderToolNotice()}
 
             {/* Selected Orchestrator Technical Strip */}
             <div className="mt-3.5 rounded-lg border border-border-subtle bg-bg p-3 text-sm">
@@ -1138,7 +1240,12 @@ export function ConfiguratorTab({
                 <span className="inline-flex items-center gap-1.5">
                   <GitBranch className="h-3.5 w-3.5 text-ink-secondary" aria-hidden="true" />
                   <span>
-                    Revue : <code className="font-mono text-ink-strong">{orchestrator.nativeReview.command}</code>
+                    {tool ? 'Relecture' : 'Revue'} :{' '}
+                    <code className="font-mono text-ink-strong">
+                      {tool && !orchestrator.nativeReview.supported
+                        ? 'sous-agent neuf (aucune commande intégrée)'
+                        : orchestrator.nativeReview.command}
+                    </code>
                   </span>
                 </span>
               </div>
@@ -1210,6 +1317,9 @@ export function ConfiguratorTab({
                         <div className="mt-0.5 text-xs text-ink-muted">
                           {harness.subscriptionLabel}
                         </div>
+                        {tool && enabled && !orchestrator.supportedHarnesses.includes(harness.id) && (
+                          <div className="mt-0.5 text-xs text-warning-text">Hors {toolName}</div>
+                        )}
                       </div>
                       <span className="shrink-0 rounded bg-black/40 px-1.5 py-0.5 text-xs tabular-nums text-ink-secondary">
                         {totalForHarness > 0 ? `${harnessModelCount}/${totalForHarness}` : 'multi-modèles'}
@@ -1225,6 +1335,7 @@ export function ConfiguratorTab({
                   const modelsForHarness = MODELS.filter((m) => m.harness === harness.id);
                   if (modelsForHarness.length === 0) return null;
                   const style = HARNESS_STYLES[harness.id];
+                  const outsideTool = tool !== null && !orchestrator.supportedHarnesses.includes(harness.id);
 
                   return (
                     <fieldset
@@ -1239,7 +1350,11 @@ export function ConfiguratorTab({
                           <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
                           {harness.id}
                         </span>
-                        <span className="text-xs text-ink-muted">{harness.provider}</span>
+                        {outsideTool ? (
+                          <span className="text-xs text-warning-text">Ne tourne pas dans {toolName}</span>
+                        ) : (
+                          <span className="text-xs text-ink-muted">{harness.provider}</span>
+                        )}
                       </div>
 
                       <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
@@ -1250,7 +1365,9 @@ export function ConfiguratorTab({
                               key={model.id}
                               className={`flex cursor-pointer items-start gap-2.5 rounded-md border px-2.5 py-2 transition ${
                                 checked
-                                  ? 'border-action/45 bg-action-surface/65 text-ink'
+                                  ? outsideTool
+                                    ? 'border-warning/40 bg-warning/[0.07] text-ink-secondary'
+                                    : 'border-action/45 bg-action-surface/65 text-ink'
                                   : 'border-border-subtle bg-bg text-ink-muted hover:border-border hover:text-ink-secondary'
                               }`}
                             >
@@ -1274,14 +1391,20 @@ export function ConfiguratorTab({
                                     </span>
                                   )}
                                 </div>
-                                <div className="mt-0.5 truncate text-xs tabular-nums text-ink-muted">
-                                  Fiable : {model.reliableContextK ? `${model.reliableContextK}K` : 'N/D'} ·{' '}
-                                  {model.status === 'recommended'
-                                    ? 'Recommandé'
-                                    : model.status === 'specialized'
-                                      ? 'Spécialisé'
-                                      : 'Preview'}
-                                </div>
+                                {checked && outsideTool ? (
+                                  <div className="mt-0.5 text-xs text-warning-text">
+                                    Inutilisable dans {toolName}
+                                  </div>
+                                ) : (
+                                  <div className="mt-0.5 truncate text-xs tabular-nums text-ink-muted">
+                                    Fiable : {model.reliableContextK ? `${model.reliableContextK}K` : 'N/D'} ·{' '}
+                                    {model.status === 'recommended'
+                                      ? 'Recommandé'
+                                      : model.status === 'specialized'
+                                        ? 'Spécialisé'
+                                        : 'Preview'}
+                                  </div>
+                                )}
                               </div>
                             </label>
                           );
@@ -1306,7 +1429,7 @@ export function ConfiguratorTab({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="sm:col-span-2">
                 <label htmlFor={ids.lead} className="mb-1 block text-[13px] font-medium text-ink-secondary">
-                  Modèle Lead / Orchestrateur
+                  {tool ? 'Modèle Lead' : 'Modèle Lead / Orchestrateur'}
                 </label>
                 <select
                   id={ids.lead}
@@ -1331,6 +1454,7 @@ export function ConfiguratorTab({
                         {m.id} ({m.harness} · Lead {m.scores.lead}/5)
                         {!isActive ? ' [inactif]' : ''}
                         {isForbidden ? ` [bloqué ${orchestrator.shortName}]` : ''}
+                        {tool && effectiveHarness === null ? ` [hors ${orchestrator.shortName}]` : ''}
                       </option>
                     );
                   })}
@@ -1389,10 +1513,16 @@ export function ConfiguratorTab({
                 <p className="mt-1 text-[13px] text-ink-muted">
                   {config.singleLeadStrict
                     ? isLarge
-                      ? 'Un seul Lead global, un niveau de leads de chantier autorisé. Fige STATE.md et demande une bascule humaine si bloqué.'
-                      : '0 second orchestrateur A2A : fige un HANDOFF.md et demande bascule humaine si bloqué.'
+                      ? hasChantierLeads(orchestrator)
+                        ? 'Un seul Lead global, un niveau de leads de chantier autorisé. Fige STATE.md et demande une bascule humaine si bloqué.'
+                        : 'Un seul Lead, qui mène les chantiers l’un après l’autre. Fige STATE.md et demande une bascule humaine si bloqué.'
+                      : tool
+                        ? 'Un seul Lead : fige un HANDOFF.md et demande une bascule humaine si bloqué.'
+                        : '0 second orchestrateur A2A : fige un HANDOFF.md et demande bascule humaine si bloqué.'
                     : isLarge
-                      ? 'Autorise la bascule vers un Lead global de repli actif après mise à jour de STATE.md (un niveau de leads de chantier autorisé).'
+                      ? hasChantierLeads(orchestrator)
+                        ? 'Autorise la bascule vers un Lead global de repli actif après mise à jour de STATE.md (un niveau de leads de chantier autorisé).'
+                        : 'Autorise la bascule vers un Lead de repli actif après mise à jour de STATE.md.'
                       : 'Autorise la bascule propre vers un Lead de repli actif après écriture de HANDOFF.md.'}
                 </p>
               </button>
@@ -1462,7 +1592,7 @@ export function ConfiguratorTab({
                     Chantier simple
                   </div>
                   <p className="mt-1 text-[13px] text-ink-muted">
-                    Un Lead, des workers. AGENTS.md court : commandes, limites, preuves.
+                    Un Lead, des {tool ? 'sous-agents' : 'workers'}. AGENTS.md court : commandes, limites, preuves.
                   </p>
                 </button>
 
@@ -1484,7 +1614,9 @@ export function ConfiguratorTab({
                     Gros chantier
                   </div>
                   <p className="mt-1 text-[13px] text-ink-muted">
-                    Cadrage validé, leads de chantier, boucle de finition et suivi dans la durée.
+                    Cadrage validé,{' '}
+                    {hasChantierLeads(orchestrator) ? 'leads de chantier' : 'chantiers menés l’un après l’autre'},
+                    boucle de finition et suivi dans la durée.
                   </p>
                 </button>
               </div>
@@ -1556,7 +1688,7 @@ export function ConfiguratorTab({
               <span>
                 <span className="block text-sm font-semibold text-ink">Options avancées</span>
                 <span className="block text-[13px] text-ink-muted">
-                  Isolation, retry, revue croisée, commande de preuves
+                  Isolation, retry, {tool ? 'relecture' : 'revue croisée'}, commande de preuves
                 </span>
               </span>
               <span className="flex items-center gap-2 text-[13px] tabular-nums text-ink-secondary">
@@ -1580,18 +1712,24 @@ export function ConfiguratorTab({
               {[
                 {
                   key: 'includeWorktreeIsolation' as const,
-                  title: 'Isolation worktree stricte (1:1:1:1)',
-                  desc: '1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol) + merge séquentiel.',
+                  title: tool ? 'Isolation des écritures parallèles' : 'Isolation worktree stricte (1:1:1:1)',
+                  desc: tool
+                    ? asUiText(tool.isolation)
+                    : '1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol) + merge séquentiel.',
                 },
                 {
                   key: 'includeRetryLadder' as const,
                   title: 'Échelle de retry (1→même · 2→escalade · 3→humain)',
-                  desc: 'Stoppe les boucles de sur-consommation et force HANDOFF.md au 3e échec.',
+                  desc: `Stoppe les boucles de sur-consommation et force ${tool && isLarge ? 'STATE.md' : 'HANDOFF.md'} au 3e échec.`,
                 },
                 {
                   key: 'includeCrossReview' as const,
-                  title: 'Revue croisée multi-harnais (harnais_auditeur ≠ harnais_worker)',
-                  desc: `Agent vierge en lecture seule sur Existing worktree (${orchestrator.nativeReview.command}), 0 résumé worker.`,
+                  title: tool
+                    ? 'Relecture par une session neuve'
+                    : 'Revue croisée multi-harnais (harnais_auditeur ≠ harnais_worker)',
+                  desc: tool
+                    ? `${asUiText(tool.review)}, en lecture seule. Même fournisseur que l’auteur : moins indépendante.`
+                    : `Agent vierge en lecture seule sur Existing worktree (${orchestrator.nativeReview.command}), 0 résumé worker.`,
                 },
                 {
                   key: 'selectiveLimitsOnly' as const,
@@ -1624,7 +1762,8 @@ export function ConfiguratorTab({
                 <label className="ml-6 flex cursor-pointer items-start gap-3 rounded-lg border border-warning/30 bg-warning/[0.07] px-3 py-2">
                   <input
                     type="checkbox"
-                    checked={config.requireExplicitReviewApproval}
+                    checked={tool !== null || config.requireExplicitReviewApproval}
+                    disabled={tool !== null}
                     onChange={(e) => update({ requireExplicitReviewApproval: e.target.checked })}
                     className="mt-0.5 h-4 w-4 rounded border-border-strong bg-bg accent-warning"
                   />
@@ -1633,7 +1772,9 @@ export function ConfiguratorTab({
                       Accord explicite utilisateur obligatoire avant tout lancement
                     </div>
                     <div className="text-[13px] text-warning-text/80">
-                      Interdit tout lancement automatique d’agent auditeur coûteux sans validation humaine.
+                      {tool
+                        ? 'Toujours exigé avec un outil seul : aucune relecture ne se lance sans votre accord.'
+                        : 'Interdit tout lancement automatique d’agent auditeur coûteux sans validation humaine.'}
                     </div>
                   </div>
                 </label>

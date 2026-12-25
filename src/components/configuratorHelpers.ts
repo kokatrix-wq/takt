@@ -1,7 +1,11 @@
+import { MODELS } from '../data/ssot';
 import type { BlindSpotAlert, DocumentMetrics } from '../engine/analyzer';
+import { isStandalone } from '../engine/chantierGuide';
 import type { CompiledGuideResult } from '../engine/compiler';
 import type { CompanionDocument, CompanionDocumentId } from '../engine/companion';
-import type { GeneratorConfig, ProjectScale } from '../types/schema';
+import { REFERENCE_TRAYCER_MODEL_IDS } from '../engine/presets';
+import { getEffectiveHarness, rankLeadCandidates } from '../engine/ranking';
+import type { GeneratorConfig, ModelSpec, Orchestrator, ProjectScale } from '../types/schema';
 
 export type OutputTab = 'summary' | 'guide' | 'sop' | 'handoff' | 'snippets';
 
@@ -14,6 +18,45 @@ export const LEAD_FIX_CODES: ReadonlySet<string> = new Set([
 
 export function resolveProjectScale(config: Pick<GeneratorConfig, 'projectScale'>): ProjectScale {
   return config.projectScale ?? 'simple';
+}
+
+export interface ToolFix {
+  lead: ModelSpec;
+  /** `false` : le Lead actuel tourne dans l'outil, seuls des modèles sont à cocher. */
+  leadChanged: boolean;
+  addedModelIds: string[];
+  patch: Pick<GeneratorConfig, 'leadModelId' | 'enabledModelIds' | 'enabledHarnesses'>;
+}
+
+/**
+ * Correction proposée pour un outil seul quand le Lead, ou tous les modèles cochés, n'y tournent
+ * pas. Les réglages existants sont conservés : on ne fait qu'ajouter.
+ */
+export function proposeToolFix(config: GeneratorConfig, target: Orchestrator): ToolFix | null {
+  if (!isStandalone(target)) return null;
+  const runs = (m: ModelSpec) => getEffectiveHarness(m, target) !== null;
+  const current = MODELS.find((m) => m.id === config.leadModelId);
+  const currentRuns = current !== undefined && runs(current);
+  const checked = MODELS.filter(
+    (m) => runs(m) && config.enabledModelIds.includes(m.id) && config.enabledHarnesses.includes(m.harness),
+  );
+  if (currentRuns && checked.length > 0) return null;
+  const added =
+    checked.length > 0
+      ? []
+      : MODELS.filter((m) => runs(m) && (REFERENCE_TRAYCER_MODEL_IDS.includes(m.id) || m === current));
+  const lead = currentRuns ? current : rankLeadCandidates([...checked, ...added], target)[0];
+  if (!lead) return null;
+  return {
+    lead,
+    leadChanged: !currentRuns,
+    addedModelIds: added.map((m) => m.id).filter((id) => !config.enabledModelIds.includes(id)),
+    patch: {
+      leadModelId: lead.id,
+      enabledModelIds: [...new Set([...config.enabledModelIds, ...added.map((m) => m.id)])],
+      enabledHarnesses: [...new Set([...config.enabledHarnesses, lead.harness])],
+    },
+  };
 }
 
 export interface CompanionStudioSplit {
@@ -86,7 +129,8 @@ export function resolveActiveStudioDoc(
   if (outputTab === 'sop') {
     if (!split.sopDoc) return null;
     const doc = toActiveDoc(split.sopDoc);
-    return projectScale === 'large' ? { ...doc, badge: 'Règles communes' } : doc;
+    if (projectScale === 'large') return { ...doc, badge: 'Règles communes' };
+    return isStandalone(compiled.orchestrator) ? { ...doc, badge: 'SOP sous-agents' } : doc;
   }
   if (outputTab === 'handoff') {
     if (projectScale === 'large') {

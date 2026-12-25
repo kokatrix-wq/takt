@@ -1,3 +1,4 @@
+import { isStandalone } from '../engine/chantierGuide';
 import type { CompiledGuideResult } from '../engine/compiler';
 import type { EffortLevel, ModelSpec } from '../types/schema';
 import { HARNESS_STYLES } from './harnessStyles';
@@ -24,6 +25,8 @@ function ModelName({ model }: { model: ModelSpec }) {
 /** Onglet « Résumé » du studio : qui fait quoi, avant de lire le fichier généré. */
 export function RoutingSummary({ compiled, leadEffort, includeCrossReview }: RoutingSummaryProps) {
   const { routing, leadModel, crossReview } = compiled;
+  const standalone = isStandalone(compiled.orchestrator);
+  const reviewer = crossReview.sameToolReviewer;
   return (
     <div className="min-h-[360px] space-y-5 overflow-y-auto bg-bg p-4 lg:min-h-0 lg:flex-1">
       <section>
@@ -33,6 +36,11 @@ export function RoutingSummary({ compiled, leadEffort, includeCrossReview }: Rou
             <>
               <ModelName model={leadModel} />
               <span className="text-sm text-ink-secondary">effort {leadEffort}</span>
+              {standalone && !compiled.orchestrator.supportedHarnesses.includes(leadModel.harness) && (
+                <span className="text-sm text-warning-text">
+                  ne tourne pas dans {compiled.orchestrator.shortName}
+                </span>
+              )}
             </>
           ) : (
             <span className="text-sm text-danger-text">Aucun Lead valide</span>
@@ -85,7 +93,24 @@ export function RoutingSummary({ compiled, leadEffort, includeCrossReview }: Rou
       <section>
         <h3 className="text-base font-semibold text-ink">Qui relit</h3>
         {!includeCrossReview ? (
-          <p className="mt-1 text-sm text-ink-muted">Revue croisée désactivée dans les options avancées.</p>
+          <p className="mt-1 text-sm text-ink-muted">
+            {standalone ? 'Relecture' : 'Revue croisée'} désactivée dans les options avancées.
+          </p>
+        ) : standalone ? (
+          <div className="mt-1.5 space-y-1">
+            {reviewer ? (
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="text-sm text-ink-secondary">Session neuve, sur votre accord</span>
+                <ModelName model={reviewer.model} />
+                <span className="text-sm text-ink-secondary">effort {reviewer.effort}</span>
+              </div>
+            ) : (
+              <p className="text-sm text-warning-text">
+                Aucun modèle coché assez fort pour relire : relecture humaine.
+              </p>
+            )}
+            <p className="text-[13px] leading-snug text-ink-muted">{crossReview.degradationReason}</p>
+          </div>
         ) : (
           <ul className="mt-1 divide-y divide-border-subtle">
             {crossReview.pairs.map((pair) => (
