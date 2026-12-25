@@ -56,6 +56,34 @@
           "bytes": 226194
         }
       ]
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "title": "GPT-6.1 Terra : dossier de fond",
+      "sourceFile": "gpt-6.1-terra.zip",
+      "researchedAt": "2026-12-25",
+      "releaseDate": "2026-10-26",
+      "lineCount": 722,
+      "wordCount": 15769,
+      "tableCount": 10,
+      "imageCount": 3,
+      "images": [
+        {
+          "fileName": "image2.png",
+          "publicPath": "/reports/modeles/gpt-6.1-terra/image2.png",
+          "bytes": 315451
+        },
+        {
+          "fileName": "image3.png",
+          "publicPath": "/reports/modeles/gpt-6.1-terra/image3.png",
+          "bytes": 378773
+        },
+        {
+          "fileName": "image4.png",
+          "publicPath": "/reports/modeles/gpt-6.1-terra/image4.png",
+          "bytes": 317772
+        }
+      ]
     }
   ]
 }
