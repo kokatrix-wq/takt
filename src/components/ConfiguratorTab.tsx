@@ -17,6 +17,7 @@ import {
   FileText,
   GitBranch,
   Info,
+  Layers,
   Link2,
   ListChecks,
   Loader2,
@@ -41,9 +42,9 @@ import {
   serializeConfig,
 } from '../engine/compiler';
 import {
-  compileHandoffTemplate,
-  compileProjectSop,
+  compileCompanionDocuments,
   generateHarnessSnippets,
+  type CompanionDocumentId,
   type HarnessSnippet,
   type ProjectContextInput,
   type SopTargetFile,
@@ -63,8 +64,21 @@ import {
   type HarnessId,
   type ModelSpec,
   type Orchestrator,
+  type ProjectScale,
 } from '../types/schema';
 import { ChunkErrorBoundary } from './ChunkErrorBoundary';
+import {
+  LEAD_FIX_CODES,
+  groupAlertsBySeverity,
+  isAlertGroupExpanded,
+  resolveActiveStudioDoc,
+  resolveCompanionStudioDocs,
+  resolveProjectScale,
+  type AlertGroup,
+  type CollapsibleAlertSeverity,
+  type ManualAlertGroupState,
+  type OutputTab,
+} from './configuratorHelpers';
 import { HARNESS_STYLES } from './harnessStyles';
 import { RoutingSummary } from './RoutingSummary';
 
@@ -85,19 +99,13 @@ interface ConfiguratorTabProps {
   onUndoPreset: (() => void) | null;
   /** Applique une config importée ; renvoie `true` si elle contenait un contexte projet. */
   onImportConfig: (imported: GeneratorConfig) => boolean;
+  /** Onglet ouvert par défaut dans le studio de sorties (utile en test SSR). */
+  initialOutputTab?: OutputTab;
+  /** Fichier sélectionné par défaut dans l'onglet « Chantier » en mode `large`. */
+  initialChantierDocId?: CompanionDocumentId;
 }
 
-type OutputTab = 'summary' | 'guide' | 'sop' | 'handoff' | 'snippets';
-
 const ALL_EFFORTS: EffortLevel[] = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'];
-
-const OUTPUT_TABS: readonly { id: OutputTab; label: string; icon: typeof FileText }[] = [
-  { id: 'summary', label: 'Résumé', icon: ListChecks },
-  { id: 'guide', label: 'Guide Lead', icon: FileText },
-  { id: 'sop', label: 'SOP Projet', icon: FileCode2 },
-  { id: 'handoff', label: 'HANDOFF.md', icon: ArrowRightLeft },
-  { id: 'snippets', label: 'Snippets', icon: Terminal },
-];
 
 /** Taille maximale acceptée pour un fichier de configuration importé. */
 const MAX_IMPORT_BYTES = 1_000_000;
@@ -105,8 +113,6 @@ const MAX_IMPORT_BYTES = 1_000_000;
 // ---------------------------------------------------------------------------
 // Choix du meilleur Lead actif (M-07)
 // ---------------------------------------------------------------------------
-
-const LEAD_FIX_CODES = new Set(['LEAD_DISABLED', 'LEAD_INCOMPATIBLE', 'HARNESS_UNSUPPORTED']);
 const EFFORT_PREFIX_RE = /^(none|minimal|low|medium|high|xhigh|max)\b/;
 
 /** Effort Lead supporté (et non déconseillé si possible) : recommandé Lead, sinon défaut du modèle. */
@@ -371,11 +377,15 @@ export function ConfiguratorTab({
   onApplyPreset,
   onUndoPreset,
   onImportConfig,
+  initialOutputTab = 'summary',
+  initialChantierDocId = 'chantier',
 }: ConfiguratorTabProps) {
-  const [outputTab, setOutputTab] = useState<OutputTab>('summary');
+  const [outputTab, setOutputTab] = useState<OutputTab>(initialOutputTab);
+  const [selectedChantierDocId, setSelectedChantierDocId] =
+    useState<CompanionDocumentId>(initialChantierDocId);
   const [previewMode, setPreviewMode] = useState<'raw' | 'rendered'>('raw');
   const [showSecondaryHarnesses, setShowSecondaryHarnesses] = useState(false);
-  const [alertsExpanded, setAlertsExpanded] = useState(true);
+  const [manualAlertGroups, setManualAlertGroups] = useState<ManualAlertGroupState>({});
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [projectDrawerOpen, setProjectDrawerOpen] = useState(false);
 
@@ -402,6 +412,9 @@ export function ConfiguratorTab({
   const shareFallbackInputRef = useRef<HTMLInputElement>(null);
   const projectToggleRef = useRef<HTMLButtonElement>(null);
   const outputTabRefs = useRef<Partial<Record<OutputTab, HTMLButtonElement | null>>>({});
+  const alertGroupButtonRefs = useRef<
+    Partial<Record<CollapsibleAlertSeverity, HTMLButtonElement | null>>
+  >({});
 
   const idBase = useId();
   const ids = {
@@ -411,6 +424,8 @@ export function ConfiguratorTab({
     doneCmdHint: `${idBase}-done-cmd-hint`,
     harnessList: `${idBase}-harness-list`,
     alertsList: `${idBase}-alerts`,
+    scaleTitle: `${idBase}-scale-title`,
+    densityTitle: `${idBase}-density-title`,
     sharePanel: `${idBase}-share`,
     shareHint: `${idBase}-share-hint`,
     shareCheckbox: `${idBase}-share-ctx`,
@@ -436,14 +451,17 @@ export function ConfiguratorTab({
     }
   }, [shareFallback]);
 
+  const projectScale = resolveProjectScale(config);
+  const isLarge = projectScale === 'large';
+
   const compiled = useMemo(() => compileGuide(config), [config]);
-  const projectSop = useMemo(
-    () => compileProjectSop(config, compiled, projectContext),
+  const companionDocs = useMemo(
+    () => compileCompanionDocuments(config, compiled, projectContext),
     [config, compiled, projectContext],
   );
-  const handoffDoc = useMemo(
-    () => compileHandoffTemplate(config, compiled, projectContext),
-    [config, compiled, projectContext],
+  const companionSplit = useMemo(
+    () => resolveCompanionStudioDocs(companionDocs, selectedChantierDocId),
+    [companionDocs, selectedChantierDocId],
   );
   // Mêmes snippets que ceux du pack ZIP (le contexte projet alimente le bloc SOP/Antigravity).
   const harnessSnippets = useMemo(
@@ -459,30 +477,33 @@ export function ConfiguratorTab({
   const blockedLeadHarnesses = useMemo(() => getBlockedLeadHarnesses(orchestrator), [orchestrator]);
   const doneCmdCheck = sanitizeDoneChecksCmd(config.customDoneChecksCmd);
 
-  const activeDoc =
-    outputTab === 'sop'
+  const outputTabs: readonly {
+    id: OutputTab;
+    label: string;
+    icon: typeof FileText;
+    badge?: number;
+  }[] = [
+    { id: 'summary', label: 'Résumé', icon: ListChecks },
+    { id: 'guide', label: 'Guide Lead', icon: FileText },
+    { id: 'sop', label: 'SOP Projet', icon: FileCode2 },
+    isLarge
       ? {
-          fileName: projectSop.fileName,
-          pathHint: projectSop.pathHint,
-          badge: 'SOP Workers',
-          markdown: projectSop.markdown,
-          metrics: projectSop.metrics,
+          id: 'handoff',
+          label: 'Chantier',
+          icon: Layers,
+          badge: companionSplit.chantierDocs.length > 0 ? companionSplit.chantierDocs.length : undefined,
         }
-      : outputTab === 'handoff'
-        ? {
-            fileName: handoffDoc.fileName,
-            pathHint: handoffDoc.pathHint,
-            badge: 'Passation',
-            markdown: handoffDoc.markdown,
-            metrics: handoffDoc.metrics,
-          }
-        : {
-            fileName: compiled.fileName,
-            pathHint: orchestrator.targetFile.pathHint,
-            badge: config.density === 'token-golf' ? 'Token-Golf' : 'Documenté',
-            markdown: compiled.markdown,
-            metrics: compiled.metrics,
-          };
+      : { id: 'handoff', label: 'HANDOFF.md', icon: ArrowRightLeft },
+    { id: 'snippets', label: 'Snippets', icon: Terminal, badge: harnessSnippets.length },
+  ];
+
+  const activeDoc = resolveActiveStudioDoc(
+    outputTab,
+    projectScale,
+    config,
+    compiled,
+    companionSplit,
+  );
 
   const primaryHarnesses = governanceData.harnesses.filter((h) => h.tier === 'primary');
   const secondaryHarnesses = governanceData.harnesses.filter((h) => h.tier === 'secondary');
@@ -506,6 +527,11 @@ export function ConfiguratorTab({
 
   const update = (patch: Partial<GeneratorConfig>) => {
     onChange({ ...config, ...patch }, true);
+  };
+
+  const selectProjectScale = (next: ProjectScale) => {
+    if (next === projectScale) return;
+    update({ projectScale: next });
   };
 
   const updateProject = (patch: Partial<ProjectContextInput>) => {
@@ -708,7 +734,11 @@ export function ConfiguratorTab({
       aria-disabled={zipLoading}
       aria-busy={zipLoading}
       className={`${visibilityClass} items-center gap-1.5 rounded-lg bg-action font-bold text-action-ink shadow-md shadow-action/20 transition hover:bg-action-hover aria-disabled:cursor-wait aria-disabled:opacity-75`}
-      title="Guide du Lead, SOP, HANDOFF.md, snippets natifs et INSTALL.md dans une seule archive"
+      title={
+        isLarge
+          ? 'Guide du Lead, SOP, fichiers de chantier (CHANTIER.md, SPEC.md, STATE.md), snippets natifs et INSTALL.md dans une seule archive'
+          : 'Guide du Lead, SOP, HANDOFF.md, snippets natifs et INSTALL.md dans une seule archive'
+      }
     >
       {zipLoading ? (
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -838,21 +868,54 @@ export function ConfiguratorTab({
   };
 
   const handleOutputTabKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    const index = OUTPUT_TABS.findIndex((t) => t.id === outputTab);
+    const index = outputTabs.findIndex((t) => t.id === outputTab);
     let nextIndex: number | null = null;
-    if (event.key === 'ArrowRight') nextIndex = (index + 1) % OUTPUT_TABS.length;
-    else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + OUTPUT_TABS.length) % OUTPUT_TABS.length;
+    if (event.key === 'ArrowRight') nextIndex = (index + 1) % outputTabs.length;
+    else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + outputTabs.length) % outputTabs.length;
     else if (event.key === 'Home') nextIndex = 0;
-    else if (event.key === 'End') nextIndex = OUTPUT_TABS.length - 1;
+    else if (event.key === 'End') nextIndex = outputTabs.length - 1;
     if (nextIndex === null) return;
     event.preventDefault();
-    const next = OUTPUT_TABS[nextIndex]!.id;
+    const next = outputTabs[nextIndex]!.id;
     setOutputTab(next);
     outputTabRefs.current[next]?.focus();
   };
 
+  const alertGroups = useMemo(() => groupAlertsBySeverity(alerts), [alerts]);
   const criticalCount = criticalAlerts.length;
   const warningCount = alerts.filter((a) => a.severity === 'warning').length;
+  const infoCount = alerts.filter((a) => a.severity === 'info').length;
+
+  const toggleAlertGroup = (group: AlertGroup) => {
+    if (group.alwaysOpen) return;
+    const key = group.severity as CollapsibleAlertSeverity;
+    const currentlyOpen = isAlertGroupExpanded(group, manualAlertGroups);
+    setManualAlertGroups((prev) => ({
+      ...prev,
+      [key]: { open: !currentlyOpen, leadFixSignature: group.leadFixSignature },
+    }));
+  };
+
+  const handleAlertGroupKeyDown = (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    severity: CollapsibleAlertSeverity,
+  ) => {
+    const collapsible = alertGroups
+      .filter((g) => !g.alwaysOpen)
+      .map((g) => g.severity as CollapsibleAlertSeverity);
+    if (collapsible.length <= 1) return;
+    const idx = collapsible.indexOf(severity);
+    if (idx === -1) return;
+    let nextIdx: number | null = null;
+    if (event.key === 'ArrowDown') nextIdx = (idx + 1) % collapsible.length;
+    else if (event.key === 'ArrowUp') nextIdx = (idx - 1 + collapsible.length) % collapsible.length;
+    else if (event.key === 'Home') nextIdx = 0;
+    else if (event.key === 'End') nextIdx = collapsible.length - 1;
+    if (nextIdx === null) return;
+    event.preventDefault();
+    alertGroupButtonRefs.current[collapsible[nextIdx]!]?.focus();
+  };
+
   const activePreset = CONFIG_PRESETS.find((p) => p.id === activePresetId);
   const showShareFallback =
     shareFallback !== null &&
@@ -860,22 +923,24 @@ export function ConfiguratorTab({
     shareFallback.projectContext === projectContext &&
     shareFallback.includeContext === includeContextInLink;
 
-  const healthColors = {
-    green: {
-      badge: 'border-border-strong bg-surface-active text-ink-strong',
-      bar: 'bg-ink-secondary',
-    },
-    amber: {
-      badge: 'border-warning/40 bg-warning/12 text-warning-text',
-      bar: 'bg-warning',
-    },
-    red: {
-      badge: 'border-danger/45 bg-danger/15 text-danger-text',
-      bar: 'bg-danger',
-    },
-  }[activeDoc.metrics.healthLevel];
+  const healthColors = activeDoc
+    ? {
+        green: {
+          badge: 'border-border-strong bg-surface-active text-ink-strong',
+          bar: 'bg-ink-secondary',
+        },
+        amber: {
+          badge: 'border-warning/40 bg-warning/12 text-warning-text',
+          bar: 'bg-warning',
+        },
+        red: {
+          badge: 'border-danger/45 bg-danger/15 text-danger-text',
+          bar: 'bg-danger',
+        },
+      }[activeDoc.metrics.healthLevel]
+    : null;
 
-  const docKey = `doc-${outputTab}`;
+  const docKey = `doc-${outputTab}-${activeDoc?.id ?? 'none'}`;
 
   /**
    * Bouton de correction du Lead, désactivé avec explication quand il ne corrigerait rien :
@@ -1323,8 +1388,12 @@ export function ConfiguratorTab({
                 </div>
                 <p className="mt-1 text-[13px] text-ink-muted">
                   {config.singleLeadStrict
-                    ? '0 second orchestrateur A2A : fige un HANDOFF.md et demande bascule humaine si bloqué.'
-                    : 'Autorise la bascule propre vers un Lead de repli actif après écriture de HANDOFF.md.'}
+                    ? isLarge
+                      ? 'Un seul Lead global, un niveau de leads de chantier autorisé. Fige STATE.md et demande une bascule humaine si bloqué.'
+                      : '0 second orchestrateur A2A : fige un HANDOFF.md et demande bascule humaine si bloqué.'
+                    : isLarge
+                      ? 'Autorise la bascule vers un Lead global de repli actif après mise à jour de STATE.md (un niveau de leads de chantier autorisé).'
+                      : 'Autorise la bascule propre vers un Lead de repli actif après écriture de HANDOFF.md.'}
                 </p>
               </button>
 
@@ -1366,51 +1435,114 @@ export function ConfiguratorTab({
               <h2 className="text-lg font-semibold text-ink">Densité, Isolation &amp; Garde-fous</h2>
             </div>
 
-            {/* Density Selector */}
-            <div className="mb-4 grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                aria-pressed={config.density === 'token-golf'}
-                onClick={() => update({ density: 'token-golf' })}
-                className={`rounded-lg border p-3 text-left transition ${
-                  config.density === 'token-golf'
-                    ? 'border-action/60 bg-action-surface/80'
-                    : 'border-border-subtle bg-bg hover:border-border-strong'
-                }`}
+            {/* Taille du chantier */}
+            <div className="mb-4" role="group" aria-labelledby={ids.scaleTitle}>
+              <h3
+                id={ids.scaleTitle}
+                className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-secondary"
               >
-                <div className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-                  <Zap
-                    className={`h-3.5 w-3.5 ${config.density === 'token-golf' ? 'text-action' : 'text-ink-muted'}`}
-                    aria-hidden="true"
-                  />
-                  Token-Golf (Ultra-compact)
-                </div>
-                <p className="mt-1 text-[13px] text-ink-muted">
-                  ~30–55 lignes, fidèle au guide de référence, préserve le budget attentionnel du Lead.
-                </p>
-              </button>
+                Taille du chantier
+              </h3>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <button
+                  type="button"
+                  aria-pressed={projectScale === 'simple'}
+                  onClick={() => selectProjectScale('simple')}
+                  className={`rounded-lg border p-3 text-left transition ${
+                    projectScale === 'simple'
+                      ? 'border-action/60 bg-action-surface/80'
+                      : 'border-border-subtle bg-bg hover:border-border-strong'
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                    <FileText
+                      className={`h-3.5 w-3.5 shrink-0 ${projectScale === 'simple' ? 'text-action' : 'text-ink-muted'}`}
+                      aria-hidden="true"
+                    />
+                    Chantier simple
+                  </div>
+                  <p className="mt-1 text-[13px] text-ink-muted">
+                    Un Lead, des workers. AGENTS.md court : commandes, limites, preuves.
+                  </p>
+                </button>
 
-              <button
-                type="button"
-                aria-pressed={config.density === 'documented'}
-                onClick={() => update({ density: 'documented' })}
-                className={`rounded-lg border p-3 text-left transition ${
-                  config.density === 'documented'
-                    ? 'border-action/60 bg-action-surface/80'
-                    : 'border-border-subtle bg-bg hover:border-border-strong'
-                }`}
+                <button
+                  type="button"
+                  aria-pressed={projectScale === 'large'}
+                  onClick={() => selectProjectScale('large')}
+                  className={`rounded-lg border p-3 text-left transition ${
+                    projectScale === 'large'
+                      ? 'border-action/60 bg-action-surface/80'
+                      : 'border-border-subtle bg-bg hover:border-border-strong'
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                    <Layers
+                      className={`h-3.5 w-3.5 shrink-0 ${projectScale === 'large' ? 'text-action' : 'text-ink-muted'}`}
+                      aria-hidden="true"
+                    />
+                    Gros chantier
+                  </div>
+                  <p className="mt-1 text-[13px] text-ink-muted">
+                    Cadrage validé, leads de chantier, boucle de finition et suivi dans la durée.
+                  </p>
+                </button>
+              </div>
+            </div>
+
+            {/* Densité du guide */}
+            <div className="mb-4" role="group" aria-labelledby={ids.densityTitle}>
+              <h3
+                id={ids.densityTitle}
+                className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-secondary"
               >
-                <div className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-                  <FileText
-                    className={`h-3.5 w-3.5 ${config.density === 'documented' ? 'text-action' : 'text-ink-muted'}`}
-                    aria-hidden="true"
-                  />
-                  Documenté (Équipe / Lisible)
-                </div>
-                <p className="mt-1 text-[13px] text-ink-muted">
-                  Prose structurée, rationales explicites et section dédiée d’adaptation {orchestrator.shortName}.
-                </p>
-              </button>
+                Densité du guide
+              </h3>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <button
+                  type="button"
+                  aria-pressed={config.density === 'token-golf'}
+                  onClick={() => update({ density: 'token-golf' })}
+                  className={`rounded-lg border p-3 text-left transition ${
+                    config.density === 'token-golf'
+                      ? 'border-action/60 bg-action-surface/80'
+                      : 'border-border-subtle bg-bg hover:border-border-strong'
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                    <Zap
+                      className={`h-3.5 w-3.5 shrink-0 ${config.density === 'token-golf' ? 'text-action' : 'text-ink-muted'}`}
+                      aria-hidden="true"
+                    />
+                    Token-Golf (Ultra-compact)
+                  </div>
+                  <p className="mt-1 text-[13px] text-ink-muted">
+                    ~30–55 lignes, fidèle au guide de référence, préserve le budget attentionnel du Lead.
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  aria-pressed={config.density === 'documented'}
+                  onClick={() => update({ density: 'documented' })}
+                  className={`rounded-lg border p-3 text-left transition ${
+                    config.density === 'documented'
+                      ? 'border-action/60 bg-action-surface/80'
+                      : 'border-border-subtle bg-bg hover:border-border-strong'
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                    <FileText
+                      className={`h-3.5 w-3.5 shrink-0 ${config.density === 'documented' ? 'text-action' : 'text-ink-muted'}`}
+                      aria-hidden="true"
+                    />
+                    Documenté (Équipe / Lisible)
+                  </div>
+                  <p className="mt-1 text-[13px] text-ink-muted">
+                    Prose structurée, rationales explicites et section dédiée d’adaptation {orchestrator.shortName}.
+                  </p>
+                </button>
+              </div>
             </div>
 
             {/* Garde-fous et options avancées, repliés : l'état reste résumé sur le bouton. */}
@@ -1549,12 +1681,14 @@ export function ConfiguratorTab({
         <div className="space-y-3 lg:sticky lg:top-[calc(var(--takt-header-h)+6px)] lg:col-span-6 lg:flex lg:h-[calc(100vh-var(--takt-header-h)-24px)] lg:flex-col lg:space-y-0 lg:gap-3 lg:overflow-hidden xl:col-span-6">
           {/* Blind-Spot Alerts Panel */}
           <div className="shrink-0 rounded-xl border border-border bg-surface/60 px-4 py-3">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 {criticalCount > 0 ? (
                   <ShieldAlert className="h-4 w-4 text-danger" aria-hidden="true" />
                 ) : warningCount > 0 ? (
                   <AlertTriangle className="h-4 w-4 text-warning" aria-hidden="true" />
+                ) : infoCount > 0 ? (
+                  <Info className="h-4 w-4 text-info" aria-hidden="true" />
                 ) : (
                   <ShieldCheck className="h-4 w-4 text-ink-secondary" aria-hidden="true" />
                 )}
@@ -1562,7 +1696,7 @@ export function ConfiguratorTab({
                   Détecteur d’angles morts
                 </h2>
               </div>
-              <div className="flex items-center gap-1.5 text-xs tabular-nums">
+              <div className="flex flex-wrap items-center gap-1.5 text-xs tabular-nums">
                 {criticalCount > 0 && (
                   <span className="rounded-full border border-danger/45 bg-danger/15 px-2 py-0.5 text-danger-text">
                     {criticalCount} critique{criticalCount > 1 ? 's' : ''}
@@ -1570,30 +1704,19 @@ export function ConfiguratorTab({
                 )}
                 {warningCount > 0 && (
                   <span className="rounded-full border border-warning/40 bg-warning/15 px-2 py-0.5 text-warning-text">
-                    {warningCount} alerte{warningCount > 1 ? 's' : ''}
+                    {warningCount} vigilance{warningCount > 1 ? 's' : ''}
                   </span>
                 )}
-                {criticalCount === 0 && warningCount === 0 && (
+                {infoCount > 0 && (
+                  <span className="rounded-full border border-info/35 bg-info/12 px-2 py-0.5 text-info-text">
+                    {infoCount} info{infoCount > 1 ? 's' : ''}
+                  </span>
+                )}
+                {alerts.length === 0 && (
                   <span className="inline-flex items-center gap-1 rounded-full border border-border-strong bg-surface-active px-2 py-0.5 text-ink-strong">
                     <Check className="h-3 w-3 text-ink-secondary" aria-hidden="true" />
                     0 angle mort critique
                   </span>
-                )}
-                {alerts.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setAlertsExpanded((v) => !v)}
-                    aria-expanded={alertsExpanded}
-                    aria-controls={ids.alertsList}
-                    className="ml-1 inline-flex items-center gap-0.5 rounded border border-border bg-surface-active px-1.5 py-0.5 text-xs text-ink-secondary hover:border-border-strong hover:text-ink"
-                    aria-label={alertsExpanded ? 'Réduire les alertes' : 'Afficher les alertes'}
-                  >
-                    {alertsExpanded ? (
-                      <ChevronUp className="h-3 w-3" aria-hidden="true" />
-                    ) : (
-                      <ChevronDown className="h-3 w-3" aria-hidden="true" />
-                    )}
-                  </button>
                 )}
               </div>
             </div>
@@ -1602,75 +1725,162 @@ export function ConfiguratorTab({
               <p className="mt-2 flex items-start gap-2 rounded-lg border border-border bg-bg px-3 py-1.5 text-[13px] text-ink-strong">
                 <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-secondary" aria-hidden="true" />
                 <span>
-                Configuration équilibrée : Lead compatible avec {orchestrator.shortName}
-                {config.includeCrossReview && crossReview.possible
-                  ? ', revue croisée inter-harnais active'
-                  : ''}
-                , couverture UI/Visuel et Joker &gt;250K assurée.
+                  Configuration équilibrée : Lead compatible avec {orchestrator.shortName}
+                  {config.includeCrossReview && crossReview.possible
+                    ? ', revue croisée inter-harnais active'
+                    : ''}
+                  , couverture UI/Visuel et Joker &gt;250K assurée.
                 </span>
               </p>
             ) : (
-              alertsExpanded && (
-                <div id={ids.alertsList} className="mt-2 max-h-40 space-y-2 overflow-y-auto pr-1">
-                  {alerts.map((alert) => {
-                    const tone =
-                      alert.severity === 'critical'
-                        ? 'border-danger/40 bg-danger/[0.1] text-danger-text'
-                        : alert.severity === 'warning'
-                          ? 'border-warning/35 bg-warning/[0.08] text-warning-text'
-                          : 'border-info/30 bg-info/[0.08] text-info-text';
-                    const Icon =
-                      alert.severity === 'critical'
-                        ? AlertOctagon
-                        : alert.severity === 'warning'
-                          ? AlertTriangle
-                          : Info;
-                    return (
-                      <div key={alert.id} className={`rounded-lg border px-3 py-2 text-sm ${tone}`}>
-                        <div className="flex items-start gap-2">
-                          <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center justify-between gap-1 font-semibold">
-                              <span>{alert.title}</span>
-                              {alert.issueRef && (
-                                <span className="flex flex-wrap gap-1">
-                                  <IssueRefLinks
-                                    issueRef={alert.issueRef}
-                                    className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-xs"
-                                  />
-                                </span>
+              <div id={ids.alertsList} className="mt-2.5 space-y-2 lg:max-h-[42vh] lg:overflow-y-auto lg:pr-1">
+                {alertGroups.map((group) => {
+                  const expanded = isAlertGroupExpanded(group, manualAlertGroups);
+                  const groupBtnId = `${idBase}-alert-group-btn-${group.severity}`;
+                  const groupPanelId = `${idBase}-alert-group-panel-${group.severity}`;
+                  const GroupIcon =
+                    group.severity === 'critical'
+                      ? AlertOctagon
+                      : group.severity === 'warning'
+                        ? AlertTriangle
+                        : Info;
+                  const headerTone =
+                    group.severity === 'critical'
+                      ? 'border-danger/45 bg-danger/[0.12] text-danger-text'
+                      : group.severity === 'warning'
+                        ? 'border-warning/35 bg-warning/[0.08] text-warning-text hover:border-warning/55'
+                        : 'border-info/30 bg-info/[0.08] text-info-text hover:border-info/50';
+                  const countTone =
+                    group.severity === 'critical'
+                      ? 'bg-danger/20 text-danger-text'
+                      : group.severity === 'warning'
+                        ? 'bg-warning/20 text-warning-text'
+                        : 'bg-info/20 text-info-text';
+                  const cardTone =
+                    group.severity === 'critical'
+                      ? 'border-danger/40 bg-danger/[0.1] text-danger-text'
+                      : group.severity === 'warning'
+                        ? 'border-warning/35 bg-warning/[0.08] text-warning-text'
+                        : 'border-info/30 bg-info/[0.08] text-info-text';
+
+                  const renderAlertCards = () => (
+                    <div className="mt-1.5 space-y-1.5">
+                      {group.alerts.map((alert) => (
+                        <div key={alert.id} className={`rounded-lg border px-3 py-2 text-sm ${cardTone}`}>
+                          <div className="flex items-start gap-2">
+                            <GroupIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center justify-between gap-1 font-semibold">
+                                <span>{alert.title}</span>
+                                {alert.issueRef && (
+                                  <span className="flex flex-wrap gap-1">
+                                    <IssueRefLinks
+                                      issueRef={alert.issueRef}
+                                      className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-xs"
+                                    />
+                                  </span>
+                                )}
+                              </div>
+                              {alert.code === 'HARNESS_BUG_OPEN' ? (
+                                <details className="mt-0.5 text-[13px]">
+                                  <summary className="cursor-pointer opacity-90">
+                                    Symptômes et contournements
+                                  </summary>
+                                  <p className="mt-1 whitespace-pre-line break-words opacity-90">
+                                    {alert.detail}
+                                  </p>
+                                </details>
+                              ) : (
+                                <p className="mt-0.5 text-[13px] opacity-90">{alert.detail}</p>
                               )}
+                              <p className="mt-1 text-[13px] font-medium">→ {alert.remediation}</p>
+                              {alert.cardLinks && (
+                                <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[13px]">
+                                  {alert.cardLinks.map((link) => (
+                                    <a
+                                      key={link.modelId}
+                                      href={link.href}
+                                      className="break-all font-semibold underline underline-offset-2 hover:opacity-80"
+                                    >
+                                      Fiche {link.modelId}
+                                    </a>
+                                  ))}
+                                </p>
+                              )}
+                              {renderLeadFix(alert)}
                             </div>
-                            {alert.code === 'HARNESS_BUG_OPEN' ? (
-                              <details className="mt-0.5 text-[13px]">
-                                <summary className="cursor-pointer opacity-90">Symptômes et contournements</summary>
-                                <p className="mt-1 whitespace-pre-line break-words opacity-90">{alert.detail}</p>
-                              </details>
-                            ) : (
-                              <p className="mt-0.5 text-[13px] opacity-90">{alert.detail}</p>
-                            )}
-                            <p className="mt-1 text-[13px] font-medium">→ {alert.remediation}</p>
-                            {alert.cardLinks && (
-                              <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[13px]">
-                                {alert.cardLinks.map((link) => (
-                                  <a
-                                    key={link.modelId}
-                                    href={link.href}
-                                    className="break-all font-semibold underline underline-offset-2 hover:opacity-80"
-                                  >
-                                    Fiche {link.modelId}
-                                  </a>
-                                ))}
-                              </p>
-                            )}
-                            {renderLeadFix(alert)}
                           </div>
                         </div>
-                      </div>
+                      ))}
+                    </div>
+                  );
+
+                  if (group.alwaysOpen) {
+                    return (
+                      <section key={group.severity} aria-labelledby={groupBtnId}>
+                        <div
+                          id={groupBtnId}
+                          className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-[13px] font-semibold ${headerTone}`}
+                        >
+                          <span className="inline-flex items-center gap-1.5">
+                            <GroupIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>{group.label}</span>
+                          </span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${countTone}`}
+                          >
+                            {group.alerts.length}
+                          </span>
+                        </div>
+                        {renderAlertCards()}
+                      </section>
                     );
-                  })}
-                </div>
-              )
+                  }
+
+                  const collapsibleSeverity = group.severity as CollapsibleAlertSeverity;
+                  return (
+                    <div key={group.severity}>
+                      <button
+                        ref={(el) => {
+                          alertGroupButtonRefs.current[collapsibleSeverity] = el;
+                        }}
+                        id={groupBtnId}
+                        type="button"
+                        aria-expanded={expanded}
+                        aria-controls={groupPanelId}
+                        onClick={() => toggleAlertGroup(group)}
+                        onKeyDown={(e) => handleAlertGroupKeyDown(e, collapsibleSeverity)}
+                        className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-left text-[13px] font-semibold transition ${headerTone}`}
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          <GroupIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>{group.label}</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${countTone}`}
+                          >
+                            {group.alerts.length}
+                          </span>
+                          {expanded ? (
+                            <ChevronUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          )}
+                        </span>
+                      </button>
+                      <div
+                        id={groupPanelId}
+                        role="region"
+                        aria-labelledby={groupBtnId}
+                        hidden={!expanded}
+                      >
+                        {expanded && renderAlertCards()}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </div>
 
@@ -1819,7 +2029,7 @@ export function ConfiguratorTab({
                 aria-label="Fichiers générés par Takt"
                 onKeyDown={handleOutputTabKeyDown}
               >
-                {OUTPUT_TABS.map((tab) => {
+                {outputTabs.map((tab) => {
                   const Icon = tab.icon;
                   const active = outputTab === tab.id;
                   return (
@@ -1846,7 +2056,7 @@ export function ConfiguratorTab({
                         aria-hidden="true"
                       />
                       <span>{tab.label}</span>
-                      {tab.id === 'snippets' && (
+                      {tab.badge !== undefined && (
                         <span
                           className={`rounded-full px-1.5 py-0.5 text-xs tabular-nums ${
                             active
@@ -1854,7 +2064,7 @@ export function ConfiguratorTab({
                               : 'bg-white/10 text-ink-secondary'
                           }`}
                         >
-                          {harnessSnippets.length}
+                          {tab.badge}
                         </span>
                       )}
                     </button>
@@ -2000,7 +2210,7 @@ export function ConfiguratorTab({
                         </div>
                       ))}
                       <p className="text-xs text-ink-muted sm:col-span-2">
-                        Utilisé par la SOP, HANDOFF.md, les snippets et le pack ZIP ; inclus dans l’export
+                        Utilisé par la SOP, {isLarge ? 'les fichiers de chantier' : 'HANDOFF.md'}, les snippets et le pack ZIP ; inclus dans l’export
                         JSON, et dans le lien partagé seulement si vous le cochez.
                       </p>
                     </div>
@@ -2017,152 +2227,206 @@ export function ConfiguratorTab({
                 />
               ) : outputTab !== 'snippets' ? (
                 <>
-                  {/* Barre unique : fichier, mode d'aperçu, copie, téléchargement */}
-                  <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle px-4 py-2">
-                    <span className="min-w-0 font-mono text-sm font-semibold text-ink [overflow-wrap:anywhere]">
-                      {activeDoc.fileName}
-                    </span>
-                    <div className="flex flex-wrap items-center gap-2">
-                    <div
-                      role="group"
-                      aria-label="Mode d’aperçu"
-                      className="flex items-center rounded-lg border border-border bg-bg p-0.5"
-                    >
-                      <button
-                        type="button"
-                        aria-pressed={previewMode === 'raw'}
-                        onClick={() => setPreviewMode('raw')}
-                        className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[13px] font-medium transition ${
-                          previewMode === 'raw'
-                            ? 'bg-surface-active text-ink'
-                            : 'text-ink-muted hover:text-ink'
-                        }`}
-                      >
-                        <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        Brut
-                      </button>
-                      <button
-                        type="button"
-                        aria-pressed={previewMode === 'rendered'}
-                        onClick={() => setPreviewMode('rendered')}
-                        className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[13px] font-medium transition ${
-                          previewMode === 'rendered'
-                            ? 'bg-surface-active text-ink'
-                            : 'text-ink-muted hover:text-ink'
-                        }`}
-                      >
-                        <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                        Rendu
-                      </button>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        const markdown = activeDoc.markdown;
-                        const fileName = activeDoc.fileName;
-                        guarded(e, `copier ${fileName}`, 'Copier quand même', () => {
-                          void copyText(markdown, docKey, fileName);
-                        });
-                      }}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-action/40 bg-action-surface/70 px-3 py-1.5 text-sm font-semibold text-action-text-strong transition hover:border-action hover:bg-action-surface"
-                    >
-                      {copiedKey === docKey ? (
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                      )}
-                      {copiedKey === docKey ? 'Copié !' : 'Copier le .md'}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        const markdown = activeDoc.markdown;
-                        const fileName = activeDoc.fileName;
-                        guarded(e, `télécharger ${fileName}`, 'Télécharger quand même', () => {
-                          downloadText(markdown, fileName, 'text/markdown;charset=utf-8', docKey);
-                        });
-                      }}
-                      title={`Télécharger ${activeDoc.fileName}`}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-active px-3 py-1.5 text-sm font-medium text-ink-secondary transition hover:border-border-strong hover:text-ink"
-                    >
-                      {downloadedKey === docKey ? (
-                        <Check className="h-3.5 w-3.5 text-ink-secondary" aria-hidden="true" />
-                      ) : (
-                        <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                      )}
-                      {downloadedKey === docKey ? 'Téléchargé' : 'Télécharger'}
-                    </button>
-                    </div>
-                  </div>
-
-                  {/* Santé du fichier : verdict visible, détail des compteurs dépliable */}
-                  <details className="group shrink-0 border-b border-border-subtle bg-bg px-4 py-2 text-[13px]">
-                    <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 text-ink-secondary [&::-webkit-details-marker]:hidden">
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${healthColors.badge}`}
-                      >
-                        {activeDoc.metrics.healthLevel === 'green' ? (
-                          <Check className="h-3 w-3 text-ink-secondary" aria-hidden="true" />
-                        ) : activeDoc.metrics.healthLevel === 'amber' ? (
-                          <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-                        ) : (
-                          <AlertOctagon className="h-3 w-3" aria-hidden="true" />
-                        )}
-                        {activeDoc.metrics.healthLabel}
-                      </span>
-                      <span className="tabular-nums">
-                        {activeDoc.metrics.lineCount} lignes · ~{activeDoc.metrics.estimatedTokensO200k} tokens
-                      </span>
-                      <span className="ml-auto inline-flex items-center gap-1 text-ink-muted">
-                        Détail
-                        <ChevronDown
-                          className="h-3.5 w-3.5 transition group-open:rotate-180"
-                          aria-hidden="true"
-                        />
-                      </span>
-                    </summary>
-                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                  {/* Sélecteur de fichier gros chantier (CHANTIER.md / SPEC.md / STATE.md) */}
+                  {outputTab === 'handoff' && isLarge && companionSplit.chantierDocs.length > 0 && (
+                    <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-surface-active/40 px-4 py-2">
                       <div
-                        className={`h-full rounded-full ${healthColors.bar}`}
-                        style={{ width: `${Math.max(8, activeDoc.metrics.healthPercent)}%` }}
-                      />
-                    </div>
-                    <p className="mt-1.5 tabular-nums text-ink-secondary">
-                      {activeDoc.badge} · ~{activeDoc.metrics.estimatedTokensO200k} tokens (o200k) · ~
-                      {activeDoc.metrics.estimatedTokensClaude} tokens (Claude +35%) ·{' '}
-                      {(activeDoc.metrics.byteSize / 1024).toFixed(2)} Ko
-                    </p>
-                    <p className="mt-0.5 text-ink-muted">{activeDoc.metrics.healthReason}</p>
-                    <p className="mt-0.5 text-ink-muted">Emplacement : <span className="font-mono">{activeDoc.pathHint}</span></p>
-                  </details>
-
-                  {/* Preview Content Body — Independent scrollable area */}
-                  <div className={`min-h-[360px] max-h-[65vh] overflow-y-auto p-4 lg:max-h-none lg:min-h-0 lg:flex-1 ${previewMode === 'raw' ? 'bg-bg' : 'bg-surface'}`}>
-                    {previewMode === 'raw' ? (
-                      <pre className="whitespace-pre-wrap break-words font-mono text-[13px] leading-relaxed text-ink-strong">
-                        {activeDoc.markdown}
-                      </pre>
-                    ) : (
-                      <div>
-                        <ChunkErrorBoundary
-                          resetKey={outputTab}
-                          title="L’aperçu rendu n’a pas pu être chargé."
-                          advice="Connexion perdue ou nouvelle version de Takt en ligne. Le Markdown brut, les copies et les téléchargements restent disponibles. Pour l’aperçu rendu : exportez votre configuration en .json, puis rechargez la page."
-                        >
-                          <Suspense
-                            fallback={
-                              <p role="status" className="text-sm text-ink-muted">
-                                Chargement de l’aperçu rendu…
-                              </p>
-                            }
-                          >
-                            <MarkdownView markdown={activeDoc.markdown} compact />
-                          </Suspense>
-                        </ChunkErrorBoundary>
+                        role="group"
+                        aria-label="Fichiers du gros chantier"
+                        className="flex flex-wrap items-center gap-1"
+                      >
+                        {companionSplit.chantierDocs.map((doc) => {
+                          const selected = doc.id === companionSplit.activeChantierDoc?.id;
+                          return (
+                            <button
+                              key={doc.id}
+                              type="button"
+                              aria-pressed={selected}
+                              onClick={() => setSelectedChantierDocId(doc.id)}
+                              className={`rounded-md border px-2.5 py-1 font-mono text-xs font-semibold transition ${
+                                selected
+                                  ? 'border-action/60 bg-action-surface text-ink'
+                                  : 'border-border-subtle bg-bg text-ink-muted hover:border-border-strong hover:text-ink'
+                              }`}
+                            >
+                              {doc.fileName}
+                            </button>
+                          );
+                        })}
                       </div>
-                    )}
-                  </div>
+                      {companionSplit.activeChantierDoc?.role && (
+                        <span className="text-xs text-ink-muted">
+                          {companionSplit.activeChantierDoc.role}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {activeDoc && healthColors ? (
+                    <>
+                      {/* Barre unique : fichier, mode d'aperçu, copie, téléchargement */}
+                      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle px-4 py-2">
+                        <div className="min-w-0">
+                          <span className="block font-mono text-sm font-semibold text-ink [overflow-wrap:anywhere]">
+                            {activeDoc.fileName}
+                          </span>
+                          {outputTab === 'handoff' && isLarge && activeDoc.pathHint && (
+                            <span className="block font-mono text-xs text-ink-muted [overflow-wrap:anywhere]">
+                              {activeDoc.pathHint}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <div
+                            role="group"
+                            aria-label="Mode d’aperçu"
+                            className="flex items-center rounded-lg border border-border bg-bg p-0.5"
+                          >
+                            <button
+                              type="button"
+                              aria-pressed={previewMode === 'raw'}
+                              onClick={() => setPreviewMode('raw')}
+                              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[13px] font-medium transition ${
+                                previewMode === 'raw'
+                                  ? 'bg-surface-active text-ink'
+                                  : 'text-ink-muted hover:text-ink'
+                              }`}
+                            >
+                              <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              Brut
+                            </button>
+                            <button
+                              type="button"
+                              aria-pressed={previewMode === 'rendered'}
+                              onClick={() => setPreviewMode('rendered')}
+                              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[13px] font-medium transition ${
+                                previewMode === 'rendered'
+                                  ? 'bg-surface-active text-ink'
+                                  : 'text-ink-muted hover:text-ink'
+                              }`}
+                            >
+                              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                              Rendu
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              const markdown = activeDoc.markdown;
+                              const fileName = activeDoc.fileName;
+                              guarded(e, `copier ${fileName}`, 'Copier quand même', () => {
+                                void copyText(markdown, docKey, fileName);
+                              });
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-action/40 bg-action-surface/70 px-3 py-1.5 text-sm font-semibold text-action-text-strong transition hover:border-action hover:bg-action-surface"
+                          >
+                            {copiedKey === docKey ? (
+                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                            ) : (
+                              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                            )}
+                            {copiedKey === docKey ? 'Copié !' : 'Copier le .md'}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              const markdown = activeDoc.markdown;
+                              const fileName = activeDoc.fileName;
+                              guarded(e, `télécharger ${fileName}`, 'Télécharger quand même', () => {
+                                downloadText(markdown, fileName, 'text/markdown;charset=utf-8', docKey);
+                              });
+                            }}
+                            title={`Télécharger ${activeDoc.fileName}`}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-active px-3 py-1.5 text-sm font-medium text-ink-secondary transition hover:border-border-strong hover:text-ink"
+                          >
+                            {downloadedKey === docKey ? (
+                              <Check className="h-3.5 w-3.5 text-ink-secondary" aria-hidden="true" />
+                            ) : (
+                              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                            )}
+                            {downloadedKey === docKey ? 'Téléchargé' : 'Télécharger'}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Santé du fichier : verdict visible, détail des compteurs dépliable */}
+                      <details className="group shrink-0 border-b border-border-subtle bg-bg px-4 py-2 text-[13px]">
+                        <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 text-ink-secondary [&::-webkit-details-marker]:hidden">
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${healthColors.badge}`}
+                          >
+                            {activeDoc.metrics.healthLevel === 'green' ? (
+                              <Check className="h-3 w-3 text-ink-secondary" aria-hidden="true" />
+                            ) : activeDoc.metrics.healthLevel === 'amber' ? (
+                              <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                            ) : (
+                              <AlertOctagon className="h-3 w-3" aria-hidden="true" />
+                            )}
+                            {activeDoc.metrics.healthLabel}
+                          </span>
+                          <span className="tabular-nums">
+                            {activeDoc.metrics.lineCount} lignes · ~{activeDoc.metrics.estimatedTokensO200k} tokens
+                          </span>
+                          <span className="ml-auto inline-flex items-center gap-1 text-ink-muted">
+                            Détail
+                            <ChevronDown
+                              className="h-3.5 w-3.5 transition group-open:rotate-180"
+                              aria-hidden="true"
+                            />
+                          </span>
+                        </summary>
+                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                          <div
+                            className={`h-full rounded-full ${healthColors.bar}`}
+                            style={{ width: `${Math.max(8, activeDoc.metrics.healthPercent)}%` }}
+                          />
+                        </div>
+                        <p className="mt-1.5 tabular-nums text-ink-secondary">
+                          {activeDoc.badge} · ~{activeDoc.metrics.estimatedTokensO200k} tokens (o200k) · ~
+                          {activeDoc.metrics.estimatedTokensClaude} tokens (Claude +35%) ·{' '}
+                          {(activeDoc.metrics.byteSize / 1024).toFixed(2)} Ko
+                        </p>
+                        <p className="mt-0.5 text-ink-muted">{activeDoc.metrics.healthReason}</p>
+                        <p className="mt-0.5 text-ink-muted">
+                          Emplacement : <span className="font-mono">{activeDoc.pathHint}</span>
+                        </p>
+                      </details>
+
+                      {/* Preview Content Body — Independent scrollable area */}
+                      <div
+                        className={`min-h-[360px] max-h-[65vh] overflow-y-auto p-4 lg:max-h-none lg:min-h-0 lg:flex-1 ${previewMode === 'raw' ? 'bg-bg' : 'bg-surface'}`}
+                      >
+                        {previewMode === 'raw' ? (
+                          <pre className="whitespace-pre-wrap break-words font-mono text-[13px] leading-relaxed text-ink-strong">
+                            {activeDoc.markdown}
+                          </pre>
+                        ) : (
+                          <div>
+                            <ChunkErrorBoundary
+                              resetKey={docKey}
+                              title="L’aperçu rendu n’a pas pu être chargé."
+                              advice="Connexion perdue ou nouvelle version de Takt en ligne. Le Markdown brut, les copies et les téléchargements restent disponibles. Pour l’aperçu rendu : exportez votre configuration en .json, puis rechargez la page."
+                            >
+                              <Suspense
+                                fallback={
+                                  <p role="status" className="text-sm text-ink-muted">
+                                    Chargement de l’aperçu rendu…
+                                  </p>
+                                }
+                              >
+                                <MarkdownView markdown={activeDoc.markdown} compact />
+                              </Suspense>
+                            </ChunkErrorBoundary>
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="p-6 text-center text-sm text-ink-muted">
+                      Ce document compagnon n’est pas disponible pour la configuration actuelle.
+                    </div>
+                  )}
                 </>
               ) : (
                 /* SNIPPETS HARNAIS MODE */

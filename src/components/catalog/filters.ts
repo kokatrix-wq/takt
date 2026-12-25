@@ -6,6 +6,7 @@ import { HARNESS_META, type CapabilityKey } from './roles';
 export type SortKey = 'default' | 'reliableContext' | RoleId;
 export type SortDir = 'desc' | 'asc';
 export type CardStatus = NonNullable<ModelSpec['cardStatus']>;
+export type ContextFilter = 'all' | 'reliable-documented' | 'no-pricing-cliff' | 'announced-1m-plus';
 
 export interface CatalogFilters {
   search: string;
@@ -15,7 +16,7 @@ export interface CatalogFilters {
   /** Note d'au moins 4 dans ce rôle. */
   role: RoleId | 'all';
   status: CardStatus | 'all';
-  minContextK: number | null;
+  context: ContextFilter;
   openBugs: 'all' | 'with' | 'without';
   effort: EffortLevel | 'all';
   capabilities: CapabilityKey[];
@@ -27,7 +28,7 @@ export const NO_FILTERS: CatalogFilters = {
   harness: 'all',
   role: 'all',
   status: 'all',
-  minContextK: null,
+  context: 'all',
   openBugs: 'all',
   effort: 'all',
   capabilities: [],
@@ -39,15 +40,6 @@ export function countPanelFilters(filters: CatalogFilters): number {
     (key) => key !== 'search' && key !== 'capabilities' && filters[key] !== NO_FILTERS[key],
   );
   return active.length + filters.capabilities.length;
-}
-
-export interface FilterResult {
-  matches: ModelSpec[];
-  /**
-   * Modèles retenus par tous les autres filtres, mais sans seuil fiable publié : on ne sait pas s'ils
-   * atteignent le minimum demandé. Toujours vide quand aucun minimum n'est demandé.
-   */
-  undocumentedContext: ModelSpec[];
 }
 
 const normalize = (text: string) =>
@@ -79,14 +71,17 @@ function searchText(model: ModelSpec): string {
   return text;
 }
 
-export function filterModels(models: readonly ModelSpec[], filters: CatalogFilters): FilterResult {
+export function filterModels(models: readonly ModelSpec[], filters: CatalogFilters): ModelSpec[] {
   const words = normalize(filters.search).split(/\s+/).filter(Boolean);
-  const result: FilterResult = { matches: [], undocumentedContext: [] };
+  const matches: ModelSpec[] = [];
   for (const m of models) {
     if (filters.provider !== 'all' && m.provider !== filters.provider) continue;
     if (filters.harness !== 'all' && !m.compatibleHarnesses.includes(filters.harness)) continue;
     if (filters.role !== 'all' && m.scores[filters.role] < 4) continue;
     if (filters.status !== 'all' && m.cardStatus !== filters.status) continue;
+    if (filters.context === 'reliable-documented' && m.reliableContextK === null) continue;
+    if (filters.context === 'no-pricing-cliff' && m.pricingCliffK !== null) continue;
+    if (filters.context === 'announced-1m-plus' && m.announcedContextK < 1000) continue;
     if (filters.effort !== 'all' && !m.supportedEfforts.includes(filters.effort)) continue;
     if (filters.capabilities.some((cap) => !m.capabilities[cap])) continue;
     if (filters.openBugs !== 'all') {
@@ -95,11 +90,9 @@ export function filterModels(models: readonly ModelSpec[], filters: CatalogFilte
     }
     if (!words.every((word) => searchText(m).includes(word))) continue;
 
-    if (filters.minContextK === null) result.matches.push(m);
-    else if (m.reliableContextK === null) result.undocumentedContext.push(m);
-    else if (m.reliableContextK >= filters.minContextK) result.matches.push(m);
+    matches.push(m);
   }
-  return result;
+  return matches;
 }
 
 /**
