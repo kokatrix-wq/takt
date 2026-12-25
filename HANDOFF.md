@@ -23,7 +23,7 @@ Figé le 2026-12-25 par le Lead (agent `a6106454`), contexte estimé proche de 2
 | Lot 3A | `f4458277` (opus high) | `takt-v3/3a-encyclopedie` | mergé (`8ae91b2`, finition mobile `8c11f26`) |
 | Lot 3B | `a26b698d` (sonnet high) | `takt-v3/3b-moteur` | mergé (`fc6ed5f`) |
 
-Reprise Gemini à 13:44 (minuteur `69f13445`). Restent à lancer : mistral-5-flash, qwen4-max, grok-4.7 (worktrees et `<outils>/briefs/<id>.mission.md` prêts). Briefs 3A et 3B : `<outils>/briefs/lot-3a.md` et `lot-3b.md`.
+Reprise Gemini à 13:44 (minuteur `69f13445`). Puis, une fois ces quatre fiches mergées (décision utilisateur) : mistral-5-flash, qwen4-max, grok-4.7 sur `claude`/`sonnet` (Sonnet 5.6) high, comme les fiches Google (worktrees et `<outils>/briefs/<id>.mission.md` prêts). Briefs 3A et 3B : `<outils>/briefs/lot-3a.md` et `lot-3b.md`.
 
 ### Incident navigateur
 
