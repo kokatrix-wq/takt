@@ -29,12 +29,11 @@ Ils répondent à l'ancien Lead : lire leur branche et leur transcript (`traycer
 | gpt-6.3-astra | `3dbefadd` (gemini-neon high) | `takt-v3/card-astra` | créé, **brief non envoyé** |
 | gpt-6.2-sol | aucun | `takt-v3/card-sol` | worktree prêt |
 
-### Quota Gemini épuisé jusqu'à 08:42 (2026-12-25)
+### Quota Gemini : pause terminée
 
-- claude-sonnet-5-5 : arrêtée en cours de route, fiche modifiée mais **non commitée** dans son worktree. Ne pas nettoyer ce worktree.
-- claude-haiku-5-5 : aucune modification sur disque à 04:21.
-- L'ancien Lead a un minuteur à 08:47 : il relance ces deux agents, sur le même modèle, seulement s'ils n'ont pas repris seuls. Il ne pilote rien d'autre.
-- D'ici là, seules les fiches confiées à `sonnet` peuvent avancer : gemini-helium et gemini-4-hydrogen.
+- Quota épuisé vers 04:20, rétabli à 08:42 (2026-12-25). claude-sonnet-5-5 et claude-haiku-5-5 relancées à 08:48 par l'ancien Lead, même modèle.
+- **`routing: hold` n'a pas relancé les agents** : 5 min après le rétablissement, ils étaient toujours arrêtés. À chaque pause, lire `resetsAt` (`traycer_get_provider_profile_rate_limits`), armer un `traycer_run_shell` avec `sleep`, puis envoyer un message de reprise.
+- Ordre de grandeur : le radar et 5 à 6 fiches ont consommé un quota Gemini 5 h entier.
 
 ### À trancher en mergeant gemini-4-neon
 
