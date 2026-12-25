@@ -275,7 +275,7 @@ function stateMarkdown(config: GeneratorConfig, compiled: CompiledGuideResult, c
     compiled.leadModel?.id ?? (sanitizeInlineLabel(config.leadModelId) || 'Lead inconnu'),
   );
   const reliable = compiled.leadModel?.reliableContextK;
-  const contextLimit = `le seuil de contexte fiable du Lead${reliable ? ` (${reliable}K)` : ''}`;
+  const contextLimit = `le seuil de contexte fiable du Lead (${reliable ? `${reliable}K` : 'non documenté : surveiller la jauge du harnais'})`;
   const retry = config.includeRetryLadder;
 
   return join([

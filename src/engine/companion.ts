@@ -232,9 +232,10 @@ export function compileHandoffTemplate(
   const leadId = toInlineCode(
     compiled.leadModel?.id ?? (sanitizeInlineLabel(config.leadModelId) || 'Lead inconnu'),
   );
-  const leadCtx = compiled.leadModel?.reliableContextK
-    ? `${compiled.leadModel.reliableContextK}K`
-    : '200K';
+  const reliable = compiled.leadModel?.reliableContextK;
+  const contextTrigger = reliable
+    ? `seuil contexte fiable Lead (${reliable}K)`
+    : 'seuil de contexte fiable du Lead non documenté : surveiller la jauge du harnais';
   const fallbackNames =
     compiled.leadFallbacks.length > 0
       ? compiled.leadFallbacks.map((m) => toInlineCode(m.id)).join(' → ')
@@ -246,7 +247,7 @@ export function compileHandoffTemplate(
 
   const lines: string[] = [
     `# HANDOFF — ${name}`,
-    `> **Déclencheur :** seuil contexte fiable Lead (${leadCtx}), quota ≥ 80 %, 3e échec de retry, ou dérive *Non-Goals*.`,
+    `> **Déclencheur :** ${contextTrigger}, quota ≥ 80 %, 3e échec de retry, ou dérive *Non-Goals*.`,
     `> **Orchestrateur :** ${compiled.orchestrator.name} · **Lead sortant :** ${leadId} (${config.leadEffort})`,
     `> ${relayLine}`,
     '',

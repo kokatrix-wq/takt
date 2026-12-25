@@ -45,7 +45,7 @@
       "reliableContextLabel": "Non documenté",
       "pricingCliffK": null,
       "status": "recommended",
-      "inReferencePreset": false,
+      "inReferencePreset": true,
       "scores": {
         "lead": 5,
         "builders": 5,
@@ -195,7 +195,7 @@
       "reliableContextLabel": "150K–250K (multi-hop ; GraphWalks 90,6 % ≤128K -> 66,8 % 256K–1M) ; 400K (plafond boucle std)",
       "pricingCliffK": null,
       "status": "recommended",
-      "inReferencePreset": true,
+      "inReferencePreset": false,
       "scores": {
         "lead": 5,
         "builders": 4,
@@ -352,7 +352,7 @@
       "reliableContextLabel": "Non documenté",
       "pricingCliffK": null,
       "status": "recommended",
-      "inReferencePreset": false,
+      "inReferencePreset": true,
       "scores": {
         "lead": 3,
         "builders": 4,
@@ -507,7 +507,7 @@
       "reliableContextLabel": "Non documenté",
       "pricingCliffK": null,
       "status": "recommended",
-      "inReferencePreset": true,
+      "inReferencePreset": false,
       "scores": {
         "lead": 3,
         "builders": 4,

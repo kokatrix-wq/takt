@@ -760,3 +760,20 @@ describe('Worktree setup scripts (real temporary git worktree, placed OUTSIDE th
     });
   }, 240_000);
 });
+
+describe('Seuil de contexte du Lead dans HANDOFF.md', () => {
+  const handoffFor = (leadModelId: string) => {
+    const config = { ...DEFAULT_CONFIG, enabledModelIds: [...DEFAULT_CONFIG.enabledModelIds, leadModelId], leadModelId };
+    return compileHandoffTemplate(config, compileGuide(config), DEFAULT_PROJECT_CONTEXT).markdown;
+  };
+
+  it('n’invente aucun chiffre quand le seuil n’est pas documenté', () => {
+    const markdown = handoffFor('claude-opus-5-6');
+    expect(markdown).toContain('seuil de contexte fiable du Lead non documenté : surveiller la jauge du harnais');
+    expect(markdown).not.toContain('200K');
+  });
+
+  it('cite le seuil de la fiche quand il existe', () => {
+    expect(handoffFor('claude-opus-5-5')).toContain('seuil contexte fiable Lead (250K)');
+  });
+});

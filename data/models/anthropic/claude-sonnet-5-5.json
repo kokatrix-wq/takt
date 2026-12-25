@@ -707,7 +707,7 @@
     ],
     "pricingCliffK": null,
     "status": "recommended",
-    "inReferencePreset": true,
+    "inReferencePreset": false,
     "capabilities": {
       "visualUiDebug": true,
       "uiGreenfield": false,
