@@ -1,101 +1,606 @@
 {
   "schemaVersion": 2,
-  "enrichment": "skeleton",
+  "enrichment": "enriched",
   "id": "deepseek-v4.1-flash-1214",
   "name": "DeepSeek V4.1 Flash 1214",
   "provider": "DeepSeek",
   "harnesses": [
+    "deepseek",
+    "claude",
+    "codex",
     "opencode",
     "api"
   ],
   "status": "active",
-  "releaseDate": null,
-  "lastVerifiedAt": null,
+  "releaseDate": "2026-12-14",
+  "lastVerifiedAt": "2026-12-25",
   "verifiedBy": {
-    "workerModel": null,
+    "workerModel": "gemini-neon",
     "auditorModel": null
   },
   "effortsSupported": [
     "none",
     "low",
     "high",
-    "xhigh",
     "max"
   ],
   "recommendedEffortByRole": {
-    "builders": "high",
+    "builders": "max (ou high par défaut en budget serré)",
     "data_scouts": "high",
-    "auditor": "high (pré-filtre 0,14 $/PR)"
+    "auditor": "max (ou high en pré-filtre 0,136 $/PR)"
   },
   "roleScores": {
     "lead": {
       "score": 2,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Score d'intelligence intermédiaire (40 à max sur AA Intelligence Index v5.1.1, 61,46 % #17/41 sur Vals Index), fort taux d'hallucination factuelle (64,18 % sur AA-Omniscience v1.1) et durée par tâche élevée (23,3 min sur AA)."
     },
     "builders": {
       "score": 4,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Très bon rapport performance/coût agentique : 49,0 sur AA Coding Agent Index (DSH, max) à 0,43 $/tâche, 57,0 % ± 3,6 % (#17) sur Terminal-Bench 4.1 (Claude Code, max) et 72,93 % sur Vibe Code Bench v1.1.1, mais 28,4 % sur FrontierCode-AA 2.0 et verbosité forte (292k tokens/tâche)."
     },
     "ui_systems": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Multimodal natif (texte + image) avec Computer Use entraîné sur 1214 (83,3 % éditeur sur OSWorld V2.1 82 tâches) et 72,93 % sur Vibe Code Bench v1.1.1, mais sans benchmark indépendant dédié au design/debug UI et bug ouvert Codex sur la 4e image view_image."
     },
     "surgeons": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Solide en exécution terminal (57,0 % TB 4.1, 55,6 % sur AA) et tâches autonomes (75,8 % AutomationBench-AA v1.5), mais limité sur les tâches de code complexes (28,4 % FrontierCode-AA 2.0, 13,1 % SWE-sweep éditeur) et faible non-hallucination (35,82 % AA-Omniscience v1.1)."
     },
     "data_scouts": {
-      "score": 5,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "score": 4,
+      "justification": "Très économique à grand volume (0,30/1,20 $/M pointe, 0,15/0,60 $/M hors pointe, -98 % cache hit), fenêtre 1M / 384K sortie et outils parallèles, mais aucun seuil de contexte fiable mesuré publié, 64,18 % d'hallucinations (AA-Omniscience) et plafond 200K sur OpenCode Free."
     },
     "joker": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Polyvalent et très peu cher avec outils parallèles, Computer Use et 384K de sortie max, mais TTFA élevé (32,63 s à max sur AA) et taux d'hallucination de 64,18 % qui limitent son usage en dernier recours sur tâches critiques."
     },
     "auditor": {
       "score": 4,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Très rentable en revue de code sur Kodus (22 modèles, 250 bugs) : #7 F2 en mode balanced (92/250 bugs, 36,8 % rappel, 66,2 % précision, 0,136 $/PR) et 124/250 bugs en heavy (49,6 % rappel, 59,6 % précision, 0,078 $/bug) ; précision en retrait des leaders, idéal en pré-filtre."
     }
   },
-  "strengths": [],
+  "variants": [
+    {
+      "id": "opencode-deepseek-v4.1-flash-free",
+      "label": "OpenCode Console Free (temporaire)",
+      "differences": [
+        {
+          "claim": "Contexte plafonné à 200K tokens et sortie à 32K tokens (vs 1M / 384K en payant), tarif 0 $/M.",
+          "sourceUrl": "https://models.dev/api.json"
+        },
+        {
+          "claim": "Disponible temporairement sur OpenCode Console avec politique zéro rétention (ZDR) et sans entraînement sur les données.",
+          "sourceUrl": "https://opencode.ai/docs/console/models/"
+        }
+      ]
+    },
+    {
+      "id": "opencode-deepseek-v4.1-flash-fast",
+      "label": "OpenCode Fast & Ultra Fast (temporaires)",
+      "differences": [
+        {
+          "claim": "Variantes temporaires à débit accéléré (1M contexte / 384K sortie) facturées 0,60 $/M entrée / 2,40 $/M sortie (Fast) et 1,20 $/M entrée / 4,80 $/M sortie (Ultra Fast) sur OpenCode Console.",
+          "sourceUrl": "https://models.dev/api.json"
+        },
+        {
+          "claim": "Disponibilité limitée dans le temps signalée sur la documentation OpenCode Console.",
+          "sourceUrl": "https://opencode.ai/docs/console/models/"
+        }
+      ]
+    }
+  ],
+  "strengths": [
+    {
+      "taskFamily": "builders",
+      "claim": "Rapport qualité/prix agentique très compétitif sur Artificial Analysis Coding Agent Index (DeepSeek Harness) : score 49,0 à effort max pour 0,43 $/tâche et 46,5 à effort high pour 0,36 $/tâche.",
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "taskFamily": "builders",
+      "claim": "Exécution terminal solide à très faible coût : 57,0 % ± 3,6 % (#17) sur Terminal-Bench 4.1 (Claude Code, max) pour un coût total de 0,1k $ sur l'ensemble du benchmark (11,0B tokens).",
+      "sourceUrl": "https://www.tbench.ai/leaderboard/terminal-bench/4.1"
+    },
+    {
+      "taskFamily": "auditor",
+      "claim": "Très compétitif en revue de code à volume sur Kodus (250 bugs confirmés sur 30 PR OSS) : #7 F2 en mode balanced (92/250 bugs, 66,2 % précision, 0,136 $/PR) et 124/250 bugs (49,6 % rappel, 59,6 % précision) en mode heavy à 0,078 $/bug.",
+      "sourceUrl": "https://kodus.io/en/best-llms-for-code-review/"
+    },
+    {
+      "taskFamily": "data_scouts",
+      "claim": "Tarification API officielle très basse avec remise cache hit de 98 % et heures creuses à -50 % : 0,30 $/M entrée, 1,20 $/M sortie et 0,006 $/M cache hit en pointe (0,15 / 0,60 / 0,003 $/M hors pointe), pour 1M de contexte et 384K de sortie max.",
+      "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing.md"
+    },
+    {
+      "taskFamily": "general",
+      "claim": "Poids ouverts sous licence MIT avec appels d'outils parallèles réduisant les allers-retours et la durée d'exécution agentique à longueur de sortie comparable.",
+      "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/raw/main/README.md"
+    },
+    {
+      "taskFamily": "ui_systems",
+      "claim": "Computer Use nativement entraîné à partir de la version 1214, fonctionnel nativement dans DeepSeek Harness et Codex, ou via le serveur MCP intégré dsh_cua pour Claude Code et les clients MCP.",
+      "sourceUrl": "https://api-docs.deepseek.com/guides/computer_use.md"
+    }
+  ],
   "benchmarks": {
-    "independent": [],
-    "vendor": []
+    "independent": [
+      {
+        "metric": "Artificial Analysis Coding Agent Index",
+        "score": "49.0 (max) / 46.5 (high)",
+        "context": "DeepSeek Harness (DSH), composite FrontierCode 2.0 + SWE-Atlas-QnA + Terminal-Bench ; coût moyen 0,43 $/tâche (max) et 0,36 $/tâche (high)",
+        "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Terminal-Bench 4.1",
+        "score": "57.0% ± 3.6%",
+        "context": "Rang #17, harnais Claude Code, effort max, 11,0B tokens, coût total 0,1k $",
+        "sourceUrl": "https://www.tbench.ai/leaderboard/terminal-bench/4.1",
+        "date": "2026-12-14"
+      },
+      {
+        "metric": "Artificial Analysis Intelligence Index v5.1.1",
+        "score": "40 (max) / 37 (high)",
+        "context": "Score exact 39,57 à max (médiane open-weights >150B : 29) ; sous-scores à max : Terminal-Bench 4.1 55,6 %, FrontierCode-AA 2.0 28,4 %, Terminal-Bench-Science 0.1 41,4 %, AutomationBench-AA v1.5 75,8 %, GDP.pdf v1.1 38,8 %, HLE-Diamond 33,1 %",
+        "sourceUrl": "https://artificialanalysis.ai/models/deepseek-v4-1-flash",
+        "date": "2026-12"
+      },
+      {
+        "metric": "AA-Omniscience v1.1",
+        "score": "35.82% non-hallucination (38.77% accuracy)",
+        "context": "Effort max ; taux d'hallucination 64,18 %, indice Omniscience -53",
+        "sourceUrl": "https://artificialanalysis.ai/models/deepseek-v4-1-flash",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Vals Index",
+        "score": "61.46% (#17 / 41)",
+        "context": "61,5 % ± 1,3, latence 37 min 52 s ; sous-scores : Vibe Code Bench v1.1.1 72,93 %, Terminal-Bench 4.1 44,95 %, Vals Legal Index 72,24 %, Vals Finance Index 61,19 %, Tax Agent Bench 41,77 % (#18/105)",
+        "sourceUrl": "https://www.vals.ai/models/deepseek_deepseek-v4.1-flash-1214",
+        "date": "2026-12"
+      },
+      {
+        "metric": "Kodus Code Review Bench",
+        "score": "#7 F2 balanced (92/250) ; 124/250 heavy",
+        "context": "22 modèles évalués, 250 bugs confirmés sur 30 PR OSS ; balanced : 36,8 % rappel, 66,2 % précision, 0,136 $/PR ; heavy : 49,6 % rappel, 59,6 % précision, 0,078 $/bug",
+        "sourceUrl": "https://kodus.io/en/best-llms-for-code-review/",
+        "date": "2026-12"
+      }
+    ],
+    "vendor": [
+      {
+        "metric": "Terminal-Bench 4.1 (éditeur)",
+        "score": "61.1%",
+        "context": "Auto-évaluation DeepSeek dans Claude Code sur DeepSeek-V4.1-Flash-1214 (vs 39,2 % sur 1017)",
+        "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/raw/main/README.md",
+        "date": "2026-12-14"
+      },
+      {
+        "metric": "Terminal-Bench Science 0.1 (éditeur)",
+        "score": "46.5%",
+        "context": "Auto-évaluation DeepSeek dans Claude Code sur 1214 (vs 11,3 % sur 1017)",
+        "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/raw/main/README.md",
+        "date": "2026-12-14"
+      },
+      {
+        "metric": "SWE-sweep (éditeur)",
+        "score": "13.1%",
+        "context": "Auto-évaluation DeepSeek dans Claude Code sur 1214 (vs 4,9 % sur 1017)",
+        "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/raw/main/README.md",
+        "date": "2026-12-14"
+      },
+      {
+        "metric": "OSWorld V2.1 (éditeur)",
+        "score": "83.3%",
+        "context": "Sous-ensemble officiel hors-ligne de 82 tâches sur 1214 (vs 74,9 % sur 1017)",
+        "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/raw/main/README.md",
+        "date": "2026-12-14"
+      },
+      {
+        "metric": "THU-ResearchMath (éditeur)",
+        "score": "65.7%",
+        "context": "65 problèmes privés de mathématiques de recherche sur 1214 (vs 42,7 % sur 1017)",
+        "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/raw/main/README.md",
+        "date": "2026-12-14"
+      }
+    ]
   },
   "economics": {
-    "apiInputPerM": null,
-    "apiOutputPerM": null,
-    "apiCacheReadPerM": null,
-    "priceSourceUrl": null,
-    "realCostPerTask": null,
-    "speedTokPerSec": null,
-    "verbosityNote": null
+    "apiInputPerM": 0.3,
+    "apiOutputPerM": 1.2,
+    "apiCacheReadPerM": 0.006,
+    "priceSourceUrl": "https://api-docs.deepseek.com/quick_start/pricing.md",
+    "realCostPerTask": {
+      "value": "0,43 $/tâche (max) ; 0,36 $/tâche (high)",
+      "context": "Artificial Analysis Coding Agent Index (DeepSeek Harness)",
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    "speedTokPerSec": {
+      "value": 171,
+      "context": "Endpoint officiel DeepSeek mesuré via OpenRouter (latence 0,56 s, uptime 100 % en heures creuses ; 147 tok/s observé en pointe) ; fournisseurs tiers Fast/Ultrafast jusqu'à 391–618 tok/s",
+      "sourceUrl": "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214"
+    },
+    "verbosityNote": {
+      "claim": "Très verbeux à effort max : 292k tokens de sortie par tâche sur Artificial Analysis Intelligence Index v5.1.1 (médiane open-weights : 133k), portant le coût sur l'API officielle à 1,17 $/tâche et la durée moyenne à 23,3 min/tâche (TTFA 32,63 s).",
+      "sourceUrl": "https://artificialanalysis.ai/models/deepseek-v4-1-flash"
+    }
   },
   "contextWindow": {
     "advertised": {
       "tokensK": 1000,
-      "label": "1M (384K out max ; 200K OpenCode free)",
-      "sourceUrl": null
+      "label": "1M (384K sortie max ; 200K / 32K sortie sur OpenCode Free)",
+      "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing.md"
     },
     "reliableThreshold": {
-      "tokensK": 300,
-      "label": "200K–300K (GraphWalks non publié)",
+      "tokensK": null,
+      "label": "Non documenté (aucune courbe GraphWalks/MRCR/RULER publiée pour 1214)",
       "sourceUrl": null
     },
     "rotBehavior": null
   },
-  "effortPitfalls": [],
-  "intrinsicLimits": [],
-  "pricingCliffs": [],
-  "subscriptionConstraints": [],
-  "harnessBugs": [],
-  "injectableRule": "deepseek-flash : ≠SQL critique (59,7 % BIRD), 200K sur OpenCode free",
+  "effortPitfalls": [
+    {
+      "effort": "xhigh",
+      "kind": "unsupported",
+      "claim": "Seuls 4 niveaux d'effort réels existent (none, low, high par défaut, max) : xhigh et medium sont silencieusement remappés sur high, minimal sur low et ultra sur max.",
+      "sourceUrl": "https://api-docs.deepseek.com/guides/thinking_mode.md"
+    },
+    {
+      "effort": "max",
+      "kind": "overthinking",
+      "claim": "À effort max, la verbosité atteint 292k tokens de sortie par tâche (médiane 133k) avec un TTFA de 32,63 s et 23,3 min/tâche sur l'API officielle DeepSeek (vs 24,40 s TTFA à high).",
+      "sourceUrl": "https://artificialanalysis.ai/models/deepseek-v4-1-flash"
+    },
+    {
+      "effort": null,
+      "kind": "other",
+      "claim": "En mode thinking (actif par défaut), temperature, presence_penalty et frequency_penalty sont silencieusement ignorés, top_p est borné à [0,95 ; 1,0] (ignoré hors thinking), et un tool_choice forcé ou l'omission de reasoning_content / blocs thinking des tours précédents déclenche une erreur HTTP 400.",
+      "sourceUrl": "https://api-docs.deepseek.com/guides/thinking_mode.md"
+    },
+    {
+      "effort": null,
+      "kind": "other",
+      "claim": "Sur l'endpoint Anthropic officiel (api.deepseek.com/anthropic), thinking.budget_tokens est ignoré et thinking.type: adaptive est traité comme enabled.",
+      "sourceUrl": "https://api-docs.deepseek.com/guides/anthropic_api.md"
+    }
+  ],
+  "intrinsicLimits": [
+    {
+      "category": "hallucination",
+      "claim": "Taux d'hallucination élevé sur les connaissances factuelles : 64,18 % d'hallucinations (35,82 % de non-hallucination, 38,77 % de précision, indice Omniscience -53) sur AA-Omniscience v1.1 à effort max.",
+      "sourceUrl": "https://artificialanalysis.ai/models/deepseek-v4-1-flash"
+    },
+    {
+      "category": "latency",
+      "claim": "Latence initiale et temps total par tâche plus lents que la médiane sur l'API officielle : TTFA de 32,63 s à max (24,40 s à high) et 23,3 min/tâche sur AA Intelligence Index (médiane 15,7 min).",
+      "sourceUrl": "https://artificialanalysis.ai/models/deepseek-v4-1-flash"
+    },
+    {
+      "category": "other",
+      "claim": "En retrait sur les benchmarks de code et de sciences les plus exigeants : 28,4 % sur FrontierCode-AA 2.0 et 3,1 % sur FrontierPhysics à effort max.",
+      "sourceUrl": "https://artificialanalysis.ai/models/deepseek-v4-1-flash"
+    },
+    {
+      "category": "tooling",
+      "claim": "Le cache KV automatique sur disque (architecture SWA) est best-effort (non garanti à 100 %, purgé après quelques heures à quelques jours), exige une correspondance exacte sur une unité de préfixe persistée et ignore le paramètre Anthropic cache_control.",
+      "sourceUrl": "https://api-docs.deepseek.com/guides/kv_cache.md"
+    },
+    {
+      "category": "tooling",
+      "claim": "Computer Use supporte uniquement macOS 14+ et Windows 11 x64 (WSL non supporté) ; un écran verrouillé ou une invite UAC Windows bloque l'agent et certaines apps système ne sont pas automatisables.",
+      "sourceUrl": "https://api-docs.deepseek.com/guides/computer_use.md"
+    }
+  ],
+  "pricingCliffs": [
+    {
+      "thresholdTokensK": null,
+      "effect": "Pas de palier tarifaire selon la taille du contexte (tarif uniforme jusqu'à 1M), mais double tarification horaire : heures pleines (01:00–04:00 et 06:00–10:00 UTC, lun.–ven. hors jours fériés chinois) à 0,30 $/M entrée, 1,20 $/M sortie et 0,006 $/M cache hit ; heures creuses (reste du temps, week-ends et jours fériés chinois) à -50 % (0,15 / 0,60 / 0,003 $/M).",
+      "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing.md"
+    }
+  ],
+  "subscriptionConstraints": [
+    {
+      "surface": "api",
+      "claim": "Concurrence plafonnée à 2 500 requêtes simultanées par compte sur deepseek-flash (HTTP 429 au-delà, extension gratuite sur demande) ; la connexion est fermée si l'inférence ne démarre pas sous 10 minutes.",
+      "sourceUrl": "https://api-docs.deepseek.com/quick_start/rate_limit.md"
+    },
+    {
+      "surface": "api",
+      "claim": "L'endpoint Anthropic officiel (api.deepseek.com/anthropic) mappe claude-sonnet* et claude-haiku* sur deepseek-flash, mais route claude-opus* vers deepseek-v4-pro (facturé au tarif V4 Pro, plus élevé).",
+      "sourceUrl": "https://api-docs.deepseek.com/guides/anthropic_api.md"
+    },
+    {
+      "surface": "api",
+      "claim": "La complétion FIM (Beta) ne fonctionne qu'en mode non-thinking ; les anciens identifiants deepseek-v4-flash et deepseek-v4-flash-vision-exp sont routés vers DeepSeek-V4.1-Flash-1214 au tarif Flash.",
+      "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing.md"
+    },
+    {
+      "surface": "cli",
+      "claim": "Dans Claude Code sur api.deepseek.com/anthropic, DeepSeek recommande ANTHROPIC_MODEL=deepseek-flash[1m] (et DEFAULT_OPUS/SONNET sur deepseek-flash[1m]), CLAUDE_CODE_EFFORT_LEVEL=max et CLAUDE_CODE_AUTO_COMPACT_WINDOW=786432.",
+      "sourceUrl": "https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code.md"
+    },
+    {
+      "surface": "cli",
+      "claim": "Intégration Codex documentée à partir de Codex >= 0.164.0 via Responses API avec context_window = 1 048 576 et niveaux de raisonnement low, high (défaut) et max.",
+      "sourceUrl": "https://api-docs.deepseek.com/quick_start/agent_integrations/codex.md"
+    },
+    {
+      "surface": "cli",
+      "claim": "Intégration OpenCode officielle recommandée à partir de la version >= v1.18.30 via la commande /connect deepseek.",
+      "sourceUrl": "https://api-docs.deepseek.com/quick_start/agent_integrations/opencode.md"
+    },
+    {
+      "surface": "app",
+      "claim": "DeepSeek Harness (dsh) est le harnais natif officiel de DeepSeek (application desktop et CLI) pour exécuter deepseek-flash.",
+      "sourceUrl": "https://deepseek-harness.github.io/deepseek-harness/en/guide/quickstart"
+    },
+    {
+      "surface": "subscription",
+      "claim": "La variante gratuite temporaire OpenCode (opencode/deepseek-v4.1-flash-free) limite le contexte à 200K tokens et la sortie à 32K tokens, contre 1M / 384K sur les offres payantes opencode et opencode-go.",
+      "sourceUrl": "https://models.dev/api.json"
+    },
+    {
+      "surface": "subscription",
+      "claim": "Sur OpenCode Go, l'accès à DeepSeek V4.1 Flash impose d'activer les régions Global dans Workspace Privacy ; l'accord ZDR DeepSeek est renouvelé mensuellement (valide jusqu'au 31 décembre 2026).",
+      "sourceUrl": "https://opencode.ai/docs/go/"
+    },
+    {
+      "surface": "subscription",
+      "claim": "GitHub Copilot exclut les modèles à poids ouverts (dont DeepSeek) de la disponibilité par défaut (usage possible uniquement via BYOK).",
+      "sourceUrl": "https://docs.github.com/en/copilot/reference/ai-models/supported-models"
+    }
+  ],
+  "harnessBugs": [
+    {
+      "id": "opencode-go-anthropic-effort-ignored",
+      "repo": "anomalyco/opencode",
+      "issueNumber": 60530,
+      "url": "https://github.com/anomalyco/opencode/issues/60530",
+      "harness": "opencode",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Sur l'endpoint Anthropic Messages d'OpenCode Go, output_config.effort est ignoré pour deepseek-v4.1-flash : effort=max est silencieusement ramené au défaut et effort=none renvoie quand même des blocs thinking.",
+      "workaround": "Pointer Claude Code directement sur https://api.deepseek.com/anthropic ou utiliser l'endpoint OpenAI/Responses au lieu de la passerelle Anthropic OpenCode Go.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "opencode-dsh-setup-missing-efforts",
+      "repo": "anomalyco/opencode",
+      "issueNumber": 63131,
+      "url": "https://github.com/anomalyco/opencode/issues/63131",
+      "harness": "deepseek",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "npx @opencode/console setup deepseek-harness omet reasoningEfforts dans ~/.dsh/cordis.patch.yml pour opencode-go/deepseek-v4.1-flash, masquant le sélecteur d'effort dans DeepSeek Harness (reproduit jusqu'à @opencode/console 0.1.16 et DSH 0.2.2-rc.5).",
+      "workaround": "Ajouter manuellement reasoningEfforts dans ~/.dsh/cordis.patch.yml ou connecter DeepSeek Harness directement à l'API DeepSeek.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "opencode-go-anthropic-default-thinking",
+      "repo": "anomalyco/opencode",
+      "issueNumber": 56678,
+      "url": "https://github.com/anomalyco/opencode/issues/56678",
+      "harness": "opencode",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Sur l'endpoint Anthropic d'OpenCode Go, omettre le champ thinking sur deepseek-v4.1-flash active le raisonnement dynamique par défaut, dégradant fortement la latence des tâches courtes (classifieur en arrière-plan Claude Code).",
+      "workaround": "Spécifier explicitement thinking.type: disabled sur les requêtes courtes ou assigner un autre modèle à CLAUDE_CODE_BG_CLASSIFIER_MODEL.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-deepseek-responses-no-tool-output",
+      "repo": "openai/codex",
+      "issueNumber": 63549,
+      "url": "https://github.com/openai/codex/issues/63549",
+      "harness": "codex",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Sous Codex CLI (wire_api=responses, deepseek-flash), 29 sessions confirmées (sur 259 exécutions sans tête, ~8,9 %) meurent avec invalid_request_error 'No tool output found for tool call', dont 3 cas reproductibles à la 4e invocation de view_image.",
+      "workaround": "Limiter les appels view_image (<4 par session) sous Codex avec deepseek-flash ou découper en sessions courtes.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "codex-deepseek-responses-reasoning-text-400",
+      "repo": "openai/codex",
+      "issueNumber": 42249,
+      "url": "https://github.com/openai/codex/issues/42249",
+      "harness": "codex",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Sous Codex (automations Desktop et CLI 0.161.0) en mode Responses sur deepseek-flash, les continuations d'appels d'outils échouent par intermittence en HTTP 400 ('The reasoning_text in the thinking mode must be passed back to the API').",
+      "workaround": "Privilégier DeepSeek Harness ou Claude Code pour les boucles d'outils automatisées longues sur deepseek-flash.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "claude-code-deepseek-tool-addition-400",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 95087,
+      "url": "https://github.com/anthropics/claude-code/issues/95087",
+      "harness": "claude",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Sur Claude Code (confirmé en 2.1.311) pointant vers api.deepseek.com/anthropic avec deepseek-flash[1M], les blocs tool_addition sont rejetés en HTTP 400 et peuvent bloquer définitivement la session si le fallback échoue.",
+      "workaround": "Désactiver ENABLE_TOOL_SEARCH ou ouvrir une nouvelle session / basculer sur DeepSeek Harness en cas de 400 persistant.",
+      "lastCheckedAt": "2026-12-25"
+    }
+  ],
+  "injectableRule": "deepseek-flash : effort high/max (xhigh=high), 200K sur OpenCode Free, viser heures creuses (-50 %), vérifier faits (64 % hallu.)",
   "fieldNotes": [],
-  "sources": [],
+  "sources": [
+    {
+      "title": "DeepSeek API Models & Pricing",
+      "url": "https://api-docs.deepseek.com/quick_start/pricing.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "DeepSeek API Change Log",
+      "url": "https://api-docs.deepseek.com/updates/",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "DeepSeek Thinking Mode Guide",
+      "url": "https://api-docs.deepseek.com/guides/thinking_mode.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "DeepSeek Context Caching (KV Cache)",
+      "url": "https://api-docs.deepseek.com/guides/kv_cache.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "DeepSeek Anthropic API Compatibility",
+      "url": "https://api-docs.deepseek.com/guides/anthropic_api.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "DeepSeek API Rate Limits",
+      "url": "https://api-docs.deepseek.com/quick_start/rate_limit.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "DeepSeek Integration Guide: Claude Code",
+      "url": "https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "DeepSeek Integration Guide: Codex",
+      "url": "https://api-docs.deepseek.com/quick_start/agent_integrations/codex.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "DeepSeek Integration Guide: OpenCode",
+      "url": "https://api-docs.deepseek.com/quick_start/agent_integrations/opencode.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "DeepSeek Computer Use Guide",
+      "url": "https://api-docs.deepseek.com/guides/computer_use.md",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "DeepSeek-V4.1-Flash-1214 Hugging Face Model Card",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/raw/main/README.md",
+      "type": "system_card",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "DeepSeek Harness Quickstart",
+      "url": "https://deepseek-harness.github.io/deepseek-harness/en/guide/quickstart",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenCode Console Models Documentation",
+      "url": "https://opencode.ai/docs/console/models/",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenCode Go Documentation",
+      "url": "https://opencode.ai/docs/go/",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "models.dev Model Catalog API",
+      "url": "https://models.dev/api.json",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "GitHub Copilot Supported AI Models",
+      "url": "https://docs.github.com/en/copilot/reference/ai-models/supported-models",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis Coding Agent Index",
+      "url": "https://artificialanalysis.ai/agents/coding-agents",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — DeepSeek V4.1 Flash 1214",
+      "url": "https://artificialanalysis.ai/models/deepseek-v4-1-flash",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Terminal-Bench 4.1 Leaderboard",
+      "url": "https://www.tbench.ai/leaderboard/terminal-bench/4.1",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Vals AI — DeepSeek V4.1 Flash 1214",
+      "url": "https://www.vals.ai/models/deepseek_deepseek-v4.1-flash-1214",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Kodus Best LLMs for Code Review",
+      "url": "https://kodus.io/en/best-llms-for-code-review/",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenRouter — DeepSeek V4.1 Flash 1214 Providers & Telemetry",
+      "url": "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anomalyco/opencode#60530 — Anthropic endpoint ignores output_config.effort for deepseek-v4.1-flash",
+      "url": "https://github.com/anomalyco/opencode/issues/60530",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anomalyco/opencode#63131 — DeepSeek Harness setup omits reasoningEfforts for OpenCode Go",
+      "url": "https://github.com/anomalyco/opencode/issues/63131",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anomalyco/opencode#56678 — OpenCode Go Anthropic endpoint defaults to dynamic reasoning",
+      "url": "https://github.com/anomalyco/opencode/issues/56678",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#63549 — No tool output found for tool call on DeepSeek Responses path",
+      "url": "https://github.com/openai/codex/issues/63549",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "openai/codex#42249 — Intermittent 400 reasoning_text must be passed back on DeepSeek Responses",
+      "url": "https://github.com/openai/codex/issues/42249",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "anthropics/claude-code#95087 — tool_addition blocks rejected with 400 on DeepSeek Anthropic endpoint",
+      "url": "https://github.com/anthropics/claude-code/issues/95087",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    }
+  ],
   "engine": {
     "shortId": "deepseek-flash",
     "aliases": [
-      "deepseek-flash"
+      "deepseek-flash",
+      "deepseek-v4-flash",
+      "deepseek-v4-flash-vision-exp"
     ],
     "harness": "deepseek",
     "compatibleHarnesses": [
@@ -116,19 +621,47 @@
       "cveSecurity": false,
       "lowHallucination": false
     },
-    "rationale": "Meilleur Q/P agentique : 49 AA Coding Agent Index à 0,43 $/tâche (19,4 min), 57,0 % TB 4.1, 384K sortie max, outils parallèles, #4 Kodus Review (0,14 $/PR) ; faible en SQL BIRD (59,7 %).",
+    "rationale": "Meilleur Q/P agentique open-weights (MIT) : 49,0 AA Coding Agent Index (DSH, max) à 0,43 $/tâche, 57,0 % TB 4.1 (Claude Code, max), 1M contexte / 384K sortie, -98 % cache hit et -50 % hors pointe, #7 F2 Kodus Review balanced (0,136 $/PR) et 124/250 bugs en heavy (0,078 $/bug) ; forte hallucination factuelle (64,18 % AA-Omniscience) et seuil fiable long contexte non mesuré.",
     "pitfalls": [
       {
-        "id": "deepseek-sql-weak",
-        "severity": "medium",
+        "id": "deepseek-hallucination-high",
+        "severity": "high",
         "category": "model",
-        "summary": "Score faible en SQL critique (59,7 % sur BIRD Mini-Dev)",
-        "impact": "Risque élevé de requêtes SQL erronées sur schémas complexes.",
-        "rule": "Écarter DeepSeek V4.1 Flash du SQL critique (préférer Opus 5.5 / Sonnet 5.5 / Hydrogen)."
+        "summary": "Taux d'hallucination élevé sur les connaissances factuelles (64,18 % sur AA-Omniscience v1.1)",
+        "impact": "Risque élevé d'affirmations ou références inventées sans vérification par outil.",
+        "rule": "Exiger des preuves vérifiées par outils et écarter deepseek-flash des décisions d'architecture ou audits factuels sans contrôle croisé."
+      },
+      {
+        "id": "deepseek-effort-aliases",
+        "severity": "medium",
+        "category": "api",
+        "summary": "Seulement 4 efforts réels (none, low, high, max) ; xhigh et medium sont remappés sur high",
+        "impact": "Configurer xhigh n'augmente pas le raisonnement ; via OpenCode Go Anthropic, output_config.effort est ignoré.",
+        "rule": "Utiliser explicitement high ou max (jamais xhigh) et préférer api.deepseek.com/anthropic à OpenCode Go pour contrôler l'effort.",
+        "issueRef": "opencode#60530"
+      },
+      {
+        "id": "deepseek-thinking-api-400",
+        "severity": "high",
+        "category": "api",
+        "summary": "Mode thinking strict : tool_choice forcé et omission de reasoning_content/thinking renvoient HTTP 400",
+        "impact": "Interruptions de sessions d'outils sous Codex Responses (400 reasoning_text / No tool output) et Claude Code (blocs tool_addition).",
+        "rule": "Privilégier DeepSeek Harness pour les boucles d'outils longues ; sous Codex, limiter view_image (<4/session) et ne jamais forcer tool_choice en mode thinking.",
+        "issueRef": "codex#63549"
+      },
+      {
+        "id": "deepseek-anthropic-opus-routing",
+        "severity": "medium",
+        "category": "api",
+        "summary": "L'endpoint Anthropic DeepSeek route claude-opus* vers deepseek-v4-pro (tarif plus élevé)",
+        "impact": "Surcoût silencieux et changement de modèle si ANTHROPIC_MODEL reste sur un identifiant Opus dans Claude Code.",
+        "rule": "Fixer explicitement ANTHROPIC_MODEL=deepseek-flash[1m] et CLAUDE_CODE_AUTO_COMPACT_WINDOW=786432 dans Claude Code."
       }
     ],
     "uncertainFields": [
-      "GraphWalks 1M non publié"
+      "Seuil de contexte fiable non publié (aucune courbe GraphWalks, MRCR ou RULER publiée pour DeepSeek-V4.1-Flash-1214)",
+      "BIRD Mini-Dev SQL (59,67 %) mesuré sur la version antérieure DeepSeek-V4.1-Flash (sept. 2026), non re-mesuré sur 1214",
+      "Durée moyenne par tâche sur AA Coding Agent Index (19,4 min en V1) non vérifiée sur le rendu graphique JS"
     ]
   }
 }
