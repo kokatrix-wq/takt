@@ -48,7 +48,7 @@ export const LARGE_GUIDE_TEMPLATES = {
     ].join('\n'),
   },
   handoff: {
-    compactSingleLead: `Passation (Lead unique — jamais délégué) : si bloqué (>seuil contexte, quota 80 %, cyber), figer l'état dans \`${STATE_PATH}\` (objectif, Non-Goals, branche + SHA, pistes invalidées, tests exécutés/manquants, prochaine action) et demander une bascule humaine.`,
+    compactSingleLead: `Passation (Lead unique) : si bloqué (>seuil contexte, quota 80 %, cyber), figer l'état dans \`${STATE_PATH}\` (objectif, Non-Goals, branche + SHA, pistes invalidées, tests exécutés/manquants, prochaine action) et demander une bascule humaine.`,
     compactFallbackAllowed: `Passation (repli autorisé : {fallbacks}) : avant seuil contexte ou 80 % quota, figer l'état dans \`${STATE_PATH}\` (objectif, Non-Goals, branche + SHA, pistes invalidées, tests, prochaine action) puis basculer en session neuve, sans /compact sur session corrompue.`,
     documentedSingleLead: `**Passation (Lead unique, rôle jamais délégué) :** en cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`${STATE_PATH}\` (objectif, Non-Goals, branche + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine action) et demander une bascule humaine.`,
     documentedFallbackAllowed: `**Passation & repli Lead autorisé ({fallbacks}) :** avant d'atteindre le seuil de contexte fiable ou 80 % de la fenêtre de quota, figer l'état vérifiable dans \`${STATE_PATH}\` (objectif, Non-Goals, branche + SHA HEAD, pistes invalidées, tests exécutés/manquants, prochaine action) puis basculer sur le Lead de repli dans une session neuve (ne jamais \`/compact\` une session contaminée).`,
