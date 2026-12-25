@@ -359,14 +359,16 @@ describe('C3 — ranking.ts (M-12, m-17)', () => {
   const traycer = CONFIG_PRESETS.find((p) => p.id === 'traycer-reference')!.config;
   const traycerModels = MODELS.filter((m) => traycer.enabledModelIds.includes(m.id));
 
-  it('fige les 4 premiers des 7 rôles sur le catalogue complet (hors règle d’orchestrateur)', () => {
+  it('fige les 4 premiers des 7 rôles parmi les modèles de la V1 (hors règle d’orchestrateur)', () => {
+    // Les modèles ajoutés en V3 s'insèrent dans le classement sans changer l'ordre relatif arbitré ci-dessous.
+    const v1Models = MODELS.filter((m) => !['claude-opus-5-6', 'claude-sonnet-5-6'].includes(m.id));
     // Lead, Bâtisseurs, UI, Chirurgiens et Data suivent la matrice §2 du Rapport 02.
     // Joker et Auditeurs s'écartent VOLONTAIREMENT du Rapport 02 (décision utilisateur du 2026-12-22) :
     // Takt garde son ordre (Joker : Neon avant Astra et Kimi en 4e ; Auditeurs : Kimi avant Opus).
     const top4 = Object.fromEntries(
       (['lead', 'builders', 'ui_systems', 'surgeons', 'data_scouts', 'joker', 'auditor'] as const).map((role) => [
         role,
-        rankModelsForRole(role, MODELS).slice(0, 4).map((m) => m.id),
+        rankModelsForRole(role, v1Models).slice(0, 4).map((m) => m.id),
       ]),
     );
     expect(top4).toEqual({

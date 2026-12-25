@@ -1,23 +1,23 @@
 {
-  "updatedAt": "2026-12-20",
+  "updatedAt": "2026-12-25",
   "lastRadarAt": null,
   "counts": {
     "cards": 20,
-    "verified": 0,
+    "verified": 1,
     "audited": 0,
     "watch": 3,
     "backlog": 2,
-    "issuesTracked": 21,
-    "issuesOpen": 15
+    "issuesTracked": 26,
+    "issuesOpen": 20
   },
   "cards": [
     {
       "id": "claude-opus-5-6",
       "name": "Claude Opus 5.6",
       "status": "watch_j7",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
-      "openBugs": 0
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "openBugs": 5
     },
     {
       "id": "claude-opus-5-5",

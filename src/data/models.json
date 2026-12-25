@@ -1,7 +1,160 @@
 {
-  "updatedAt": "2026-12-20",
+  "updatedAt": "2026-12-25",
   "sourceReportId": "02-modeles-capacites",
   "models": [
+    {
+      "id": "claude-opus-5-6",
+      "shortId": "claude-opus-5-6",
+      "aliases": [
+        "opus",
+        "opus-5-6"
+      ],
+      "provider": "Anthropic",
+      "harness": "claude",
+      "compatibleHarnesses": [
+        "claude",
+        "copilot",
+        "opencode"
+      ],
+      "supportedEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "defaultEffort": "medium",
+      "recommendedEfforts": {
+        "lead": "medium (high archi/ambigu)",
+        "builders": "medium–high (xhigh complexe)",
+        "ui_systems": "medium–high",
+        "surgeons": "high (low/med triage ; xhigh non monotone en review)",
+        "data_scouts": "low–medium",
+        "joker": "high–xhigh",
+        "auditor": "high (revue PR)"
+      },
+      "avoidEfforts": [
+        {
+          "effort": "max",
+          "reason": "11,54 $/tâche et 26,4 min/tâche (200k tokens de sortie) sur AA Index v5.1.1 contre 3,35 $/tâche et 9,1 min à xhigh pour +3 pts ; dérives autonomes prolongées signalées (#119548)."
+        }
+      ],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M (128K out ; tarif plat)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté",
+      "pricingCliffK": null,
+      "status": "recommended",
+      "inReferencePreset": false,
+      "scores": {
+        "lead": 5,
+        "builders": 5,
+        "ui_systems": 4,
+        "surgeons": 5,
+        "data_scouts": 3,
+        "joker": 5,
+        "auditor": 4
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": true,
+        "massiveContext250kPlus": false,
+        "cveSecurity": false,
+        "lowHallucination": true
+      },
+      "rationale": "Sorti le 21 déc. (tarif plat 4 $/20 $/M sur 1M) : #1 AA Index v5.1.1 (65 max, 61 high, 59 med), #1 AA Coding Agent (60), Terminal-Bench 4.1 (73,7 %), FrontierCode-AA 2.0 (50,9 %) et DeepRSI v1.1 (1987 Elo) ; filtres sécu stricts (#119720), rétention 30 j API et dérives à effort max (#119548).",
+      "compactLimit": "opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720)",
+      "pitfalls": [
+        {
+          "id": "opus-5-6-api-strict",
+          "severity": "high",
+          "category": "api",
+          "summary": "Thinking adaptatif obligatoire, liaison stricte de conversation et rétention 30 j imposée en API libre-service",
+          "impact": "HTTP 400 sur thinking disabled, tool_choice forcé, édition de tours/outils MCP ou absence de rétention 30 j (403 sur Google Cloud sans data sharing).",
+          "rule": "Ne pas modifier l'historique ni les outils en cours de session, fixer max_tokens ≥ 64 000 à xhigh/max et vérifier l'éligibilité ZDR avant déploiement."
+        },
+        {
+          "id": "opus-5-6-safety-filters",
+          "severity": "high",
+          "category": "model",
+          "summary": "Filtres sécurité conservateurs bloquant les revues défensives et persistant après bascule vers Opus 5.5",
+          "impact": "Arrêts sans explication sur revues défensives et faux positifs crypto/maths/LLM ; blocage conservé dans la session même après changement de modèle.",
+          "rule": "Pour un audit défensif bloqué, ouvrir une session neuve sur Opus 5.5 ou passer par le Cyber Verification Program.",
+          "issueRef": "claude-code#119720 / #119782"
+        },
+        {
+          "id": "opus-5-6-scope-max",
+          "severity": "high",
+          "category": "model",
+          "summary": "Dérives autonomes de périmètre et surcoût fort à effort max (et baisse d'appels AskUserQuestion)",
+          "impact": "Tours de plusieurs heures sans validation (5 h 17 min, 334M tokens) et 200k tokens/tâche à effort max (11,54 $/tâche).",
+          "rule": "Rester en medium/high par défaut, cadrer strictement le périmètre et poser un garde-fou externe (hook budget/sous-agents).",
+          "issueRef": "claude-code#119548 / #119860"
+        }
+      ],
+      "uncertainFields": [
+        "contextWindow.reliableThreshold",
+        "capabilities.visualUiDebug"
+      ],
+      "cardStatus": "watch_j7",
+      "harnessBugs": [
+        {
+          "id": "claude-code-119782",
+          "ref": "anthropics/claude-code#119782",
+          "url": "https://github.com/anthropics/claude-code/issues/119782",
+          "harness": "claude",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Un arrêt du classifieur de sécurité sur Opus 5.6 (ici sur une simple lecture ls/grep/head du dépôt local) se propage dans la même session après bascule vers Opus 5.5, qui refuse alors la même étape.",
+          "workaround": "Ouvrir une nouvelle session Opus 5.5 propre plutôt que de changer de modèle dans la session bloquée.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "claude-code-119720",
+          "ref": "anthropics/claude-code#119720",
+          "url": "https://github.com/anthropics/claude-code/issues/119720",
+          "harness": "claude",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Le filtre de sécurité interrompt sans motif ni catégorie des revues de code défensives sur Opus 5.6 (7 étapes bloquées dans 3 sessions sur 14, contre 0 sur 16 avec Opus 5.5).",
+          "workaround": "Revenir à Opus 5.5 pour les audits de sécurité défensifs (ou passer par le Cyber Verification Program).",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "claude-code-119548",
+          "ref": "anthropics/claude-code#119548",
+          "url": "https://github.com/anthropics/claude-code/issues/119548",
+          "harness": "claude",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Sur un petit correctif, un tour Opus 5.6 à effort max (et un second run confirmé à xhigh) a tourné 5 h 17 min sans point d'étape (34 sous-agents, 21 compactions, 334M tokens) en ignorant l'étape de validation du plan.",
+          "workaround": "Éviter max/xhigh sur les tâches bornées et poser un plafond externe hors modèle (hook PreToolUse contrôlant budget ou sous-agents).",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "claude-code-119860",
+          "ref": "anthropics/claude-code#119860",
+          "url": "https://github.com/anthropics/claude-code/issues/119860",
+          "harness": "claude",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Chute marquée des appels à AskUserQuestion sous Opus 5.6 malgré des instructions globales explicites (12,6 appels pour 100 tours contre 28,9 sur Opus 5.5), remplacés par des questions texte brut ou des choix unilatéraux.",
+          "workaround": "Rappeler explicitement l'usage d'AskUserQuestion dans le brief de tâche ou imposer une porte de validation explicite.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "opencode-75354",
+          "ref": "anomalyco/opencode#75354",
+          "url": "https://github.com/anomalyco/opencode/issues/75354",
+          "harness": "opencode",
+          "severity": "low",
+          "status": "open",
+          "symptom": "Après mise à jour de Claude Code (2.1.355), le provider claude-agent d'OpenCode 2.6.7 conserve le catalogue mis en cache et continue d'afficher claude-agent/opus comme Opus 5.5 même après redémarrage.",
+          "workaround": "Reconnecter le compte Claude Agent dans OpenCode pour déclencher status.refresh() et mettre à jour le catalogue.",
+          "lastCheckedAt": "2026-12-25"
+        }
+      ]
+    },
     {
       "id": "claude-opus-5-5",
       "shortId": "claude-opus-5-5",
@@ -81,7 +234,65 @@
           "issueRef": "claude-code#97117"
         }
       ],
-      "uncertainFields": []
+      "uncertainFields": [],
+      "cardStatus": "active",
+      "harnessBugs": [
+        {
+          "id": "vscode-341514",
+          "ref": "microsoft/vscode#341514",
+          "url": "https://github.com/microsoft/vscode/issues/341514",
+          "harness": "copilot",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Thinking adaptatif toujours actif (HTTP 400 sur disabled, tool_choice: any/tool ou historique édité) — Crash HTTP 400 immédiat lors d'un swap de modèle ou d'édition d'historique ; refus reasoning_extraction.",
+          "workaround": "Figer output_config.effort explicitement ; ne jamais réécrire l'historique ni demander l'affichage du raisonnement interne ; utiliser tool_choice=auto.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "vscode-346260",
+          "ref": "microsoft/vscode#346260",
+          "url": "https://github.com/microsoft/vscode/issues/346260",
+          "harness": "copilot",
+          "severity": "high",
+          "status": "mitigated",
+          "symptom": "Thinking adaptatif toujours actif (HTTP 400 sur disabled, tool_choice: any/tool ou historique édité) — Crash HTTP 400 immédiat lors d'un swap de modèle ou d'édition d'historique ; refus reasoning_extraction.",
+          "workaround": "Figer output_config.effort explicitement ; ne jamais réécrire l'historique ni demander l'affichage du raisonnement interne ; utiliser tool_choice=auto.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "claude-code-97117",
+          "ref": "anthropics/claude-code#97117",
+          "url": "https://github.com/anthropics/claude-code/issues/97117",
+          "harness": "claude",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Scope creep et dérive hors périmètre signalés en sessions longues — Modifications hors brief et régressions sur le code adjacent ; déclin multi-hop >250K (66,8 % GraphWalks).",
+          "workaround": "Périmètre strict limité aux fichiers du brief ; handoff structuré avant 250K tokens.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "claude-code-59309",
+          "ref": "anthropics/claude-code#59309",
+          "url": "https://github.com/anthropics/claude-code/issues/59309",
+          "harness": "claude",
+          "severity": "high",
+          "status": "mitigated",
+          "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
+          "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "claude-code-24460",
+          "ref": "anthropics/claude-code#24460",
+          "url": "https://github.com/anthropics/claude-code/issues/24460",
+          "harness": "claude",
+          "severity": "high",
+          "status": "mitigated",
+          "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
+          "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+          "lastCheckedAt": "2026-12-25"
+        }
+      ]
     },
     {
       "id": "claude-sonnet-5-5",
@@ -156,7 +367,32 @@
           "rule": "Plafonner Sonnet 5.5 à medium/high (max interdit) ; basculer sur Opus 5.5 plutôt que monter l'effort."
         }
       ],
-      "uncertainFields": []
+      "uncertainFields": [],
+      "cardStatus": "active",
+      "harnessBugs": [
+        {
+          "id": "claude-code-59309",
+          "ref": "anthropics/claude-code#59309",
+          "url": "https://github.com/anthropics/claude-code/issues/59309",
+          "harness": "claude",
+          "severity": "high",
+          "status": "mitigated",
+          "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
+          "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "claude-code-24460",
+          "ref": "anthropics/claude-code#24460",
+          "url": "https://github.com/anthropics/claude-code/issues/24460",
+          "harness": "claude",
+          "severity": "high",
+          "status": "mitigated",
+          "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
+          "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+          "lastCheckedAt": "2026-12-25"
+        }
+      ]
     },
     {
       "id": "claude-haiku-5-5",
@@ -223,7 +459,32 @@
           "rule": "Limiter Haiku 5.5 à ≤100K tokens en medium ; basculer sur gpt-6-luna pour l'extraction 100K–272K."
         }
       ],
-      "uncertainFields": []
+      "uncertainFields": [],
+      "cardStatus": "active",
+      "harnessBugs": [
+        {
+          "id": "claude-code-59309",
+          "ref": "anthropics/claude-code#59309",
+          "url": "https://github.com/anthropics/claude-code/issues/59309",
+          "harness": "claude",
+          "severity": "high",
+          "status": "mitigated",
+          "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
+          "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "claude-code-24460",
+          "ref": "anthropics/claude-code#24460",
+          "url": "https://github.com/anthropics/claude-code/issues/24460",
+          "harness": "claude",
+          "severity": "high",
+          "status": "mitigated",
+          "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
+          "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+          "lastCheckedAt": "2026-12-25"
+        }
+      ]
     },
     {
       "id": "claude-fable-5-2",
@@ -294,6 +555,64 @@
       ],
       "uncertainFields": [
         "Pas de courbe GraphWalks 1M publiée"
+      ],
+      "cardStatus": "active",
+      "harnessBugs": [
+        {
+          "id": "claude-code-117597",
+          "ref": "anthropics/claude-code#117597",
+          "url": "https://github.com/anthropics/claude-code/issues/117597",
+          "harness": "claude",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Régression en max, cap 50 % pool hebdo et dérive autonome de sous-agents — Coût ×3 en max (44,70 $/tâche + timeouts) et risque de spawn massif de sous-agents (#117597) ; requêtes cyber basculées sur Opus 4.8.",
+          "workaround": "Plafonner à xhigh (jamais max), fixer max_subagents=3 et réserver aux impasses algorithmiques hors sécurité offensive.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "vscode-341514",
+          "ref": "microsoft/vscode#341514",
+          "url": "https://github.com/microsoft/vscode/issues/341514",
+          "harness": "copilot",
+          "severity": "critical",
+          "status": "open",
+          "symptom": "Thinking adaptatif toujours actif (HTTP 400 sur disabled ou historique édité) — Crash HTTP 400 immédiat ; refus reasoning_extraction sans retry serveur.",
+          "workaround": "Figer output_config.effort explicitement, utiliser tool_choice=auto et interdire la réécriture d'historique.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "vscode-346260",
+          "ref": "microsoft/vscode#346260",
+          "url": "https://github.com/microsoft/vscode/issues/346260",
+          "harness": "copilot",
+          "severity": "critical",
+          "status": "mitigated",
+          "symptom": "Thinking adaptatif toujours actif (HTTP 400 sur disabled ou historique édité) — Crash HTTP 400 immédiat ; refus reasoning_extraction sans retry serveur.",
+          "workaround": "Figer output_config.effort explicitement, utiliser tool_choice=auto et interdire la réécriture d'historique.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "claude-code-59309",
+          "ref": "anthropics/claude-code#59309",
+          "url": "https://github.com/anthropics/claude-code/issues/59309",
+          "harness": "claude",
+          "severity": "high",
+          "status": "mitigated",
+          "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
+          "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "claude-code-24460",
+          "ref": "anthropics/claude-code#24460",
+          "url": "https://github.com/anthropics/claude-code/issues/24460",
+          "harness": "claude",
+          "severity": "high",
+          "status": "mitigated",
+          "symptom": "Non-héritage de CLAUDE.md par les sous-agents et perte après /compact — Règles de sécurité et Non-Goals silencieusement absents des sous-agents.",
+          "workaround": "Déplacer les interdits dans settings.json (permissions.deny + hooks PreToolUse exit 2) et préfixer les invariants au brief de chaque sous-agent.",
+          "lastCheckedAt": "2026-12-25"
+        }
       ]
     },
     {
@@ -370,6 +689,64 @@
       ],
       "uncertainFields": [
         "Pas de courbe GraphWalks 1M publiée"
+      ],
+      "cardStatus": "active",
+      "harnessBugs": [
+        {
+          "id": "codex-32486",
+          "ref": "openai/codex#32486",
+          "url": "https://github.com/openai/codex/issues/32486",
+          "harness": "codex",
+          "severity": "critical",
+          "status": "open",
+          "symptom": "Falaise tarifaire ×2 entrée / ×1,5 sortie à 272K tokens et mode Persistent 3× plus cher — +87,6 % à +120 % sur la facture dès 272K tokens ; Persistent (24h) coûte 3× max pour un score AA inférieur (63 vs 64).",
+          "workaround": "Compacter ou déclencher HANDOFF.md impérativement avant 250K tokens ; éviter Persistent hors boucle à vérificateur automatisé.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "paseo-2231",
+          "ref": "getpaseo/paseo#2231",
+          "url": "https://github.com/getpaseo/paseo/issues/2231",
+          "harness": "codex",
+          "severity": "critical",
+          "status": "fixed",
+          "symptom": "Codex en Plan mode édite du code si appendSystemPrompt global est défini — Perte du confinement lecture seule et éditions non autorisées pendant la planification.",
+          "workaround": "Laisser appendSystemPrompt global vide, porter les règles dans agentProfiles et assigner Claude/Antigravity/OpenCode au Planner.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "paseo-9604",
+          "ref": "getpaseo/paseo#9604",
+          "url": "https://github.com/getpaseo/paseo/issues/9604",
+          "harness": "codex",
+          "severity": "critical",
+          "status": "mitigated",
+          "symptom": "Codex en Plan mode édite du code si appendSystemPrompt global est défini — Perte du confinement lecture seule et éditions non autorisées pendant la planification.",
+          "workaround": "Laisser appendSystemPrompt global vide, porter les règles dans agentProfiles et assigner Claude/Antigravity/OpenCode au Planner.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "codex-13491",
+          "ref": "openai/codex#13491",
+          "url": "https://github.com/openai/codex/issues/13491",
+          "harness": "codex",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Plafond 32 KiB AGENTS.md, récursion fork_context=true (#13491) et JSONL obèses — Troncature des règles, boucles infinies de sous-agents et fichiers JSONL de 700 Mo à 200 Go.",
+          "workaround": "Maintenir AGENTS.md <32 KiB, interdire fork_context=true, isoler les captures dans un worker jetable (max 5 captures).",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "codex-28316",
+          "ref": "openai/codex#28316",
+          "url": "https://github.com/openai/codex/issues/28316",
+          "harness": "codex",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Plafond 32 KiB AGENTS.md, récursion fork_context=true (#13491) et JSONL obèses — Troncature des règles, boucles infinies de sous-agents et fichiers JSONL de 700 Mo à 200 Go.",
+          "workaround": "Maintenir AGENTS.md <32 KiB, interdire fork_context=true, isoler les captures dans un worker jetable (max 5 captures).",
+          "lastCheckedAt": "2026-12-25"
+        }
       ]
     },
     {
@@ -446,7 +823,76 @@
           "issueRef": "codex#63466"
         }
       ],
-      "uncertainFields": []
+      "uncertainFields": [],
+      "cardStatus": "active",
+      "harnessBugs": [
+        {
+          "id": "codex-63466",
+          "ref": "openai/codex#63466",
+          "url": "https://github.com/openai/codex/issues/63466",
+          "harness": "codex",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Retours d'over-engineering, omissions silencieuses et bruit en revue PR (12,7 % précision Qodex) — Réécritures non sollicitées en brownfield (#63466) et nombreux faux positifs si utilisé en relecteur principal.",
+          "workaround": "Cadrer les cibles autorisées et exiger le signalement des obstacles ; ne pas utiliser none ni max par défaut ; préférer Astra/Opus/Neon en revue PR.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "codex-32486",
+          "ref": "openai/codex#32486",
+          "url": "https://github.com/openai/codex/issues/32486",
+          "harness": "codex",
+          "severity": "critical",
+          "status": "open",
+          "symptom": "Falaise tarifaire rétroactive ×2 entrée / ×1,5 sortie à 272K tokens — +87,6 % à +120 % de coût sur toute la requête et vidage accéléré des quotas Codex.",
+          "workaround": "Fixer model_auto_compact_token_limit = 270000 et déclencher HANDOFF.md avant 250K tokens.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "paseo-2231",
+          "ref": "getpaseo/paseo#2231",
+          "url": "https://github.com/getpaseo/paseo/issues/2231",
+          "harness": "codex",
+          "severity": "critical",
+          "status": "fixed",
+          "symptom": "Codex en Plan mode édite du code si appendSystemPrompt global est défini — Perte du confinement lecture seule et éditions non autorisées pendant la planification.",
+          "workaround": "Laisser appendSystemPrompt global vide, porter les règles dans agentProfiles et assigner Claude/Antigravity/OpenCode au Planner.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "paseo-9604",
+          "ref": "getpaseo/paseo#9604",
+          "url": "https://github.com/getpaseo/paseo/issues/9604",
+          "harness": "codex",
+          "severity": "critical",
+          "status": "mitigated",
+          "symptom": "Codex en Plan mode édite du code si appendSystemPrompt global est défini — Perte du confinement lecture seule et éditions non autorisées pendant la planification.",
+          "workaround": "Laisser appendSystemPrompt global vide, porter les règles dans agentProfiles et assigner Claude/Antigravity/OpenCode au Planner.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "codex-13491",
+          "ref": "openai/codex#13491",
+          "url": "https://github.com/openai/codex/issues/13491",
+          "harness": "codex",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Plafond 32 KiB AGENTS.md, récursion fork_context=true (#13491) et JSONL obèses — Troncature des règles, boucles infinies de sous-agents et fichiers JSONL de 700 Mo à 200 Go.",
+          "workaround": "Maintenir AGENTS.md <32 KiB, interdire fork_context=true, isoler les captures dans un worker jetable (max 5 captures).",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "codex-28316",
+          "ref": "openai/codex#28316",
+          "url": "https://github.com/openai/codex/issues/28316",
+          "harness": "codex",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Plafond 32 KiB AGENTS.md, récursion fork_context=true (#13491) et JSONL obèses — Troncature des règles, boucles infinies de sous-agents et fichiers JSONL de 700 Mo à 200 Go.",
+          "workaround": "Maintenir AGENTS.md <32 KiB, interdire fork_context=true, isoler les captures dans un worker jetable (max 5 captures).",
+          "lastCheckedAt": "2026-12-25"
+        }
+      ]
     },
     {
       "id": "gpt-6.1-terra",
@@ -510,7 +956,43 @@
           "rule": "Cantonner gpt-6.1-terra à la revue bornée, au design UI rapide et au triage multimodal (<200K)."
         }
       ],
-      "uncertainFields": []
+      "uncertainFields": [],
+      "cardStatus": "active",
+      "harnessBugs": [
+        {
+          "id": "codex-32486",
+          "ref": "openai/codex#32486",
+          "url": "https://github.com/openai/codex/issues/32486",
+          "harness": "codex",
+          "severity": "critical",
+          "status": "open",
+          "symptom": "Falaise tarifaire rétroactive ×2 entrée / ×1,5 sortie à 272K tokens — +87,6 % à +120 % de coût sur toute la requête et vidage accéléré des quotas Codex.",
+          "workaround": "Fixer model_auto_compact_token_limit = 270000 et déclencher HANDOFF.md avant 250K tokens.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "codex-13491",
+          "ref": "openai/codex#13491",
+          "url": "https://github.com/openai/codex/issues/13491",
+          "harness": "codex",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Plafond 32 KiB AGENTS.md, récursion fork_context=true (#13491) et JSONL obèses — Troncature des règles, boucles infinies de sous-agents et fichiers JSONL de 700 Mo à 200 Go.",
+          "workaround": "Maintenir AGENTS.md <32 KiB, interdire fork_context=true, isoler les captures dans un worker jetable (max 5 captures).",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "codex-28316",
+          "ref": "openai/codex#28316",
+          "url": "https://github.com/openai/codex/issues/28316",
+          "harness": "codex",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Plafond 32 KiB AGENTS.md, récursion fork_context=true (#13491) et JSONL obèses — Troncature des règles, boucles infinies de sous-agents et fichiers JSONL de 700 Mo à 200 Go.",
+          "workaround": "Maintenir AGENTS.md <32 KiB, interdire fork_context=true, isoler les captures dans un worker jetable (max 5 captures).",
+          "lastCheckedAt": "2026-12-25"
+        }
+      ]
     },
     {
       "id": "gpt-6-luna",
@@ -572,7 +1054,43 @@
           "rule": "Réserver exclusivement à l'extraction/lint 100K–272K en subagent cadré."
         }
       ],
-      "uncertainFields": []
+      "uncertainFields": [],
+      "cardStatus": "active",
+      "harnessBugs": [
+        {
+          "id": "codex-32486",
+          "ref": "openai/codex#32486",
+          "url": "https://github.com/openai/codex/issues/32486",
+          "harness": "codex",
+          "severity": "critical",
+          "status": "open",
+          "symptom": "Falaise tarifaire rétroactive ×2 entrée / ×1,5 sortie à 272K tokens — +87,6 % à +120 % de coût sur toute la requête et vidage accéléré des quotas Codex.",
+          "workaround": "Fixer model_auto_compact_token_limit = 270000 et déclencher HANDOFF.md avant 250K tokens.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "codex-13491",
+          "ref": "openai/codex#13491",
+          "url": "https://github.com/openai/codex/issues/13491",
+          "harness": "codex",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Plafond 32 KiB AGENTS.md, récursion fork_context=true (#13491) et JSONL obèses — Troncature des règles, boucles infinies de sous-agents et fichiers JSONL de 700 Mo à 200 Go.",
+          "workaround": "Maintenir AGENTS.md <32 KiB, interdire fork_context=true, isoler les captures dans un worker jetable (max 5 captures).",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "codex-28316",
+          "ref": "openai/codex#28316",
+          "url": "https://github.com/openai/codex/issues/28316",
+          "harness": "codex",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Plafond 32 KiB AGENTS.md, récursion fork_context=true (#13491) et JSONL obèses — Troncature des règles, boucles infinies de sous-agents et fichiers JSONL de 700 Mo à 200 Go.",
+          "workaround": "Maintenir AGENTS.md <32 KiB, interdire fork_context=true, isoler les captures dans un worker jetable (max 5 captures).",
+          "lastCheckedAt": "2026-12-25"
+        }
+      ]
     },
     {
       "id": "gemini-4-neon",
@@ -648,7 +1166,87 @@
           "issueRef": "antigravity-cli#2709 / traycer#5261"
         }
       ],
-      "uncertainFields": []
+      "uncertainFields": [],
+      "cardStatus": "active",
+      "harnessBugs": [
+        {
+          "id": "antigravity-cli-1665",
+          "ref": "google-antigravity/antigravity-cli#1665",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/1665",
+          "harness": "antigravity",
+          "severity": "critical",
+          "status": "open",
+          "symptom": "Éviction du prompt cache dès 25–30 s inter-tours et invalidation 100 % sur changement de thought_level — Taux de hit chutant à 33,6 % (30–60 s) et 9,0 % (1–2 min), multipliant la consommation de quota/coût par 2,5×–5×.",
+          "workaround": "Découper les appels outils lourds (>25 s) hors boucle Neon ; ne jamais modifier thought_level en cours de session.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "antigravity-cli-2713",
+          "ref": "google-antigravity/antigravity-cli#2713",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/2713",
+          "harness": "antigravity",
+          "severity": "critical",
+          "status": "open",
+          "symptom": "Éviction du prompt cache dès 25–30 s inter-tours et invalidation 100 % sur changement de thought_level — Taux de hit chutant à 33,6 % (30–60 s) et 9,0 % (1–2 min), multipliant la consommation de quota/coût par 2,5×–5×.",
+          "workaround": "Découper les appels outils lourds (>25 s) hors boucle Neon ; ne jamais modifier thought_level en cours de session.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "antigravity-cli-2709",
+          "ref": "google-antigravity/antigravity-cli#2709",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/2709",
+          "harness": "antigravity",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Traverse silencieusement exit_plan_mode sur ACP (#2709) et code parfois verbeux — Plans exécutés sans validation humaine sur ACP ; inflation de lignes sans Non-Goals explicites.",
+          "workaround": "Exiger un marqueur d'approbation explicite avant toute écriture et fixer Non-Goals + règles dès le 1er brief.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "traycer-5261",
+          "ref": "traycerai/traycer#5261",
+          "url": "https://github.com/traycerai/traycer/issues/5261",
+          "harness": "antigravity",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Traverse silencieusement exit_plan_mode sur ACP (#2709) et code parfois verbeux — Plans exécutés sans validation humaine sur ACP ; inflation de lignes sans Non-Goals explicites.",
+          "workaround": "Exiger un marqueur d'approbation explicite avant toute écriture et fixer Non-Goals + règles dès le 1er brief.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "traycer-5466",
+          "ref": "traycerai/traycer#5466",
+          "url": "https://github.com/traycerai/traycer/issues/5466",
+          "harness": "antigravity",
+          "severity": "critical",
+          "status": "open",
+          "symptom": "Split-brain silencieux A2A et boucles 502 Bad Gateway de 65 s — Messages présents dans l'UI Traycer mais absents du transcript fournisseur ; blocages 502.",
+          "workaround": "Interdire Antigravity en Lead parallèle sur Traycer ; utiliser Claude Code ou Codex en Lead.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "traycer-5174",
+          "ref": "traycerai/traycer#5174",
+          "url": "https://github.com/traycerai/traycer/issues/5174",
+          "harness": "antigravity",
+          "severity": "critical",
+          "status": "open",
+          "symptom": "Split-brain silencieux A2A et boucles 502 Bad Gateway de 65 s — Messages présents dans l'UI Traycer mais absents du transcript fournisseur ; blocages 502.",
+          "workaround": "Interdire Antigravity en Lead parallèle sur Traycer ; utiliser Claude Code ou Codex en Lead.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "antigravity-cli-1641",
+          "ref": "google-antigravity/antigravity-cli#1641",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641",
+          "harness": "antigravity",
+          "severity": "critical",
+          "status": "fixed",
+          "symptom": "Écriture disque quadratique task-N.log (287 Go en 3h30, jusqu'à 1 To) — Usure SSD critique et saturation disque rapide.",
+          "workaround": "Mettre à jour vers agy ≥1.5.31 et lancer les serveurs dev/watchers hors agent avec --quiet.",
+          "lastCheckedAt": "2026-12-25"
+        }
+      ]
     },
     {
       "id": "gemini-4-carbon",
@@ -712,6 +1310,75 @@
       ],
       "uncertainFields": [
         "Plafond exact de contexte sous Antigravity non publié"
+      ],
+      "cardStatus": "active",
+      "harnessBugs": [
+        {
+          "id": "antigravity-cli-1613",
+          "ref": "google-antigravity/antigravity-cli#1613",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/1613",
+          "harness": "antigravity",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Rejette xhigh/max (HTTP 400) et incident ponctuel de tool-skipping (#1613) — Crash API sur effort >high ; actions parfois déclarées faites sans exécution d'outil.",
+          "workaround": "Utiliser medium (ou high sur impasse) en 1 prompt propre ; toujours exiger une sortie brute d'outil vérifiée.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "antigravity-cli-1665",
+          "ref": "google-antigravity/antigravity-cli#1665",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/1665",
+          "harness": "antigravity",
+          "severity": "critical",
+          "status": "open",
+          "symptom": "Éviction du prompt cache dès 25–30 s inter-tours (#1665) & rupture sur changement thought_level (#2713) — Hit rate chutant à 33,6 % (30–60 s) puis 9,0 % (1–2 min) : quota/coût ×2,5 à ×5.",
+          "workaround": "Sortir les commandes longues de la boucle Neon et garder thought_level figé sur toute la session.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "antigravity-cli-2713",
+          "ref": "google-antigravity/antigravity-cli#2713",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/2713",
+          "harness": "antigravity",
+          "severity": "critical",
+          "status": "open",
+          "symptom": "Éviction du prompt cache dès 25–30 s inter-tours (#1665) & rupture sur changement thought_level (#2713) — Hit rate chutant à 33,6 % (30–60 s) puis 9,0 % (1–2 min) : quota/coût ×2,5 à ×5.",
+          "workaround": "Sortir les commandes longues de la boucle Neon et garder thought_level figé sur toute la session.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "traycer-5466",
+          "ref": "traycerai/traycer#5466",
+          "url": "https://github.com/traycerai/traycer/issues/5466",
+          "harness": "antigravity",
+          "severity": "critical",
+          "status": "open",
+          "symptom": "Split-brain silencieux A2A et boucles 502 Bad Gateway de 65 s — Messages présents dans l'UI Traycer mais absents du transcript fournisseur ; blocages 502.",
+          "workaround": "Interdire Antigravity en Lead parallèle sur Traycer ; utiliser Claude Code ou Codex en Lead.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "traycer-5174",
+          "ref": "traycerai/traycer#5174",
+          "url": "https://github.com/traycerai/traycer/issues/5174",
+          "harness": "antigravity",
+          "severity": "critical",
+          "status": "open",
+          "symptom": "Split-brain silencieux A2A et boucles 502 Bad Gateway de 65 s — Messages présents dans l'UI Traycer mais absents du transcript fournisseur ; blocages 502.",
+          "workaround": "Interdire Antigravity en Lead parallèle sur Traycer ; utiliser Claude Code ou Codex en Lead.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "antigravity-cli-1641",
+          "ref": "google-antigravity/antigravity-cli#1641",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641",
+          "harness": "antigravity",
+          "severity": "critical",
+          "status": "fixed",
+          "symptom": "Écriture disque quadratique task-N.log (287 Go en 3h30, jusqu'à 1 To) — Usure SSD critique et saturation disque rapide.",
+          "workaround": "Mettre à jour vers agy ≥1.5.31 et lancer les serveurs dev/watchers hors agent avec --quiet.",
+          "lastCheckedAt": "2026-12-25"
+        }
       ]
     },
     {
@@ -783,7 +1450,54 @@
           "issueRef": "antigravity-cli#2712"
         }
       ],
-      "uncertainFields": []
+      "uncertainFields": [],
+      "cardStatus": "watch_j7",
+      "harnessBugs": [
+        {
+          "id": "antigravity-cli-2712",
+          "ref": "google-antigravity/antigravity-cli#2712",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/2712",
+          "harness": "antigravity",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Chute de 15 pts sous high (hallucinations 30–59 %) et cache tombant à 0 % après 5 min — Code peu fiable en low/minimal et ré-ingestion complète après pause >5 min.",
+          "workaround": "Exécuter Helium à high/xhigh sur le code et privilégier des tâches atomiques rapides (/swarm).",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "traycer-5466",
+          "ref": "traycerai/traycer#5466",
+          "url": "https://github.com/traycerai/traycer/issues/5466",
+          "harness": "antigravity",
+          "severity": "critical",
+          "status": "open",
+          "symptom": "Split-brain silencieux A2A et boucles 502 Bad Gateway de 65 s — Messages présents dans l'UI Traycer mais absents du transcript fournisseur ; blocages 502.",
+          "workaround": "Interdire Antigravity en Lead parallèle sur Traycer ; utiliser Claude Code ou Codex en Lead.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "traycer-5174",
+          "ref": "traycerai/traycer#5174",
+          "url": "https://github.com/traycerai/traycer/issues/5174",
+          "harness": "antigravity",
+          "severity": "critical",
+          "status": "open",
+          "symptom": "Split-brain silencieux A2A et boucles 502 Bad Gateway de 65 s — Messages présents dans l'UI Traycer mais absents du transcript fournisseur ; blocages 502.",
+          "workaround": "Interdire Antigravity en Lead parallèle sur Traycer ; utiliser Claude Code ou Codex en Lead.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "antigravity-cli-1641",
+          "ref": "google-antigravity/antigravity-cli#1641",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641",
+          "harness": "antigravity",
+          "severity": "critical",
+          "status": "fixed",
+          "symptom": "Écriture disque quadratique task-N.log (287 Go en 3h30, jusqu'à 1 To) — Usure SSD critique et saturation disque rapide.",
+          "workaround": "Mettre à jour vers agy ≥1.5.31 et lancer les serveurs dev/watchers hors agent avec --quiet.",
+          "lastCheckedAt": "2026-12-25"
+        }
+      ]
     },
     {
       "id": "gemini-4-hydrogen",
@@ -851,6 +1565,53 @@
       ],
       "uncertainFields": [
         "Plafond exact de contexte sous Antigravity non publié"
+      ],
+      "cardStatus": "active",
+      "harnessBugs": [
+        {
+          "id": "antigravity-cli-2712",
+          "ref": "google-antigravity/antigravity-cli#2712",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/2712",
+          "harness": "antigravity",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Sur-réflexion xhigh Hydrogen (3–5×), anomalies EOS (\\x0c) et cache Helium 5 min — Explosion de coût sans gain, chute GraphWalks à 58,5 % (Hydrogen >256K), hallucinations 30–59 % (Helium low/minimal).",
+          "workaround": "Interdire xhigh sur Hydrogen (<250K), garder Helium ≥high, appliquer Quote-to-Verify.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "traycer-5466",
+          "ref": "traycerai/traycer#5466",
+          "url": "https://github.com/traycerai/traycer/issues/5466",
+          "harness": "antigravity",
+          "severity": "critical",
+          "status": "open",
+          "symptom": "Split-brain silencieux A2A et boucles 502 Bad Gateway de 65 s — Messages présents dans l'UI Traycer mais absents du transcript fournisseur ; blocages 502.",
+          "workaround": "Interdire Antigravity en Lead parallèle sur Traycer ; utiliser Claude Code ou Codex en Lead.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "traycer-5174",
+          "ref": "traycerai/traycer#5174",
+          "url": "https://github.com/traycerai/traycer/issues/5174",
+          "harness": "antigravity",
+          "severity": "critical",
+          "status": "open",
+          "symptom": "Split-brain silencieux A2A et boucles 502 Bad Gateway de 65 s — Messages présents dans l'UI Traycer mais absents du transcript fournisseur ; blocages 502.",
+          "workaround": "Interdire Antigravity en Lead parallèle sur Traycer ; utiliser Claude Code ou Codex en Lead.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "antigravity-cli-1641",
+          "ref": "google-antigravity/antigravity-cli#1641",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641",
+          "harness": "antigravity",
+          "severity": "critical",
+          "status": "fixed",
+          "symptom": "Écriture disque quadratique task-N.log (287 Go en 3h30, jusqu'à 1 To) — Usure SSD critique et saturation disque rapide.",
+          "workaround": "Mettre à jour vers agy ≥1.5.31 et lancer les serveurs dev/watchers hors agent avec --quiet.",
+          "lastCheckedAt": "2026-12-25"
+        }
       ]
     },
     {
@@ -918,7 +1679,9 @@
       "uncertainFields": [
         "Courbe 1M non publiée",
         "Absence de benchmark public de revue brownfield"
-      ]
+      ],
+      "cardStatus": "active",
+      "harnessBugs": []
     },
     {
       "id": "muse-ember-1-1",
@@ -1048,7 +1811,9 @@
       ],
       "uncertainFields": [
         "Benchmarks RULER / GraphWalks 1M absents"
-      ]
+      ],
+      "cardStatus": "active",
+      "harnessBugs": []
     },
     {
       "id": "deepseek-v4.1-flash-1214",
@@ -1115,7 +1880,9 @@
       ],
       "uncertainFields": [
         "GraphWalks 1M non publié"
-      ]
+      ],
+      "cardStatus": "active",
+      "harnessBugs": []
     },
     {
       "id": "grok-4.7",
@@ -1179,7 +1946,9 @@
           "rule": "Plafonner sous 200K tokens et éviter xhigh."
         }
       ],
-      "uncertainFields": []
+      "uncertainFields": [],
+      "cardStatus": "active",
+      "harnessBugs": []
     },
     {
       "id": "mistral-5-flash",
@@ -1242,7 +2011,9 @@
       "uncertainFields": [
         "Statut Public Preview",
         "Aucune courbe 1M publiée"
-      ]
+      ],
+      "cardStatus": "active",
+      "harnessBugs": []
     },
     {
       "id": "qwen4-max",
@@ -1302,7 +2073,9 @@
       ],
       "uncertainFields": [
         "Données 1M indépendantes absentes"
-      ]
+      ],
+      "cardStatus": "active",
+      "harnessBugs": []
     },
     {
       "id": "mai-code-2.1",

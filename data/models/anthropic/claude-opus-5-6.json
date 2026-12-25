@@ -25,13 +25,13 @@
     "max"
   ],
   "recommendedEffortByRole": {
-    "lead": "medium (high archi/ambigu ; éviter max)",
+    "lead": "medium (high archi/ambigu)",
     "builders": "medium–high (xhigh complexe)",
     "ui_systems": "medium–high",
     "surgeons": "high (low/med triage ; xhigh non monotone en review)",
     "data_scouts": "low–medium",
-    "joker": "high–xhigh (max uniquement recherche longue)",
-    "auditor": "high (revue PR ; éviter xhigh/max)"
+    "joker": "high–xhigh",
+    "auditor": "high (revue PR)"
   },
   "roleScores": {
     "lead": {
@@ -391,7 +391,7 @@
     },
     {
       "surface": "subscription",
-      "claim": "Disponible sur tous les plans payants Claude (Pro, Max, Ultra, Team, Enterprise) ; le plan Free utilise Sonnet 5.6 par défaut. Limites d'usage doublées sur plans éligibles du 21 déc. 2026 au 3 janv. 2027 (16 h PT).",
+      "claim": "Disponible sur tous les plans payants Claude (Pro, Max, Ultra, Team, Enterprise) ; le plan Free utilise Sonnet 5.6 par défaut. Limites d'usage portées jusqu'à 2× sur les plans éligibles du 21 déc. 2026 au 3 janv. 2027 (16 h PT).",
       "sourceUrl": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
     },
     {
@@ -682,8 +682,7 @@
         "category": "api",
         "summary": "Thinking adaptatif obligatoire, liaison stricte de conversation et rétention 30 j imposée en API libre-service",
         "impact": "HTTP 400 sur thinking disabled, tool_choice forcé, édition de tours/outils MCP ou absence de rétention 30 j (403 sur Google Cloud sans data sharing).",
-        "rule": "Ne pas modifier l'historique ni les outils en cours de session, fixer max_tokens ≥ 64 000 à xhigh/max et vérifier l'éligibilité ZDR avant déploiement.",
-        "issueRef": "whats-new-opus-5-6"
+        "rule": "Ne pas modifier l'historique ni les outils en cours de session, fixer max_tokens ≥ 64 000 à xhigh/max et vérifier l'éligibilité ZDR avant déploiement."
       },
       {
         "id": "opus-5-6-safety-filters",

@@ -110,6 +110,11 @@ Chaque benchmark s'écrit `{ metric, score, context, sourceUrl, date }`. `contex
 - **Rempli** : ne corrige que ce qu'une source contredit.
 - **`null`** : remplis-le en suivant la forme d'une fiche voisine. Attention, `engine.harness` et `engine.compatibleHarnesses` utilisent les identifiants `muse`, `grok`, `mistral` (et non `muse-code`, `grok-build`, `mistral-vibe` ; pas de `api`).
 
+Deux règles de l'Onglet 1, contrôlées par `build:catalog` :
+
+- `engine.pitfalls[].issueRef` ne contient que des issues présentes dans `harnessBugs`, au format `depot#numéro` ou `depot#1 / #2`. Sans issue, omets le champ (jamais une URL ni un nom de page).
+- `recommendedEffortByRole` ne cite aucun niveau présent dans `engine.avoidEfforts`, même pour le déconseiller : la mise en garde va dans `avoidEfforts`.
+
 Dès que `engine` est rempli, il faut aussi `roleScores`, `injectableRule`, `contextWindow.advertised.tokensK` non nul, et `engine.defaultEffort` présent dans `effortsSupported`.
 
 ## 5. Bugs de harnais (`harnessBugs`)

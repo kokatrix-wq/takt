@@ -5,6 +5,7 @@ import orchestratorsRaw from './orchestrators.json';
 import modelsRaw from './models.json';
 import governanceRaw from './governance.json';
 import manifestRaw from './reports/manifest.json';
+import { governanceData } from './ssot';
 import {
   GovernanceDataSchema,
   ModelsDataSchema,
@@ -457,7 +458,7 @@ describe('role preferences (m-17)', () => {
 });
 
 describe('issue links (Q11)', () => {
-  const urls = rawGovernance.issueUrls;
+  const urls = governanceData.issueUrls;
 
   /** every issueRef string carried by the three JSON files */
   function collectIssueRefs(node: unknown, acc: Set<string>): Set<string> {

@@ -97,12 +97,54 @@ export function toModelSpec(card) {
   };
 }
 
+/** `claude-code#59309 / #24460` -> [`claude-code#59309`, `claude-code#24460`] (le dépôt est hérité). */
+export function splitIssueRef(ref) {
+  let repo = '';
+  return ref.split(' / ').map((atom) => {
+    const match = /^([\w.-]*)#(\d+)$/.exec(atom);
+    if (!match) return atom;
+    repo = match[1] || repo;
+    return `${repo}#${match[2]}`;
+  });
+}
+
+const EFFORT_WORD = /(≠|≤|\b(?:sans|jamais|pas|ou)\s+|viter\s+)?(?<![a-z])(minimal|medium|xhigh|high|none|low|max)(?![a-z])/g;
+
+/** Règles de l'Onglet 1 que le schéma seul ne peut pas exprimer. */
+function engineErrors({ where, data: card }, knownRefs) {
+  if (!card.engine) return [];
+  const errors = [];
+  const avoided = new Set(card.engine.avoidEfforts.map((a) => a.effort));
+  for (const [role, text] of Object.entries(card.recommendedEffortByRole)) {
+    for (const [, prefix, effort] of text.toLowerCase().matchAll(EFFORT_WORD)) {
+      if (prefix && prefix.trim() !== 'ou') continue;
+      if (!card.effortsSupported.includes(effort) || avoided.has(effort)) {
+        errors.push(`${where} : recommendedEffortByRole.${role} cite « ${effort} », non supporté ou présent dans engine.avoidEfforts`);
+      }
+    }
+  }
+  const refs = new Set([...knownRefs, ...card.harnessBugs.map((b) => `${b.repo.split('/')[1]}#${b.issueNumber}`)]);
+  card.engine.pitfalls.forEach((pitfall, i) => {
+    if (!pitfall.issueRef) return;
+    for (const atom of splitIssueRef(pitfall.issueRef)) {
+      if (!refs.has(atom)) {
+        errors.push(`${where} : engine.pitfalls.${i}.issueRef « ${atom} » doit être une issue de harnessBugs (format depot#numéro)`);
+      }
+    }
+  });
+  return errors;
+}
+
 /** Lit et valide tout le catalogue. Ne lève pas : toutes les erreurs sont renvoyées d'un coup. */
 export function compileCatalog(root = ROOT) {
   const errors = [];
   const cards = listJson(join(root, 'data/models')).map((f) => parseFile(f, ModelCardSchema, root, errors)).filter(Boolean);
   const backlog = listJson(join(root, 'data/backlog')).map((f) => parseFile(f, ModelSchema, root, errors)).filter(Boolean);
   const registryFile = parseFile(join(root, 'research/registry.json'), RegistrySchema, root, errors);
+
+  const governancePath = join(root, 'src/data/governance.json');
+  const knownRefs = existsSync(governancePath) ? Object.keys(JSON.parse(readFileSync(governancePath, 'utf8')).issueUrls) : [];
+  for (const card of cards) errors.push(...engineErrors(card, knownRefs));
 
   const byId = new Map();
   for (const entry of [...cards, ...backlog]) {

@@ -14,7 +14,31 @@ import {
 
 export const orchestratorsData: OrchestratorsData = OrchestratorsDataSchema.parse(orchestratorsRaw);
 export const modelsData: ModelsData = ModelsDataSchema.parse(modelsRaw);
-export const governanceData: GovernanceData = GovernanceDataSchema.parse(governanceRaw);
+
+/** Liens saisis dans governance.json, complétés par les issues des fiches (`harnessBugs`). */
+function withCardIssueUrls(governance: GovernanceData): GovernanceData {
+  const issueUrls = { ...governance.issueUrls };
+  for (const model of modelsData.models) {
+    for (const bug of model.harnessBugs ?? []) {
+      const [repo, number] = bug.ref.slice(bug.ref.indexOf('/') + 1).split('#');
+      issueUrls[`${repo}#${number}`] ??= [{ label: `${repo} #${number}`, url: bug.url }];
+    }
+    for (const { issueRef } of model.pitfalls) {
+      if (!issueRef || issueUrls[issueRef]) continue;
+      // `depot#1 / #2` : le second numéro hérite du dépôt du premier.
+      let repo = '';
+      const links = issueRef.split(' / ').flatMap((atom) => {
+        const [name, number] = atom.split('#');
+        repo = name || repo;
+        return issueUrls[`${repo}#${number}`] ?? [];
+      });
+      if (links.length > 0) issueUrls[issueRef] = links;
+    }
+  }
+  return { ...governance, issueUrls };
+}
+
+export const governanceData: GovernanceData = withCardIssueUrls(GovernanceDataSchema.parse(governanceRaw));
 
 export const ORCHESTRATORS: readonly Orchestrator[] = orchestratorsData.orchestrators;
 export const MODELS: readonly ModelSpec[] = modelsData.models;

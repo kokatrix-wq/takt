@@ -209,6 +209,13 @@ describe('catalogue réel', () => {
     }
   });
 
+  it('projette statut et bugs des fiches dans l’Onglet 1', () => {
+    const { models } = ModelsDataSchema.parse(JSON.parse(outputs!['src/data/models.json']!));
+    const luna = models.find((m) => m.id === 'gpt-6-luna')!;
+    expect(luna.cardStatus).toBeDefined();
+    expect(models.flatMap((m) => m.harnessBugs ?? []).length).toBeGreaterThan(0);
+  });
+
   it('conserve les modèles du backlog dans l’Onglet 1', () => {
     const ids = ModelsDataSchema.parse(JSON.parse(outputs!['src/data/models.json']!)).models.map((m) => m.id);
     expect(ids).toEqual(expect.arrayContaining(['muse-ember-1-1', 'mai-code-2.1']));
@@ -258,5 +265,27 @@ describe('compileCatalog — erreurs', () => {
     const { errors } = compileCatalog(root);
     expect(errors.join()).toContain('JSON illisible');
     expect(errors.join()).toContain('gpt-6-luna.json');
+  });
+});
+
+describe('règles de l’Onglet 1', () => {
+  it('rejette un effort déconseillé dans les recommandations et une issueRef sans issue', () => {
+    const root = mkdtempSync(join(tmpdir(), 'takt-catalog-'));
+    try {
+      cpSync(join(ROOT, 'data'), join(root, 'data'), { recursive: true });
+      cpSync(join(ROOT, 'research/registry.json'), join(root, 'research/registry.json'));
+      cpSync(join(ROOT, 'src/data/governance.json'), join(root, 'src/data/governance.json'));
+      const file = join(root, 'data/models/anthropic/claude-opus-5-5.json');
+      const card = JSON.parse(readFileSync(file, 'utf8')) as ModelCard;
+      card.engine!.avoidEfforts = [{ effort: 'max', reason: 'x' }];
+      card.recommendedEffortByRole.lead = 'high ou max';
+      card.engine!.pitfalls[0]!.issueRef = 'claude-code#1';
+      writeFileSync(file, JSON.stringify(card));
+      const errors = compileCatalog(root).errors.join('\n');
+      expect(errors).toContain('recommendedEffortByRole.lead cite « max »');
+      expect(errors).toContain('« claude-code#1 » doit être une issue de harnessBugs');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
