@@ -8,7 +8,16 @@ Trois commandes, à la racine du dépôt. Entre la deuxième et la troisième, d
 npm run radar -- --update-issues
 ```
 
-Interroge les sources publiques (modèles et prix, issues, versions des harnais), met à jour le suivi des issues et écrit `research/delta.json` : ce qui demande une passe d'agent. Le format est `DeltaSchema` dans `research/registry.schema.ts`. Une vérification en échec apparaît dans `errors` : ce n'est pas « rien à signaler ».
+Interroge les sources publiques (modèles et prix OpenRouter, issues GitHub des fiches, de `src/data/governance.json` et de `src/data/orchestrators.json`, versions des harnais/orchestrateurs), détecte les revues J+7 dues (`watch_j7` dès `releaseDate` + 7 jours UTC, ou sans `releaseDate`) et l'obsolescence (> 45 jours) des fiches Top 20 ainsi que de `governance.json` et `orchestrators.json`. Il écrit `research/delta.json` (`DeltaSchema` dans `research/registry.schema.ts`) sans jamais modifier `governance.json`, `orchestrators.json` ni les fiches (hors `--update-issues` explicite sur `harnessBugs`). Une vérification en échec apparaît dans `errors` : ce n'est pas « rien à signaler ».
+
+### Passage hebdomadaire GitHub Actions
+
+Le workflow `.github/workflows/radar.yml` (lundi 07:00 UTC ou `workflow_dispatch`) tourne en lecture sur le dépôt (`contents: read`, `issues: write`) : il ne committe jamais `research/registry.json`.
+
+- Il met à jour (ou crée) l'issue **Takt Radar — Delta hebdomadaire** avec le rapport complet (`--summary`).
+- S'il y a matière à traiter (au moins une entrée dans le delta ou dans `errors`), `radar.mjs --alert` génère un commentaire court qui mentionne `@<propriétaire>` (issu de `github.repository_owner` via `env:`), avec uniquement les compteurs par catégorie et un renvoi au corps de l'issue (aucun titre ni nom externe).
+- **Anti-doublon** : une empreinte cachée (`<!-- takt-radar-fingerprint:… -->`) dans le dernier commentaire du bot empêche de re-poster le même contenu deux fois de suite. L'empreinte ignore `ageDays` et `generatedAt`, mais inclut la semaine ISO UTC tant qu'une revue J+7 est due afin de la rappeler chaque semaine jusqu'à arbitrage.
+- **Limite GitHub** : sur un dépôt public, GitHub désactive automatiquement les workflows planifiés (`schedule`) après **60 jours sans activité** sur le dépôt ; les réactiver dans l'onglet *Actions* ou pousser un commit si nécessaire.
 
 ## 2. Plan de travail
 
@@ -16,9 +25,9 @@ Interroge les sources publiques (modèles et prix, issues, versions des harnais)
 npm run factory:plan
 ```
 
-Écrit `research/runs/<date>/` : `plan.md` (lots de 4 au plus, marche à suivre) et un brief `worker-<id>.md` par modèle à relancer (fiche périmée, prix ou contexte changé, issue fermée). Delta vide : rien n'est écrit.
+Écrit `research/runs/<date>/` : `plan.md` (lots de 4 au plus, marche à suivre) et un brief `worker-<id>.md` par modèle à relancer (revue J+7 due, fiche périmée, prix ou contexte changé, issue fermée liée à une fiche). Delta vide : rien n'est écrit.
 
-Pour chaque brief : un agent neuf dans son propre worktree git, le contenu du fichier en premier message. Il committe sa seule fiche, qui reste `enriched` avec `auditorModel: null`.
+Pour chaque brief : un agent neuf dans son propre worktree git, le contenu du fichier en premier message. Il committe sa seule fiche, qui reste `enriched` avec `auditorModel: null`. En revue J+7, le worker revérifie la fiche et **propose** le statut dans sa réponse sans modifier `status`.
 
 | Option | Effet |
 | --- | --- |
@@ -48,6 +57,8 @@ Valide toutes les fiches et régénère `src/data/models.json`, `src/data/catalo
 
 ## Ce qu'un humain décide
 
+- **Revue J+7 (`watch_j7`)** : passer la fiche en `active`, prolonger `watch_j7`, ou corriger.
+- **Règles et outils suivis** (`governance.json`, `orchestrators.json` périmés ou issue citée fermée) : vérifier si une règle ou un piège doit être mis à jour ou retiré (aucun brief de fiche modèle).
 - **Nouveau modèle** : le Top 20 est figé ; choisir s'il en remplace un (fiche et registre à la main).
 - **Nouvelle version d'un harnais** : relancer ou non les modèles listés.
 - **Écarts signalés par un worker** (notes, statut, bugs retirés) : les relire avant de merger.
