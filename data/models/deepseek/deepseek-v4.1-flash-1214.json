@@ -47,8 +47,8 @@
       "justification": "Solide en exécution terminal (57,0 % TB 4.1, 55,6 % sur AA) et tâches autonomes (75,8 % AutomationBench-AA v1.5), mais limité sur les tâches de code complexes (28,4 % FrontierCode-AA 2.0, 13,1 % SWE-sweep éditeur) et faible non-hallucination (35,82 % AA-Omniscience v1.1)."
     },
     "data_scouts": {
-      "score": 4,
-      "justification": "Très économique à grand volume (0,30/1,20 $/M pointe, 0,15/0,60 $/M hors pointe, -98 % cache hit), fenêtre 1M / 384K sortie et outils parallèles, mais aucun seuil de contexte fiable mesuré publié, 64,18 % d'hallucinations (AA-Omniscience) et plafond 200K sur OpenCode Free."
+      "score": 5,
+      "justification": "Très économique à grand volume (0,30/1,20 $/M pointe, 0,15/0,60 $/M hors pointe, -98 % cache hit), fenêtre 1M / 384K sortie et outils parallèles, mais aucun seuil de contexte fiable mesuré publié, 64,18 % d'hallucinations (AA-Omniscience) et plafond 200K sur OpenCode Free. Note 5 maintenue (ordre arbitré le 22 déc. 2026) ; le worker proposait 4 pour ces réserves."
     },
     "joker": {
       "score": 3,
@@ -92,7 +92,7 @@
   "strengths": [
     {
       "taskFamily": "builders",
-      "claim": "Rapport qualité/prix agentique très compétitif sur Artificial Analysis Coding Agent Index (DeepSeek Harness) : score 49,0 à effort max pour 0,43 $/tâche et 46,5 à effort high pour 0,36 $/tâche.",
+      "claim": "Rapport qualité/prix agentique très compétitif sur Artificial Analysis Coding Agent Index (DeepSeek Harness) : score 49,0 à effort max pour 0,43 $/tâche en 19,4 min et 46,5 à effort high pour 0,36 $/tâche.",
       "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
     },
     {
@@ -660,8 +660,7 @@
     ],
     "uncertainFields": [
       "Seuil de contexte fiable non publié (aucune courbe GraphWalks, MRCR ou RULER publiée pour DeepSeek-V4.1-Flash-1214)",
-      "BIRD Mini-Dev SQL (59,67 %) mesuré sur la version antérieure DeepSeek-V4.1-Flash (sept. 2026), non re-mesuré sur 1214",
-      "Durée moyenne par tâche sur AA Coding Agent Index (19,4 min en V1) non vérifiée sur le rendu graphique JS"
+      "BIRD Mini-Dev SQL (59,67 %) mesuré sur la version antérieure DeepSeek-V4.1-Flash (sept. 2026), non re-mesuré sur 1214"
     ]
   }
 }

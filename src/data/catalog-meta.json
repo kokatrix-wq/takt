@@ -3,12 +3,12 @@
   "lastRadarAt": null,
   "counts": {
     "cards": 20,
-    "verified": 14,
+    "verified": 15,
     "audited": 0,
     "watch": 3,
     "backlog": 2,
-    "issuesTracked": 91,
-    "issuesOpen": 86
+    "issuesTracked": 97,
+    "issuesOpen": 92
   },
   "cards": [
     {
@@ -143,9 +143,9 @@
       "id": "deepseek-v4.1-flash-1214",
       "name": "DeepSeek V4.1 Flash 1214",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
-      "openBugs": 0
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "openBugs": 6
     },
     {
       "id": "grok-4.7",

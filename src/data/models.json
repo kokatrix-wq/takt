@@ -2783,7 +2783,9 @@
       "id": "deepseek-v4.1-flash-1214",
       "shortId": "deepseek-flash",
       "aliases": [
-        "deepseek-flash"
+        "deepseek-flash",
+        "deepseek-v4-flash",
+        "deepseek-v4-flash-vision-exp"
       ],
       "provider": "DeepSeek",
       "harness": "deepseek",
@@ -2797,20 +2799,19 @@
         "none",
         "low",
         "high",
-        "xhigh",
         "max"
       ],
       "defaultEffort": "high",
       "recommendedEfforts": {
-        "builders": "high",
+        "builders": "max (ou high par défaut en budget serré)",
         "data_scouts": "high",
-        "auditor": "high (pré-filtre 0,14 $/PR)"
+        "auditor": "max (ou high en pré-filtre 0,136 $/PR)"
       },
       "avoidEfforts": [],
       "announcedContextK": 1000,
-      "announcedContextLabel": "1M (384K out max ; 200K OpenCode free)",
-      "reliableContextK": 300,
-      "reliableContextLabel": "200K–300K (GraphWalks non publié)",
+      "announcedContextLabel": "1M (384K sortie max ; 200K / 32K sortie sur OpenCode Free)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté (aucune courbe GraphWalks/MRCR/RULER publiée pour 1214)",
       "pricingCliffK": null,
       "status": "recommended",
       "inReferencePreset": false,
@@ -2830,23 +2831,117 @@
         "cveSecurity": false,
         "lowHallucination": false
       },
-      "rationale": "Meilleur Q/P agentique : 49 AA Coding Agent Index à 0,43 $/tâche (19,4 min), 57,0 % TB 4.1, 384K sortie max, outils parallèles, #4 Kodus Review (0,14 $/PR) ; faible en SQL BIRD (59,7 %).",
-      "compactLimit": "deepseek-flash : ≠SQL critique (59,7 % BIRD), 200K sur OpenCode free",
+      "rationale": "Meilleur Q/P agentique open-weights (MIT) : 49,0 AA Coding Agent Index (DSH, max) à 0,43 $/tâche, 57,0 % TB 4.1 (Claude Code, max), 1M contexte / 384K sortie, -98 % cache hit et -50 % hors pointe, #7 F2 Kodus Review balanced (0,136 $/PR) et 124/250 bugs en heavy (0,078 $/bug) ; forte hallucination factuelle (64,18 % AA-Omniscience) et seuil fiable long contexte non mesuré.",
+      "compactLimit": "deepseek-flash : effort high/max (xhigh=high), 200K sur OpenCode Free, viser heures creuses (-50 %), vérifier faits (64 % hallu.)",
       "pitfalls": [
         {
-          "id": "deepseek-sql-weak",
-          "severity": "medium",
+          "id": "deepseek-hallucination-high",
+          "severity": "high",
           "category": "model",
-          "summary": "Score faible en SQL critique (59,7 % sur BIRD Mini-Dev)",
-          "impact": "Risque élevé de requêtes SQL erronées sur schémas complexes.",
-          "rule": "Écarter DeepSeek V4.1 Flash du SQL critique (préférer Opus 5.5 / Sonnet 5.5 / Hydrogen)."
+          "summary": "Taux d'hallucination élevé sur les connaissances factuelles (64,18 % sur AA-Omniscience v1.1)",
+          "impact": "Risque élevé d'affirmations ou références inventées sans vérification par outil.",
+          "rule": "Exiger des preuves vérifiées par outils et écarter deepseek-flash des décisions d'architecture ou audits factuels sans contrôle croisé."
+        },
+        {
+          "id": "deepseek-effort-aliases",
+          "severity": "medium",
+          "category": "api",
+          "summary": "Seulement 4 efforts réels (none, low, high, max) ; xhigh et medium sont remappés sur high",
+          "impact": "Configurer xhigh n'augmente pas le raisonnement ; via OpenCode Go Anthropic, output_config.effort est ignoré.",
+          "rule": "Utiliser explicitement high ou max (jamais xhigh) et préférer api.deepseek.com/anthropic à OpenCode Go pour contrôler l'effort.",
+          "issueRef": "opencode#60530"
+        },
+        {
+          "id": "deepseek-thinking-api-400",
+          "severity": "high",
+          "category": "api",
+          "summary": "Mode thinking strict : tool_choice forcé et omission de reasoning_content/thinking renvoient HTTP 400",
+          "impact": "Interruptions de sessions d'outils sous Codex Responses (400 reasoning_text / No tool output) et Claude Code (blocs tool_addition).",
+          "rule": "Privilégier DeepSeek Harness pour les boucles d'outils longues ; sous Codex, limiter view_image (<4/session) et ne jamais forcer tool_choice en mode thinking.",
+          "issueRef": "codex#63549"
+        },
+        {
+          "id": "deepseek-anthropic-opus-routing",
+          "severity": "medium",
+          "category": "api",
+          "summary": "L'endpoint Anthropic DeepSeek route claude-opus* vers deepseek-v4-pro (tarif plus élevé)",
+          "impact": "Surcoût silencieux et changement de modèle si ANTHROPIC_MODEL reste sur un identifiant Opus dans Claude Code.",
+          "rule": "Fixer explicitement ANTHROPIC_MODEL=deepseek-flash[1m] et CLAUDE_CODE_AUTO_COMPACT_WINDOW=786432 dans Claude Code."
         }
       ],
       "uncertainFields": [
-        "GraphWalks 1M non publié"
+        "Seuil de contexte fiable non publié (aucune courbe GraphWalks, MRCR ou RULER publiée pour DeepSeek-V4.1-Flash-1214)",
+        "BIRD Mini-Dev SQL (59,67 %) mesuré sur la version antérieure DeepSeek-V4.1-Flash (sept. 2026), non re-mesuré sur 1214"
       ],
       "cardStatus": "active",
-      "harnessBugs": []
+      "harnessBugs": [
+        {
+          "id": "opencode-go-anthropic-effort-ignored",
+          "ref": "anomalyco/opencode#60530",
+          "url": "https://github.com/anomalyco/opencode/issues/60530",
+          "harness": "opencode",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Sur l'endpoint Anthropic Messages d'OpenCode Go, output_config.effort est ignoré pour deepseek-v4.1-flash : effort=max est silencieusement ramené au défaut et effort=none renvoie quand même des blocs thinking.",
+          "workaround": "Pointer Claude Code directement sur https://api.deepseek.com/anthropic ou utiliser l'endpoint OpenAI/Responses au lieu de la passerelle Anthropic OpenCode Go.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "opencode-dsh-setup-missing-efforts",
+          "ref": "anomalyco/opencode#63131",
+          "url": "https://github.com/anomalyco/opencode/issues/63131",
+          "harness": "deepseek",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "npx @opencode/console setup deepseek-harness omet reasoningEfforts dans ~/.dsh/cordis.patch.yml pour opencode-go/deepseek-v4.1-flash, masquant le sélecteur d'effort dans DeepSeek Harness (reproduit jusqu'à @opencode/console 0.1.16 et DSH 0.2.2-rc.5).",
+          "workaround": "Ajouter manuellement reasoningEfforts dans ~/.dsh/cordis.patch.yml ou connecter DeepSeek Harness directement à l'API DeepSeek.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "opencode-go-anthropic-default-thinking",
+          "ref": "anomalyco/opencode#56678",
+          "url": "https://github.com/anomalyco/opencode/issues/56678",
+          "harness": "opencode",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Sur l'endpoint Anthropic d'OpenCode Go, omettre le champ thinking sur deepseek-v4.1-flash active le raisonnement dynamique par défaut, dégradant fortement la latence des tâches courtes (classifieur en arrière-plan Claude Code).",
+          "workaround": "Spécifier explicitement thinking.type: disabled sur les requêtes courtes ou assigner un autre modèle à CLAUDE_CODE_BG_CLASSIFIER_MODEL.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "codex-deepseek-responses-no-tool-output",
+          "ref": "openai/codex#63549",
+          "url": "https://github.com/openai/codex/issues/63549",
+          "harness": "codex",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Sous Codex CLI (wire_api=responses, deepseek-flash), 29 sessions confirmées (sur 259 exécutions sans tête, ~8,9 %) meurent avec invalid_request_error 'No tool output found for tool call', dont 3 cas reproductibles à la 4e invocation de view_image.",
+          "workaround": "Limiter les appels view_image (<4 par session) sous Codex avec deepseek-flash ou découper en sessions courtes.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "codex-deepseek-responses-reasoning-text-400",
+          "ref": "openai/codex#42249",
+          "url": "https://github.com/openai/codex/issues/42249",
+          "harness": "codex",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Sous Codex (automations Desktop et CLI 0.161.0) en mode Responses sur deepseek-flash, les continuations d'appels d'outils échouent par intermittence en HTTP 400 ('The reasoning_text in the thinking mode must be passed back to the API').",
+          "workaround": "Privilégier DeepSeek Harness ou Claude Code pour les boucles d'outils automatisées longues sur deepseek-flash.",
+          "lastCheckedAt": "2026-12-25"
+        },
+        {
+          "id": "claude-code-deepseek-tool-addition-400",
+          "ref": "anthropics/claude-code#95087",
+          "url": "https://github.com/anthropics/claude-code/issues/95087",
+          "harness": "claude",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Sur Claude Code (confirmé en 2.1.311) pointant vers api.deepseek.com/anthropic avec deepseek-flash[1M], les blocs tool_addition sont rejetés en HTTP 400 et peuvent bloquer définitivement la session si le fallback échoue.",
+          "workaround": "Désactiver ENABLE_TOOL_SEARCH ou ouvrir une nouvelle session / basculer sur DeepSeek Harness en cas de 400 persistant.",
+          "lastCheckedAt": "2026-12-25"
+        }
+      ]
     },
     {
       "id": "grok-4.7",
