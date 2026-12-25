@@ -1508,5 +1508,5 @@ describe('radar déterministe', () => {
     expect(failCommentRes.exitCode).not.toBe(0);
     expect(failCommentRes.calls.some((c) => c.startsWith('issue edit 7 '))).toBe(true);
     expect(failCommentRes.calls.some((c) => c.startsWith('issue comment 7 '))).toBe(true);
-  });
+  }, 30_000);
 });

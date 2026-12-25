@@ -84,7 +84,9 @@ export function resolveActiveStudioDoc(
   split: CompanionStudioSplit,
 ): ActiveStudioDoc | null {
   if (outputTab === 'sop') {
-    return split.sopDoc ? toActiveDoc(split.sopDoc) : null;
+    if (!split.sopDoc) return null;
+    const doc = toActiveDoc(split.sopDoc);
+    return projectScale === 'large' ? { ...doc, badge: 'Règles communes' } : doc;
   }
   if (outputTab === 'handoff') {
     if (projectScale === 'large') {

@@ -265,7 +265,7 @@ describe('Partie A — Studio de sorties (onglet Chantier, sélecteur, données 
     }
   });
 
-  it('ne casse pas si un id manque (sous-ensemble partiel, moteur pré-fusion ou liste vide)', () => {
+  it('ne casse pas si un id manque (sous-ensemble partiel, moteur réel ou liste vide)', () => {
     const largeConfig: GeneratorConfig = { ...DEFAULT_CONFIG, projectScale: 'large' };
 
     // Cas 1 : `spec` manque alors qu'il était sélectionné -> repli propre sur CHANTIER.md
@@ -280,12 +280,12 @@ describe('Partie A — Studio de sorties (onglet Chantier, sélecteur, données 
     expect(partialBtns.length).toBe(2);
     expect(partial.$('pre').text()).toContain('Cadence gros chantier');
 
-    // Cas 2 : moteur pré-fusion (ne renvoie encore que sop + handoff) -> repli propre sur HANDOFF.md
+    // Cas 2 : moteur réel -> les trois documents, CHANTIER.md affiché par défaut
     vi.restoreAllMocks();
-    const preMerge = renderTab(largeConfig, { initialOutputTab: 'handoff' });
-    expect(preMerge.$('[role="tab"]').eq(3).text().trim()).toBe('Chantier');
-    expect(preMerge.$('[aria-label="Fichiers du gros chantier"]').length).toBe(0);
-    expect(preMerge.$('pre').text()).toContain('HANDOFF');
+    const real = renderTab(largeConfig, { initialOutputTab: 'handoff' });
+    expect(real.$('[aria-label="Fichiers du gros chantier"] button').length).toBe(3);
+    expect(real.$('pre').text()).toContain('Un seul Lead global');
+    expect(real.$('pre').text()).not.toContain('HANDOFF');
 
     // Cas 3 : aucun document compagnon renvoyé -> état vide sans erreur
     vi.spyOn(companionModule, 'compileCompanionDocuments').mockReturnValue([]);
