@@ -126,8 +126,8 @@
       "wave": 3,
       "path": "data/models/openai/gpt-6-luna.json",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
       "lastCheckedAt": null,
       "openrouterId": "openai/gpt-6-luna",
       "note": null

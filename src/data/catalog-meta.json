@@ -3,12 +3,12 @@
   "lastRadarAt": null,
   "counts": {
     "cards": 20,
-    "verified": 13,
+    "verified": 14,
     "audited": 0,
     "watch": 3,
     "backlog": 2,
-    "issuesTracked": 84,
-    "issuesOpen": 79
+    "issuesTracked": 91,
+    "issuesOpen": 86
   },
   "cards": [
     {
@@ -87,9 +87,9 @@
       "id": "gpt-6-luna",
       "name": "GPT-6 Luna",
       "status": "active",
-      "enrichment": "skeleton",
-      "lastVerifiedAt": null,
-      "openBugs": 3
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2026-12-25",
+      "openBugs": 10
     },
     {
       "id": "gemini-4-neon",

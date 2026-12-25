@@ -25,7 +25,7 @@
     "max"
   ],
   "recommendedEffortByRole": {
-    "data_scouts": "high (recommandé par OpenAI Codex ; xhigh sur tâches multi-étapes ≤128K)"
+    "data_scouts": "high (xhigh si multi-étapes ≤128K)"
   },
   "roleScores": {
     "lead": {
