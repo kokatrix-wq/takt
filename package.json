@@ -15,7 +15,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "ingest": "node scripts/ingest-gdocs-zip.mjs"
+    "ingest": "node scripts/ingest-gdocs-zip.mjs",
+    "radar": "node scripts/radar.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.2",
