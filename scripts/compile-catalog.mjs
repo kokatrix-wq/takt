@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Compile les fiches atomiques en données de l'application :
  *   data/models/<fournisseur>/<id>.json  (Top 20, schéma V2)
