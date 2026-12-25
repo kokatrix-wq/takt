@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "enrichment": "skeleton",
+  "enrichment": "enriched",
   "id": "muse-wonder-full-1.0",
   "name": "Muse Wonder Full 1.0",
   "provider": "Meta",
@@ -8,10 +8,10 @@
     "muse-code"
   ],
   "status": "active",
-  "releaseDate": null,
-  "lastVerifiedAt": null,
+  "releaseDate": "2026-10-12",
+  "lastVerifiedAt": "2026-12-25",
   "verifiedBy": {
-    "workerModel": null,
+    "workerModel": "gemini-neon",
     "auditorModel": null
   },
   "effortsSupported": [
@@ -23,44 +23,229 @@
     "max"
   ],
   "recommendedEffortByRole": {
-    "lead": "high",
-    "builders": "high",
-    "ui_systems": "high (hors 3D/spatial)"
+    "lead": "high (xhigh/max sur plan complexe)",
+    "builders": "high (max sur tâches longues)",
+    "ui_systems": "high (web 2D uniquement, hors 3D/spatial)",
+    "surgeons": "high–max",
+    "joker": "max",
+    "auditor": "high"
   },
   "roleScores": {
     "lead": {
       "score": 4,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Solide en planification et compréhension de dépôt dans Muse Code : 54 à l'AA Coding Agent Index v2.1 (dont 68,8 % sur SWE-Atlas-QnA), 79,0 % sur DeepSWE 1.1 et 57,5 % sur SWE-Marathon (vendeur), 94,00 % sur ProofBench v1.1 (#10/55) et 83,7 % sur AA-LCR v1.1 (≤100K) ; en retrait sur l'AA Intelligence Index v5.1.1 (46, médiane 38) et sans courbe publique >100K."
     },
     "builders": {
       "score": 4,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "54 à l'AA Coding Agent Index v2.1 sous Muse Code (35,0 % FrontierCode 2.0, 59,6 % Terminal-Bench v4, 68,8 % SWE-Atlas-QnA), 56,57 % sur Terminal-Bench 4.1 (#12/50) et 62,79 % sur Code Migration v1.1 (#11/36) sur Vals AI, et 79,0 % sur DeepSWE 1.1 (vendeur) ; pénalisé par sa latence (33,7 min/tâche en moyenne sur AA Coding Agent), 0,50 % sur Vals ProgramBench et le verrouillage Muse Code Power/Maximum (50–200 $/mois)."
     },
     "ui_systems": {
-      "score": 4,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "score": 3,
+      "justification": "Note abaissée par rapport à la V1 (4 -> 3) : #1/26 sur Vibe Code Bench 1-100 (33,98 %) mais #18 seulement sur WebDev Arena (1722 Elo, 2 021 votes), #32/64 sur Vibe Code Bench v1.1.1 (68,64 %) et #9/27 sur SWE-bench Multimodal (47,29 %, loin derrière Opus 5.5 à 70,21 %), avec une faiblesse en raisonnement visuel/spatial et 3D explicitement documentée dans la Model Card p. 11."
     },
     "surgeons": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Correct en terminal et sécurité (59,6 % Terminal-Bench v4 sous Muse Code, 56,57 % TB 4.1 sur Vals, 73,63 % CyberBench v1.1 #13/50, 88,4 % CyberGym vendeur), mais faible sur SRE Bench (11,83 %, #14/40 Vals), lent (33,7 min/tâche sur AA Coding Agent) et dépassé par sa propre variante API muse-wonder-1.0 sur CyberBench v1.1 (80,36 %, #1/50) et Code Migration v1.1 (72,36 %, #7/36)."
     },
     "data_scouts": {
       "score": 2,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Inadapté à l'exploration rapide ou haut volume : pas d'API publique pour Full (verrouillé aux abonnements Muse Code 50–200 $/mois à quotas partagés 5 h/hebdo), verbosité élevée (101k tokens de sortie/tâche sur AA Intelligence Index v5.1.1) et contexte long non validé au-delà de 100K (MLCR-AA à 22,2 %). Même la variante API muse-wonder-1.0 coûte 4 $/20 $ par MTok (7,59–8,32 $/tâche)."
     },
     "joker": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Bon second avis sur des raisonnements mathématiques, algorithmiques ou juridiques/financiers : 94,00 % sur ProofBench v1.1 (#10/55), 79,83 % sur IOI (#15/52), 87,42 % sur LegalBench (#5/154), 67,58 % sur Finance Agent v2.1 (#6/60) et 33,98 % sur Vibe Code Bench 1-100 (#1/26), mais limité par son score global AA v5.1.1 (46) et son accès restreint à Muse Code."
     },
     "auditor": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Taux de non-hallucination correct sur AA-Omniscience v1.1 (82,44 %, soit 17,56 % d'hallucination, précision 40,97 %), 68,8 % sur SWE-Atlas-QnA, 73,63 % sur CyberBench v1.1 et 87,3 % sur MASK (vendeur), mais aucun benchmark public de revue de code brownfield, pas de preuve de tenue au-delà de 100K tokens et déploiement contraint à Muse Code."
     }
   },
-  "strengths": [],
+  "variants": [
+    {
+      "id": "muse-wonder-1.0",
+      "label": "Muse Wonder 1.0 (variante API / Cloud — slug OpenRouter meta/muse-wonder)",
+      "differences": [
+        {
+          "claim": "Disponible sur Meta Model API (preview) et sur tous les plans Muse Code (y compris Everyday et High), contrairement à muse-wonder-full-1.0 réservé aux plans Muse Code Power Usage et Maximum Usage. Indisponible en Corée du Sud comme Full.",
+          "sourceUrl": "https://dev.meta.ai/docs/muse-wonder"
+        },
+        {
+          "claim": "Tarification API publique : 4,00 $/MTok en entrée, 0,20 $/MTok en lecture de cache (-95 %) et 20,00 $/MTok en sortie, tarif plat sur toute la fenêtre 1M sans palier contexte long ; ancrage recherche web à 2,50 $/1K requêtes ; mode Standard uniquement en PAYG (pas de Contributor mode sur Model API).",
+          "sourceUrl": "https://dev.meta.ai/docs/pricing-rate-limits"
+        },
+        {
+          "claim": "Supporte les mêmes efforts (minimal à max, HTTP 400 sur none) mais applique max par défaut sur l'API lorsqu'il est omis (contre high par défaut dans Muse Code CLI) ; passer reasoning_effort=\"max\" sur muse-wonder-1.0 n'invoque pas muse-wonder-full-1.0.",
+          "sourceUrl": "https://dev.meta.ai/docs/reasoning"
+        },
+        {
+          "claim": "En retrait de 6 points sur l'AA Intelligence Index v5.1.1 : 40 (Max) et 37 (High) contre 46 pour Full (médiane 47 parmi les modèles >1 $/MTok). Coût et vitesse mesurés sur AA pour Muse Wonder (Max) : 8,32 $/tâche (5,64 $ à High), 12,5 min/tâche (médiane comparable 8,7 min), 117k tokens de sortie/tâche et 156 tok/s (TTFT 16,51 s sur Meta).",
+          "sourceUrl": "https://artificialanalysis.ai/models/muse-wonder"
+        },
+        {
+          "claim": "En retrait de 10 points sur l'AA Coding Agent Index v2.1 sous Muse Code (Max) : 44 (44,5 %) contre 54 (54,5 %) pour Full — FrontierCode 2.0 à 24,4 % vs 35,0 %, SWE-Atlas-QnA à 61,6 % vs 68,8 %, Terminal-Bench v4 à 47,5 % vs 59,6 % — pour un coût moyen mesuré de 7,59 $/tâche (p50 4,76 $, p95 17,92 $) et 27,2 min/tâche.",
+          "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+        },
+        {
+          "claim": "Disponible sur OpenRouter (meta/muse-wonder) via Google Vertex (146 tok/s, latence 1,20 s, 70,4 % des requêtes), Meta (127 tok/s, latence 1,65 s, disponibilité 99,96 %, 28,5 %) et Azure (102 tok/s, latence 0,78 s, 1,1 %) ; débit médian global 136 tok/s au tarif 4 $/20 $/0,20 $ par MTok (contexte 1M).",
+          "sourceUrl": "https://openrouter.ai/meta/muse-wonder"
+        },
+        {
+          "claim": "Écarts vendeur vs Full (table officielle Meta) : DeepSWE 1.1 quasi identique (78,8 % vs 79,0 %), mais retrait sur SWE-Marathon (53,1 % vs 57,5 %), ProgramBench (50,0 % vs 59,0 %) et Terminal-Bench 4.0-AA (52,0 % vs 57,1 %).",
+          "sourceUrl": "https://dev.meta.ai/models/muse-wonder"
+        },
+        {
+          "claim": "Sur Vals AI, muse-wonder-1.0 obtient un Vals Index de 63,27 % ± 1,11 (#13/41, 10,64 $/test, 35m22s) et devance paradoxalement Full sur CyberBench v1.1 (80,36 %, #1/50 vs 73,63 %) et Code Migration v1.1 (72,36 %, #7/36 vs 62,79 %), tout en restant derrière sur Terminal-Bench 4.1 (50,51 % vs 56,57 %) et SWE-bench Multimodal (45,63 % vs 47,29 %).",
+          "sourceUrl": "https://www.vals.ai/models/meta_muse-wonder"
+        },
+        {
+          "claim": "En retrait de 78 Elo / 20 places sur WebDev Arena : 1644 Elo (#38, 9 007 votes, coût médian 1,65 $/tâche) contre 1722 Elo (#18) pour Full.",
+          "sourceUrl": "https://arena.ai/leaderboard/code/webdev"
+        }
+      ]
+    }
+  ],
+  "strengths": [
+    {
+      "taskFamily": "builders",
+      "claim": "54 (54,5 %) sur l'AA Coding Agent Index v2.1 avec Muse Code à effort max : 68,8 % sur SWE-Atlas-QnA (n=372), 59,6 % sur Terminal-Bench v4 (n=198) et 35,0 % sur FrontierCode 2.0 (n=396), soit +10 points devant la variante API muse-wonder-1.0 (44).",
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "taskFamily": "builders",
+      "claim": "Performances annoncées élevées sur les tâches d'ingénierie logicielle longues (évaluations tierces citées par Meta) : 79,0 % sur DeepSWE 1.1 (pass@1, 113 tâches / 91 dépôts, Datacurve) et 57,5 % sur SWE-Marathon à effort xhigh (Abundant AI).",
+      "sourceUrl": "https://research.meta.ai/static/muse-wonder-model-card/"
+    },
+    {
+      "taskFamily": "ui_systems",
+      "claim": "#1/26 sur Vibe Code Bench 1-100 (33,98 % ± 5,32) sur Vals AI à effort max pour la génération de prototypes web 2D greenfield.",
+      "sourceUrl": "https://www.vals.ai/models/meta_muse-wonder-full"
+    },
+    {
+      "taskFamily": "joker",
+      "claim": "Solide raisonnement mathématique, algorithmique et de bureau : 94,00 % sur ProofBench v1.1 (#10/55), 79,83 % sur IOI (#15/52), 87,42 % sur LegalBench (#5/154) et 67,58 % sur Finance Agent v2.1 (#6/60) sur Vals AI.",
+      "sourceUrl": "https://www.vals.ai/models/meta_muse-wonder-full"
+    },
+    {
+      "taskFamily": "lead",
+      "claim": "Bon raisonnement en contexte ≤100K (83,7 % sur AA-LCR v1.1) avec un taux de non-hallucination de 82,44 % (17,56 % d'hallucination) sur AA-Omniscience v1.1 et 37,8 % sur FrontierCode-AA 2.0.",
+      "sourceUrl": "https://artificialanalysis.ai/models/muse-wonder-full"
+    },
+    {
+      "taskFamily": "surgeons",
+      "claim": "Capacités offensives/défensives notables en cybersécurité : 88,4 % sur CyberGym et 58,9 % sur ExploitBench (Model Card Meta), confirmées à 73,63 % sur CyberBench v1.1 (#13/50) sur Vals AI.",
+      "sourceUrl": "https://research.meta.ai/static/muse-wonder-model-card/"
+    }
+  ],
   "benchmarks": {
-    "independent": [],
-    "vendor": []
+    "independent": [
+      {
+        "metric": "Artificial Analysis Coding Agent Index v2.1",
+        "score": "54 (54,5 %) · FrontierCode 2.0 : 35,0 % · SWE-Atlas-QnA : 68,8 % · Terminal-Bench v4 : 59,6 %",
+        "context": "Harnais Muse Code, effort max (966 essais : 396 FrontierCode, 372 SWE-Atlas-QnA, 198 TB v4) ; 33,7 min/tâche, 202 étapes, 88,0k tokens sortie et 15,6M entrée (96,3 % cache hit) ; coût N/A (sans API publique) ; +10 pts devant muse-wonder-1.0 (44)",
+        "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents",
+        "date": "2026-12-24"
+      },
+      {
+        "metric": "Artificial Analysis Intelligence Index v5.1.1",
+        "score": "46 (46,49 ; médiane 38) · FrontierCode-AA 2.0 : 37,8 % · FrontierCode 1.1 : 44,9 %",
+        "context": "Effort max ; 101k tokens de sortie/tâche (médiane 84,3k) et 16,2M tokens en entrée/tâche ; prix, coût/tâche et débit N/A (sans API publique)",
+        "sourceUrl": "https://artificialanalysis.ai/models/muse-wonder-full",
+        "date": null
+      },
+      {
+        "metric": "AA-LCR v1.1 & MLCR-AA (Long Context Reasoning)",
+        "score": "83,7 % (AA-LCR v1.1) · 22,2 % (MLCR-AA médical)",
+        "context": "Artificial Analysis, effort max ; aucune évaluation publique >100K disponible",
+        "sourceUrl": "https://artificialanalysis.ai/models/muse-wonder-full",
+        "date": null
+      },
+      {
+        "metric": "AA-Omniscience v1.1",
+        "score": "Précision 40,97 % · Non-hallucination 82,44 % (17,56 % d'hallucination)",
+        "context": "Artificial Analysis, effort max",
+        "sourceUrl": "https://artificialanalysis.ai/models/muse-wonder-full",
+        "date": null
+      },
+      {
+        "metric": "WebDev Arena",
+        "score": "1722 Elo (#18 ; IC 1708–1737, 2 021 votes)",
+        "context": "Arena AI, Muse Wonder Full (Max) ; 20 places et +78 Elo devant Muse Wonder (Max) (#38, 1644 Elo, 9 007 votes)",
+        "sourceUrl": "https://arena.ai/leaderboard/code/webdev",
+        "date": "2026-12-23"
+      },
+      {
+        "metric": "SWE-bench Multimodal",
+        "score": "47,29 % ± 2,28 (#9/27)",
+        "context": "Vals AI, effort max ; loin derrière Claude Opus 5.5 (70,21 %, #1) ; muse-wonder-1.0 est à 45,63 % (#11/27)",
+        "sourceUrl": "https://www.vals.ai/benchmarks/swebench-multimodal",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "Vals AI — Terminal-Bench 4.1, Code Migration v1.1 & Vibe Code Bench",
+        "score": "56,57 % TB 4.1 (#12/50) · 62,79 % Code Migration v1.1 (#11/36) · 33,98 % Vibe 1-100 (#1/26) · 68,64 % Vibe v1.1.1 (#32/64)",
+        "context": "Vals AI, effort max ; Vals Index annoncé à 64,57 % (#5/47 au lancement le 2026-10-12) ; précision agrégée affichée à 57,18 %",
+        "sourceUrl": "https://www.vals.ai/models/meta_muse-wonder-full",
+        "date": "2026-10-12"
+      },
+      {
+        "metric": "Vals AI — SRE Bench, ProgramBench & CyberBench v1.1",
+        "score": "11,83 % SRE Bench (#14/40) · 0,50 % ProgramBench (#33/71) · 73,63 % CyberBench v1.1 (#13/50)",
+        "context": "Vals AI, effort max ; ProofBench v1.1 à 94,00 % (#10/55), IOI à 79,83 % (#15/52), LegalBench à 87,42 % (#5/154), Finance Agent v2.1 à 67,58 % (#6/60), Terminal-Bench-Science à 38,57 % (#15/54)",
+        "sourceUrl": "https://www.vals.ai/models/meta_muse-wonder-full",
+        "date": null
+      },
+      {
+        "metric": "Text Arena (variante Muse Wonder Max)",
+        "score": "1515 Elo (#5 ; IC 1510–1520, 26 825 votes)",
+        "context": "Arena AI — mesuré sur Muse Wonder (Max) (Full non listé séparément sur Text Arena)",
+        "sourceUrl": "https://arena.ai/leaderboard/chat/text",
+        "date": "2026-12-24"
+      },
+      {
+        "metric": "Vision Arena (variante Muse Wonder Max)",
+        "score": "1308 Elo (#3 ; IC 1299–1316, 8 464 votes)",
+        "context": "Arena AI — mesuré sur Muse Wonder (Max) (Full non listé séparément sur Vision Arena) ; coût médian 0,14 $/tâche",
+        "sourceUrl": "https://arena.ai/leaderboard/chat/vision",
+        "date": "2026-12-23"
+      }
+    ],
+    "vendor": [
+      {
+        "metric": "DeepSWE 1.1",
+        "score": "79,0 % (pass@1)",
+        "context": "Meta Model Card / page modèle, évaluation tierce Datacurve (113 tâches, 91 dépôts), effort max ; muse-wonder-1.0 à 78,8 %",
+        "sourceUrl": "https://research.meta.ai/static/muse-wonder-model-card/",
+        "date": "2026-10-12"
+      },
+      {
+        "metric": "SWE-Marathon",
+        "score": "57,5 %",
+        "context": "Meta Model Card / page modèle, évaluation tierce Abundant AI, effort xhigh ; muse-wonder-1.0 à 53,1 %",
+        "sourceUrl": "https://research.meta.ai/static/muse-wonder-model-card/",
+        "date": "2026-10-12"
+      },
+      {
+        "metric": "ProgramBench & Terminal-Bench 4.0-AA",
+        "score": "59,0 % ProgramBench · 57,1 % Terminal-Bench 4.0-AA",
+        "context": "Meta (mini-swe-agent pour ProgramBench), effort max ; fort contraste avec les 0,50 % mesurés par Vals AI sur ProgramBench ; muse-wonder-1.0 à 50,0 % et 52,0 %",
+        "sourceUrl": "https://dev.meta.ai/models/muse-wonder",
+        "date": "2026-10-12"
+      },
+      {
+        "metric": "MemoryBench (interne Meta)",
+        "score": "85,5 %",
+        "context": "Meta Model Card / page modèle (conversations multi-tours ≤100K tokens) ; muse-wonder-1.0 à 85,6 %",
+        "sourceUrl": "https://dev.meta.ai/models/muse-wonder",
+        "date": "2026-10-12"
+      },
+      {
+        "metric": "CyberGym, ExploitBench, ExploitGym & MASK",
+        "score": "88,4 % CyberGym · 58,9 % ExploitBench · 20 flags ExploitGym · 87,3 % MASK · 0 % Agentic Misalignment",
+        "context": "Meta Model Card pp. 7–10 (ExploitGym mis à jour le 2026-10-23 après correction du harnais)",
+        "sourceUrl": "https://research.meta.ai/static/muse-wonder-model-card/",
+        "date": "2026-10-23"
+      }
+    ]
   },
   "economics": {
     "apiInputPerM": null,
@@ -69,29 +254,283 @@
     "priceSourceUrl": null,
     "realCostPerTask": null,
     "speedTokPerSec": null,
-    "verbosityNote": null
+    "verbosityNote": {
+      "claim": "Verbeux à effort max : 101k tokens de sortie par tâche (16,2M tokens en entrée) sur l'AA Intelligence Index v5.1.1 contre une médiane de 84,3k ; aucun tarif ni débit API public pour muse-wonder-full-1.0 (réservé aux abonnements Muse Code ; pour la variante API muse-wonder-1.0 à 4 $/20 $, voir variants).",
+      "sourceUrl": "https://artificialanalysis.ai/models/muse-wonder-full"
+    }
   },
   "contextWindow": {
     "advertised": {
       "tokensK": 1000,
-      "label": "1M (1 048 576, tarif plat)",
-      "sourceUrl": null
+      "label": "1M (tarif plat sur muse-wonder-1.0, sans palier contexte long)",
+      "sourceUrl": "https://dev.meta.ai/models/muse-wonder"
     },
     "reliableThreshold": {
-      "tokensK": 400,
-      "label": "250K–400K (85,5 % MemoryBench 64K–100K ; 1M non publié)",
+      "tokensK": null,
+      "label": "Non documenté >100K (MemoryBench 85,5 % et AA-LCR v1.1 83,7 % limités à ≤100K ; aucune courbe >100K–1M publiée)",
       "sourceUrl": null
     },
-    "rotBehavior": null
+    "rotBehavior": {
+      "claim": "Les seules mesures publiques de contexte long s'arrêtent à ≤100K (83,7 % sur AA-LCR v1.1), avec une forte chute sur le raisonnement long spécialisé MLCR-AA (22,2 %) ; aucune évaluation publique ne caractérise la tenue entre 100K et 1M.",
+      "sourceUrl": "https://artificialanalysis.ai/models/muse-wonder-full"
+    }
   },
-  "effortPitfalls": [],
-  "intrinsicLimits": [],
+  "effortPitfalls": [
+    {
+      "effort": "none",
+      "kind": "unsupported",
+      "claim": "Le raisonnement ne peut pas être désactivé : passer reasoning_effort=\"none\" renvoie systématiquement HTTP 400. Utiliser au minimum minimal.",
+      "sourceUrl": "https://dev.meta.ai/docs/reasoning"
+    },
+    {
+      "effort": "max",
+      "kind": "other",
+      "claim": "Divergence de défaut entre surfaces : Muse Code CLI applique high par défaut (avec une option client ultra), alors que l'API Model (muse-wonder-1.0) applique max par défaut quand le paramètre est omis ; passer max sur muse-wonder-1.0 ne donne pas accès à muse-wonder-full-1.0.",
+      "sourceUrl": "https://dev.meta.ai/docs/muse-code/configuration"
+    },
+    {
+      "effort": "max",
+      "kind": "cost",
+      "claim": "À effort max sous Muse Code, les runs longs consomment en moyenne 33,7 min/tâche (202 étapes, 88,0k tokens de sortie, 15,6M tokens en entrée) sur l'AA Coding Agent Index v2.1, entamant vite les plafonds 5 h et hebdomadaires.",
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+    }
+  ],
+  "intrinsicLimits": [
+    {
+      "category": "ui_capture",
+      "claim": "Faiblesse visuel-spatial et 3D reconnue par Meta (Model Card p. 11 : « Visual and spatial reasoning, especially 3D tasks, remains a known limitation »), corroborée par SWE-bench Multimodal à 47,29 % (#9/27 sur Vals AI, vs 70,21 % pour Opus 5.5).",
+      "sourceUrl": "https://research.meta.ai/static/muse-wonder-model-card/"
+    },
+    {
+      "category": "context",
+      "claim": "Tenue au-delà de 100K tokens non prouvée : AA-LCR v1.1 (83,7 %) ne couvre pas >100K et MLCR-AA chute à 22,2 %. Ne pas supposer une fiabilité uniforme jusqu'à 1M.",
+      "sourceUrl": "https://artificialanalysis.ai/models/muse-wonder-full"
+    },
+    {
+      "category": "other",
+      "claim": "Performances faibles en SRE et sur la construction from-scratch évaluée indépendamment : 11,83 % sur SRE Bench (#14/40) et 0,50 % sur ProgramBench (#33/71) sur Vals AI (en fort décalage avec les 59,0 % vendeur sous mini-swe-agent).",
+      "sourceUrl": "https://www.vals.ai/models/meta_muse-wonder-full"
+    },
+    {
+      "category": "latency",
+      "claim": "Temps d'exécution long en boucle agentique : 33,7 min/tâche en moyenne (202 étapes) sur l'AA Coding Agent Index v2.1 à effort max sous Muse Code.",
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "category": "tooling",
+      "claim": "Contraintes de raisonnement API : reasoning_effort=\"none\" renvoie HTTP 400, la chaîne de pensée brute reste privée (relecture sans état uniquement via include: [\"reasoning.encrypted_content\"] sur Responses API) et les tokens de raisonnement comptent dans max_tokens / max_output_tokens.",
+      "sourceUrl": "https://dev.meta.ai/docs/reasoning"
+    }
+  ],
   "pricingCliffs": [],
-  "subscriptionConstraints": [],
-  "harnessBugs": [],
-  "injectableRule": "muse-wonder : rejette effort=none (HTTP 400), faible en 3D/spatial, Full verrouillé Muse Code",
+  "subscriptionConstraints": [
+    {
+      "surface": "subscription",
+      "claim": "Muse Wonder Full 1.0 n'a aucune API publique à l'usage et est exclusivement réservé aux abonnements Muse Code Power Usage (50 $/mois, 20× Everyday) et Maximum Usage (200 $/mois, 80× Everyday) ; les plans Everyday (5 $/mois, 10–50 prompts/5 h) et High (15 $/mois, 5×) n'incluent que Muse Wonder standard.",
+      "sourceUrl": "https://dev.meta.ai/products/muse-code"
+    },
+    {
+      "surface": "subscription",
+      "claim": "Plafonds glissants de 5 heures et hebdomadaires partagés entre code, médias et génération 3D ; les identifiants d'abonnement sont réservés à Muse Code CLI (toute clé API supplémentaire est facturée en PAYG sur muse-wonder-1.0 uniquement).",
+      "sourceUrl": "https://dev.meta.ai/docs/muse-code/subscriptions"
+    },
+    {
+      "surface": "cli",
+      "claim": "Contributor mode activé par défaut sur les abonnements Muse Code : accorde à Meta des droits d'entraînement sur les prompts, le code, les fichiers et les réponses en échange d'un quota majoré ; à désactiver par machine via /settings, --contributor-mode off ou MUSE_CONTRIBUTOR_MODE=0 sur tout code confidentiel.",
+      "sourceUrl": "https://dev.meta.ai/docs/muse-code/subscriptions"
+    },
+    {
+      "surface": "all",
+      "claim": "Restrictions d'accès : indisponible en Corée du Sud (Model API et Muse Code, pour Muse Wonder et Muse Wonder Full) et réservé aux utilisateurs de 18 ans et plus (Model Card p. 11 / Subscriptions).",
+      "sourceUrl": "https://dev.meta.ai/docs/muse-wonder"
+    }
+  ],
+  "harnessBugs": [
+    {
+      "id": "muse-code-sdk-157",
+      "repo": "meta-models/muse-code-sdk",
+      "issueNumber": 157,
+      "url": "https://github.com/meta-models/muse-code-sdk/issues/157",
+      "harness": "muse-code",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Reproduit directement sur muse-wonder-full-1.0 (Muse Code 1.4.25+, Windows) : dès qu'un serveur MCP expose un outil contenant un cycle $ref récursif dans son inputSchema (ex. Apify MCP) et que le total d'outils est ≤128 (chargement immédiat), 100 % des sessions échouent dès le tour 1 avec HTTP 400 « Recursive JSON schemas are not currently supported [param=parameters] ».",
+      "workaround": "Désactiver le serveur MCP portant un $ref récursif ou normaliser ses schémas avant de lancer Muse Code.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "muse-code-sdk-146",
+      "repo": "meta-models/muse-code-sdk",
+      "issueNumber": 146,
+      "url": "https://github.com/meta-models/muse-code-sdk/issues/146",
+      "harness": "muse-code",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "À partir de Muse Code 1.4.15, le garde-fou foreign-script-guard annule et réécrit 2 à 5 fois par tour des réponses normales en français (stream guard resample (foreign-script)), brûlant le quota d'abonnement ; non désactivable via MUSE_EXPERIMENTAL_PLUGINS=0 ni muse plugins reject.",
+      "workaround": "Rédiger les prompts longs en anglais (aucune réécriture observée) ou revenir à Muse Code 1.4.14.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "muse-code-sdk-149",
+      "repo": "meta-models/muse-code-sdk",
+      "issueNumber": 149,
+      "url": "https://github.com/meta-models/muse-code-sdk/issues/149",
+      "harness": "muse-code",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Sous Windows, toute commande shell dans une session muse serve (MSP sur stdio, Muse Code 1.4.20) échoue avant démarrage avec « windows elevated sandbox setup has not run » alors que muse sandbox windows check renvoie status=ready.",
+      "workaround": "Utiliser muse exec à la place de muse serve (éviter --disable-sandbox qui supprime aussi le confinement des écritures de fichiers au workspace).",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "muse-code-sdk-162",
+      "repo": "meta-models/muse-code-sdk",
+      "issueNumber": 162,
+      "url": "https://github.com/meta-models/muse-code-sdk/issues/162",
+      "harness": "muse-code",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Sous Windows 11 (Muse Code 1.4.25–1.4.28), --sandbox-network restricted sur un PC dont la plage de ports dynamiques TCP a été élargie (ex. start=1024 num=64511) bloque la commande indéfiniment et fige toutes les nouvelles connexions TCP du système entier (redémarrage matériel requis).",
+      "workaround": "Restaurer la plage dynamique TCP Windows par défaut (netsh int ipv4/ipv6 set dynamicport tcp start=49152 num=16384) avant d'utiliser --sandbox-network restricted.",
+      "lastCheckedAt": "2026-12-25"
+    }
+  ],
+  "injectableRule": "muse-wonder-full : effort high (≥minimal, ≠none 400), hors 3D/spatial, couper Contributor mode, MCP sans $ref récursif (#157)",
   "fieldNotes": [],
-  "sources": [],
+  "sources": [
+    {
+      "title": "Meta — Muse Wonder (page officielle modèle, benchmarks & tarifs)",
+      "url": "https://dev.meta.ai/models/muse-wonder",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Meta — Muse Wonder Model Card (PDF officiel, 13 pages)",
+      "url": "https://research.meta.ai/static/muse-wonder-model-card/",
+      "type": "system_card",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Meta Developer Docs — Muse Wonder (disponibilité & restrictions)",
+      "url": "https://dev.meta.ai/docs/muse-wonder",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Meta Developer Docs — Pricing and Rate Limits",
+      "url": "https://dev.meta.ai/docs/pricing-rate-limits",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Meta Developer Docs — Reasoning (efforts, HTTP 400 none, pensée privée)",
+      "url": "https://dev.meta.ai/docs/reasoning",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Meta — Muse Code (tarifs mensuels des 4 plans d'abonnement)",
+      "url": "https://dev.meta.ai/products/muse-code",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Meta Developer Docs — Muse Code Subscriptions & Contributor Mode",
+      "url": "https://dev.meta.ai/docs/muse-code/subscriptions",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Meta Developer Docs — Muse Code Configuration (effort CLI par défaut)",
+      "url": "https://dev.meta.ai/docs/muse-code/configuration",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — Muse Wonder Full (Intelligence Index v5.1.1)",
+      "url": "https://artificialanalysis.ai/models/muse-wonder-full",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — Coding Agent Benchmarks & Leaderboard (v2.1)",
+      "url": "https://artificialanalysis.ai/agents/coding-agents",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — Muse Wonder (variante API muse-wonder-1.0)",
+      "url": "https://artificialanalysis.ai/models/muse-wonder",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Vals AI — Meta Muse Wonder Full Model Profile",
+      "url": "https://www.vals.ai/models/meta_muse-wonder-full",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Vals AI — Meta Muse Wonder (variante API muse-wonder-1.0)",
+      "url": "https://www.vals.ai/models/meta_muse-wonder",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Vals AI — SWE-bench Multimodal Leaderboard",
+      "url": "https://www.vals.ai/benchmarks/swebench-multimodal",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Arena AI — WebDev Arena Leaderboard",
+      "url": "https://arena.ai/leaderboard/code/webdev",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Arena AI — Text Arena Leaderboard",
+      "url": "https://arena.ai/leaderboard/chat/text",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Arena AI — Vision Arena Leaderboard",
+      "url": "https://arena.ai/leaderboard/chat/vision",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenRouter — Meta Muse Wonder (meta/muse-wonder, débit & fournisseurs)",
+      "url": "https://openrouter.ai/meta/muse-wonder",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "meta-models/muse-code-sdk#157",
+      "url": "https://github.com/meta-models/muse-code-sdk/issues/157",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "meta-models/muse-code-sdk#146",
+      "url": "https://github.com/meta-models/muse-code-sdk/issues/146",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "meta-models/muse-code-sdk#149",
+      "url": "https://github.com/meta-models/muse-code-sdk/issues/149",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "meta-models/muse-code-sdk#162",
+      "url": "https://github.com/meta-models/muse-code-sdk/issues/162",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    }
+  ],
   "engine": {
     "shortId": "muse-wonder-full",
     "aliases": [
@@ -110,24 +549,43 @@
     "capabilities": {
       "visualUiDebug": false,
       "uiGreenfield": true,
-      "massiveContext250kPlus": true,
+      "massiveContext250kPlus": false,
       "cveSecurity": false,
       "lowHallucination": false
     },
-    "rationale": "#1 DeepSWE 1.1 (79,0 %) & SWE-Marathon (57,5 %), 54 AA Coding Agent Index, #3 Code Arena ; verrouillé à Muse Code (50 $/m+), faible en 3D/spatial ; variante API 1.0 en retrait (−4 pts).",
+    "rationale": "54 AA Coding Agent Index v2.1 (68,8 % SWE-Atlas-QnA, 59,6 % TB v4) & 79,0 % DeepSWE 1.1 (vendeur), mais 46 AA v5.1.1, #18 WebDev Arena (1722 Elo) et 47,29 % SWE-bench Multimodal ; verrouillé Muse Code 50–200 $/m (Contributor mode ON), faible 3D/spatial, >100K non prouvé ; variante API 1.0 à −10 pts en coding agent.",
     "pitfalls": [
       {
         "id": "muse-wonder-none-3d",
         "severity": "medium",
         "category": "api",
         "summary": "Rejette reasoning_effort=none (HTTP 400) et faiblesse documentée en 3D/spatial",
-        "impact": "Erreur 400 sur none ; résultats en retrait sur rendus 3D/WebGPU et revue brownfield non benchmarkée.",
-        "rule": "Utiliser ≥minimal (high conseillé) et exclure Muse Wonder des tâches 3D/spatial."
+        "impact": "Erreur 400 sur none ; résultats faibles en visuel/spatial (47,29 % SWE-bench Multimodal, Model Card p. 11) et >100K non mesuré.",
+        "rule": "Utiliser ≥minimal (high conseillé), exclure Muse Wonder des tâches 3D/spatial/debug visuel et ne pas dépasser 100K sans contrôle."
+      },
+      {
+        "id": "muse-code-mcp-recursive-schema",
+        "severity": "high",
+        "category": "bug",
+        "summary": "Un seul outil MCP avec $ref récursif casse 100 % des sessions Muse Code au tour 1 (HTTP 400)",
+        "impact": "Échec immédiat sur muse-wonder-full-1.0 quand ≤128 outils sont chargés (ex. serveur Apify MCP).",
+        "rule": "Retirer tout serveur MCP exposant un schéma JSON $ref récursif avant d'ouvrir une session Muse Code.",
+        "issueRef": "muse-code-sdk#157"
+      },
+      {
+        "id": "muse-code-french-and-windows-sandbox",
+        "severity": "medium",
+        "category": "bug",
+        "summary": "Réécritures en français (foreign-script-guard) et bugs de sandbox Windows (muse serve / ports TCP)",
+        "impact": "Surconsommation de quota sur les prompts français (#146) ; commandes shell bloquées sous muse serve (#149) ou gel TCP Windows (#162).",
+        "rule": "Préférer l'anglais sur prompts longs (ou v1.4.14), utiliser muse exec sous Windows et conserver la plage TCP dynamique par défaut (49152+16384).",
+        "issueRef": "muse-code-sdk#146 / #149 / #162"
       }
     ],
     "uncertainFields": [
-      "Courbe 1M non publiée",
-      "Absence de benchmark public de revue brownfield"
+      "Seuil de contexte fiable au-delà de 100K (aucune courbe publique 100K–1M)",
+      "Absence de benchmark public de revue de code brownfield",
+      "Coût réel par tâche et débit API indisponibles pour muse-wonder-full-1.0 (réservé Muse Code)"
     ]
   }
 }
