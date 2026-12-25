@@ -1,18 +1,20 @@
 {
   "schemaVersion": 2,
-  "enrichment": "skeleton",
+  "enrichment": "enriched",
   "id": "qwen4-max",
   "name": "Qwen4 Max",
   "provider": "Alibaba",
   "harnesses": [
     "opencode",
+    "claude",
+    "codex",
     "api"
   ],
   "status": "active",
-  "releaseDate": null,
-  "lastVerifiedAt": null,
+  "releaseDate": "2026-11-16",
+  "lastVerifiedAt": "2026-12-25",
   "verifiedBy": {
-    "workerModel": null,
+    "workerModel": "claude-sonnet-5-6",
     "auditorModel": null
   },
   "effortsSupported": [
@@ -21,73 +23,493 @@
     "xhigh"
   ],
   "recommendedEffortByRole": {
-    "builders": "high"
+    "lead": "high (défaut API) ; xhigh sur tâches longues",
+    "builders": "high ; xhigh sur code en terminal",
+    "surgeons": "xhigh",
+    "data_scouts": "low",
+    "joker": "xhigh"
   },
   "roleScores": {
     "lead": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Bon sur le travail agentique long (AutomationBench-AA 73,6 % mesuré par Artificial Analysis, Agents' Last Exam v1.1 46,7 publié par l'éditeur), mais 39 à l'Intelligence Index (médiane 47) et 24,7 min par tâche (médiane 8,7)."
     },
     "builders": {
       "score": 4,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "75,7 sur DeepSWE v1.1 (éditeur) et 74,05 % sur Vibe Code Bench v1.1.1 (Vals, #22/64) à 1,50 $/4,50 $ par million de tokens ; faible en terminal (Terminal-Bench 4.1 : 49,49 % sur Vals) et sur FrontierCode-AA 2.0 (26,5 %)."
     },
     "ui_systems": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "1736 Elo sur Code Arena WebDev (#16 au 23 décembre 2026), entrée image et vidéo, mais 54,2 sur ChartoGraphy contre 66,3 pour Opus 5.5 (éditeur) et lecture d'images par outil cassée sur une préversion de Qwen Code (#17402)."
     },
     "surgeons": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "75,7 sur DeepSWE v1.1 (éditeur), mais 31,5 sur ProgramBench (65,0 pour Opus 5.5, même graphique) et 49,5 % sur Terminal-Bench 4.1 (Artificial Analysis)."
     },
     "data_scouts": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Lecture de cache à 0,075 $/M et tarif unique jusqu'à 1M de contexte, contre 72,54 s avant le premier token de réponse (Artificial Analysis) et une sortie très verbeuse."
     },
     "joker": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "44,9 % sur HLE-Diamond et 2,5 % sur FrontierPhysics (Artificial Analysis) : second avis possible à faible coût au token, pas un premier choix pour une impasse de raisonnement."
     },
     "auditor": {
       "score": 3,
-      "justification": "Note migrée de la V1 (Rapport 02) ; justification sourcée à produire."
+      "justification": "Revue de code : Non documenté (aucune mesure publiée trouvée). Repères généraux seulement : AA-Omniscience non-hallucination 71,58 % et Intelligence Index 39 (médiane 47)."
     }
   },
-  "strengths": [],
+  "strengths": [
+    {
+      "taskFamily": "builders",
+      "claim": "DeepSWE v1.1 : 75,7 sur le graphique de lancement de l'éditeur (effort non précisé), devant Kimi K3.1 (75,5), GPT-6.1 Sol (75,2) et Opus 5.5 (74,2) sur ce même graphique (valeurs lues dans l'image du billet).",
+      "sourceUrl": "https://qwen.ai/blog?id=qwen4-max"
+    },
+    {
+      "taskFamily": "lead",
+      "claim": "Workflows SaaS agentiques : 73,6 % sur AutomationBench-AA v1.5, mesuré par Artificial Analysis.",
+      "sourceUrl": "https://artificialanalysis.ai/models/qwen4-max"
+    },
+    {
+      "taskFamily": "ui_systems",
+      "claim": "Développement web : 1736 Elo sur Code Arena WebDev (rang 16, 3 251 votes, effort xHigh, classement du 23 décembre 2026 ; valeurs lues dans les données embarquées de la page).",
+      "sourceUrl": "https://arena.ai/leaderboard/code/webdev"
+    },
+    {
+      "taskFamily": "general",
+      "claim": "Coût au token bas : 1,50 $ en entrée, 4,50 $ en sortie et 0,075 $ en lecture de cache par million, au tarif catalogue.",
+      "sourceUrl": "https://openrouter.ai/qwen/qwen4-max"
+    }
+  ],
   "benchmarks": {
-    "independent": [],
-    "vendor": []
+    "independent": [
+      {
+        "metric": "Artificial Analysis Intelligence Index v5.1.1",
+        "score": "39 (médiane des modèles comparés : 47)",
+        "context": "Artificial Analysis, API Alibaba ; la page affiche xhigh comme effort par défaut ; harnais non précisé.",
+        "sourceUrl": "https://artificialanalysis.ai/models/qwen4-max",
+        "date": null
+      },
+      {
+        "metric": "Terminal-Bench 4.1 (Artificial Analysis)",
+        "score": "49,5 %",
+        "context": "Artificial Analysis ; effort et harnais non précisés (valeur lue dans la FAQ repliée de la page).",
+        "sourceUrl": "https://artificialanalysis.ai/models/qwen4-max",
+        "date": null
+      },
+      {
+        "metric": "FrontierCode-AA 2.0",
+        "score": "26,5 %",
+        "context": "Artificial Analysis ; effort et harnais non précisés (FAQ repliée de la page).",
+        "sourceUrl": "https://artificialanalysis.ai/models/qwen4-max",
+        "date": null
+      },
+      {
+        "metric": "AA-Omniscience v1.1 Non-Hallucination Rate",
+        "score": "71,58 % (exactitude : 43,70 %)",
+        "context": "Artificial Analysis ; effort non précisé (FAQ repliée de la page).",
+        "sourceUrl": "https://artificialanalysis.ai/models/qwen4-max",
+        "date": null
+      },
+      {
+        "metric": "Terminal-Bench 4.1 (Vals AI)",
+        "score": "49,49 % ± 5,49 (#17/50)",
+        "context": "Vals AI, harnais mini-SWE-agent, 3,90 $ et 1 h 15 par test.",
+        "sourceUrl": "https://www.vals.ai/benchmarks/terminal-bench-4-1",
+        "date": "2026-12-22"
+      },
+      {
+        "metric": "Vibe Code Bench v1.1.1",
+        "score": "74,05 % (#22/64)",
+        "context": "Vals AI, harnais OpenHands, 41,40 $ et 1 h 10 par test.",
+        "sourceUrl": "https://www.vals.ai/benchmarks/vibe-code",
+        "date": null
+      },
+      {
+        "metric": "Vals Index v2.2",
+        "score": "63,20 % (#11/38)",
+        "context": "Vals AI, effort xhigh, température 1.0.",
+        "sourceUrl": "https://www.vals.ai/models/alibaba_qwen4-max",
+        "date": "2026-11-15"
+      },
+      {
+        "metric": "Code Arena WebDev (Elo)",
+        "score": "1736 (rang 16)",
+        "context": "Arena, votes humains, effort xHigh, 3 251 votes (données embarquées de la page).",
+        "sourceUrl": "https://arena.ai/leaderboard/code/webdev",
+        "date": "2026-12-23"
+      }
+    ],
+    "vendor": [
+      {
+        "metric": "DeepSWE v1.1",
+        "score": "75,7",
+        "context": "Graphique image du billet de lancement ; effort et harnais non précisés.",
+        "sourceUrl": "https://qwen.ai/blog?id=qwen4-max",
+        "date": "2026-11-16"
+      },
+      {
+        "metric": "Terminal-Bench 4.0",
+        "score": "48,5",
+        "context": "Graphiques image du billet ; effort xhigh (low et high nettement plus bas sur le graphique score/tokens) ; harnais non précisé.",
+        "sourceUrl": "https://qwen.ai/blog?id=qwen4-max",
+        "date": "2026-11-16"
+      },
+      {
+        "metric": "ProgramBench",
+        "score": "31,5",
+        "context": "Graphique image du billet ; effort et harnais non précisés.",
+        "sourceUrl": "https://qwen.ai/blog?id=qwen4-max",
+        "date": "2026-11-16"
+      },
+      {
+        "metric": "Agents' Last Exam v1.1",
+        "score": "46,7",
+        "context": "Graphique image du billet, score repris du classement Agents' Last Exam ; effort non précisé.",
+        "sourceUrl": "https://qwen.ai/blog?id=qwen4-max",
+        "date": "2026-11-16"
+      },
+      {
+        "metric": "Work360",
+        "score": "52,69 (47,74 pour Qwen3.8-Max)",
+        "context": "Benchmark interne de l'éditeur ; le point xhigh du graphique score/tokens correspond à ce score.",
+        "sourceUrl": "https://qwen.ai/blog?id=qwen4-max",
+        "date": "2026-11-16"
+      },
+      {
+        "metric": "ChartoGraphy",
+        "score": "54,2",
+        "context": "Graphique image du billet ; min_pixels 4096×32×32 (note de bas de page) ; effort non précisé.",
+        "sourceUrl": "https://qwen.ai/blog?id=qwen4-max",
+        "date": "2026-11-16"
+      }
+    ]
   },
   "economics": {
-    "apiInputPerM": null,
-    "apiOutputPerM": null,
-    "apiCacheReadPerM": null,
-    "priceSourceUrl": null,
-    "realCostPerTask": null,
-    "speedTokPerSec": null,
-    "verbosityNote": null
+    "apiInputPerM": 1.5,
+    "apiOutputPerM": 4.5,
+    "apiCacheReadPerM": 0.075,
+    "priceSourceUrl": "https://openrouter.ai/qwen/qwen4-max",
+    "realCostPerTask": {
+      "value": "3,65 $",
+      "context": "Coût moyen par tâche de l'Artificial Analysis Intelligence Index (24,7 min par tâche).",
+      "sourceUrl": "https://artificialanalysis.ai/models/qwen4-max"
+    },
+    "speedTokPerSec": {
+      "value": 81,
+      "context": "Débit de sortie mesuré par Artificial Analysis sur l'API Alibaba ; 72,54 s avant le premier token de réponse.",
+      "sourceUrl": "https://artificialanalysis.ai/models/qwen4-max"
+    },
+    "verbosityNote": {
+      "claim": "119k tokens de sortie par tâche de l'Intelligence Index, contre une médiane de 62,8k.",
+      "sourceUrl": "https://artificialanalysis.ai/models/qwen4-max"
+    }
   },
   "contextWindow": {
     "advertised": {
       "tokensK": 1000,
-      "label": "984K–1M (sortie parfois bridée 64K selon route)",
-      "sourceUrl": null
+      "label": "1M (entrée max 983 616 en mode réflexion ; sortie max 262 144 réflexion comprise, 131 072 sans réflexion)",
+      "sourceUrl": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/qwen4-max"
     },
     "reliableThreshold": {
-      "tokensK": 300,
-      "label": "150K–300K (données 1M indépendantes absentes)",
+      "tokensK": null,
+      "label": "Non documenté",
       "sourceUrl": null
     },
     "rotBehavior": null
   },
-  "effortPitfalls": [],
-  "intrinsicLimits": [],
+  "effortPitfalls": [
+    {
+      "effort": "medium",
+      "kind": "unsupported",
+      "claim": "Seuls low, high (défaut) et xhigh existent : minimal est converti en low, medium en high, max en xhigh (Anthropic Messages : medium vers high, max vers xhigh).",
+      "sourceUrl": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/qwen4-max"
+    },
+    {
+      "effort": "high",
+      "kind": "other",
+      "claim": "Sur le graphique éditeur Terminal-Bench 4.0, high (défaut) reste proche de low et nettement sous les 48,5 obtenus à xhigh : les scores de lancement ne décrivent pas l'effort par défaut.",
+      "sourceUrl": "https://qwen.ai/blog?id=qwen4-max"
+    },
+    {
+      "effort": "xhigh",
+      "kind": "cost",
+      "claim": "Sur les graphiques éditeur Work360 et Terminal-Bench 4.0, xhigh consomme plus de tokens par tâche que low et high.",
+      "sourceUrl": "https://qwen.ai/blog?id=qwen4-max"
+    },
+    {
+      "effort": null,
+      "kind": "other",
+      "claim": "Le budget de réflexion (131 072 à high, 262 144 à xhigh d'après l'issue) doit rester sous max_completion_tokens, sinon l'API répond HTTP 400.",
+      "sourceUrl": "https://github.com/QwenLM/qwen-code/issues/21121"
+    }
+  ],
+  "intrinsicLimits": [
+    {
+      "category": "tooling",
+      "claim": "Code en terminal en retrait : 48,5 sur Terminal-Bench 4.0 à xhigh, contre 59,6 pour Opus 5.5 et 67,2 pour Kimi K3.1 (graphique éditeur).",
+      "sourceUrl": "https://qwen.ai/blog?id=qwen4-max"
+    },
+    {
+      "category": "other",
+      "claim": "Réplication de logiciel en boîte noire faible : 31,5 sur ProgramBench contre 65,0 pour Opus 5.5 (graphique éditeur).",
+      "sourceUrl": "https://qwen.ai/blog?id=qwen4-max"
+    },
+    {
+      "category": "latency",
+      "claim": "Lent : 24,7 min par tâche de l'Intelligence Index contre une médiane de 8,7 min, et 72,54 s avant le premier token de réponse (médiane 13,68 s).",
+      "sourceUrl": "https://artificialanalysis.ai/models/qwen4-max"
+    },
+    {
+      "category": "hallucination",
+      "claim": "AA-Omniscience v1.1 : exactitude 43,70 %, taux de non-hallucination 71,58 %.",
+      "sourceUrl": "https://artificialanalysis.ai/models/qwen4-max"
+    },
+    {
+      "category": "ui_capture",
+      "claim": "Lecture de graphiques en retrait : 54,2 sur ChartoGraphy contre 66,3 (Opus 5.5) et 67,8 (GPT-6.1 Sol) sur le graphique éditeur.",
+      "sourceUrl": "https://qwen.ai/blog?id=qwen4-max"
+    },
+    {
+      "category": "tooling",
+      "claim": "Appels d'outils mal formés renvoyés par intermittence en session longue (« Malformed Qwen4 tool call »), rejetés par l'API amont.",
+      "sourceUrl": "https://github.com/QwenLM/qwen-code/issues/22078"
+    }
+  ],
   "pricingCliffs": [],
-  "subscriptionConstraints": [],
-  "harnessBugs": [],
-  "injectableRule": "qwen4-max : verbeux, sortie parfois bridée 64K selon route, <300K",
-  "fieldNotes": [],
-  "sources": [],
+  "subscriptionConstraints": [
+    {
+      "surface": "api",
+      "claim": "Aucun palier selon la longueur du prompt : tarif unique de 0 à 1M de tokens. Singapour, périmètre International : 1,50 $/4,50 $ ; périmètre Global : 1,413 $/4,24 $ par million.",
+      "sourceUrl": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/qwen4-max"
+    },
+    {
+      "surface": "api",
+      "claim": "Cache explicite : écriture à environ 125 % du prix d'entrée (TTL 5 min) ou 200 % (TTL 1 h) ; préfixe minimal de 1 024 tokens.",
+      "sourceUrl": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/explicit-cache-qwen4"
+    },
+    {
+      "surface": "api",
+      "claim": "Réflexion activée par défaut (enable_thinking: true, reasoning_effort high, thinking_budget 131 072), désactivable. Périmètre Global : 30 000 requêtes et 5 000 000 tokens par minute.",
+      "sourceUrl": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/qwen4-max"
+    },
+    {
+      "surface": "cli",
+      "claim": "OpenCode plafonne par défaut la sortie à 32 000 tokens par requête : définir OPENCODE_EXPERIMENTAL_OUTPUT_TOKEN_MAX pour aller au-delà.",
+      "sourceUrl": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/opencode"
+    },
+    {
+      "surface": "cli",
+      "claim": "Qwen Code plafonne par défaut la sortie à 32 768 tokens : définir generationConfig.samplingParams.max_tokens dans l'entrée du modèle.",
+      "sourceUrl": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/qwen-code"
+    },
+    {
+      "surface": "cli",
+      "claim": "Claude Code : si les longues réponses sont tronquées, définir CLAUDE_CODE_MAX_OUTPUT_TOKENS=131072.",
+      "sourceUrl": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/claude-code"
+    },
+    {
+      "surface": "cli",
+      "claim": "Codex CLI : configuration documentée par l'éditeur (codex -m qwen4-max).",
+      "sourceUrl": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/codex"
+    },
+    {
+      "surface": "subscription",
+      "claim": "Token Plan Personal : Lite 6 $ (20 000 Credits), Essential 10 $ (45 000), Standard 18 $ (80 000), Pro 43 $ (200 000) par mois ; quota mensuel non reporté, recharge de 20 000 Credits à 15 $.",
+      "sourceUrl": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/token-plan-personal-overview"
+    },
+    {
+      "surface": "subscription",
+      "claim": "Token Plan : usage interactif dans des outils de code ou d'agent uniquement ; scripts automatisés et lots non interactifs interdits (suspension possible). Inférence en déploiement Global.",
+      "sourceUrl": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/token-plan-personal-overview"
+    },
+    {
+      "surface": "subscription",
+      "claim": "L'ancien Coding Plan (Pro à 50 $/mois) ne liste pas qwen4-max.",
+      "sourceUrl": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/coding-plan"
+    }
+  ],
+  "harnessBugs": [
+    {
+      "id": "qwen-code-21121",
+      "repo": "QwenLM/qwen-code",
+      "issueNumber": 21121,
+      "url": "https://github.com/QwenLM/qwen-code/issues/21121",
+      "harness": "api",
+      "severity": "high",
+      "status": "fixed",
+      "symptom": "Qwen Code 0.30.5 : au-delà de l'effort low, l'auto-compaction envoyait le thinking_budget avec une sortie limitée à 20 000 tokens (HTTP 400 sans repli) ; son seuil, 850 000 tokens sur 1M, laissait l'historique grossir et consommer le quota.",
+      "workaround": "Corrigé par la PR #21131 (fusionnée le 2026-12-18). Sur une version antérieure : context.autoCompactThreshold à 0.2, /compress-fast ou /effort low.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "qwen-code-22078",
+      "repo": "QwenLM/qwen-code",
+      "issueNumber": 22078,
+      "url": "https://github.com/QwenLM/qwen-code/issues/22078",
+      "harness": "api",
+      "severity": "medium",
+      "status": "fixed",
+      "symptom": "Qwen Code : l'erreur amont « Malformed Qwen4 tool call: text outside a parameter » interrompait sans reprise les exécutions non interactives (code de sortie 1).",
+      "workaround": "Corrigé par la PR #22135 (fusionnée le 2026-12-23), qui retente ces erreurs ; mettre Qwen Code à jour.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "qwen-code-17402",
+      "repo": "QwenLM/qwen-code",
+      "issueNumber": 17402,
+      "url": "https://github.com/QwenLM/qwen-code/issues/17402",
+      "harness": "api",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Qwen Code 1.0.0-preview.1 : read_file sur un PNG ne transmet qu'un texte de substitution, le modèle ne voit pas l'image et peut en inventer le contenu.",
+      "workaround": "Joindre l'image au prompt (--attachment), chemin qui fonctionne d'après l'issue.",
+      "lastCheckedAt": "2026-12-25"
+    },
+    {
+      "id": "qwen-code-21290",
+      "repo": "QwenLM/qwen-code",
+      "issueNumber": 21290,
+      "url": "https://github.com/QwenLM/qwen-code/issues/21290",
+      "harness": "api",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Qwen Code 0.29.10 avec qwen4-max : HTTP 400 data_inspection_failed (modération côté serveur) répété, qui empêche de reprendre un Goal existant.",
+      "workaround": "D'après le tri de l'issue : passer en 0.30.6 ou plus, puis /rewind avant le tour rejeté ou nouvelle session Goal.",
+      "lastCheckedAt": "2026-12-25"
+    }
+  ],
+  "injectableRule": "qwen4-max : xhigh pour le code en terminal, relève le plafond de sortie du harnais (32K par défaut), valide les patchs par tests",
+  "fieldNotes": [
+    {
+      "origin": "community",
+      "note": "Retour sur la préversion qwen4-max-preview : réflexion longue avant le premier token, pas de boucle de vérification visuelle pour l'UI, erreurs qui s'accumulent sur les gros projets multi-fichiers.",
+      "date": "2026-11-15",
+      "sourceUrl": "https://github.com/QwenLM/qwen-code/issues/17338"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Model Studio : qwen4-max (latest model)",
+      "url": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/qwen4-max",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Model Studio : Explicit cache (série Qwen4)",
+      "url": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/explicit-cache-qwen4",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Model Studio : OpenCode",
+      "url": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/opencode",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Model Studio : Qwen Code",
+      "url": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/qwen-code",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Model Studio : Claude Code",
+      "url": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/claude-code",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Model Studio : Codex",
+      "url": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/codex",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Model Studio : Token Plan Personal Edition",
+      "url": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/token-plan-personal-overview",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Model Studio : Coding plan overview",
+      "url": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/coding-plan",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Qwen4-Max: Your New Teammate Has Arrived",
+      "url": "https://qwen.ai/blog?id=qwen4-max",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis : Qwen4 Max",
+      "url": "https://artificialanalysis.ai/models/qwen4-max",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Vals AI : Qwen 4 Max",
+      "url": "https://www.vals.ai/models/alibaba_qwen4-max",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Vals AI : Terminal-Bench 4.1",
+      "url": "https://www.vals.ai/benchmarks/terminal-bench-4-1",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Vals AI : Vibe Code Bench",
+      "url": "https://www.vals.ai/benchmarks/vibe-code",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Code Arena WebDev",
+      "url": "https://arena.ai/leaderboard/code/webdev",
+      "type": "benchmark",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "OpenRouter : Qwen4 Max",
+      "url": "https://openrouter.ai/qwen/qwen4-max",
+      "type": "official_doc",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Auto-compaction cannot recover on Qwen wires (#21121)",
+      "url": "https://github.com/QwenLM/qwen-code/issues/21121",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Malformed Qwen4 tool call aborts unattended runs (#22078)",
+      "url": "https://github.com/QwenLM/qwen-code/issues/22078",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "read_file sur PNG : le modèle ne voit pas l'image (#17402)",
+      "url": "https://github.com/QwenLM/qwen-code/issues/17402",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "data_inspection_failed empêche de reprendre un Goal (#21290)",
+      "url": "https://github.com/QwenLM/qwen-code/issues/21290",
+      "type": "github_issue",
+      "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Feedback sur Qwen4-Max-Preview (#17338)",
+      "url": "https://github.com/QwenLM/qwen-code/issues/17338",
+      "type": "field_report",
+      "accessedAt": "2026-12-25"
+    }
+  ],
   "engine": {
     "shortId": "qwen4-max",
     "aliases": [
@@ -109,19 +531,19 @@
       "cveSecurity": false,
       "lowHallucination": false
     },
-    "rationale": "MoE 2,4T/71B, 43 AA Index (xhigh), #6 Code Arena Agentic (1363), cache très bas (0,075 $/M), solide sur bases polyglottes ; verbeux (127M tokens Index).",
+    "rationale": "MoE 2,4T/71B, 39 à l'AA Intelligence Index, 75,7 DeepSWE v1.1 (éditeur), 1736 Elo Code Arena WebDev, cache lu à 0,075 $/M sans palier jusqu'à 1M ; lent et verbeux (24,7 min et 119k tokens de sortie par tâche AA).",
     "pitfalls": [
       {
         "id": "qwen4-verbosity",
         "severity": "medium",
         "category": "model",
-        "summary": "Verbosité élevée et sortie parfois bridée à 64K selon la route",
-        "impact": "Latence accrue et risque de troncature sur très gros patches.",
-        "rule": "Découper les gros lots et vérifier le plafond de sortie de la route OpenCode."
+        "summary": "Verbosité et lenteur élevées ; sortie plafonnée par défaut à 32 000 tokens dans OpenCode",
+        "impact": "Latence élevée et réponses tronquées sur les gros patchs.",
+        "rule": "Définir OPENCODE_EXPERIMENTAL_OUTPUT_TOKEN_MAX dans OpenCode et découper les gros lots."
       }
     ],
     "uncertainFields": [
-      "Données 1M indépendantes absentes"
+      "Seuil de fiabilité en contexte long non documenté"
     ]
   }
 }
