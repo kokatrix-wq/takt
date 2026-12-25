@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { governanceData } from '../data/ssot';
 import { FreshnessBadge } from './FreshnessBadge';
-import { Logo } from './Logo';
+import { Logo, Wordmark } from './Logo';
 
 /** `models` désigne l'Encyclopédie (id conservé). */
 export type AppTab = 'models' | 'configurator';
@@ -52,9 +52,7 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
           <div>
             <div className="flex items-center gap-2">
               <h1 aria-label="Takt" className="text-base font-semibold tracking-tight text-ink">
-                <span aria-hidden="true">
-                  <span className="text-brand-1">T</span><span className="text-brand-2">a</span><span className="text-brand-3">k</span><span className="text-brand-4">t</span>
-                </span>
+                <Wordmark />
               </h1>
               <span className="hidden rounded-full border border-border bg-surface px-2 py-0.5 text-xs uppercase tracking-wider text-ink-secondary 2xl:inline-block">
                 100% Local · Sans compte

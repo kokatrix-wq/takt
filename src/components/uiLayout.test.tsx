@@ -133,6 +133,16 @@ describe('Identité 4 couleurs (logo et nom Takt)', () => {
       '<h1 aria-label="Takt" class="text-base font-semibold tracking-tight text-ink"><span aria-hidden="true"><span class="text-brand-1">T</span><span class="text-brand-2">a</span><span class="text-brand-3">k</span><span class="text-brand-4">t</span></span></h1>',
     );
   });
+
+  it('reprend dans le pied de page exactement le logo et le nom de l’en-tête', () => {
+    const html = renderToStaticMarkup(<App />);
+    const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
+    const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
+    const logo = header.match(/<svg[^>]*viewBox="0 0 16 16".*?<\/svg>/)![0];
+    const wordmark = header.match(/<span aria-hidden="true"><span class="text-brand-1">.*?<\/span><\/span>/)![0];
+    expect(footer).toContain(logo);
+    expect(footer).toContain(wordmark);
+  });
 });
 
 describe('Configurateur', () => {

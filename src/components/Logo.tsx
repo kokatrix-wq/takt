@@ -25,3 +25,12 @@ export function Logo({ size = 32, className }: LogoProps) {
     </svg>
   );
 }
+
+/** Nom « Takt » en 4 couleurs, commun à l'en-tête et au pied de page. Décoratif : le parent porte le texte accessible. */
+export function Wordmark() {
+  return (
+    <span aria-hidden="true">
+      <span className="text-brand-1">T</span><span className="text-brand-2">a</span><span className="text-brand-3">k</span><span className="text-brand-4">t</span>
+    </span>
+  );
+}
