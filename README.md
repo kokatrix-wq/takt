@@ -111,6 +111,10 @@ npm run ingest:model -- <model-id> "<chemin-du-zip>" --date=AAAA-MM-JJ
 4. Contrôlez avec `npm run lint`, `npm run typecheck`, `npm run test` et `npm run build`.
 5. Committez les fichiers générés avec le ZIP archivé dans `sources/raw/modeles/<model-id>.zip`.
 
+### Corriger des prix transformés en images
+
+L’export Google Docs transforme parfois « $8/$40 » en petite image. L’import le signale par `[ATTENTION]`. Pour corriger, créez `sources/raw/modeles/<model-id>.corrections.json` avec le SHA-256 de chaque image et son texte (exemple : `claude-fable-5-2.corrections.json`), puis relancez l’import. Le fichier est relu à chaque import.
+
 `npm run ingest` reste dédié aux 4 rapports globaux et ne touche pas aux dossiers de modèles.
 
 ## Maintenance

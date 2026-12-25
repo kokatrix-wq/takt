@@ -472,6 +472,22 @@ describe('ingestion de dossiers modèles (scripts/ingest-model-zip.mjs)', () => 
     ).toBe(true);
   });
 
+  it('remplace les symboles transcrits par leur texte, sans toucher aux autres images', () => {
+    const img = (n: string) => `![symbole-inline-${n}.png](/reports/modeles/x/${n}.png)`;
+    const texts = new Map([['a.png', '$8/$'], ['b.png', '$12 contre ~$']]);
+    const apply = (md: string) => ingestModelModule.applyInlineImageTexts(md, texts);
+    expect(apply(`tarif ( ${img('a')} 40)`)).toBe('tarif ($8/$40)');
+    expect(apply(`coûte  ${img('a')} 40 et (~ ${img('b')} 27)`)).toBe('coûte $8/$40 et (~$12 contre ~$27)');
+    expect(apply(`soit ${img('a')} **40** ici`)).toBe('soit **$8/$40** ici');
+    expect(apply(`reste ${img('c')} 5`)).toBe(`reste ${img('c')} 5`);
+  });
+
+  it('le dossier Fable 5.2 publié n’a plus de prix en image', () => {
+    const md = fs.readFileSync(path.resolve('src/data/model-reports/claude-fable-5-2.md'), 'utf8');
+    expect(md).not.toContain('symbole-inline-');
+    expect(md).toContain('deux fois plus cher au token ($8/$40 contre $4/$20)');
+  });
+
   it('le manifeste commité correspond aux fichiers publiés, et n’est pas exclu par .gitignore', () => {
     const manifestPath = path.resolve(process.cwd(), 'src', 'data', 'model-reports', 'manifest.json');
     const parsed = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));

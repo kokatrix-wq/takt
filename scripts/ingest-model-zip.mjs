@@ -170,6 +170,43 @@ function extractModelDossierTitle(markdown, htmlTitle, modelName) {
 }
 
 /**
+ * Corrections manuelles d'un dossier (`sources/raw/modeles/<id>.corrections.json`), relues à chaque
+ * import. Clé = SHA-256 de l'image : un nouvel export qui renumérote les images reste corrigé.
+ */
+function loadInlineImageTexts(filePath) {
+  if (!fs.existsSync(filePath)) return new Map();
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  } catch (err) {
+    throw new Error(
+      `Corrections illisibles (${filePath}) : ${err instanceof Error ? err.message : String(err)}`,
+      { cause: err },
+    );
+  }
+  const entries = Object.entries(parsed?.inlineImages ?? {});
+  for (const [hash, text] of entries) {
+    if (!/^[0-9a-f]{64}$/.test(hash) || typeof text !== 'string' || !text.trim()) {
+      throw new Error(`Correction invalide dans ${filePath} : "${hash}".`);
+    }
+  }
+  return new Map(entries);
+}
+
+/** Remplace les symboles inline transcrits par leur texte, collé à la suite de la phrase. */
+function applyInlineImageTexts(markdown, textByFileName) {
+  return markdown.replace(
+    /([ \t\u00a0]*)!\[symbole-inline-([^\]]+)\]\([^)]*\)(?:[ \t\u00a0]+(\*{1,2})(?=[^\s*])|[ \t\u00a0]*)/g,
+    (match, before, fileName, emphasis = '', offset) => {
+      const text = textByFileName.get(fileName);
+      if (text === undefined) return match;
+      const glued = !before || /[(~]/.test(markdown[offset - 1] ?? '(');
+      return `${glued ? '' : ' '}${emphasis}${text}`;
+    },
+  );
+}
+
+/**
  * Ingère un export Google Docs ZIP pour un modèle du catalogue.
  * Rien n'est écrit sur disque si une étape de validation ou de conversion échoue.
  */
@@ -238,17 +275,23 @@ function ingestModelZip(argv = process.argv.slice(2), options = {}) {
     fileName: path.basename(inputZipPath),
   });
 
-  const sortedPayloads = [...imagePayloads].sort((a, b) => a.baseName.localeCompare(b.baseName));
+  const allPayloads = [...imagePayloads].sort((a, b) => a.baseName.localeCompare(b.baseName));
+  const inlineTexts = loadInlineImageTexts(path.join(rawModelesDir, `${modelId}.corrections.json`));
+  const textByFileName = new Map();
+  for (const { baseName, buf } of allPayloads) {
+    const text = inlineTexts.get(crypto.createHash('sha256').update(buf).digest('hex'));
+    if (text !== undefined) textByFileName.set(baseName, text);
+  }
   const htmlTitle = extractHtmlTitle(htmlContent);
   const extractedImages = [];
   const extractedImageMeta = new Map();
-  for (const { baseName, buf } of sortedPayloads) {
+  for (const { baseName, buf } of allPayloads) {
     const meta = {
       fileName: baseName,
       publicPath: `/reports/modeles/${modelId}/${baseName}`,
       bytes: buf.length,
     };
-    extractedImages.push(meta);
+    if (!textByFileName.has(baseName)) extractedImages.push(meta);
     extractedImageMeta.set(baseName, meta);
   }
 
@@ -260,7 +303,10 @@ function ingestModelZip(argv = process.argv.slice(2), options = {}) {
   );
   const turndown = createTurndown();
   const rawMarkdown = turndown.turndown(cleanedHtml);
-  const markdown = postProcessMarkdown(rawMarkdown);
+  const markdown = applyInlineImageTexts(postProcessMarkdown(rawMarkdown), textByFileName);
+  // Une image transcrite n'est plus citée : elle n'est pas publiée.
+  const sortedPayloads = allPayloads.filter(({ baseName }) => !textByFileName.has(baseName));
+  const remainingGlyphs = (markdown.match(/!\[symbole-inline-/g) ?? []).length;
   const title = extractModelDossierTitle(markdown, htmlTitle, catalogModel.name);
   const { lineCount, wordCount, tableCount } = computeMarkdownStats(markdown);
 
@@ -370,6 +416,14 @@ function ingestModelZip(argv = process.argv.slice(2), options = {}) {
     console.log(
       `  [OK] ${modelId} (${researchedAt}) -> ${lineCount} lines, ${wordCount} words, ${tableCount} GFM tables, ${extractedImages.length} images`,
     );
+    if (textByFileName.size > 0) {
+      console.log(`  [corrections] ${modelId}: ${textByFileName.size} image(s) remplacée(s) par leur texte`);
+    }
+    if (remainingGlyphs > 0) {
+      console.warn(
+        `  [ATTENTION] ${modelId}: ${remainingGlyphs} petite(s) image(s) dans le texte (souvent un prix en $). Voir « Corriger » dans le README.`,
+      );
+    }
     console.log(`Manifest written to ${path.relative(rootDir, manifestPath)}`);
 
     return { entry, manifest: nextManifest, noteCalls };
@@ -381,7 +435,7 @@ function ingestModelZip(argv = process.argv.slice(2), options = {}) {
   }
 }
 
-export { extractModelDossierTitle, ingestModelZip, loadCatalogModels };
+export { applyInlineImageTexts, extractModelDossierTitle, ingestModelZip, loadCatalogModels };
 
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   try {

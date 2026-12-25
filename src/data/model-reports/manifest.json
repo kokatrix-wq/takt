@@ -8,75 +8,10 @@
       "researchedAt": "2026-12-25",
       "releaseDate": "2026-11-09",
       "lineCount": 677,
-      "wordCount": 15142,
+      "wordCount": 15130,
       "tableCount": 7,
-      "imageCount": 23,
+      "imageCount": 3,
       "images": [
-        {
-          "fileName": "image1.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image1.png",
-          "bytes": 358
-        },
-        {
-          "fileName": "image10.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image10.png",
-          "bytes": 390
-        },
-        {
-          "fileName": "image11.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image11.png",
-          "bytes": 2478
-        },
-        {
-          "fileName": "image12.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image12.png",
-          "bytes": 432
-        },
-        {
-          "fileName": "image13.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image13.png",
-          "bytes": 466
-        },
-        {
-          "fileName": "image14.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image14.png",
-          "bytes": 433
-        },
-        {
-          "fileName": "image15.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image15.png",
-          "bytes": 1566
-        },
-        {
-          "fileName": "image16.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image16.png",
-          "bytes": 531
-        },
-        {
-          "fileName": "image17.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image17.png",
-          "bytes": 321
-        },
-        {
-          "fileName": "image18.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image18.png",
-          "bytes": 1357
-        },
-        {
-          "fileName": "image19.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image19.png",
-          "bytes": 511
-        },
-        {
-          "fileName": "image2.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image2.png",
-          "bytes": 301
-        },
-        {
-          "fileName": "image20.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image20.png",
-          "bytes": 590
-        },
         {
           "fileName": "image21.png",
           "publicPath": "/reports/modeles/claude-fable-5-2/image21.png",
@@ -91,41 +26,6 @@
           "fileName": "image23.png",
           "publicPath": "/reports/modeles/claude-fable-5-2/image23.png",
           "bytes": 205967
-        },
-        {
-          "fileName": "image3.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image3.png",
-          "bytes": 374
-        },
-        {
-          "fileName": "image4.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image4.png",
-          "bytes": 468
-        },
-        {
-          "fileName": "image5.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image5.png",
-          "bytes": 1122
-        },
-        {
-          "fileName": "image6.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image6.png",
-          "bytes": 796
-        },
-        {
-          "fileName": "image7.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image7.png",
-          "bytes": 1102
-        },
-        {
-          "fileName": "image8.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image8.png",
-          "bytes": 1499
-        },
-        {
-          "fileName": "image9.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image9.png",
-          "bytes": 1735
         }
       ]
     }
