@@ -175,7 +175,7 @@ export function Header({ view = parseView(HOME)! }: { view?: View }) {
       }}>
       {/* Transparent en haut de page ; au défilement, la teinte du pied de page rendue presque opaque. */}
       <div aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 top-0 -bottom-px -z-10 border-b border-border bg-[color-mix(in_srgb,var(--takt-surface)_60%,var(--takt-bg))]/90 backdrop-blur-xl transition-opacity duration-300 motion-reduce:transition-none ${scrolled ? 'opacity-100' : 'opacity-0'}`} />
+        className={`pointer-events-none absolute inset-x-0 top-0 -bottom-px -z-10 border-b border-border bg-bar/90 backdrop-blur-xl transition-opacity duration-300 motion-reduce:transition-none ${scrolled ? 'opacity-100' : 'opacity-0'}`} />
       <div className="mx-auto flex min-h-[55px] max-w-[1520px] items-center justify-between gap-2 px-4 sm:px-6 lg:py-2.5 xl:py-1">
         <div className="shrink-0">
           <div className="flex items-center gap-2">

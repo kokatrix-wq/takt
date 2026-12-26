@@ -77,7 +77,7 @@ export function CardTabs({ modelId, bugCount, children }: CardTabsProps) {
 
   return (
     <div ref={start}>
-      <div className="sticky top-[var(--takt-header-h)] z-10 border-b border-border bg-bg">
+      <div className="sticky top-[var(--takt-header-h)] z-10 border-b border-border bg-bar">
         <div
           ref={bar}
           role="tablist"

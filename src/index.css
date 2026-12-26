@@ -13,6 +13,8 @@
   /* Trois niveaux de surface neutres : fond, plan de travail, élément actif */
   --color-bg: var(--takt-bg);
   --color-surface: var(--takt-surface);
+  /* Teinte du pied de page (surface à 60 % sur le fond), en version opaque pour les barres collantes. */
+  --color-bar: color-mix(in srgb, var(--takt-surface) 60%, var(--takt-bg));
   --color-surface-active: var(--takt-surface-active);
 
   /* Identité Takt (4 temps du logo et 4 lettres du nom ; vert réservé à l'action) */
