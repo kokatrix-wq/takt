@@ -7,8 +7,8 @@
     "audited": 0,
     "watch": 2,
     "backlog": 3,
-    "issuesTracked": 126,
-    "issuesOpen": 119
+    "issuesTracked": 130,
+    "issuesOpen": 123
   },
   "cards": [
     {
@@ -136,8 +136,8 @@
       "name": "Kimi K3.1 Pro",
       "status": "active",
       "enrichment": "enriched",
-      "lastVerifiedAt": "2026-12-25",
-      "openBugs": 8
+      "lastVerifiedAt": "2026-12-26",
+      "openBugs": 12
     },
     {
       "id": "deepseek-v4.1-flash-1214",

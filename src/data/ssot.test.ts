@@ -395,6 +395,27 @@ describe('effort recommendations (m-08)', () => {
     expect(fable.recommendedEfforts.joker).toContain('repli xhigh');
     expect(fable.compactLimit).toContain('max seulement en Lead/Joker (32,67 $/tâche)');
   });
+
+  it('Kimi K3.1 Pro : notes de la revue et effort max là où elles ne valent qu’à max (décision utilisateur du 2026-12-26)', () => {
+    const kimi = rawModels.find((m) => m.id === 'kimi-k3.1-pro')!;
+    // Lead 3 fixé à la main (grille : 2) ; Auditeurs 4 selon la grille, malus écarté.
+    expect(kimi.scores).toEqual({
+      lead: 3,
+      builders: 3,
+      ui_systems: 2,
+      surgeons: 2,
+      data_scouts: 2,
+      joker: 2,
+      auditor: 4,
+    });
+    for (const role of ['lead', 'ui_systems', 'surgeons', 'joker'] as const) {
+      expect(kimi.recommendedEfforts[role], role).toBe('max (uniquement)');
+    }
+    // Bâtisseurs : 3 à max, 2 à high.
+    expect(kimi.recommendedEfforts.builders).toBe('max (repli high)');
+    expect(kimi.avoidEfforts.map((a) => a.effort)).not.toContain('max');
+    expect(kimi.compactLimit).toContain('effort max (code : repli high');
+  });
 });
 
 describe('role preferences (m-17)', () => {

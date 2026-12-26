@@ -418,7 +418,7 @@ describe('C3 — ranking.ts (M-12, m-17)', () => {
     const v1Models = MODELS.filter((m) => !['claude-opus-5-6', 'claude-sonnet-5-6'].includes(m.id));
     // Lead, Bâtisseurs, UI, Chirurgiens et Data suivent la matrice §2 du Rapport 02.
     // Joker et Auditeurs s'écartent VOLONTAIREMENT du Rapport 02 (décision utilisateur du 2026-12-22) :
-    // Takt garde son ordre (Joker : Neon avant Astra et Kimi en 4e ; Auditeurs : Neon en 2e).
+    // Takt garde son ordre (Joker : Neon avant Astra ; Auditeurs : Neon en 2e).
     const top4 = Object.fromEntries(
       (['lead', 'builders', 'ui_systems', 'surgeons', 'data_scouts', 'joker', 'auditor'] as const).map((role) => [
         role,
@@ -435,8 +435,9 @@ describe('C3 — ranking.ts (M-12, m-17)', () => {
       // DeepSeek 5 -> 4 (décision utilisateur du 2026-12-25) : 64 % d’hallucinations, aucun seuil de contexte mesuré.
       data_scouts: ['gemini-helium', 'claude-haiku-5-5', 'gpt-6-luna', 'muse-ember-1-1'],
       // Carbon 5 -> 4 (décision utilisateur du 2026-12-25) : Terminal-Bench-Science 65,7 %, derrière Fable 5.2.
-      joker: ['claude-fable-5-2', 'gemini-4-carbon', 'gemini-4-neon', 'kimi-k3.1-pro'],
-      // Kimi 5 -> 4 (décision utilisateur du 2026-12-25) : données cyber retirées, vérification prétendue sans exécution.
+      // Kimi 4 -> 2 (décision utilisateur du 2026-12-26) : Terminal-Bench-Science 34,3 %. Astra prend la 4e place.
+      joker: ['claude-fable-5-2', 'gemini-4-carbon', 'gemini-4-neon', 'gpt-6.3-astra'],
+      // Kimi reste à 4 (décision utilisateur du 2026-12-26) : F2 54,3 sur Kodus ; malus écarté, l'incident Vals est isolé et hors relecture.
       auditor: ['gpt-6.3-astra', 'gemini-4-neon', 'claude-opus-5-5', 'kimi-k3.1-pro'],
     });
   });
@@ -1243,7 +1244,8 @@ describe('Presets sur Opus 5.6 et Sonnet 5.6', () => {
     expect(compileGuide(fromLink.config!).activeModels.map((m) => m.id).sort()).toEqual([...old.enabledModelIds].sort());
   });
 
-  // Valeurs relevées sur les presets 5.5, avant le passage aux 5.6 :
+  // Valeurs relevées sur les presets 5.5, avant le passage aux 5.6 ; dans Paseo, Astra remplace Kimi en 2e repli du Joker
+  // depuis que Kimi y est noté 2 (décision utilisateur du 2026-12-26) :
   // replis Lead | familles « principal>repli,repli » | auditeurs « producteur>auditeur,repli » | double avis PR critique.
   const ROUTING_55: Record<string, string[]> = {
     'traycer-reference': [
@@ -1254,7 +1256,7 @@ describe('Presets sur Opus 5.6 et Sonnet 5.6', () => {
     ],
     'paseo-team-documented': [
       'gemini-4-neon,claude-sonnet-5-5',
-      'gemini-4-neon>gpt-6.3-astra,claude-sonnet-5-5 gpt-6.3-astra>gemini-4-neon,claude-opus-5-5 claude-sonnet-5-5>claude-opus-5-5,gemini-4-neon gemini-helium>claude-haiku-5-5,gpt-6-luna gemini-4-carbon>gemini-4-neon,kimi-k3.1-pro',
+      'gemini-4-neon>gpt-6.3-astra,claude-sonnet-5-5 gpt-6.3-astra>gemini-4-neon,claude-opus-5-5 claude-sonnet-5-5>claude-opus-5-5,gemini-4-neon gemini-helium>claude-haiku-5-5,gpt-6-luna gemini-4-carbon>gemini-4-neon,gpt-6.3-astra',
       'claude>gemini-4-neon,gpt-6.3-astra codex>claude-opus-5-5,gemini-4-neon antigravity>gpt-6.3-astra,claude-opus-5-5 kimi>gpt-6.3-astra,claude-opus-5-5',
       'codex>claude-opus-5-5,gemini-4-neon',
     ],

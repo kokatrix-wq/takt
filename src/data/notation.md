@@ -217,9 +217,11 @@ Si le Joker principal n'est pas apte, Takt ajoute le meilleur modèle apte de vo
 
 ## Limites et état d'application
 
-- **Trois modèles revus seulement.** Seules les fiches de Gemini 4 Carbon, de GPT-6.1 Terra et de Claude Fable 5.2 ont été revues avec cette échelle. Les autres notes sont plus anciennes. Elles s'appuient sur la justification de leur fiche et peuvent s'écarter des grilles.
-- **Une note décidée à la main.** Claude Sonnet 5.6 a 5 en Chirurgiens par choix du propriétaire de Takt, le 25 décembre 2026. Sa fiche le précise.
+- **Quatre modèles revus seulement.** Seules les fiches de Gemini 4 Carbon, de GPT-6.1 Terra, de Claude Fable 5.2 et de Kimi K3.1 Pro ont été revues avec cette échelle. Les autres notes sont plus anciennes. Elles s'appuient sur la justification de leur fiche et peuvent s'écarter des grilles.
+- **Deux notes décidées à la main.** Le propriétaire de Takt a fixé Claude Sonnet 5.6 à 5 en Chirurgiens, le 25 décembre 2026, et Kimi K3.1 Pro à 3 en Lead, le 26 décembre 2026. Pour Kimi, la grille donne 2 en Lead, sans malus. Leurs fiches le précisent.
+- **Un malus écarté.** En Auditeurs, Kimi K3.1 Pro garde le 4 de la grille : le propriétaire de Takt n'a pas retenu le −1 pour vérification déclarée sans avoir été faite, car l'incident est isolé et survenu hors relecture.
 - **Deux notes liées à l'effort `max`.** Pour Claude Fable 5.2, le propriétaire de Takt a choisi `max` en Lead et en Joker, le 26 décembre 2026. À l'effort inférieur conseillé en repli, le Lead passerait de 4 à 3 et le Joker de 5 à 4. `max` reste déconseillé pour ses autres rôles.
+- **Des notes mesurées à `max` pour Kimi K3.1 Pro.** En Bâtisseurs, son 3 tomberait à 2 à l'effort `high`. En Lead, UI, Chirurgiens et Joker, la mesure commune n'est publiée qu'à `max`.
 - **Des seuils réglés sur ces mêmes modèles.** Les seuils ont été choisis en regardant les modèles qu'ils notent. Un bon accord entre les grilles et les notes ne prouve donc pas que l'échelle est juste.
 - **Une mesure indirecte pour le Lead.** Aucun test commun ne mesure l'orchestration. L'indice utilisé mesure le raisonnement général.
 - **Des mesures incomplètes.** Plusieurs mesures communes manquent encore pour une partie des modèles.
