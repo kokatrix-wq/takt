@@ -18,7 +18,7 @@ import { encodeConfigToHash } from '../engine/urlState';
 import { DossierLink } from './card/ModelCardBody';
 import { HARNESS_STYLES } from './harnessStyles';
 import DocumentLinks from './DocumentLinks';
-import { currentDocument } from './Header';
+import { Header, currentDocument } from './Header';
 import { KnowledgeBaseTab } from './KnowledgeBaseTab';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -165,6 +165,7 @@ describe('Dossiers de fond — sous-onglet Modèles', () => {
 
   it('compte les rapports sources et les dossiers par modèle dans le total', () => {
     expect(DOSSIER_COUNT).toBe(LOADED_REPORTS.length + MODEL_DOSSIERS.length);
+    expect(renderToStaticMarkup(<Header />)).toContain(`Dossiers de fond (${DOSSIER_COUNT})`);
   });
 
   it('conserve le rendu et les contrôles des 4 rapports sources via le lecteur commun', () => {

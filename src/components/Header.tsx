@@ -4,6 +4,7 @@ import {
 import { createPortal } from 'react-dom';
 import { BookOpen, ChevronDown, Sparkles, SlidersHorizontal } from 'lucide-react';
 import { CATALOG_COUNTS, CATALOG_UPDATED_AT, getCardMeta } from '../data/cards';
+import { DOSSIER_COUNT } from '../data/dossierCount';
 import { ORCHESTRATORS, governanceData, orchestratorsData } from '../data/ssot';
 import { CONFIGURATOR, HOME, parseView, type View } from '../navigation';
 import { formatDate } from './catalog/format';
@@ -144,7 +145,7 @@ export function Header({ view = parseView(HOME)! }: { view?: View }) {
           className={wide ? barStyle + (documents ? 'border-action text-ink' : 'border-transparent text-ink-muted') : toggleStyle + ' max-w-full'}
           onClick={() => setOpen(directoryOpen ? null : 'directory')}>
           <span className="truncate">
-            {wide ? 'Dossiers de fond' : initialTab === 'configurator' ? 'Configurateur' :
+            {wide ? `Dossiers de fond (${DOSSIER_COUNT})` : initialTab === 'configurator' ? 'Configurateur' :
               (documents ? 'Dossiers · ' : cardId ? 'Fiche · ' : '') + current.label.replace(/^Claude /, '')}
           </span>
           <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
