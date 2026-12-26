@@ -85,9 +85,12 @@ try {
   await until('!location.hash && scrollY === 720');
 
   await click('main a[href^="#fiche="]');
-  await until(`location.hash.startsWith('#fiche=')`);
+  await until(`location.hash.startsWith('#fiche=') && scrollY === 0 && document.activeElement?.id === 'card-heading'`);
+  const firstCard = await evaluate('location.hash');
+  await click('article[aria-labelledby=card-heading] a[aria-label^="Modèle suivant"]');
+  await until(`location.hash !== '${firstCard}' && scrollY === 0 && document.activeElement?.id === 'card-heading'`);
   const length = await evaluate('history.length');
-  await click('[aria-label="Fermer la fiche"], article[aria-labelledby=card-heading] header button:first-child, main a[href="#section=modeles"]');
+  await click('article[aria-labelledby=card-heading] header button:first-child');
   await until('!location.hash && scrollY === 720');
   assert.equal(await evaluate('history.length'), length);
 

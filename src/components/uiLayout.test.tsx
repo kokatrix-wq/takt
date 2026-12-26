@@ -1,14 +1,15 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import { App, parseHashChange, readInitialHashState } from '../App';
-import { MODELS, ORCHESTRATORS, TARGETS } from '../data/ssot';
+import { CATALOG_UPDATED_AT, getCardMeta } from '../data/cards';
+import { MODELS, ORCHESTRATORS, TARGETS, governanceData, orchestratorsData } from '../data/ssot';
 import { DEFAULT_PROJECT_CONTEXT } from '../engine/companion';
 import { compileGuide } from '../engine/compiler';
 import { DEFAULT_CONFIG } from '../engine/presets';
 import { encodeConfigToHash } from '../engine/urlState';
 import type { GeneratorConfig } from '../types/schema';
 import { ConfiguratorTab } from './ConfiguratorTab';
-import { Header, TABS } from './Header';
+import { Header, TABS, currentDocument } from './Header';
 import { ModelsCatalogTab } from './ModelsCatalogTab';
 import { RoutingSummary } from './RoutingSummary';
 
@@ -110,6 +111,25 @@ describe('Navigation, page d’accueil et liens partagés', () => {
     const href = '#' + fragment;
     expect(readInitialHashState(href + '&ancre=source-1')).toMatchObject({
       initialTab, initialSection, href,
+    });
+  });
+
+  it('associe à chaque vue du Répertoire sa propre date de mise à jour', () => {
+    const card = getCardMeta('gpt-6.3-astra')!;
+    expect(currentDocument(readInitialHashState('#section=modeles'), [], [])).toEqual({
+      label: 'Modèles', date: CATALOG_UPDATED_AT,
+    });
+    expect(currentDocument(readInitialHashState('#section=orchestrateurs'), [], [])).toEqual({
+      label: 'Orchestrateurs', date: orchestratorsData.updatedAt,
+    });
+    expect(currentDocument(readInitialHashState('#section=pieges'), [], [])).toEqual({
+      label: 'Registre des pièges', date: governanceData.updatedAt,
+    });
+    expect(currentDocument(readInitialHashState('#section=notation'), [], [])).toEqual({
+      label: 'Notation', date: null,
+    });
+    expect(currentDocument(readInitialHashState('#fiche=gpt-6.3-astra'), [], [])).toEqual({
+      label: card.name, date: card.lastVerifiedAt,
     });
   });
 
