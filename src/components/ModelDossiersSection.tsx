@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react';
-import { BookOpen, ChevronDown, ExternalLink, FileText, Image as ImageIcon, Search, X } from 'lucide-react';
+import { BookOpen, ChevronDown, ExternalLink, X } from 'lucide-react';
 import { cardHref } from '../cardLink';
 import { getCardMeta } from '../data/cards';
 import {
@@ -7,34 +7,17 @@ import {
   type ModelDossierMeta,
 } from '../data/modelReportsLoader';
 import { MODELS, getModelById } from '../data/ssot';
-import type { HarnessId } from '../types/schema';
 import { formatDate } from './catalog/format';
 import { modelName } from './catalog/ModelBadges';
 import { HARNESS_STYLES } from './harnessStyles';
 import { ReportReader } from './ReportReader';
-import { tabKeyDown } from './tabKeyDown';
-
-interface EnrichedDossier {
-  dossier: ModelDossierMeta;
-  displayName: string;
-  provider: string;
-  harness: HarnessId | null;
-  hasCard: boolean;
-}
-
-interface ProviderGroup {
-  provider: string;
-  items: EnrichedDossier[];
-}
-
 interface ModelDossierReaderProps {
   dossier: ModelDossierMeta;
   displayName: string;
   hasCard: boolean;
   loadMarkdown: (id: string) => Promise<string>;
   initialMarkdown?: string;
-  panelId: string;
-  labelledById: string;
+  restoreScroll?: boolean;
   onRetry: () => void;
 }
 
@@ -45,10 +28,10 @@ function ModelDossierReader({
   hasCard,
   loadMarkdown,
   initialMarkdown,
-  panelId,
-  labelledById,
+  restoreScroll,
   onRetry,
 }: ModelDossierReaderProps) {
+  const uid = useId();
   const [markdown, setMarkdown] = useState<string | null>(initialMarkdown ?? null);
   const [error, setError] = useState<string | null>(null);
 
@@ -77,6 +60,8 @@ function ModelDossierReader({
   const loading = markdown === null && error === null;
 
   return (
+    <>
+    <h3 className="sr-only" id={uid}>{displayName}</h3>
     <ReportReader
       title={dossier.title || displayName}
       searchLabel={`Recherche dans ${displayName}`}
@@ -106,120 +91,37 @@ function ModelDossierReader({
       resetSearchLabel="Voir tout le dossier"
       emptySearchSubject="ce dossier"
       tocAriaLabel={`Sommaire du dossier ${displayName}`}
-      panelId={panelId}
-      labelledById={labelledById}
+      panelId={uid + '-reader'}
+      labelledById={uid}
+      {...{ restoreScroll }}
     />
+    </>
   );
 }
 
 export interface ModelDossiersSectionProps {
   dossiers: readonly ModelDossierMeta[];
   selectedDossierId: string | null;
-  onSelectDossier: (id: string) => void;
-  missingDossierId: string | null;
-  onDismissMissingDossier: () => void;
+  onDismissMissingDossier?: () => void;
   loadDossierMarkdown?: (id: string) => Promise<string>;
   initialDossierMarkdownById?: Readonly<Record<string, string>>;
-  panelId: string;
-  labelledById: string;
+  restoreScroll?: boolean;
 }
 
 export function ModelDossiersSection({
   dossiers,
   selectedDossierId,
-  onSelectDossier,
-  missingDossierId,
   onDismissMissingDossier,
   loadDossierMarkdown: loadMarkdownProp = loadModelDossierMarkdown,
   initialDossierMarkdownById,
-  panelId,
-  labelledById,
+  restoreScroll,
 }: ModelDossiersSectionProps) {
-  const uid = useId();
-  const dossierTabId = (id: string) => `${uid}-model-dossier-${id}`;
-  const readerPanelId = `${uid}-model-dossier-panel`;
-  const filterInputId = `${uid}-model-dossier-filter`;
-  const quickSelectId = `${uid}-model-dossier-select`;
-
-  const [selectorFilter, setSelectorFilter] = useState('');
   const [retryCount, setRetryCount] = useState(0);
 
-  const catalogOrder = useMemo(() => new Map(MODELS.map((m, idx) => [m.id, idx])), []);
-  const providerOrder = useMemo(() => {
-    const order = new Map<string, number>();
-    for (const model of MODELS) {
-      if (!order.has(model.provider)) order.set(model.provider, order.size);
-    }
-    return order;
-  }, []);
-
-  const enrichedDossiers = useMemo<EnrichedDossier[]>(() => {
-    return dossiers
-      .map((dossier) => {
-        const model = getModelById(dossier.id);
-        const card = getCardMeta(dossier.id);
-        return {
-          dossier,
-          displayName: card?.name ?? (model ? modelName(model) : dossier.id),
-          provider: model?.provider ?? 'Autre',
-          harness: model?.harness ?? null,
-          hasCard: card !== undefined,
-        };
-      })
-      .sort((a, b) => {
-        const pa = providerOrder.get(a.provider) ?? Number.MAX_SAFE_INTEGER;
-        const pb = providerOrder.get(b.provider) ?? Number.MAX_SAFE_INTEGER;
-        if (pa !== pb) return pa - pb;
-        const ma = catalogOrder.get(a.dossier.id) ?? Number.MAX_SAFE_INTEGER;
-        const mb = catalogOrder.get(b.dossier.id) ?? Number.MAX_SAFE_INTEGER;
-        return ma !== mb ? ma - mb : a.displayName.localeCompare(b.displayName, 'fr');
-      });
-  }, [dossiers, providerOrder, catalogOrder]);
-
-  const filteredDossiers = useMemo(() => {
-    const q = selectorFilter.trim().toLowerCase();
-    if (!q) return enrichedDossiers;
-    return enrichedDossiers.filter(
-      (item) =>
-        item.displayName.toLowerCase().includes(q) ||
-        item.dossier.id.toLowerCase().includes(q) ||
-        item.provider.toLowerCase().includes(q),
-    );
-  }, [enrichedDossiers, selectorFilter]);
-
-  const groupedAll = useMemo<ProviderGroup[]>(() => {
-    const map = new Map<string, EnrichedDossier[]>();
-    for (const item of enrichedDossiers) {
-      const list = map.get(item.provider);
-      if (list) list.push(item);
-      else map.set(item.provider, [item]);
-    }
-    return [...map.entries()].map(([provider, items]) => ({ provider, items }));
-  }, [enrichedDossiers]);
-
-  const groupedVisible = useMemo<ProviderGroup[]>(() => {
-    const map = new Map<string, EnrichedDossier[]>();
-    for (const item of filteredDossiers) {
-      const list = map.get(item.provider);
-      if (list) list.push(item);
-      else map.set(item.provider, [item]);
-    }
-    return [...map.entries()].map(([provider, items]) => ({ provider, items }));
-  }, [filteredDossiers]);
-
-  const activeItem = useMemo(() => {
-    if (enrichedDossiers.length === 0) return null;
-    return (
-      enrichedDossiers.find((item) => item.dossier.id === selectedDossierId) ??
-      enrichedDossiers[0]!
-    );
-  }, [enrichedDossiers, selectedDossierId]);
-
-  const visibleIds = useMemo(
-    () => filteredDossiers.map((item) => item.dossier.id),
-    [filteredDossiers],
-  );
-
+  const active = dossiers.find((d) => d.id === selectedDossierId) ?? dossiers[0];
+  const missingDossierId = active?.id === selectedDossierId ? null : selectedDossierId;
+  const model = active && getModelById(active.id);
+  const card = active && getCardMeta(active.id);
   const documentedIdSet = useMemo(() => new Set(dossiers.map((d) => d.id)), [dossiers]);
   const undocumentedModels = useMemo(
     () => MODELS.filter((m) => !documentedIdSet.has(m.id)),
@@ -229,16 +131,8 @@ export function ModelDossiersSection({
   const missingModel = missingDossierId ? getModelById(missingDossierId) : undefined;
   const missingHasCard = missingDossierId ? getCardMeta(missingDossierId) !== undefined : false;
 
-  const showQuickFilter = enrichedDossiers.length > 6;
-  const showMobileSelect = enrichedDossiers.length > 4;
-
   return (
-    <div
-      role="tabpanel"
-      id={panelId}
-      aria-labelledby={labelledById}
-      className="space-y-5"
-    >
+    <div className="space-y-5">
       {missingDossierId && (
         <div
           role="alert"
@@ -276,7 +170,7 @@ export function ModelDossiersSection({
         </div>
       )}
 
-      {enrichedDossiers.length === 0 ? (
+      {!active ? (
         <section className="rounded-xl border border-border bg-surface/60 px-5 py-8 text-center sm:px-8">
           <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface-active text-ink-muted">
             <BookOpen className="h-5 w-5" aria-hidden="true" />
@@ -290,171 +184,16 @@ export function ModelDossiersSection({
           </p>
         </section>
       ) : (
-        <>
-          {/* Sélecteur des dossiers modèles groupés par fournisseur */}
-          <section
-            aria-label="Sélection d’un dossier modèle"
-            className="rounded-xl border border-border bg-surface/60 p-4"
-          >
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                Modèles documentés ({enrichedDossiers.length})
-              </div>
-
-              {showQuickFilter && (
-                <div className="relative w-full sm:w-64">
-                  <Search
-                    className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-ink-muted"
-                    aria-hidden="true"
-                  />
-                  <input
-                    id={filterInputId}
-                    type="text"
-                    aria-label="Filtrer les modèles documentés"
-                    value={selectorFilter}
-                    onChange={(e) => setSelectorFilter(e.target.value)}
-                    placeholder="Filtrer modèle ou fournisseur..."
-                    className="w-full rounded-lg border border-border bg-bg py-1.5 pl-8 pr-7 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus focus:border-action/60"
-                  />
-                  {selectorFilter && (
-                    <button
-                      type="button"
-                      onClick={() => setSelectorFilter('')}
-                      aria-label="Effacer le filtre des dossiers"
-                      className="absolute right-2 top-2 text-ink-muted hover:text-ink"
-                    >
-                      <X className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {showMobileSelect && activeItem && (
-              <div className="mb-3 sm:hidden">
-                <label htmlFor={quickSelectId} className="sr-only">
-                  Choisir un dossier modèle
-                </label>
-                <select
-                  id={quickSelectId}
-                  value={activeItem.dossier.id}
-                  onChange={(e) => onSelectDossier(e.target.value)}
-                  className="w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
-                >
-                  {groupedAll.map((group) => (
-                    <optgroup key={group.provider} label={group.provider}>
-                      {group.items.map((item) => (
-                        <option key={item.dossier.id} value={item.dossier.id}>
-                          {item.displayName} — recherche {formatDate(item.dossier.researchedAt, 'short')}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            {groupedVisible.length === 0 ? (
-              <p className="py-3 text-sm text-ink-muted">
-                Aucun dossier documenté ne correspond à « {selectorFilter.trim()} ».
-              </p>
-            ) : (
-              <div
-                role="tablist"
-                aria-label="Dossiers modèles publiés"
-                className={`flex flex-wrap gap-x-5 gap-y-3.5 ${
-                  showQuickFilter ? 'max-h-[42vh] overflow-y-auto pr-1 sm:max-h-none sm:overflow-visible sm:pr-0' : ''
-                }`}
-              >
-                {groupedVisible.map((group) => (
-                  <div key={group.provider} className="w-full space-y-1.5 sm:w-auto">
-                    <div className="text-xs font-semibold text-ink-muted">
-                      {group.provider}{' '}
-                      <span className="font-normal tabular-nums">({group.items.length})</span>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {group.items.map((item) => {
-                        const selected = activeItem?.dossier.id === item.dossier.id;
-                        const style = item.harness ? HARNESS_STYLES[item.harness] : null;
-                        const chartCount = item.dossier.images.filter((img) => img.bytes >= 5000).length;
-                        const activeVisibleId =
-                          activeItem && visibleIds.includes(activeItem.dossier.id)
-                            ? activeItem.dossier.id
-                            : (visibleIds[0] ?? item.dossier.id);
-                        return (
-                          <button
-                            key={item.dossier.id}
-                            type="button"
-                            role="tab"
-                            id={dossierTabId(item.dossier.id)}
-                            aria-selected={selected}
-                            aria-controls={readerPanelId}
-                            tabIndex={selected || (!activeItem && item.dossier.id === visibleIds[0]) ? 0 : -1}
-                            onKeyDown={(e) =>
-                              tabKeyDown(e, visibleIds, activeVisibleId, onSelectDossier, dossierTabId)
-                            }
-                            onClick={() => onSelectDossier(item.dossier.id)}
-                            className={`w-full min-w-0 rounded-xl border px-3 py-2.5 text-left transition sm:w-80 ${
-                              style
-                                ? `${style.catalogCard} ${selected ? style.selectedCard : ''}`
-                                : selected
-                                  ? 'border-action/55 bg-action-surface/75 shadow-md'
-                                  : 'border-border bg-surface hover:border-border-strong'
-                            }`}
-                          >
-                            <div className="flex items-center gap-2">
-                              {style && (
-                                <span
-                                  className={`h-2 w-2 shrink-0 rounded-full ${style.dot}`}
-                                  aria-hidden="true"
-                                />
-                              )}
-                              <span className="min-w-0 truncate text-sm font-semibold text-ink">
-                                {item.displayName}
-                              </span>
-                            </div>
-                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs tabular-nums text-ink-muted">
-                              <span>Recherche : {formatDate(item.dossier.researchedAt, 'short')}</span>
-                              <span aria-hidden="true">·</span>
-                              <span>Sortie : {formatDate(item.dossier.releaseDate, 'short')}</span>
-                            </div>
-                            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs tabular-nums text-ink-muted">
-                              <span className="inline-flex items-center gap-1">
-                                <FileText className="h-3 w-3" aria-hidden="true" />
-                                {item.dossier.wordCount.toLocaleString('fr-FR')} mots
-                              </span>
-                              <span aria-hidden="true">·</span>
-                              <span>{item.dossier.tableCount} tableaux</span>
-                              <span aria-hidden="true">·</span>
-                              <span className="inline-flex items-center gap-1 text-ink-secondary">
-                                <ImageIcon className="h-3 w-3 text-ink-muted" aria-hidden="true" />
-                                {chartCount} graph.
-                              </span>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          {activeItem && (
-            <ModelDossierReader
-              key={`${activeItem.dossier.id}:${retryCount}`}
-              dossier={activeItem.dossier}
-              displayName={activeItem.displayName}
-              hasCard={activeItem.hasCard}
-              loadMarkdown={loadMarkdownProp}
-              initialMarkdown={initialDossierMarkdownById?.[activeItem.dossier.id]}
-              panelId={readerPanelId}
-              labelledById={dossierTabId(activeItem.dossier.id)}
-              onRetry={() => setRetryCount((c) => c + 1)}
-            />
-          )}
-        </>
+        <ModelDossierReader
+          key={`${active.id}:${retryCount}`}
+          dossier={active}
+          displayName={card?.name ?? (model ? modelName(model) : active.id)}
+          hasCard={!!card}
+          loadMarkdown={loadMarkdownProp}
+          initialMarkdown={initialDossierMarkdownById?.[active.id]}
+          restoreScroll={restoreScroll}
+          onRetry={() => setRetryCount((c) => c + 1)}
+        />
       )}
 
       {/* Modèles pas encore documentés : mention compacte et repliée */}

@@ -1,14 +1,5 @@
-import { useCallback, useId, useMemo, useState } from 'react';
-import {
-  AlertOctagon,
-  BookMarked,
-  Cpu,
-  FileText,
-  Filter,
-  Image as ImageIcon,
-  Scale,
-  Search,
-} from 'lucide-react';
+import { useId, useMemo, useState } from 'react';
+import { Filter, Search } from 'lucide-react';
 import {
   MODEL_DOSSIERS,
   loadModelDossierMarkdown,
@@ -17,21 +8,17 @@ import {
 import notationMarkdown from '../data/notation.md?raw';
 import { LOADED_REPORTS } from '../data/reportsLoader';
 import { governanceData } from '../data/ssot';
-import { dossierHref, parseDossierHash } from '../dossierLink';
 import type { HarnessId, Severity } from '../types/schema';
 import { HARNESS_STYLES, SEVERITY_LABELS, SEVERITY_STYLES } from './harnessStyles';
 import { IssueRefLinks } from './IssueRefLinks';
 import { ModelDossiersSection } from './ModelDossiersSection';
 import { ReportReader } from './ReportReader';
-import { tabKeyDown } from './tabKeyDown';
-
 export type KnowledgeSubView = 'reports' | 'models' | 'pitfalls' | 'notation';
-
-const SUB_VIEWS: readonly KnowledgeSubView[] = ['reports', 'models', 'pitfalls', 'notation'];
-const REPORT_IDS: readonly string[] = LOADED_REPORTS.map((r) => r.id);
 
 export interface KnowledgeBaseTabProps {
   /** Id demandé par `#dossier=<id>` (peut ne correspondre à aucun dossier publié). */
+  reportId?: string | null;
+  restoreScroll?: boolean;
   initialDossierId?: string | null;
   /** Retire `#dossier=...` de l'URL lorsque l'utilisateur ferme l'alerte d'un dossier introuvable. */
   onClearDossierHash?: () => void;
@@ -47,6 +34,8 @@ export interface KnowledgeBaseTabProps {
 
 export function KnowledgeBaseTab({
   initialDossierId = null,
+  reportId,
+  restoreScroll = false,
   onClearDossierHash,
   initialSubView,
   dossiers = MODEL_DOSSIERS,
@@ -54,63 +43,13 @@ export function KnowledgeBaseTab({
   initialDossierMarkdownById,
 }: KnowledgeBaseTabProps = {}) {
   const uid = useId();
-  const subTabId = (id: KnowledgeSubView) => `${uid}-sub-${id}`;
-  const subPanelId = (id: KnowledgeSubView) => `${uid}-subpanel-${id}`;
-  const reportTabId = (id: string) => `${uid}-report-${id}`;
-  const reportPanelId = `${uid}-reportpanel`;
-
-  const [subView, setSubView] = useState<KnowledgeSubView>(() =>
-    initialDossierId ? 'models' : (initialSubView ?? 'reports'),
-  );
+  const reader = { panelId: uid, labelledById: uid + '-title', restoreScroll };
+  const subView = initialDossierId ? 'models' : (initialSubView ?? 'reports');
 
   // Pitfalls filters
   const [pitfallSearch, setPitfallSearch] = useState('');
   const [pitfallSeverity, setPitfallSeverity] = useState<Severity | 'all'>('all');
   const [pitfallHarness, setPitfallHarness] = useState<HarnessId | 'all' | 'transverse'>('all');
-
-  // Report reader state
-  const [selectedReportId, setSelectedReportId] = useState<string>(
-    LOADED_REPORTS[0]?.id ?? '01-orchestrateurs-a2a',
-  );
-
-  // Model dossiers state
-  const [selectedDossierId, setSelectedDossierId] = useState<string | null>(() => {
-    if (initialDossierId && dossiers.some((d) => d.id === initialDossierId)) {
-      return initialDossierId;
-    }
-    return dossiers[0]?.id ?? null;
-  });
-  const [dismissedMissingDossierId, setDismissedMissingDossierId] = useState<string | null>(null);
-  const [prevInitialDossierId, setPrevInitialDossierId] = useState<string | null>(initialDossierId);
-
-  if (initialDossierId !== prevInitialDossierId) {
-    setPrevInitialDossierId(initialDossierId);
-    if (initialDossierId !== null) {
-      setSubView('models');
-      setDismissedMissingDossierId(null);
-      if (dossiers.some((d) => d.id === initialDossierId)) {
-        setSelectedDossierId(initialDossierId);
-      }
-    }
-  }
-
-  const missingDossierId = useMemo(() => {
-    if (!initialDossierId || initialDossierId === dismissedMissingDossierId) return null;
-    return dossiers.some((d) => d.id === initialDossierId) ? null : initialDossierId;
-  }, [dossiers, initialDossierId, dismissedMissingDossierId]);
-
-  const handleSelectDossier = useCallback((id: string) => {
-    setSelectedDossierId(id);
-    setDismissedMissingDossierId(initialDossierId);
-    if (typeof window !== 'undefined' && parseDossierHash(window.location.hash) !== null) {
-      window.history.replaceState(window.history.state, '', dossierHref(id));
-    }
-  }, [initialDossierId]);
-
-  const handleDismissMissingDossier = useCallback(() => {
-    setDismissedMissingDossierId(initialDossierId);
-    onClearDossierHash?.();
-  }, [initialDossierId, onClearDossierHash]);
 
   const filteredPitfalls = useMemo(() => {
     const q = pitfallSearch.trim().toLowerCase();
@@ -132,66 +71,13 @@ export function KnowledgeBaseTab({
     });
   }, [pitfallSearch, pitfallSeverity, pitfallHarness]);
 
-  const activeReport = useMemo(
-    () => LOADED_REPORTS.find((r) => r.id === selectedReportId) ?? LOADED_REPORTS[0]!,
-    [selectedReportId],
-  );
+  const activeReport = LOADED_REPORTS.find((r) => r.id === reportId) ?? LOADED_REPORTS[0]!;
 
   return (
     <div>
-      {/* Sub-view Bar */}
-      <div className="mb-6 rounded-xl border border-border bg-surface/60 px-4 py-3">
-        <div
-          role="tablist"
-          aria-label="Dossiers de fond"
-          className="flex flex-wrap items-center gap-2"
-        >
-          {[
-            { id: 'reports' as const, label: `Rapports sources (${LOADED_REPORTS.length})`, icon: BookMarked },
-            { id: 'models' as const, label: `Modèles (${dossiers.length})`, icon: Cpu },
-            {
-              id: 'pitfalls' as const,
-              label: `Registre des pièges (${governanceData.pitfallsRegistry.length})`,
-              icon: AlertOctagon,
-            },
-            { id: 'notation' as const, label: 'Notation', icon: Scale },
-          ].map(({ id, label, icon: Icon }) => {
-            const active = subView === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                id={subTabId(id)}
-                aria-selected={active}
-                aria-controls={active ? subPanelId(id) : undefined}
-                tabIndex={active ? 0 : -1}
-                onKeyDown={(e) => tabKeyDown(e, SUB_VIEWS, subView, setSubView, subTabId)}
-                onClick={() => setSubView(id)}
-                className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
-                  active
-                    ? 'bg-action-surface text-action-text-strong ring-1 ring-action/45'
-                    : 'text-ink-muted hover:bg-surface-active hover:text-ink'
-                }`}
-              >
-                <Icon
-                  className={`h-4 w-4 ${active ? 'text-action-text' : 'text-ink-muted'}`}
-                  aria-hidden="true"
-                />
-                {label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       {subView === 'pitfalls' && (
-        <div
-          role="tabpanel"
-          id={subPanelId('pitfalls')}
-          aria-labelledby={subTabId('pitfalls')}
-          className="space-y-4"
-        >
+        <div className="space-y-4">
+          <h3 className="sr-only">Registre des pièges</h3>
           <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-border bg-surface-active p-4">
             <div className="relative min-w-[220px] max-w-md flex-1">
               <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-ink-muted" aria-hidden="true" />
@@ -301,84 +187,17 @@ export function KnowledgeBaseTab({
       {subView === 'models' && (
         <ModelDossiersSection
           dossiers={dossiers}
-          selectedDossierId={selectedDossierId}
-          onSelectDossier={handleSelectDossier}
-          missingDossierId={missingDossierId}
-          onDismissMissingDossier={handleDismissMissingDossier}
+          selectedDossierId={initialDossierId}
+          onDismissMissingDossier={onClearDossierHash}
+          restoreScroll={restoreScroll}
           loadDossierMarkdown={loadDossierMarkdown}
           initialDossierMarkdownById={initialDossierMarkdownById}
-          panelId={subPanelId('models')}
-          labelledById={subTabId('models')}
         />
       )}
 
       {subView === 'reports' && (
-        <div
-          className="space-y-5"
-          role="tabpanel"
-          id={subPanelId('reports')}
-          aria-labelledby={subTabId('reports')}
-        >
-          {/* 4 Report Selector Cards */}
-          <div
-            role="tablist"
-            aria-label="Rapports sources"
-            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            {LOADED_REPORTS.map((report) => {
-              const selected = report.id === activeReport.id;
-              const chartCount = report.images.filter((img) => img.bytes >= 5000).length;
-              return (
-                <button
-                  key={report.id}
-                  type="button"
-                  role="tab"
-                  id={reportTabId(report.id)}
-                  aria-selected={selected}
-                  aria-controls={reportPanelId}
-                  tabIndex={selected ? 0 : -1}
-                  onKeyDown={(e) =>
-                    tabKeyDown(e, REPORT_IDS, activeReport.id, setSelectedReportId, reportTabId)
-                  }
-                  onClick={() => setSelectedReportId(report.id)}
-                  className={`rounded-xl border p-4 text-left transition ${
-                    selected
-                      ? 'border-action/55 bg-action-surface/75 shadow-md'
-                      : 'border-border bg-surface hover:border-border-strong'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`text-xs font-semibold uppercase tracking-widest ${
-                        selected ? 'text-action-text' : 'text-ink-muted'
-                      }`}
-                    >
-                      {report.code}
-                    </span>
-                    <span className="text-xs tabular-nums text-ink-muted">{report.updatedAt}</span>
-                  </div>
-                  <div className="mt-1 text-base font-semibold text-ink">{report.shortTitle}</div>
-                  <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-ink-muted">
-                    {report.summary}
-                  </p>
-                  <div className="mt-3 flex flex-wrap items-center gap-2 text-xs tabular-nums text-ink-muted">
-                    <span className="inline-flex items-center gap-1">
-                      <FileText className="h-3 w-3 text-ink-muted" aria-hidden="true" />
-                      {report.wordCount.toLocaleString('fr-FR')} mots
-                    </span>
-                    <span>·</span>
-                    <span>{report.tableCount} tableaux</span>
-                    <span>·</span>
-                    <span className="inline-flex items-center gap-1 text-ink-secondary">
-                      <ImageIcon className="h-3 w-3 text-ink-muted" aria-hidden="true" />
-                      {chartCount} graph.
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
+        <>
+          <h3 className="sr-only" id={reader.labelledById}>{activeReport.shortTitle}</h3>
           <ReportReader
             key={activeReport.id}
             title={activeReport.title}
@@ -390,13 +209,14 @@ export function KnowledgeBaseTab({
             resetSearchLabel="Voir tout le rapport"
             emptySearchSubject="ce rapport"
             tocAriaLabel="Sommaire du rapport"
-            panelId={reportPanelId}
-            labelledById={reportTabId(activeReport.id)}
+            {...reader}
           />
-        </div>
+        </>
       )}
 
       {subView === 'notation' && (
+        <>
+        <h3 className="sr-only" id={reader.labelledById}>Notation</h3>
         <ReportReader
           title="Comment Takt note les modèles"
           searchLabel="Recherche dans Notation"
@@ -404,9 +224,9 @@ export function KnowledgeBaseTab({
           resetSearchLabel="Voir toute la page"
           emptySearchSubject="cette page"
           tocAriaLabel="Sommaire de la notation"
-          panelId={subPanelId('notation')}
-          labelledById={subTabId('notation')}
+          {...reader}
         />
+        </>
       )}
     </div>
   );

@@ -1,14 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { AlertTriangle, ExternalLink, Github, Link2, X } from 'lucide-react';
-import { parseCardHash } from './cardLink';
-import { parseDossierHash } from './dossierLink';
+import { CONFIGURATOR, HOME, parseView, useNavigation, type View } from './navigation';
 import { ConfiguratorTab } from './components/ConfiguratorTab';
-import {
-  ENCYCLOPEDIA_SECTIONS,
-  EncyclopediaTab,
-  type EncyclopediaSection,
-} from './components/EncyclopediaTab';
-import { Header, TABS, type AppTab } from './components/Header';
+import { EncyclopediaTab } from './components/EncyclopediaTab';
+import { Header } from './components/Header';
 import { Logo, Wordmark } from './components/Logo';
 import { MODELS } from './data/ssot';
 import { DEFAULT_PROJECT_CONTEXT, type ProjectContextInput } from './engine/companion';
@@ -32,49 +27,13 @@ function splitLoadedConfig(loaded: GeneratorConfig): LoadedConfigParts {
   };
 }
 
-const HASH_CONFIG_PREFIX = 'config=';
-
-/** URL courante sans les paramètres de fragment rejetés par `keep`. */
-function urlKeeping(keep: (param: string) => boolean): string {
-  const { hash, pathname, search } = window.location;
-  const rest = hash
-    .replace(/^#/, '')
-    .split('&')
-    .filter((p) => p !== '' && keep(p));
-  return `${pathname}${search}${rest.length > 0 ? `#${rest.join('&')}` : ''}`;
-}
-
-/**
- * Retire le paramètre `config=` devenu obsolète du fragment d'URL, sans rechargement ni nouvelle
- * entrée d'historique (`replaceState` ne déclenche pas `hashchange`). Les autres ancres sont conservées.
- */
 function clearObsoleteConfigHash() {
-  if (typeof window === 'undefined') return;
-  const isConfig = (p: string) => p.startsWith(HASH_CONFIG_PREFIX);
-  if (!window.location.hash.replace(/^#/, '').split('&').some(isConfig)) return;
-  window.history.replaceState(window.history.state, '', urlKeeping((p) => !isConfig(p)));
+  if (new URLSearchParams(location.hash.slice(1)).has('config')) {
+    history.replaceState(history.state, '', CONFIGURATOR);
+  }
 }
 
-interface AppView {
-  tab: AppTab;
-  section: EncyclopediaSection;
-}
-
-/** Vue notée dans l'entrée d'historique courante, pour que « Précédent » depuis une fiche y ramène. */
-function readHistoryView(): AppView | null {
-  const view = (window.history.state as { taktView?: Partial<AppView> } | null)?.taktView;
-  const tab = TABS.find((t) => t.id === view?.tab)?.id;
-  const section = ENCYCLOPEDIA_SECTIONS.find((s) => s === view?.section);
-  return tab && section ? { tab, section } : null;
-}
-
-export interface InitialState {
-  initialTab: AppTab;
-  initialSection: EncyclopediaSection;
-  /** Fiche demandée par `#fiche=<id>` (existence non vérifiée). */
-  cardId: string | null;
-  /** Dossier modèle demandé par `#dossier=<id>` (existence non vérifiée). */
-  dossierId: string | null;
+export interface InitialState extends View {
   config: GeneratorConfig;
   projectContext: ProjectContextInput;
   presetId: string | null;
@@ -83,28 +42,20 @@ export interface InitialState {
 }
 
 export function readInitialHashState(hash?: string): InitialState {
+  const effectiveHash = hash ?? (typeof window !== 'undefined' ? window.location.hash : '');
   const fallback: InitialState = {
-    initialTab: 'models',
-    initialSection: 'models',
-    cardId: null,
-    dossierId: null,
+    ...(parseView(effectiveHash) ?? parseView(HOME)!),
     config: DEFAULT_CONFIG,
     projectContext: DEFAULT_PROJECT_CONTEXT,
     presetId: CONFIG_PRESETS[0]?.id ?? null,
     banner: null,
     warnings: [],
   };
-  const effectiveHash = hash ?? (typeof window !== 'undefined' ? window.location.hash : '');
-  if (!effectiveHash) return fallback;
-
   const decoded = decodeConfigFromHash(effectiveHash);
   if (decoded.config) {
     const parts = splitLoadedConfig(decoded.config);
     return {
-      initialTab: 'configurator',
-      initialSection: 'models',
-      cardId: null,
-      dossierId: null,
+      ...fallback,
       config: parts.config,
       projectContext: parts.projectContext ?? DEFAULT_PROJECT_CONTEXT,
       presetId: null,
@@ -123,14 +74,6 @@ export function readInitialHashState(hash?: string): InitialState {
       initialTab: 'configurator',
       banner: { type: 'err', text: `${decoded.error} Profil par défaut restauré.` },
     };
-  }
-  const cardId = parseCardHash(effectiveHash);
-  if (cardId !== null) {
-    return { ...fallback, cardId };
-  }
-  const dossierId = parseDossierHash(effectiveHash);
-  if (dossierId !== null) {
-    return { ...fallback, initialSection: 'reports', dossierId };
   }
   return fallback;
 }
@@ -166,10 +109,6 @@ function pluralize(count: number, singular: string, plural: string): string {
 
 export function App() {
   const [initial] = useState(() => readInitialHashState());
-  const [activeTab, setActiveTab] = useState<AppTab>(initial.initialTab);
-  const [section, setSection] = useState<EncyclopediaSection>(initial.initialSection);
-  const [cardId, setCardId] = useState<string | null>(initial.cardId);
-  const [dossierId, setDossierId] = useState<string | null>(initial.dossierId);
   const [config, setConfig] = useState<GeneratorConfig>(initial.config);
   const [projectContext, setProjectContext] = useState<ProjectContextInput>(initial.projectContext);
   const [activePresetId, setActivePresetId] = useState<string | null>(initial.presetId);
@@ -181,83 +120,29 @@ export function App() {
   const [urlBanner, setUrlBanner] = useState<UrlBanner | null>(initial.banner);
   const [urlWarnings, setUrlWarnings] = useState<string[]>(initial.warnings);
 
-  // Réagit à un autre lien `#config=...`, `#fiche=...` ou `#dossier=...` collé, suivi, ou retrouvé
-  // par Précédent/Suivant (sans stockage local). Les autres ancres (`#source-N`, titres) ne changent pas d'onglet.
-  useEffect(() => {
-    const handleHashChange = () => {
-      const outcome = parseHashChange(window.location.hash);
-      if (outcome.kind === 'ok') {
-        const { parts, warnings } = outcome;
-        setConfig(parts.config);
-        // Lien sans contexte projet : le contexte courant est conservé.
-        if (parts.projectContext) setProjectContext(parts.projectContext);
-        setActivePresetId(null);
-        setPresetUndo(null);
-        setActiveTab(outcome.nextTab);
-        setUrlBanner({
-          type: 'ok',
-          text: parts.projectContext
-            ? 'Configuration et contexte projet mis à jour depuis le lien partagé.'
-            : 'Configuration mise à jour depuis le lien partagé (contexte projet courant conservé).',
-        });
-        setUrlWarnings(warnings);
-        setCardId(null);
-        setDossierId(null);
-        return;
-      } else if (outcome.kind === 'err') {
-        setActiveTab(outcome.nextTab);
-        setUrlBanner({ type: 'err', text: `${outcome.error} Configuration courante conservée.` });
-        setUrlWarnings([]);
-        setCardId(null);
-        setDossierId(null);
-        return;
-      }
-
-      const nextCardId = parseCardHash(window.location.hash);
-      const nextDossierId = nextCardId === null ? parseDossierHash(window.location.hash) : null;
-      setCardId(nextCardId);
-      if (nextCardId !== null) {
-        setDossierId(null);
-        setActiveTab('models');
-        setSection('models');
-      } else if (nextDossierId !== null) {
-        setDossierId(nextDossierId);
-        setActiveTab('models');
-        setSection('reports');
-      } else if (cardId !== null) {
-        const view = readHistoryView();
-        if (view) {
-          setActiveTab(view.tab);
-          setSection(view.section);
-        }
-      }
-    };
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
-  }, [cardId]);
-
-  useEffect(() => {
-    const taktView: AppView = { tab: activeTab, section };
-    window.history.replaceState({ ...window.history.state, taktView }, '');
-  }, [activeTab, section, cardId, dossierId]);
-
-  /** Nouvelle entrée d'historique : « Précédent » rouvre la fiche. */
-  const handleCloseCard = () => {
-    window.history.pushState(null, '', urlKeeping((p) => parseCardHash(p) === null));
-    setCardId(null);
-  };
-
-  /** Retire `#dossier=...` de l'URL sans créer une nouvelle entrée d'historique. */
-  const handleClearDossierHash = () => {
-    if (typeof window !== 'undefined' && parseDossierHash(window.location.hash) !== null) {
-      window.history.replaceState(
-        window.history.state,
-        '',
-        urlKeeping((p) => parseDossierHash(p) === null),
-      );
+  const loadConfig = useCallback((hash: string) => {
+    const outcome = parseHashChange(hash);
+    if (outcome.kind === 'ok') {
+      const { parts, warnings } = outcome;
+      setConfig(parts.config);
+      // Lien sans contexte projet : le contexte courant est conservé.
+      if (parts.projectContext) setProjectContext(parts.projectContext);
+      setActivePresetId(null);
+      setPresetUndo(null);
+      setUrlBanner({
+        type: 'ok',
+        text: parts.projectContext
+          ? 'Configuration et contexte projet mis à jour depuis le lien partagé.'
+          : 'Configuration mise à jour depuis le lien partagé (contexte projet courant conservé).',
+      });
+      setUrlWarnings(warnings);
+    } else if (outcome.kind === 'err') {
+      setUrlBanner({ type: 'err', text: `${outcome.error} Configuration courante conservée.` });
+      setUrlWarnings([]);
     }
-    setDossierId(null);
-  };
+  }, []);
+  const { view, restoreScroll, followLink, closeCard, navigate } = useNavigation(initial, loadConfig);
+  const { initialTab: activeTab, initialSection: section, cardId, dossierId, reportId, href } = view;
 
   const handleConfigChange = (next: GeneratorConfig, markCustom = true) => {
     setConfig(next);
@@ -327,14 +212,14 @@ export function App() {
   };
 
   return (
-    <div className="relative isolate flex min-h-screen flex-col text-ink">
+    <div onClick={followLink} className="relative isolate flex min-h-screen flex-col text-ink">
       <div className="takt-bg-halos" aria-hidden="true">
         <div className="takt-bg-halo takt-bg-halo-violet" />
         <div className="takt-bg-halo takt-bg-halo-cyan" />
         <div className="takt-bg-halo takt-bg-halo-emerald" />
       </div>
 
-      <Header activeTab={activeTab} onTabChange={setActiveTab} />
+      <Header activeTab={activeTab} onTabChange={(tab) => navigate(tab === 'models' ? HOME : CONFIGURATOR)} />
 
       {urlBanner && (
         <div
@@ -416,11 +301,13 @@ export function App() {
         {activeTab === 'models' && (
           <EncyclopediaTab
             section={section}
-            onSectionChange={setSection}
+            href={href}
+            reportId={reportId}
+            restoreScroll={restoreScroll}
             cardId={cardId}
-            onCloseCard={handleCloseCard}
+            onCloseCard={closeCard}
             dossierId={dossierId}
-            onClearDossierHash={handleClearDossierHash}
+            onClearDossierHash={() => navigate(HOME, true)}
             enabledModelIds={config.enabledModelIds}
             onToggleModelInConfig={handleToggleModelFromCatalog}
           />

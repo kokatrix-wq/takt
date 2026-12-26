@@ -1,14 +1,11 @@
 import { Suspense, lazy } from 'react';
-import { BookMarked, Cpu, Layers, X, type LucideIcon } from 'lucide-react';
-import { CATALOG_COUNTS, CATALOG_UPDATED_AT, getCardMeta } from '../data/cards';
-import { DOSSIER_COUNT } from '../data/dossierCount';
-import { ORCHESTRATORS, getModelById, governanceData, orchestratorsData } from '../data/ssot';
+import { X } from 'lucide-react';
+import { getCardMeta } from '../data/cards';
+import { getModelById } from '../data/ssot';
 import type { HarnessId } from '../types/schema';
 import { ModelCardDialog } from './card/ModelCardDialog';
-import { formatDate } from './catalog/format';
 import { ChunkErrorBoundary } from './ChunkErrorBoundary';
 import { ModelsCatalogTab } from './ModelsCatalogTab';
-import { tabKeyDown } from './tabKeyDown';
 
 const OrchestratorsTab = lazy(() =>
   import('./OrchestratorsTab').then((m) => ({ default: m.OrchestratorsTab })),
@@ -21,37 +18,11 @@ const KnowledgeBaseTab = lazy(() =>
 export const ENCYCLOPEDIA_SECTIONS = ['models', 'orchestrators', 'reports'] as const;
 export type EncyclopediaSection = (typeof ENCYCLOPEDIA_SECTIONS)[number];
 
-/** `detail` complète le libellé ; il est masqué sous `md` pour garder les sous-onglets sur une ligne. */
-const SECTION_META: Record<
-  EncyclopediaSection,
-  { label: string; detail: string; icon: LucideIcon; updatedAt: string }
-> = {
-  models: {
-    label: 'Modèles',
-    detail: `(${CATALOG_COUNTS.cards})`,
-    icon: Cpu,
-    updatedAt: CATALOG_UPDATED_AT,
-  },
-  orchestrators: {
-    label: 'Orchestrateurs',
-    detail: `A2A (${ORCHESTRATORS.length})`,
-    icon: Layers,
-    updatedAt: orchestratorsData.updatedAt,
-  },
-  reports: {
-    label: 'Dossiers',
-    detail: `de fond (${DOSSIER_COUNT})`,
-    icon: BookMarked,
-    updatedAt: governanceData.updatedAt,
-  },
-};
-
-const sectionTabId = (id: EncyclopediaSection) => `encyclopedia-tab-${id}`;
-const sectionPanelId = (id: EncyclopediaSection) => `encyclopedia-panel-${id}`;
-
 interface EncyclopediaTabProps {
   section: EncyclopediaSection;
-  onSectionChange: (section: EncyclopediaSection) => void;
+  href: string;
+  reportId: string | null;
+  restoreScroll: boolean;
   /** Id demandé par `#fiche=<id>` ; peut ne correspondre à aucune fiche. */
   cardId: string | null;
   onCloseCard: () => void;
@@ -64,7 +35,9 @@ interface EncyclopediaTabProps {
 
 export function EncyclopediaTab({
   section,
-  onSectionChange,
+  href,
+  reportId,
+  restoreScroll,
   cardId,
   onCloseCard,
   dossierId,
@@ -76,43 +49,7 @@ export function EncyclopediaTab({
 
   return (
     <div className="mx-auto max-w-[1520px] px-4 py-5 sm:px-6">
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="text-2xl font-semibold tracking-tight text-ink">Répertoire</h2>
-        <p className="text-[13px] text-ink-muted">Données du {formatDate(SECTION_META[section].updatedAt)}</p>
-      </div>
-
-      <div
-        role="tablist"
-        aria-label="Sections du Répertoire"
-        onKeyDown={(e) => tabKeyDown(e, ENCYCLOPEDIA_SECTIONS, section, onSectionChange, sectionTabId)}
-        className="mb-5 flex flex-wrap gap-x-1 border-b border-border"
-      >
-        {ENCYCLOPEDIA_SECTIONS.map((id) => {
-          const { label, detail, icon: Icon } = SECTION_META[id];
-          const selected = id === section;
-          return (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              id={sectionTabId(id)}
-              aria-selected={selected}
-              aria-controls={selected ? sectionPanelId(id) : undefined}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => onSectionChange(id)}
-              className={`-mb-px inline-flex min-h-10 items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium transition ${
-                selected ? 'border-action text-ink' : 'border-transparent text-ink-muted hover:text-ink'
-              }`}
-            >
-              <Icon className="h-4 w-4 shrink-0 max-md:hidden" aria-hidden="true" />
-              <span>
-                {label}
-                <span className="max-md:hidden"> {detail}</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <h2 className="sr-only">Répertoire</h2>
 
       {cardId !== null && !card && (
         <div
@@ -135,7 +72,7 @@ export function EncyclopediaTab({
         </div>
       )}
 
-      <div role="tabpanel" id={sectionPanelId(section)} aria-labelledby={sectionTabId(section)}>
+      <div>
         {section === 'models' ? (
           <ModelsCatalogTab
             enabledModelIds={enabledModelIds}
@@ -160,6 +97,10 @@ export function EncyclopediaTab({
                 <OrchestratorsTab />
               ) : (
                 <KnowledgeBaseTab
+                  key={href}
+                  restoreScroll={restoreScroll}
+                  reportId={reportId}
+                  initialSubView={href === '#section=pieges' ? 'pitfalls' : href === '#section=notation' ? 'notation' : 'reports'}
                   initialDossierId={dossierId}
                   onClearDossierHash={onClearDossierHash}
                 />
