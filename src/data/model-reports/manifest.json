@@ -114,6 +114,34 @@
       ]
     },
     {
+      "id": "gpt-6.2-sol",
+      "title": "GPT-6.2 Sol : dossier de fond",
+      "sourceFile": "gpt-6.2-sol.zip",
+      "researchedAt": "2026-12-26",
+      "releaseDate": "2026-11-17",
+      "lineCount": 686,
+      "wordCount": 15404,
+      "tableCount": 12,
+      "imageCount": 3,
+      "images": [
+        {
+          "fileName": "image2.png",
+          "publicPath": "/reports/modeles/gpt-6.2-sol/image2.png",
+          "bytes": 279320
+        },
+        {
+          "fileName": "image3.png",
+          "publicPath": "/reports/modeles/gpt-6.2-sol/image3.png",
+          "bytes": 313528
+        },
+        {
+          "fileName": "image4.png",
+          "publicPath": "/reports/modeles/gpt-6.2-sol/image4.png",
+          "bytes": 202238
+        }
+      ]
+    },
+    {
       "id": "grok-4.7",
       "title": "Grok 4.7 : dossier de fond",
       "sourceFile": "grok-4.7.zip",
