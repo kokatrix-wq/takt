@@ -51,7 +51,7 @@
     },
     "data_scouts": {
       "score": 4,
-      "justification": "Tarif API bas (1 $/5 $ par MTok, lecture cache 0,05 $, Batch/Flex −50 %), rapide (53 tok/s standard et 115 tok/s Fast sur OpenRouter), 82,7 % sur AA-LCR v1.1, 76,0 % sur GraphWalks 256K–1M, 65,0 % sur Agents' Last Exam v1.1 à xhigh et 35–285 messages/5 h sur Codex Plus/Business ; surveiller la falaise API >272K et l'écriture cache automatique dès 1 024 tokens."
+      "justification": "Tarif API bas (1 $/5 $ par MTok, lecture cache 0,05 $, Batch/Flex −50 %), débit de 63 tok/s à medium sur Artificial Analysis (53 tok/s standard et 115 tok/s Fast sur OpenRouter), 82,7 % sur AA-LCR v1.1, 76,0 % sur GraphWalks 256K–1M, 65,0 % sur Agents' Last Exam v1.1 à xhigh et 35–285 messages/5 h sur Codex Plus/Business ; surveiller la falaise API >272K et l'écriture cache automatique dès 1 024 tokens."
     },
     "joker": {
       "score": 3,
@@ -308,9 +308,9 @@
       "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-1-terra"
     },
     "speedTokPerSec": {
-      "value": 53,
-      "context": "Endpoint standard OpenAI sur OpenRouter (latence 0,88 s ; 75 tok/s endpoint approuvé, 62 tok/s Flex, 115 tok/s Fast / 146 tok/s Fast approuvé, 68 tok/s Azure, 61 tok/s Vertex, 92 tok/s Bedrock)",
-      "sourceUrl": "https://openrouter.ai/openai/gpt-6.1-terra"
+      "value": 63,
+      "context": "Débit de sortie mesuré par Artificial Analysis sur l'API OpenAI à medium, le 26 décembre 2026 (65 à max, 63 à xhigh, 62 à high, 59 à low et sans raisonnement). Autre mesure, OpenRouter : 53 tok/s sur l'endpoint standard OpenAI (latence 0,88 s ; 75 tok/s endpoint approuvé, 62 tok/s Flex, 115 tok/s Fast / 146 tok/s Fast approuvé, 68 tok/s Azure, 61 tok/s Vertex, 92 tok/s Bedrock)",
+      "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-1-terra"
     },
     "verbosityNote": {
       "claim": "Forte sensibilité du volume de sortie à l'effort : 5,58k tokens/tâche à low, 11,9k sans raisonnement, 13,7k à medium, 20,5k à high, 30,2k à xhigh et 66,3k à max (médiane 62,8k) sur Artificial Analysis Intelligence Index v5.1.1.",
@@ -672,7 +672,7 @@
       "title": "Artificial Analysis — GPT-6.1 Terra (Intelligence Index v5.1.1, latency, cost, verbosity)",
       "url": "https://artificialanalysis.ai/models/gpt-6-1-terra",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "Artificial Analysis — GPT-6.1 Terra pushes the cost efficiency frontier",
