@@ -15,7 +15,7 @@ import { MODELS } from '../data/ssot';
 import { dossierHref, parseDossierHash } from '../dossierLink';
 import { DEFAULT_CONFIG } from '../engine/presets';
 import { encodeConfigToHash } from '../engine/urlState';
-import { ModelCardBody } from './card/ModelCardBody';
+import { DossierLink } from './card/ModelCardBody';
 import { HARNESS_STYLES } from './harnessStyles';
 import DocumentLinks from './DocumentLinks';
 import { currentDocument } from './Header';
@@ -300,15 +300,15 @@ describe('Fiche modèle — lien « Lire le dossier de fond »', () => {
   it('suit le manifeste par défaut et n’affiche le lien que si le dossier existe', async () => {
     const card = await loadCard('gpt-6.2-sol');
 
-    const defaultHtml = renderToStaticMarkup(<ModelCardBody card={card} />);
+    const defaultHtml = renderToStaticMarkup(<DossierLink id={card.id} />);
     const published = MODEL_DOSSIERS.some((d) => d.id === card.id);
     expect(defaultHtml.includes('Lire le dossier de fond')).toBe(published);
     expect(defaultHtml.includes('#dossier=')).toBe(published);
 
-    const absentHtml = renderToStaticMarkup(<ModelCardBody card={card} hasDossier={false} />);
+    const absentHtml = renderToStaticMarkup(<DossierLink id={card.id} hasDossier={false} />);
     expect(absentHtml).not.toContain('Lire le dossier de fond');
 
-    const presentHtml = renderToStaticMarkup(<ModelCardBody card={card} hasDossier />);
+    const presentHtml = renderToStaticMarkup(<DossierLink id={card.id} hasDossier />);
     expect(presentHtml).toContain('Lire le dossier de fond');
     expect(presentHtml).toContain(`href="${dossierHref('gpt-6.2-sol')}"`);
   });

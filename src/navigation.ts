@@ -111,7 +111,7 @@ export function useNavigation(initial: View, loadConfig: (hash: string) => void)
         return;
       }
       const view = parseView(location.hash);
-      const entry = { view: view ?? current.current.view, y: window.scrollY, catalogDistance: distanceToCatalog(current.current) };
+      const entry = { view: view ?? current.current.view, y: view ? 0 : window.scrollY, catalogDistance: distanceToCatalog(current.current) };
       const key = nextKey();
       history.replaceState({ ...history.state, taktKey: key }, '');
       entries.set(key, entry);

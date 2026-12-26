@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cardHref, parseCardHash } from './cardLink';
+import { CARD_TABS, cardHref, parseCardHash, parseCardTab } from './cardLink';
 import { parseHashChange } from './App';
 
 describe('lien profond vers une fiche', () => {
@@ -8,6 +8,16 @@ describe('lien profond vers une fiche', () => {
     expect(href).toBe('#fiche=gpt-6.3-astra');
     expect(parseCardHash(href)).toBe('gpt-6.3-astra');
     expect(parseHashChange(href)).toEqual({ kind: 'ignore' });
+  });
+
+  it('conserve le modèle et son onglet, avec repli sur Essentiel', () => {
+    for (const tab of CARD_TABS) {
+      const hash = cardHref('id & +', tab);
+      expect(parseCardHash(hash)).toBe('id & +');
+      expect(parseCardTab(hash)).toBe(tab);
+    }
+    expect(cardHref('abc', 'couts')).toBe('#fiche=abc&onglet=couts');
+    expect(parseCardTab('#fiche=abc&onglet=inconnu')).toBe('essentiel');
   });
 
   it('renvoie null sans fiche ou sur un encodage invalide', () => {

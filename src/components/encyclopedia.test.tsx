@@ -2,13 +2,15 @@ import * as cheerio from 'cheerio';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App, readInitialHashState } from '../App';
-import { cardHref } from '../cardLink';
+import { CARD_TABS, cardHref, parseCardTab } from '../cardLink';
 import { BACKLOG_MODELS, TOP_MODELS, getCardMeta, loadCard } from '../data/cards';
 import { ORCHESTRATORS } from '../data/ssot';
 import { DEFAULT_CONFIG } from '../engine/presets';
 import { encodeConfigToHash } from '../engine/urlState';
+import { parseView } from '../navigation';
 import { CARD_TO_ENGINE_HARNESS, ModelCardSchema } from '../types/model-card.schema';
 import skeletonCard from './__fixtures__/skeleton-card.json';
+import { cardTabId } from './card/CardTabs';
 import { CARD_HARNESS } from './card/labels';
 import { ModelCardBody } from './card/ModelCardBody';
 import { BacklogSection } from './catalog/BacklogSection';
@@ -19,6 +21,7 @@ import { ModelCardsView } from './catalog/ModelCardsView';
 import { CAPABILITY_BADGES } from './catalog/roles';
 import { HARNESS_STYLES } from './harnessStyles';
 import { OrchestratorsTab } from './OrchestratorsTab';
+import { tabKeyDown } from './tabKeyDown';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -127,6 +130,50 @@ describe('filtres du catalogue', () => {
 });
 
 describe('fiches', () => {
+  it('ouvre uniquement l’Essentiel par défaut et relie chaque onglet à sa rubrique', async () => {
+    const card = await loadCard('grok-4.7');
+    const $ = cheerio.load(renderToStaticMarkup(<ModelCardBody card={card} />));
+    expect($('[role=tab]')).toHaveLength(7);
+    expect($('[role=tab][tabindex="0"]').text()).toBe('Essentiel');
+    expect($('[role=tabpanel]:not([hidden])')).toHaveLength(1);
+    expect($('#card-panel-essentiel').text()).toContain(card.engine!.rationale);
+    expect($('#card-panel-essentiel li').length).toBeGreaterThanOrEqual(7);
+    expect($('#card-panel-essentiel').text()).toContain(card.economics.realCostPerTask!.value);
+    expect($('#card-panel-essentiel').text()).toContain(card.engine!.pitfalls[0]!.rule);
+    expect($('#card-panel-sources').text()).toBe('');
+    for (const tab of CARD_TABS) {
+      expect($(`#card-tab-${tab}`).attr('aria-controls')).toBe(`card-panel-${tab}`);
+      expect($(`#card-panel-${tab}`).attr('aria-labelledby')).toBe(`card-tab-${tab}`);
+      vi.stubGlobal('window', { location: { hash: cardHref(card.id, tab) } });
+      const view = cheerio.load(renderToStaticMarkup(<ModelCardBody card={card} />));
+      expect(view('[aria-selected=true]').attr('id')).toBe(`card-tab-${tab}`);
+      expect(view('[role=tabpanel]:not([hidden])').text()).not.toBe('');
+    }
+  });
+
+  it('suit les flèches, Début et Fin et déplace le focus avec la sélection', async () => {
+    const card = await loadCard('grok-4.7');
+    const $ = cheerio.load(renderToStaticMarkup(<ModelCardBody card={card} />));
+    const focus = vi.fn();
+    vi.stubGlobal('document', {
+      getElementById: (id: string) => ({ focus: () => focus($('#' + id).attr('id')) }),
+    });
+    let active: (typeof CARD_TABS)[number] = 'essentiel';
+    for (const [key, expected] of [
+      ['ArrowLeft', 'tout'],
+      ['ArrowRight', 'essentiel'],
+      ['ArrowRight', 'notes'],
+      ['End', 'tout'],
+      ['Home', 'essentiel'],
+    ] as const) {
+      const event = { key, preventDefault: vi.fn() } as unknown as React.KeyboardEvent<HTMLElement>;
+      tabKeyDown(event, CARD_TABS, active, (tab) => { active = tab; }, cardTabId);
+      expect(active).toBe(expected);
+      expect(focus).toHaveBeenLastCalledWith(`card-tab-${expected}`);
+      expect(event.preventDefault).toHaveBeenCalledOnce();
+    }
+  });
+
   it('chaque modèle du Top 20 a une fiche chargeable, les modèles du backlog n’en ont pas', async () => {
     expect(TOP_MODELS).toHaveLength(20);
     expect(BACKLOG_MODELS).toHaveLength(3);
@@ -136,6 +183,7 @@ describe('fiches', () => {
 
   it.each(ids([...TOP_MODELS]))('%s : règle, bugs, mesures et sources affichés tels quels', async (id) => {
     const card = await loadCard(id);
+    vi.stubGlobal('window', { location: { hash: cardHref(card.id, 'tout') } });
     const html = renderToStaticMarkup(<ModelCardBody card={card} />);
     expect(html).toContain(escapeHtml(card.injectableRule!));
     for (const bug of card.harnessBugs) {
@@ -151,6 +199,7 @@ describe('fiches', () => {
 
   it('conserve le token violet dédié pour le bloc « Notes de terrain » (hors brand-1)', async () => {
     const card = await loadCard('gpt-6.3-astra');
+    vi.stubGlobal('window', { location: { hash: cardHref(card.id, 'mesures') } });
     const html = renderToStaticMarkup(<ModelCardBody card={card} />);
     expect(html).toContain('border-evidence-field/60 bg-evidence-field/[0.06]');
     expect(html).not.toContain('brand-1');
@@ -159,6 +208,7 @@ describe('fiches', () => {
   it('un squelette affiche « Non documenté » et prévient qu’il n’est pas enquêté', () => {
     // Tout le Top 20 est enquêté : ancienne fiche vide de qwen4-max, pour les futurs modèles entrants.
     const card = ModelCardSchema.parse(skeletonCard);
+    vi.stubGlobal('window', { location: { hash: cardHref(card.id, 'tout') } });
     const html = renderToStaticMarkup(<ModelCardBody card={card} />);
     expect(card.enrichment).toBe('skeleton');
     expect(html).toContain('Fiche pas encore enquêtée');
@@ -167,6 +217,7 @@ describe('fiches', () => {
 
   it('ne montre le contre-audit et l’effort par rôle que s’ils existent', async () => {
     const card = await loadCard('gpt-6.3-astra');
+    vi.stubGlobal('window', { location: { hash: cardHref(card.id, 'notes') } });
     const roles = Object.keys(card.roleScores!) as (keyof typeof card.recommendedEffortByRole)[];
     const render = (auditorModel: string | null, effort: 'high' | null) =>
       renderToStaticMarkup(
@@ -252,8 +303,31 @@ describe('lien #fiche=<id>', () => {
   it('ouvre la fiche au chargement, sur le Répertoire', () => {
     const html = renderAppAt(cardHref('gpt-6.3-astra'));
     expect(html).toContain('id="takt-panel-models"');
-    expect(html).toContain('role="dialog"');
+    expect(html).not.toContain('role="dialog"');
+    const $ = cheerio.load(html);
+    expect($('#card-heading').closest('article').find('button').first().text()).toContain('Modèles');
+    const trigger = '[id="card-trigger-gpt-6.3-astra"]';
+    expect($(trigger).closest('[hidden]')).toHaveLength(1);
+    expect(cheerio.load(renderAppAt(''))(trigger).closest('[hidden]')).toHaveLength(0);
+    const index = TOP_MODELS.findIndex((model) => model.id === 'gpt-6.3-astra');
+    expect($('[aria-label^="Modèle suivant"]').attr('href')).toBe(cardHref(TOP_MODELS[index + 1]!.id));
     expect(html).toContain('GPT-6.3 Astra</h2>');
+  });
+
+  it('normalise la vue #fiche=<id>&onglet=… sans perdre l’onglet demandé', () => {
+    const hash = cardHref('gpt-6.3-astra', 'mesures');
+    expect(parseView(hash)).toEqual({
+      initialTab: 'models',
+      initialSection: 'models',
+      cardId: 'gpt-6.3-astra',
+      dossierId: null,
+      reportId: null,
+      href: '#fiche=gpt-6.3-astra',
+    });
+    expect(parseCardTab(hash)).toBe('mesures');
+    const initial = readInitialHashState(hash);
+    expect(initial.cardId).toBe('gpt-6.3-astra');
+    expect(initial.href).toBe('#fiche=gpt-6.3-astra');
   });
 
   it('un id inconnu ou hors Top 20 ouvre la liste avec un message', () => {

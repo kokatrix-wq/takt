@@ -1,8 +1,17 @@
 /** Lien profond vers une fiche du Répertoire : `#fiche=<id>`. Partagé entre l'Onglet 1 (alertes) et l'Onglet 2. */
 const CARD_HASH_PREFIX = 'fiche=';
 
-export function cardHref(modelId: string): string {
-  return `#${CARD_HASH_PREFIX}${encodeURIComponent(modelId)}`;
+export const CARD_TABS = ['essentiel', 'notes', 'mesures', 'couts', 'bugs', 'sources', 'tout'] as const;
+export type CardTab = (typeof CARD_TABS)[number];
+
+export function parseCardTab(hash: string): CardTab {
+  const value = new URLSearchParams(hash.replace(/^#/, '')).get('onglet');
+  return CARD_TABS.find((tab) => tab === value) ?? 'essentiel';
+}
+
+export function cardHref(modelId: string, tab: CardTab = 'essentiel'): string {
+  const suffix = tab === 'essentiel' ? '' : `&onglet=${tab}`;
+  return `#${CARD_HASH_PREFIX}${encodeURIComponent(modelId)}${suffix}`;
 }
 
 /** Id de fiche porté par un fragment d'URL, ou `null`. Ne vérifie pas que la fiche existe. */

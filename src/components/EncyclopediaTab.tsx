@@ -1,9 +1,10 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useLayoutEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { getCardMeta } from '../data/cards';
 import { getModelById } from '../data/ssot';
 import type { HarnessId } from '../types/schema';
-import { ModelCardDialog } from './card/ModelCardDialog';
+import { ModelCardPage } from './card/ModelCardPage';
+import { cardTriggerId } from './catalog/ModelBadges';
 import { ChunkErrorBoundary } from './ChunkErrorBoundary';
 import { ModelsCatalogTab } from './ModelsCatalogTab';
 
@@ -47,6 +48,19 @@ export function EncyclopediaTab({
 }: EncyclopediaTabProps) {
   const card = cardId === null ? undefined : getCardMeta(cardId);
 
+  // Conserver le premier modèle, même après plusieurs passages au modèle suivant.
+  const origin = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (card) {
+      origin.current ??= card.id;
+      return;
+    }
+    if (origin.current && section === 'models') {
+      document.getElementById(cardTriggerId(origin.current))?.focus({ preventScroll: true });
+    }
+    origin.current = null;
+  }, [card, section]);
+
   return (
     <div className="mx-auto max-w-[1520px] px-4 py-5 sm:px-6">
       <h2 className="sr-only">Répertoire</h2>
@@ -72,7 +86,7 @@ export function EncyclopediaTab({
         </div>
       )}
 
-      <div>
+      <div hidden={!!card}>
         {section === 'models' ? (
           <ModelsCatalogTab
             enabledModelIds={enabledModelIds}
@@ -111,7 +125,7 @@ export function EncyclopediaTab({
       </div>
 
       {card && (
-        <ModelCardDialog
+        <ModelCardPage
           key={card.id}
           meta={card}
           enabled={enabledModelIds.includes(card.id)}

@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { BookOpen, Check, Copy, ExternalLink } from 'lucide-react';
 import { getModelDossierMeta } from '../../data/modelReportsLoader';
 import { dossierHref } from '../../dossierLink';
@@ -9,6 +9,7 @@ import { CAPABILITY_BADGES, ROLE_COLUMNS } from '../catalog/roles';
 import { ScoreCell } from '../catalog/ScoreCell';
 import { SEVERITY_LABELS } from '../harnessStyles';
 import { IssueRefLinks } from '../IssueRefLinks';
+import { CardTabs } from './CardTabs';
 import {
   BUG_SEVERITY,
   BUG_STATUS,
@@ -31,7 +32,7 @@ function ExtLink({ href, children }: { href: string; children: ReactNode }) {
       className="rounded text-action-text underline decoration-action/40 underline-offset-2 [overflow-wrap:anywhere] hover:text-action-text-strong"
     >
       {children}
-      <ExternalLink className="ml-1 inline h-3 w-3 align-[-1px]" aria-hidden="true" />
+      <ExternalLink className="ml-1 inline h-3 w-3 shrink-0 align-[-1px]" aria-hidden="true" />
       <span className="sr-only"> (nouvel onglet)</span>
     </a>
   );
@@ -50,25 +51,10 @@ function Undocumented() {
   return <span className="text-ink-muted">{UNDOCUMENTED}</span>;
 }
 
-const SECTIONS = [
-  { id: 'identite', label: 'Identité' },
-  { id: 'preuves', label: 'Points forts' },
-  { id: 'economie', label: 'Économie et limites' },
-  { id: 'bugs', label: 'Bugs' },
-  { id: 'regle', label: 'Règle et sources' },
-] as const;
-
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section
-      id={id}
-      tabIndex={-1}
-      aria-labelledby={`${id}-title`}
-      className="scroll-mt-14 space-y-5 border-t border-border pt-6 first:border-t-0 focus-visible:outline-none"
-    >
-      <h3 id={`${id}-title`} className="text-lg font-semibold text-ink">
-        {title}
-      </h3>
+    <section className="space-y-4 border-t border-border pt-5 first:border-t-0 first:pt-0">
+      <h3 className="text-lg font-semibold text-ink">{title}</h3>
       {children}
     </section>
   );
@@ -95,7 +81,7 @@ function Claims({ items }: { items: Claim[] }) {
   return (
     <ul className="divide-y divide-border-subtle rounded-lg border border-border-subtle bg-surface">
       {items.map((item, i) => (
-        <li key={i} className="px-3 py-2.5 text-sm leading-relaxed text-ink-secondary">
+        <li key={i} className="px-3 py-1.5 sm:py-2.5 text-sm leading-normal sm:leading-relaxed text-ink-secondary">
           {item.tag && (
             <span className="mr-2 inline-block rounded bg-surface-active px-1.5 text-xs font-semibold text-ink-strong">
               {item.tag}
@@ -117,8 +103,31 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function Identity({ card }: { card: ModelCard }) {
-  const { engine } = card;
+function Access({ card }: { card: ModelCard }) {
+  if (!card.harnesses.length) return <Undocumented />;
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {card.harnesses.map((h) => {
+        const harness = CARD_HARNESS[h];
+        return harness ? (
+          <HarnessTag key={h} harness={harness} />
+        ) : (
+          <span
+            key={h}
+            className="inline-flex items-center rounded-full border border-border bg-surface-active px-2 py-0.5 text-xs font-medium text-ink-strong"
+          >
+            API directe
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function Essential({ card, full }: { card: ModelCard; full: boolean }) {
+  const { economics, engine, roleScores } = card;
+  const cliff = engine?.pricingCliffK;
+  const speed = economics.speedTokPerSec;
   return (
     <>
       {card.enrichment === 'skeleton' && (
@@ -127,7 +136,92 @@ function Identity({ card }: { card: ModelCard }) {
           documenté ».
         </p>
       )}
-      {engine && <p className="text-[15px] leading-relaxed text-ink-secondary">{engine.rationale}</p>}
+      <dl className="grid grid-cols-2 gap-2 tabular-nums lg:grid-cols-[1.2fr_2fr_1fr_1fr] lg:gap-4">
+        <Fact label="Entrée / sortie · par million de tokens">
+          <strong>
+            {formatUsd(economics.apiInputPerM)} / {formatUsd(economics.apiOutputPerM)}
+          </strong>
+          <span className="block text-xs text-ink-muted">
+            Palier : {cliff == null ? UNDOCUMENTED : `${cliff}K tokens`}
+          </span>
+        </Fact>
+        <Fact label="Coût par tâche">
+          <strong>{economics.realCostPerTask?.value ?? UNDOCUMENTED}</strong>
+        </Fact>
+        <Fact label="Vitesse">
+          <strong>{speed ? `${String(speed.value).replace('.', ',')} tokens/s` : UNDOCUMENTED}</strong>
+        </Fact>
+        <Fact label="Bugs ouverts">
+          <strong>
+            {card.enrichment === 'skeleton'
+              ? UNDOCUMENTED
+              : card.harnessBugs.filter((bug) => bug.status === 'open').length}
+          </strong>
+        </Fact>
+      </dl>
+      {full ? (
+        <p className="max-w-prose text-sm leading-normal sm:leading-relaxed text-ink-secondary">
+          {engine?.rationale || UNDOCUMENTED}
+        </p>
+      ) : (
+        <div className="grid items-start gap-4 lg:grid-cols-[2fr_3fr]">
+          <div className="space-y-3 rounded-lg border border-border-subtle bg-surface p-3 max-lg:order-last">
+            <Block title="Notes par rôle · effort conseillé">
+              {roleScores ? (
+                <ul className="divide-y divide-border-subtle">
+                  {ROLE_COLUMNS.map(({ id, shortHeader }) => (
+                    <li key={id} className="grid grid-cols-[auto_1fr_1.2fr] items-center gap-2 py-1 text-sm">
+                      <ScoreCell value={roleScores[id].score} />
+                      <span className="font-medium">{shortHeader}</span>
+                      <span className="text-[13px] text-ink-muted">
+                        {card.recommendedEffortByRole[id] || UNDOCUMENTED}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <Undocumented />
+              )}
+            </Block>
+            <Block title="Accès">
+              <Access card={card} />
+            </Block>
+          </div>
+          <div className="space-y-3 rounded-lg border border-border-subtle bg-surface p-3 text-sm text-ink-secondary">
+            <Block title="À retenir">
+              <p className="leading-normal sm:leading-relaxed">{engine?.rationale || UNDOCUMENTED}</p>
+            </Block>
+            <Block title="Pièges et règles">
+              {engine?.pitfalls.length ? (
+                <ul className="space-y-2">
+                  {engine.pitfalls.map((p) => (
+                    <li key={p.id} className="border-l-2 border-warning/60 pl-3">
+                      <strong className="font-medium text-ink">{p.summary}</strong>
+                      <p>{p.rule}</p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <Undocumented />
+              )}
+            </Block>
+            <p>
+              <strong className="font-semibold">Efforts à éviter : </strong>
+              <span className="text-warning-text">
+                {engine?.avoidEfforts.map((a) => a.effort).join(', ') || UNDOCUMENTED}
+              </span>
+            </p>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function Identity({ card }: { card: ModelCard }) {
+  const { engine } = card;
+  return (
+    <>
       {engine && CAPABILITY_BADGES.some((c) => engine.capabilities[c.key]) && (
         <ul aria-label="Capacités clés" className="flex flex-wrap gap-1.5">
           {CAPABILITY_BADGES.filter((c) => engine.capabilities[c.key]).map((c) => (
@@ -147,7 +241,9 @@ function Identity({ card }: { card: ModelCard }) {
         <Fact label="Vérifiée par">
           {card.verifiedBy.workerModel ?? UNDOCUMENTED}
           {card.verifiedBy.auditorModel && (
-            <span className="block text-xs text-ink-muted">Contre-audit : {card.verifiedBy.auditorModel}</span>
+            <span className="block text-xs text-ink-muted">
+              Contre-audit : {card.verifiedBy.auditorModel}
+            </span>
           )}
         </Fact>
         <Fact label="Efforts acceptés">
@@ -160,37 +256,26 @@ function Identity({ card }: { card: ModelCard }) {
         </Fact>
       </dl>
       <Block title="Accès">
-        <div className="flex flex-wrap gap-1.5">
-          {card.harnesses.map((h) => {
-            const harness = CARD_HARNESS[h];
-            return harness ? (
-              <HarnessTag key={h} harness={harness} />
-            ) : (
-              <span
-                key={h}
-                className="inline-flex items-center rounded-full border border-border bg-surface-active px-2 py-0.5 text-xs font-medium text-ink-strong"
-              >
-                API directe
-              </span>
-            );
-          })}
-        </div>
+        <Access card={card} />
       </Block>
       <Block title="Notes par rôle">
         {card.roleScores ? (
-          <ul className="divide-y divide-border-subtle rounded-lg border border-border-subtle bg-surface">
+          <ul className="grid gap-3 lg:grid-cols-2">
             {ROLE_COLUMNS.map((role) => {
               const { score, justification } = card.roleScores![role.id];
               const effort = card.recommendedEffortByRole[role.id];
               return (
-                <li key={role.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 p-3">
+                <li
+                  key={role.id}
+                  className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-lg border border-border-subtle bg-surface p-3"
+                >
                   <ScoreCell value={score} />
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-ink">
                       {role.fullLabel}
                       {effort && <span className="font-normal text-ink-muted"> · effort {effort}</span>}
                     </p>
-                    <p className="mt-0.5 text-[13px] leading-relaxed text-ink-secondary">{justification}</p>
+                    <p className="mt-0.5 text-[13px] leading-normal sm:leading-relaxed text-ink-secondary">{justification}</p>
                   </div>
                 </li>
               );
@@ -200,29 +285,31 @@ function Identity({ card }: { card: ModelCard }) {
           <Undocumented />
         )}
       </Block>
-      <Block title="Variantes">
-        {card.variants && card.variants.length > 0 ? (
-          <div className="space-y-3">
-            {card.variants.map((v) => (
-              <div key={v.id}>
-                <p className="mb-1 text-sm font-semibold text-ink">{v.label}</p>
-                <Claims items={v.differences.map((d) => ({ text: d.claim, sourceUrl: d.sourceUrl }))} />
-              </div>
-            ))}
-          </div>
-        ) : (
-          <Undocumented />
-        )}
-      </Block>
-      {engine && engine.uncertainFields.length > 0 && (
-        <Block title="Points restés incertains">
-          <ul className="list-disc space-y-1 pl-5 text-sm text-warning-text">
-            {engine.uncertainFields.map((f) => (
-              <li key={f}>{f}</li>
-            ))}
-          </ul>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Block title="Variantes">
+          {card.variants && card.variants.length > 0 ? (
+            <div className="space-y-3">
+              {card.variants.map((v) => (
+                <div key={v.id}>
+                  <p className="mb-1 text-sm font-semibold text-ink">{v.label}</p>
+                  <Claims items={v.differences.map((d) => ({ text: d.claim, sourceUrl: d.sourceUrl }))} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <Undocumented />
+          )}
         </Block>
-      )}
+        {engine && engine.uncertainFields.length > 0 && (
+          <Block title="Points restés incertains">
+            <ul className="list-disc space-y-1 pl-5 text-sm text-warning-text">
+              {engine.uncertainFields.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+          </Block>
+        )}
+      </div>
     </>
   );
 }
@@ -258,12 +345,15 @@ function Benchmarks({ items }: { items: ModelCard['benchmarks']['independent'] }
   return (
     <ul className="divide-y divide-border-subtle">
       {items.map((b, i) => (
-        <li key={i} className="grid grid-cols-1 gap-x-4 gap-y-0.5 py-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <li
+          key={i}
+          className="grid grid-cols-1 gap-x-4 gap-y-0.5 py-1.5 sm:py-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+        >
           <div className="min-w-0">
             <p className="text-[13px] text-ink-secondary">{b.metric}</p>
             <p className="text-base font-semibold tabular-nums text-ink">{b.score}</p>
           </div>
-          <div className="min-w-0 text-[13px] leading-relaxed text-ink-secondary">
+          <div className="min-w-0 text-[13px] leading-normal sm:leading-relaxed text-ink-secondary">
             {b.context}
             <p className="text-xs text-ink-muted">
               {b.date ? formatDate(b.date) : 'Date non documentée'} · <Source url={b.sourceUrl} />
@@ -278,50 +368,54 @@ function Benchmarks({ items }: { items: ModelCard['benchmarks']['independent'] }
 function Proofs({ card }: { card: ModelCard }) {
   return (
     <>
-      <Block title="Points forts">
-        <Claims
-          items={card.strengths.map((s) => ({
-            tag: TASK_LABELS[s.taskFamily],
-            text: s.claim,
-            sourceUrl: s.sourceUrl,
-          }))}
-        />
-      </Block>
-      <Evidence
-        kind="independent"
-        title={`Mesures indépendantes (${card.benchmarks.independent.length})`}
-        hint="Réalisées par un tiers, hors éditeur du modèle."
-      >
-        <Benchmarks items={card.benchmarks.independent} />
-      </Evidence>
-      <Evidence
-        kind="vendor"
-        title={`Revendiqué par l’éditeur (${card.benchmarks.vendor.length})`}
-        hint="Chiffres publiés par le fournisseur du modèle, à lire comme tels."
-      >
-        <Benchmarks items={card.benchmarks.vendor} />
-      </Evidence>
-      <Evidence
-        kind="field"
-        title={`Notes de terrain (${card.fieldNotes.length})`}
-        hint="Témoignages : ni mesure, ni échantillon contrôlé."
-      >
-        {card.fieldNotes.length === 0 ? (
-          <Undocumented />
-        ) : (
-          <ul className="divide-y divide-border-subtle">
-            {card.fieldNotes.map((n, i) => (
-              <li key={i} className="py-2.5 text-sm leading-relaxed text-ink-secondary">
-                {n.note}
-                <p className="text-xs text-ink-muted">
-                  {n.origin === 'user' ? 'Utilisateur de Takt' : 'Communauté'} ·{' '}
-                  {n.date ? formatDate(n.date) : 'Date non documentée'} · <Source url={n.sourceUrl} />
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Evidence>
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <Evidence
+          kind="independent"
+          title={`Mesures indépendantes (${card.benchmarks.independent.length})`}
+          hint="Réalisées par un tiers, hors éditeur du modèle."
+        >
+          <Benchmarks items={card.benchmarks.independent} />
+        </Evidence>
+        <div className="space-y-4">
+          <Block title="Points forts">
+            <Claims
+              items={card.strengths.map((s) => ({
+                tag: TASK_LABELS[s.taskFamily],
+                text: s.claim,
+                sourceUrl: s.sourceUrl,
+              }))}
+            />
+          </Block>
+          <Evidence
+            kind="vendor"
+            title={`Revendiqué par l’éditeur (${card.benchmarks.vendor.length})`}
+            hint="Chiffres publiés par le fournisseur du modèle, à lire comme tels."
+          >
+            <Benchmarks items={card.benchmarks.vendor} />
+          </Evidence>
+          <Evidence
+            kind="field"
+            title={`Notes de terrain (${card.fieldNotes.length})`}
+            hint="Témoignages : ni mesure, ni échantillon contrôlé."
+          >
+            {card.fieldNotes.length === 0 ? (
+              <Undocumented />
+            ) : (
+              <ul className="divide-y divide-border-subtle">
+                {card.fieldNotes.map((n, i) => (
+                  <li key={i} className="py-2.5 text-sm leading-normal sm:leading-relaxed text-ink-secondary">
+                    {n.note}
+                    <p className="text-xs text-ink-muted">
+                      {n.origin === 'user' ? 'Utilisateur de Takt' : 'Communauté'} ·{' '}
+                      {n.date ? formatDate(n.date) : 'Date non documentée'} · <Source url={n.sourceUrl} />
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Evidence>
+        </div>
+      </div>
     </>
   );
 }
@@ -330,16 +424,6 @@ function EconomicsAndLimits({ card }: { card: ModelCard }) {
   const { economics: e, contextWindow: ctx, engine } = card;
   return (
     <>
-      <Block title="Prix facial (API, par million de tokens)">
-        <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          <Fact label="Entrée">{formatUsd(e.apiInputPerM)}</Fact>
-          <Fact label="Sortie">{formatUsd(e.apiOutputPerM)}</Fact>
-          <Fact label="Lecture du cache">{formatUsd(e.apiCacheReadPerM)}</Fact>
-        </dl>
-        <p className="mt-1.5">
-          <Source url={e.priceSourceUrl} />
-        </p>
-      </Block>
       <Block title="Coût et vitesse constatés">
         <dl className="grid grid-cols-1 gap-2 lg:grid-cols-3">
           <Fact label="Coût réel par tâche">
@@ -404,60 +488,76 @@ function EconomicsAndLimits({ card }: { card: ModelCard }) {
           </Fact>
         </dl>
       </Block>
-      <Block title="Falaises tarifaires">
-        <Claims
-          items={card.pricingCliffs.map((c) => ({
-            tag: c.thresholdTokensK === null ? null : `${c.thresholdTokensK}K`,
-            text: c.effect,
-            sourceUrl: c.sourceUrl,
-          }))}
-        />
-      </Block>
-      <Block title="Contraintes d’abonnement et de quota">
-        <Claims
-          items={card.subscriptionConstraints.map((c) => ({
-            tag: SURFACE_LABELS[c.surface],
-            text: c.claim,
-            sourceUrl: c.sourceUrl,
-          }))}
-        />
-      </Block>
-      <Block title="Pièges d’effort">
-        {engine && engine.avoidEfforts.length > 0 && (
-          <ul className="mb-2 space-y-1.5">
-            {engine.avoidEfforts.map((a) => (
-              <li
-                key={a.effort}
-                className="rounded-r border-l-2 border-danger bg-danger/10 px-3 py-2 text-[13px] text-danger-text"
-              >
-                <strong>
-                  Éviter <span className="font-mono">{a.effort}</span> :
-                </strong>{' '}
-                {a.reason}
-              </li>
-            ))}
-          </ul>
-        )}
-        <Claims
-          items={card.effortPitfalls.map((p) => ({
-            tag: [p.effort, EFFORT_PITFALL_LABELS[p.kind]].filter(Boolean).join(' · '),
-            text: p.claim,
-            sourceUrl: p.sourceUrl,
-          }))}
-        />
-      </Block>
-      <Block title="Limites du modèle">
-        <Claims
-          items={card.intrinsicLimits.map((l) => ({
-            tag: LIMIT_LABELS[l.category],
-            text: l.claim,
-            sourceUrl: l.sourceUrl,
-          }))}
-        />
-      </Block>
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className="space-y-4">
+          <Block title="Prix facial (API, par million de tokens)">
+            <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <Fact label="Entrée">{formatUsd(e.apiInputPerM)}</Fact>
+              <Fact label="Sortie">{formatUsd(e.apiOutputPerM)}</Fact>
+              <Fact label="Lecture du cache">{formatUsd(e.apiCacheReadPerM)}</Fact>
+            </dl>
+            <p className="mt-1.5">
+              <Source url={e.priceSourceUrl} />
+            </p>
+          </Block>
+          <Block title="Falaises tarifaires">
+            <Claims
+              items={card.pricingCliffs.map((c) => ({
+                tag: c.thresholdTokensK === null ? null : `${c.thresholdTokensK}K`,
+                text: c.effect,
+                sourceUrl: c.sourceUrl,
+              }))}
+            />
+          </Block>
+          <Block title="Contraintes d’abonnement et de quota">
+            <Claims
+              items={card.subscriptionConstraints.map((c) => ({
+                tag: SURFACE_LABELS[c.surface],
+                text: c.claim,
+                sourceUrl: c.sourceUrl,
+              }))}
+            />
+          </Block>
+        </div>
+        <div className="space-y-4">
+          <Block title="Pièges d’effort">
+            {engine && engine.avoidEfforts.length > 0 && (
+              <ul className="mb-2 space-y-1.5">
+                {engine.avoidEfforts.map((a) => (
+                  <li
+                    key={a.effort}
+                    className="rounded-r border-l-2 border-danger bg-danger/10 px-3 py-2 text-[13px] text-danger-text"
+                  >
+                    <strong>
+                      Éviter <span className="font-mono">{a.effort}</span> :
+                    </strong>{' '}
+                    {a.reason}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Claims
+              items={card.effortPitfalls.map((p) => ({
+                tag: [p.effort, EFFORT_PITFALL_LABELS[p.kind]].filter(Boolean).join(' · '),
+                text: p.claim,
+                sourceUrl: p.sourceUrl,
+              }))}
+            />
+          </Block>
+          <Block title="Limites du modèle">
+            <Claims
+              items={card.intrinsicLimits.map((l) => ({
+                tag: LIMIT_LABELS[l.category],
+                text: l.claim,
+                sourceUrl: l.sourceUrl,
+              }))}
+            />
+          </Block>
+        </div>
+      </div>
       {engine && engine.pitfalls.length > 0 && (
         <Block title="Pièges opérationnels (repris par le Configurateur)">
-          <ul className="space-y-2">
+          <ul className="grid gap-3 lg:grid-cols-2">
             {engine.pitfalls.map((p) => (
               <li key={p.id} className="rounded-lg border border-border-subtle bg-surface p-3 text-sm">
                 <p className="font-semibold text-ink">
@@ -499,11 +599,20 @@ function Bugs({ card }: { card: ModelCard }) {
   const label = (text: string) => <span className="mr-1 text-xs text-ink-muted md:hidden">{text} :</span>;
   // Sous `md`, chaque ligne devient un bloc ; les rôles ARIA conservent alors la sémantique du tableau.
   return (
-    <table role="table" aria-label="Bugs harnais × modèle" className="w-full text-left text-[13px] max-md:block">
+    <table
+      role="table"
+      aria-label="Bugs harnais × modèle"
+      className="w-full text-left text-[13px] max-md:block"
+    >
       <thead role="rowgroup" className="max-md:sr-only">
         <tr role="row" className="text-xs text-ink-muted">
           {['État', 'Issue', 'Symptôme', 'Contournement', 'Vérifié le'].map((h) => (
-            <th key={h} role="columnheader" scope="col" className="border-b border-border px-3 py-2 font-semibold">
+            <th
+              key={h}
+              role="columnheader"
+              scope="col"
+              className="border-b border-border px-3 py-2 font-semibold"
+            >
               {h}
             </th>
           ))}
@@ -520,7 +629,9 @@ function Bugs({ card }: { card: ModelCard }) {
               className="max-md:block max-md:rounded-lg max-md:border max-md:border-border-subtle max-md:bg-surface max-md:p-3"
             >
               <td role="cell" className={cell}>
-                <span className={`inline-flex items-center gap-1.5 whitespace-nowrap font-semibold ${status.text}`}>
+                <span
+                  className={`inline-flex items-center gap-1.5 whitespace-nowrap font-semibold ${status.text}`}
+                >
                   <span className={`h-2 w-2 rounded-full ${status.dot}`} aria-hidden="true" />
                   {status.label}
                 </span>
@@ -536,11 +647,11 @@ function Bugs({ card }: { card: ModelCard }) {
                   {harness ? <HarnessTag harness={harness} label={harness} /> : 'API directe'}
                 </span>
               </td>
-              <td role="cell" className={`leading-relaxed text-ink-secondary ${cell}`}>
+              <td role="cell" className={`leading-normal sm:leading-relaxed text-ink-secondary ${cell}`}>
                 {label('Symptôme')}
                 {bug.symptom}
               </td>
-              <td role="cell" className={`leading-relaxed text-ink-strong ${cell}`}>
+              <td role="cell" className={`leading-normal sm:leading-relaxed text-ink-strong ${cell}`}>
                 {label('Contournement')}
                 {bug.workaround}
               </td>
@@ -573,13 +684,13 @@ function InjectableRule({ rule }: { rule: string }) {
   };
   return (
     <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-action/35 bg-action-surface/50 p-3">
-      <p className="min-w-0 flex-1 basis-60 font-mono text-[13px] leading-relaxed text-ink [overflow-wrap:anywhere]">
+      <p className="min-w-0 flex-1 basis-60 font-mono text-[13px] leading-normal sm:leading-relaxed text-ink [overflow-wrap:anywhere]">
         {rule}
       </p>
       <button
         type="button"
         onClick={() => void copy()}
-        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-action/50 bg-surface px-3 py-1.5 text-[13px] font-medium text-ink transition hover:border-action"
+        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-action/50 bg-surface px-3 py-1.5 text-[13px] font-medium text-ink transition hover:border-action"
       >
         {state === 'copied' ? (
           <Check className="h-3.5 w-3.5 text-action-text" aria-hidden="true" />
@@ -587,7 +698,11 @@ function InjectableRule({ rule }: { rule: string }) {
           <Copy className="h-3.5 w-3.5" aria-hidden="true" />
         )}
         <span aria-live="polite">
-          {state === 'copied' ? 'Copié' : state === 'failed' ? 'Copie refusée, sélectionnez le texte' : 'Copier la règle'}
+          {state === 'copied'
+            ? 'Copié'
+            : state === 'failed'
+              ? 'Copie refusée, sélectionnez le texte'
+              : 'Copier la règle'}
         </span>
       </button>
     </div>
@@ -605,16 +720,18 @@ function RuleAndSources({ card }: { card: ModelCard }) {
         {card.sources.length === 0 ? (
           <Undocumented />
         ) : (
-          <div className="space-y-4">
+          <div className="gap-6 space-y-4 lg:columns-2">
             {types
               .map((type) => ({ type, items: card.sources.filter((s) => s.type === type) }))
               .filter((g) => g.items.length > 0)
               .map(({ type, items }) => (
                 <div key={type}>
-                  <h5 className="mb-1 text-[13px] font-semibold text-ink-muted">{SOURCE_LABELS[type]}</h5>
+                  <h5 className="mb-1 break-after-avoid text-[13px] font-semibold text-ink-muted">
+                    {SOURCE_LABELS[type]}
+                  </h5>
                   <ul className="space-y-1.5 text-sm">
                     {items.map((s) => (
-                      <li key={s.url}>
+                      <li key={s.url} className="break-inside-avoid">
                         <ExtLink href={s.url}>{s.title}</ExtLink>{' '}
                         <span className="text-xs text-ink-muted">
                           {host(s.url)}, consulté le {formatDate(s.accessedAt)}
@@ -631,81 +748,45 @@ function RuleAndSources({ card }: { card: ModelCard }) {
   );
 }
 
-export function ModelCardBody({
-  card,
-  hasDossier,
-}: {
-  card: ModelCard;
-  /** Surcharge optionnelle pour les tests ; par défaut, présence dans le manifeste des dossiers. */
-  hasDossier?: boolean;
-}) {
-  const uid = useId();
-  const domId = (id: string) => `${uid}-${id}`;
-  const dossierMeta = getModelDossierMeta(card.id);
-  const showDossierLink = hasDossier ?? dossierMeta !== undefined;
-  // Des boutons, pas des ancres : un nouveau fragment d'URL fermerait la fiche.
-  const goTo = (id: string) => {
-    const target = document.getElementById(domId(id));
-    target?.scrollIntoView({ block: 'start' });
-    target?.focus({ preventScroll: true });
-  };
+export function DossierLink({ id, hasDossier }: { id: string; hasDossier?: boolean }) {
+  const dossier = getModelDossierMeta(id);
+  if (!(hasDossier ?? dossier !== undefined)) return null;
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-      <nav
-        aria-label="Blocs de la fiche"
-        className="sticky top-0 z-10 flex gap-1 overflow-x-auto [scrollbar-width:none] border-b border-border-subtle bg-bg/95 px-3 py-2 backdrop-blur-sm sm:px-5"
-      >
-        {SECTIONS.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            onClick={() => goTo(s.id)}
-            className="shrink-0 rounded-md px-2.5 py-1.5 text-[13px] font-medium text-ink-secondary transition hover:bg-surface-active hover:text-ink"
-          >
-            {s.label}
-            {s.id === 'bugs' && ` (${card.harnessBugs.length})`}
-          </button>
-        ))}
-      </nav>
-      <div className="space-y-8 px-4 py-5 sm:px-6">
-        {showDossierLink && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-action/40 bg-action-surface/50 px-3.5 py-2.5">
-            <div className="flex min-w-0 items-center gap-2 text-sm text-ink-strong">
-              <BookOpen className="h-4 w-4 shrink-0 text-action-text" aria-hidden="true" />
-              <span className="min-w-0">
-                Recherche approfondie disponible
-                {dossierMeta && (
-                  <span className="text-ink-muted">
-                    {' '}
-                    · {formatDate(dossierMeta.researchedAt, 'short')}
-                  </span>
-                )}
-              </span>
-            </div>
-            <a
-              href={dossierHref(card.id)}
-              className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-action/55 bg-action-surface px-3 py-1.5 text-[13px] font-semibold text-action-text-strong transition hover:border-action hover:bg-action hover:text-action-ink"
-            >
-              Lire le dossier de fond
-            </a>
-          </div>
-        )}
-        <Section id={domId('identite')} title="Identité, accès et notes">
-          <Identity card={card} />
-        </Section>
-        <Section id={domId('preuves')} title="Points forts et mesures">
-          <Proofs card={card} />
-        </Section>
-        <Section id={domId('economie')} title="Économie réelle, contraintes et limites">
-          <EconomicsAndLimits card={card} />
-        </Section>
-        <Section id={domId('bugs')} title="Bugs harnais × modèle">
-          <Bugs card={card} />
-        </Section>
-        <Section id={domId('regle')} title="Règle injectable et sources">
-          <RuleAndSources card={card} />
-        </Section>
-      </div>
-    </div>
+    <a
+      href={dossierHref(id)}
+      className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-action/55 bg-action-surface px-3 py-1.5 text-[13px] font-semibold text-action-text-strong transition hover:border-action hover:bg-action hover:text-action-ink"
+    >
+      <BookOpen className="size-4 shrink-0" aria-hidden="true" />
+      Lire le dossier de fond
+      {dossier && <span className="max-sm:sr-only"> · {formatDate(dossier.researchedAt, 'short')}</span>}
+    </a>
+  );
+}
+
+const details = [
+  { id: 'notes', title: 'Identité, accès et notes', Body: Identity },
+  { id: 'mesures', title: 'Points forts et mesures', Body: Proofs },
+  { id: 'couts', title: 'Économie réelle, contraintes et limites', Body: EconomicsAndLimits },
+  { id: 'bugs', title: 'Bugs harnais × modèle', Body: Bugs },
+  { id: 'sources', title: 'Règle injectable et sources', Body: RuleAndSources },
+] as const;
+
+export function ModelCardBody({ card }: { card: ModelCard }) {
+  return (
+    <CardTabs modelId={card.id} bugCount={card.harnessBugs.length}>
+      {(tab) => (
+        <>
+          {(tab === 'essentiel' || tab === 'tout') && <Essential card={card} full={tab === 'tout'} />}
+          {details.map(
+            ({ id, title, Body }) =>
+              (tab === id || tab === 'tout') && (
+                <Section key={id} title={title}>
+                  <Body card={card} />
+                </Section>
+              ),
+          )}
+        </>
+      )}
+    </CardTabs>
   );
 }
