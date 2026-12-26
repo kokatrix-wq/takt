@@ -184,13 +184,11 @@ export function ModelsCatalogTab({
           panelIds={[filtersPanelId, displayPanelId]}
         />
 
-        <div
-          id={displayPanelId}
-          className={`flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-3 py-3 text-[13px] text-ink-secondary sm:px-4 ${
-            filtersOpen ? '' : 'max-md:hidden'
-          }`}
-        >
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-3 py-3 text-[13px] text-ink-secondary sm:px-4">
+          <div
+            id={displayPanelId}
+            className={`flex flex-wrap items-center gap-x-3 gap-y-2 ${filtersOpen ? '' : 'max-md:hidden'}`}
+          >
             <span className="text-ink-muted">Notes par rôle :</span>
             <span className="inline-flex items-center gap-1.5">
               <ScoreCell value={5} /> Premier choix
@@ -208,13 +206,13 @@ export function ModelsCatalogTab({
               <ScoreCell value={1} /> À éviter
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 max-md:w-full">
             {QUICK_COMPARE_PRESETS.map((preset) => (
               <button
                 key={preset.label}
                 type="button"
                 onClick={() => applyQuickCompare(preset.ids)}
-                className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-bg px-3 py-1 text-left font-medium text-ink-strong transition hover:border-border-strong"
+                className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-bg px-3 py-1 text-left font-medium text-ink-strong transition hover:border-border-strong max-md:min-h-10 ${filtersOpen ? '' : 'max-md:hidden'}`}
               >
                 <GitCompareArrows className="h-3 w-3 shrink-0 text-ink-secondary" aria-hidden="true" />
                 {preset.label}
@@ -230,7 +228,7 @@ export function ModelsCatalogTab({
                 setSortKey(e.target.value as SortKey);
                 setSortDir('desc');
               }}
-              className="max-w-full rounded-lg border border-border bg-bg px-2 py-1.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
+              className="max-w-full max-md:min-h-10 max-md:min-w-40 max-md:flex-1 rounded-lg border border-border bg-bg px-2 py-1.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
             >
               <option value="default">Ordre du catalogue</option>
               {ROLE_COLUMNS.map((r) => (
@@ -251,13 +249,13 @@ export function ModelsCatalogTab({
                   type="button"
                   aria-pressed={view === id}
                   onClick={() => setView(id)}
-                  className={`inline-flex min-h-8 items-center gap-1.5 rounded-md px-3 py-1 text-sm font-medium transition ${
+                  className={`inline-flex min-h-8 max-md:min-h-10 max-md:px-2 items-center gap-1.5 rounded-md px-3 py-1 text-sm font-medium transition ${
                     view === id
                       ? 'bg-action-surface text-ink ring-1 ring-action/50'
                       : 'text-ink-muted hover:text-ink'
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Icon className="h-3.5 w-3.5 max-sm:hidden" aria-hidden="true" />
                   {label}
                 </button>
               ))}

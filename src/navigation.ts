@@ -54,7 +54,13 @@ function nextKey() {
 interface Entry {
   view: View;
   y: number;
-  canGoBack: boolean;
+  catalogDistance: number;
+}
+
+// « Modèles » saute les fiches intermédiaires, tandis que Retour les parcourt une à une.
+function distanceToCatalog(previous: Entry) {
+  if (previous.view.href === HOME) return 1;
+  return previous.view.cardId && previous.catalogDistance ? previous.catalogDistance + 1 : 0;
 }
 
 // Le lecteur et son Markdown peuvent arriver en deux temps, après le changement d'URL.
@@ -85,7 +91,7 @@ export function useNavigation(initial: View, loadConfig: (hash: string) => void)
     view: initial, restore: false,
   });
   const [entries] = useState(() => new Map<string, Entry>());
-  const current = useRef<Entry>({ view: initial, y: 0, canGoBack: false });
+  const current = useRef<Entry>({ view: initial, y: 0, catalogDistance: 0 });
 
   useLayoutEffect(() => {
     const previous = history.scrollRestoration;
@@ -105,7 +111,7 @@ export function useNavigation(initial: View, loadConfig: (hash: string) => void)
         return;
       }
       const view = parseView(location.hash);
-      const entry = { view: view ?? current.current.view, y: window.scrollY, canGoBack: true };
+      const entry = { view: view ?? current.current.view, y: window.scrollY, catalogDistance: distanceToCatalog(current.current) };
       const key = nextKey();
       history.replaceState({ ...history.state, taktKey: key }, '');
       entries.set(key, entry);
@@ -135,7 +141,7 @@ export function useNavigation(initial: View, loadConfig: (hash: string) => void)
     if (!replace && view.href === current.current.view.href) return;
     current.current.y = window.scrollY;
     const key = replace ? history.state.taktKey : nextKey();
-    const entry = { view, y: 0, canGoBack: !replace || current.current.canGoBack };
+    const entry = { view, y: 0, catalogDistance: replace ? 0 : distanceToCatalog(current.current) };
     entries.set(key, entry);
     current.current = entry;
     if (replace) history.replaceState({ ...history.state, taktKey: key }, '', hash);
@@ -155,7 +161,7 @@ export function useNavigation(initial: View, loadConfig: (hash: string) => void)
   }
 
   function closeCard() {
-    if (current.current.canGoBack) history.back();
+    if (current.current.catalogDistance) history.go(-current.current.catalogDistance);
     else navigate(HOME, true);
   }
 

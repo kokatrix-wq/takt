@@ -34,3 +34,20 @@ export function Wordmark() {
     </span>
   );
 }
+
+export function BackToTop({ compact = false }: { compact?: boolean }) {
+  return (
+    <button
+      type="button"
+      aria-label="Revenir en haut de la page"
+      onClick={() => {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
+      }}
+      className="inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center gap-2 rounded-md text-base font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+    >
+      <Logo className="h-8 w-8 shrink-0" />
+      <span className={compact ? 'max-sm:hidden' : undefined}><Wordmark /></span>
+    </button>
+  );
+}

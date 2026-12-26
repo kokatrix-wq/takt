@@ -13,16 +13,15 @@ import { HARNESS_STYLES, SEVERITY_LABELS, SEVERITY_STYLES } from './harnessStyle
 import { IssueRefLinks } from './IssueRefLinks';
 import { ModelDossiersSection } from './ModelDossiersSection';
 import { ReportReader } from './ReportReader';
+
 export type KnowledgeSubView = 'reports' | 'models' | 'pitfalls' | 'notation';
 
 export interface KnowledgeBaseTabProps {
-  /** Id demandé par `#dossier=<id>` (peut ne correspondre à aucun dossier publié). */
   reportId?: string | null;
   restoreScroll?: boolean;
   initialDossierId?: string | null;
   /** Retire `#dossier=...` de l'URL lorsque l'utilisateur ferme l'alerte d'un dossier introuvable. */
   onClearDossierHash?: () => void;
-  /** Surcharge optionnelle du sous-onglet initial (tests). */
   initialSubView?: KnowledgeSubView;
   /** Injection optionnelle pour les tests (par défaut : manifeste réel). */
   dossiers?: readonly ModelDossierMeta[];
@@ -71,7 +70,10 @@ export function KnowledgeBaseTab({
     });
   }, [pitfallSearch, pitfallSeverity, pitfallHarness]);
 
-  const activeReport = LOADED_REPORTS.find((r) => r.id === reportId) ?? LOADED_REPORTS[0]!;
+  const activeReport = reportId ? LOADED_REPORTS.find((r) => r.id === reportId) : LOADED_REPORTS[0];
+  if (subView === 'reports' && !activeReport) {
+    return <p role="alert">Rapport introuvable. Choisissez un autre rapport dans le menu.</p>;
+  }
 
   return (
     <div>
@@ -195,7 +197,7 @@ export function KnowledgeBaseTab({
         />
       )}
 
-      {subView === 'reports' && (
+      {subView === 'reports' && activeReport && (
         <>
           <h3 className="sr-only" id={reader.labelledById}>{activeReport.shortTitle}</h3>
           <ReportReader
@@ -216,16 +218,16 @@ export function KnowledgeBaseTab({
 
       {subView === 'notation' && (
         <>
-        <h3 className="sr-only" id={reader.labelledById}>Notation</h3>
-        <ReportReader
-          title="Comment Takt note les modèles"
-          searchLabel="Recherche dans Notation"
-          markdown={notationMarkdown}
-          resetSearchLabel="Voir toute la page"
-          emptySearchSubject="cette page"
-          tocAriaLabel="Sommaire de la notation"
-          {...reader}
-        />
+          <h3 className="sr-only" id={reader.labelledById}>Notation</h3>
+          <ReportReader
+            title="Comment Takt note les modèles"
+            searchLabel="Recherche dans Notation"
+            markdown={notationMarkdown}
+            resetSearchLabel="Voir toute la page"
+            emptySearchSubject="cette page"
+            tocAriaLabel="Sommaire de la notation"
+            {...reader}
+          />
         </>
       )}
     </div>

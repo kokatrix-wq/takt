@@ -83,7 +83,7 @@ export function CatalogFilterBar({
           onClick={onTogglePanel}
           aria-expanded={panelOpen}
           aria-controls={panelIds.join(' ')}
-          className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition md:hidden ${
+          className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition md:hidden ${
             activeCount > 0
               ? 'border-action/55 bg-action-surface text-action-text-strong'
               : 'border-border bg-surface text-ink'
@@ -100,7 +100,7 @@ export function CatalogFilterBar({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-[13px] font-medium text-ink-secondary transition hover:border-border-strong hover:text-ink"
+            className="inline-flex min-h-9 max-md:min-h-10 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-[13px] font-medium text-ink-secondary transition hover:border-border-strong hover:text-ink"
           >
             <RotateCcw className="h-3 w-3" aria-hidden="true" />
             Réinitialiser

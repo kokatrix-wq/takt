@@ -24,22 +24,12 @@ const cited = (pattern: RegExp) => {
 };
 
 describe('Dossiers de fond — sous-onglet Notation', () => {
-  it('place « Notation » en quatrième, relié à son panneau', () => {
+  it('nomme le lecteur sans sélecteur de sous-onglets', () => {
     const $ = cheerio.load(render('notation'));
-    const tabs = $('[role="tablist"][aria-label="Dossiers de fond"] [role="tab"]');
-    expect(tabs.toArray().map((t) => $(t).text().replace(/ \(\d+\)$/, ''))).toEqual([
-      'Rapports sources',
-      'Modèles',
-      'Registre des pièges',
-      'Notation',
-    ]);
-    const tab = tabs.last();
-    expect(tab.attr('aria-selected')).toBe('true');
-    expect(tab.attr('tabindex')).toBe('0');
-    const panel = $('[role="tabpanel"]');
-    expect(panel).toHaveLength(1);
-    expect(panel.attr('id')).toBe(tab.attr('aria-controls'));
-    expect(panel.attr('aria-labelledby')).toBe(tab.attr('id'));
+    expect($('[role="tablist"]')).toHaveLength(0);
+    const title = $('h3.sr-only');
+    expect(title.text()).toBe('Notation');
+    expect($('[aria-labelledby]').first().attr('aria-labelledby')).toBe(title.attr('id'));
   });
 
   it('offre recherche et sommaire dont chaque lien mène à un titre, sans en-tête de source', () => {

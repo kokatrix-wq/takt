@@ -11,6 +11,7 @@ import { formatDate } from './catalog/format';
 import { modelName } from './catalog/ModelBadges';
 import { HARNESS_STYLES } from './harnessStyles';
 import { ReportReader } from './ReportReader';
+
 interface ModelDossierReaderProps {
   dossier: ModelDossierMeta;
   displayName: string;
@@ -61,40 +62,40 @@ function ModelDossierReader({
 
   return (
     <>
-    <h3 className="sr-only" id={uid}>{displayName}</h3>
-    <ReportReader
-      title={dossier.title || displayName}
-      searchLabel={`Recherche dans ${displayName}`}
-      sourceFile={dossier.sourceFile}
-      dateLabel="Recherche du"
-      dateValue={formatDate(dossier.researchedAt, 'short')}
-      extraHeaderMeta={
-        <>
-          <span className="tabular-nums">
-            Sortie : <strong className="text-ink">{formatDate(dossier.releaseDate, 'short')}</strong>
-          </span>
-          {hasCard && (
-            <a
-              href={cardHref(dossier.id)}
-              className="inline-flex items-center gap-1 rounded-md border border-action/40 bg-action-surface/60 px-2 py-0.5 text-xs font-medium text-action-text-strong transition hover:border-action hover:bg-action hover:text-action-ink"
-            >
-              Voir la fiche
-              <ExternalLink className="h-3 w-3" aria-hidden="true" />
-            </a>
-          )}
-        </>
-      }
-      markdown={markdown}
-      loading={loading}
-      error={error}
-      onRetry={onRetry}
-      resetSearchLabel="Voir tout le dossier"
-      emptySearchSubject="ce dossier"
-      tocAriaLabel={`Sommaire du dossier ${displayName}`}
-      panelId={uid + '-reader'}
-      labelledById={uid}
-      {...{ restoreScroll }}
-    />
+      <h3 className="sr-only" id={uid}>{displayName}</h3>
+      <ReportReader
+        title={dossier.title || displayName}
+        searchLabel={`Recherche dans ${displayName}`}
+        sourceFile={dossier.sourceFile}
+        dateLabel="Recherche du"
+        dateValue={formatDate(dossier.researchedAt, 'short')}
+        extraHeaderMeta={
+          <>
+            <span className="tabular-nums">
+              Sortie : <strong className="text-ink">{formatDate(dossier.releaseDate, 'short')}</strong>
+            </span>
+            {hasCard && (
+              <a
+                href={cardHref(dossier.id)}
+                className="inline-flex items-center gap-1 rounded-md border border-action/40 bg-action-surface/60 px-2 py-0.5 text-xs font-medium text-action-text-strong transition hover:border-action hover:bg-action hover:text-action-ink"
+              >
+                Voir la fiche
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            )}
+          </>
+        }
+        markdown={markdown}
+        loading={loading}
+        error={error}
+        onRetry={onRetry}
+        resetSearchLabel="Voir tout le dossier"
+        emptySearchSubject="ce dossier"
+        tocAriaLabel={`Sommaire du dossier ${displayName}`}
+        panelId={uid + '-reader'}
+        labelledById={uid}
+        {...{ restoreScroll }}
+      />
     </>
   );
 }
@@ -118,7 +119,7 @@ export function ModelDossiersSection({
 }: ModelDossiersSectionProps) {
   const [retryCount, setRetryCount] = useState(0);
 
-  const active = dossiers.find((d) => d.id === selectedDossierId) ?? dossiers[0];
+  const active = selectedDossierId ? dossiers.find((d) => d.id === selectedDossierId) : dossiers[0];
   const missingDossierId = active?.id === selectedDossierId ? null : selectedDossierId;
   const model = active && getModelById(active.id);
   const card = active && getCardMeta(active.id);
@@ -163,14 +164,14 @@ export function ModelDossiersSection({
             type="button"
             onClick={onDismissMissingDossier}
             aria-label="Fermer le message"
-            className="shrink-0 rounded p-0.5 hover:bg-white/10"
+            className="grid size-10 shrink-0 place-items-center rounded hover:bg-white/10"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       )}
 
-      {!active ? (
+      {!dossiers.length ? (
         <section className="rounded-xl border border-border bg-surface/60 px-5 py-8 text-center sm:px-8">
           <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface-active text-ink-muted">
             <BookOpen className="h-5 w-5" aria-hidden="true" />
@@ -184,7 +185,7 @@ export function ModelDossiersSection({
           </p>
         </section>
       ) : (
-        <ModelDossierReader
+        active && <ModelDossierReader
           key={`${active.id}:${retryCount}`}
           dossier={active}
           displayName={card?.name ?? (model ? modelName(model) : active.id)}

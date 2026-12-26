@@ -87,8 +87,8 @@
 @layer base {
   :root {
     color-scheme: dark;
-    /* Hauteur du bandeau collant (App > Header) : décalage de l'en-tête de tableau. */
-    --takt-header-h: 65px;
+    /* Valeur initiale avant la mesure de l’en-tête par ResizeObserver. */
+    --takt-header-h: 56px;
 
     /* Surfaces neutres : fond, plan de travail, élément actif */
     --takt-bg: #060807;

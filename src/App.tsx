@@ -4,7 +4,7 @@ import { CONFIGURATOR, HOME, parseView, useNavigation, type View } from './navig
 import { ConfiguratorTab } from './components/ConfiguratorTab';
 import { EncyclopediaTab } from './components/EncyclopediaTab';
 import { Header } from './components/Header';
-import { Logo, Wordmark } from './components/Logo';
+import { BackToTop } from './components/Logo';
 import { MODELS } from './data/ssot';
 import { DEFAULT_PROJECT_CONTEXT, type ProjectContextInput } from './engine/companion';
 import { CONFIG_PRESETS, DEFAULT_CONFIG, type ConfigPreset } from './engine/presets';
@@ -219,7 +219,7 @@ export function App() {
         <div className="takt-bg-halo takt-bg-halo-emerald" />
       </div>
 
-      <Header activeTab={activeTab} onTabChange={(tab) => navigate(tab === 'models' ? HOME : CONFIGURATOR)} />
+      <Header view={view} />
 
       {urlBanner && (
         <div
@@ -280,12 +280,7 @@ export function App() {
         </div>
       )}
 
-      <main
-        className="flex-1"
-        role="tabpanel"
-        id={`takt-panel-${activeTab}`}
-        aria-labelledby={`takt-tab-${activeTab}`}
-      >
+      <main className="flex-1" id={`takt-panel-${activeTab}`}>
         {activeTab === 'configurator' && (
           <ConfiguratorTab
             config={config}
@@ -317,12 +312,8 @@ export function App() {
       <footer className="mt-10 border-t border-border-subtle bg-surface/60 py-4">
         <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-3 px-4 text-[13px] text-ink-muted sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5 max-sm:items-start">
-            <Logo size={32} className="h-8 w-8 shrink-0" />
+            <BackToTop />
             <p className="min-w-0">
-              <strong className="text-base font-semibold tracking-tight">
-                <Wordmark />
-                <span className="sr-only select-none">Takt</span>
-              </strong>{' '}
               — Choisissez vos agents IA et générez vos fichiers guides prêts à coller · 100 % navigateur,
               zéro compte, zéro stockage local.
             </p>

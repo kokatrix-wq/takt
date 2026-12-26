@@ -65,12 +65,13 @@ describe('Navigation, page d’accueil et liens partagés', () => {
       { id: 'configurator', label: 'Configurateur .md' },
     ]);
 
-    const html = renderToStaticMarkup(<Header activeTab="models" onTabChange={noop} />);
+    const html = renderToStaticMarkup(<Header />);
     const modelsPos = html.indexOf('id="takt-tab-models"');
     const configPos = html.indexOf('id="takt-tab-configurator"');
     expect(modelsPos).toBeGreaterThan(-1);
     expect(configPos).toBeGreaterThan(modelsPos);
-    expect(html.match(/role="tab"/g)).toHaveLength(2);
+    expect(html).toContain('href="#section=configurateur"');
+    expect(html).toContain('href="#section=modeles"');
   });
 
   it('retire le lien GitHub de l’en-tête tout en le conservant dans le pied de page', () => {
@@ -88,12 +89,28 @@ describe('Navigation, page d’accueil et liens partagés', () => {
 
     const defaultHtml = withWindowHash('', () => renderToStaticMarkup(<App />));
     expect(defaultHtml).toContain('id="takt-panel-models"');
-    expect(defaultHtml).toContain('id="takt-tab-models" aria-selected="true"');
+    expect(defaultHtml).toContain('id="takt-tab-models" aria-current="page"');
     expect(defaultHtml).toContain('class="takt-bg-halos" aria-hidden="true"');
 
     const anchorHtml = withWindowHash('#source-4', () => renderToStaticMarkup(<App />));
     expect(anchorHtml).toContain('id="takt-panel-models"');
-    expect(anchorHtml).toContain('id="takt-tab-models" aria-selected="true"');
+    expect(anchorHtml).toContain('id="takt-tab-models" aria-current="page"');
+  });
+
+  it.each([
+    ['section=modeles', 'models', 'models'],
+    ['section=orchestrateurs', 'models', 'orchestrators'],
+    ['section=pieges', 'models', 'reports'],
+    ['section=notation', 'models', 'reports'],
+    ['section=configurateur', 'configurator', 'models'],
+    ['dossier=claude-fable-5-2', 'models', 'reports'],
+    ['rapport=02-modeles-capacites', 'models', 'reports'],
+    ['fiche=gpt-6.3-astra', 'models', 'models'],
+  ])('conserve la vue #%s avec une ancre', (fragment, initialTab, initialSection) => {
+    const href = '#' + fragment;
+    expect(readInitialHashState(href + '&ancre=source-1')).toMatchObject({
+      initialTab, initialSection, href,
+    });
   });
 
   it('ouvre le Configurateur au chargement sur un lien #config=… valide ou en erreur', () => {
@@ -104,7 +121,7 @@ describe('Navigation, page d’accueil et liens partagés', () => {
 
     const okHtml = withWindowHash(validHash, () => renderToStaticMarkup(<App />));
     expect(okHtml).toContain('id="takt-panel-configurator"');
-    expect(okHtml).toContain('id="takt-tab-configurator" aria-selected="true"');
+    expect(okHtml).toContain('id="takt-tab-configurator" aria-current="page"');
 
     const errState = readInitialHashState('#config=invalide!!!');
     expect(errState.initialTab).toBe('configurator');
@@ -132,15 +149,15 @@ describe('Navigation, page d’accueil et liens partagés', () => {
 
 describe('Identité 4 couleurs (logo et nom Takt)', () => {
   it('colore les 4 temps du logo et les 4 lettres de Takt dans le même ordre, accessible et copiable en un mot', () => {
-    const html = renderToStaticMarkup(<Header activeTab="models" onTabChange={noop} />);
+    const html = renderToStaticMarkup(<Header />);
     expect(html).toContain('fill="var(--takt-brand-1)"');
     expect(html).toContain('fill="var(--takt-brand-2)"');
     expect(html).toContain('fill="var(--takt-brand-3)"');
     expect(html).toContain('fill="var(--takt-brand-4)"');
 
-    expect(html).toContain(
-      '<h1 aria-label="Takt" class="text-base font-semibold tracking-tight text-ink"><span aria-hidden="true"><span class="text-brand-1">T</span><span class="text-brand-2">a</span><span class="text-brand-3">k</span><span class="text-brand-4">t</span></span></h1>',
-    );
+    expect(html).toContain('<h1 aria-label="Takt">');
+    expect(html).toContain('aria-label="Revenir en haut de la page"');
+    expect(html).toMatch(/text-brand-1">T.*text-brand-2">a.*text-brand-3">k.*text-brand-4">t/);
   });
 
   it('reprend dans le pied de page exactement le logo et le nom de l’en-tête', () => {

@@ -17,6 +17,8 @@ import { DEFAULT_CONFIG } from '../engine/presets';
 import { encodeConfigToHash } from '../engine/urlState';
 import { ModelCardBody } from './card/ModelCardBody';
 import { HARNESS_STYLES } from './harnessStyles';
+import DocumentLinks from './DocumentLinks';
+import { currentDocument } from './Header';
 import { KnowledgeBaseTab } from './KnowledgeBaseTab';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -141,18 +143,15 @@ describe('lien profond #dossier=<id>', () => {
     for (const hash of ['#dossier=gpt-6.2-sol', '#dossier=id-inexistant']) {
       const html = renderAppAt(hash);
       expect(html).toContain('id="takt-panel-models"');
-      expect(html).toContain('id="encyclopedia-tab-reports" aria-selected="true"');
+      expect(html).toContain('aria-controls="directory-links"');
     }
   });
 });
 
 describe('Dossiers de fond — sous-onglet Modèles', () => {
-  it('affiche les sous-onglets et l’état vide clair tant qu’aucun dossier n’est publié', () => {
+  it('affiche l’état vide clair tant qu’aucun dossier n’est publié', () => {
     const html = renderToStaticMarkup(<KnowledgeBaseTab initialSubView="models" dossiers={[]} />);
-    expect(html).toContain('Rapports sources (4)');
-    expect(html).toContain('Modèles (0)');
-    expect(html).toContain('Registre des pièges');
-
+    expect(html).not.toContain('role="tablist"');
     expect(html).toContain('Aucun dossier modèle publié pour le moment.');
     expect(html).toContain('Les recherches approfondies par modèle apparaîtront ici');
 
@@ -170,14 +169,17 @@ describe('Dossiers de fond — sous-onglet Modèles', () => {
 
   it('conserve le rendu et les contrôles des 4 rapports sources via le lecteur commun', () => {
     const html = renderToStaticMarkup(<KnowledgeBaseTab />);
-    expect(html).toContain('Rapports sources (4)');
-    expect(html).toContain(`Modèles (${MODEL_DOSSIERS.length})`);
+    for (const report of LOADED_REPORTS) {
+      const view = readInitialHashState('#rapport=' + report.id);
+      expect(currentDocument(view, [], LOADED_REPORTS).date).toBe(report.updatedAt);
+      expect(renderToStaticMarkup(<KnowledgeBaseTab reportId={report.id} />)).toContain(report.sourceFile);
+    }
     expect(html).toContain(`Recherche dans ${LOADED_REPORTS[0]!.code}`);
     expect(html).toContain('aria-label="Sommaire du rapport"');
     expect(html).toContain('01-orchestrateurs-a2a.zip');
   });
 
-  it('affiche les dossiers publiés groupés par fournisseur, avec couleur famille, dates et lecteur complet', () => {
+  it('affiche les pastilles et dates dans le menu, puis directement le lecteur', () => {
     const html = renderToStaticMarkup(
       <KnowledgeBaseTab
         initialSubView="models"
@@ -186,27 +188,15 @@ describe('Dossiers de fond — sous-onglet Modèles', () => {
       />,
     );
 
-    expect(html).toContain('Modèles (3)');
-    expect(html).toContain('Modèles documentés (3)');
-    expect(html).toContain('OpenAI');
-    expect(html).toContain('DeepSeek');
-    expect(html).toContain('Microsoft');
-
-    // Couleur de famille (harnais) présente sur les pastilles et cartes
-    expect(html).toContain(HARNESS_STYLES.codex.dot);
-    expect(html).toContain(HARNESS_STYLES.deepseek.dot);
-    expect(html).toContain(HARNESS_STYLES.deepseek.catalogCard);
-    // Le bloc sélectionné garde la couleur de son modèle
-    expect(html).toContain(`${HARNESS_STYLES.codex.catalogCard} ${HARNESS_STYLES.codex.selectedCard}`);
-
-    // Mêmes informations que les blocs des rapports sources
-    const stats = cheerio.load(html)('[aria-label="Dossiers modèles publiés"] [role="tab"]').first().text();
-    expect(stats).toMatch(/\d mots·\d+ tableaux·\d+ graph\./);
-
-    // Date de recherche et date de sortie (et « Non documenté » pour un modèle backlog sans date)
+    const view = readInitialHashState('#dossier=gpt-6.2-sol');
+    const menu = renderToStaticMarkup(<DocumentLinks href={view.href} dossiers={SIMULATED_DOSSIERS} />);
+    expect(menu).toContain(HARNESS_STYLES.codex.dot);
+    expect(menu).toContain(HARNESS_STYLES.deepseek.dot);
+    expect(menu).toContain('aria-current="page"');
+    expect(currentDocument(view, SIMULATED_DOSSIERS, []).date).toBe('2026-12-24');
+    expect(html).not.toContain('Modèles documentés');
     expect(html).toContain('24 déc. 2026');
     expect(html).toContain('17 nov. 2026');
-    expect(html).toContain('Non documenté');
 
     // Lecteur commun : sommaire, recherche, notes en marge, tableau, image locale non bloquée
     expect(html).toContain('Recherche dans GPT-6.2 Sol');
@@ -277,7 +267,7 @@ describe('Dossiers de fond — sous-onglet Modèles', () => {
     await expect(loadModelDossierMarkdown('inexistant')).rejects.toThrow(/Dossier introuvable/);
   });
 
-  it('passe à l’échelle pour 20+ modèles (filtre rapide + sélecteur mobile par fournisseur)', () => {
+  it('passe à l’échelle pour 20+ modèles (liens du menu)', () => {
     const manyDossiers: ModelDossierMeta[] = MODELS.map((m) => ({
       id: m.id,
       title: `Dossier ${m.id}`,
@@ -297,10 +287,10 @@ describe('Dossiers de fond — sous-onglet Modèles', () => {
         initialDossierMarkdownById={{ [manyDossiers[0]!.id]: '# Titre\n\n## Section\n\nContenu.' }}
       />,
     );
-    expect(html).toContain(`Modèles (${MODELS.length})`);
-    expect(html).toContain('aria-label="Filtrer les modèles documentés"');
-    expect(html).toContain('<optgroup label="Anthropic">');
-    expect(html).toContain('<optgroup label="OpenAI">');
+    const menu = cheerio.load(renderToStaticMarkup(<DocumentLinks href="" dossiers={manyDossiers} />));
+    expect(menu('a[href^="#dossier="]')).toHaveLength(MODELS.length);
+    expect(menu('a[href^="#rapport="]')).toHaveLength(4);
+    expect(menu('time')).toHaveLength(MODELS.length);
     // Tous documentés : plus de section « Modèles sans dossier »
     expect(html).not.toContain('Modèles sans dossier pour le moment');
   });

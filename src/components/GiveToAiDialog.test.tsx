@@ -13,9 +13,9 @@ describe('Donner à mon IA', () => {
     vi.unstubAllGlobals();
   });
 
-  it('place le bouton hors des deux onglets et conserve uniquement la fraîcheur du catalogue', () => {
-    const $ = load(renderToStaticMarkup(<Header activeTab="models" onTabChange={() => {}} />));
-    expect($('nav [role="tablist"] button')).toHaveLength(2);
+  it('place le bouton hors des deux liens et conserve uniquement la fraîcheur du catalogue', () => {
+    const $ = load(renderToStaticMarkup(<Header />));
+    expect($('nav[aria-label="Navigation principale"] a')).toHaveLength(2);
     expect($('nav > button[aria-haspopup="dialog"]').text()).toBe('Donner à mon IA');
     expect($('header').text()).toContain('Radar');
     expect($('header').text()).not.toContain('Rapports');

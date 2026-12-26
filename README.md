@@ -29,13 +29,16 @@ Votre IA pose ses questions en une fois, choisit un pack de guides, puis demande
 ## Ce que vous pouvez faire avec Takt
 
 ### 1. Répertoire (Page d’accueil)
-Onglet ouvert au chargement (premier du menu), organisé en trois sous-onglets :
+Le Répertoire s’ouvre sur **Modèles** (`#section=modeles`). Sa barre donne accès aux **Orchestrateurs** (`#section=orchestrateurs`) et au menu **Dossiers de fond**. Sur téléphone et tablette, touchez le nom de la vue pour changer de section ou de document. **Menu** donne accès au Configurateur (`#section=configurateur`), à « Donner à mon IA » et au radar.
+
+Retour et Suivant retrouvent les vues visitées et leur position de lecture. Les logos de l’en-tête et du pied de page remontent en haut de la vue en cours.
+
 - **Modèles** : le Top 20 en cartes ou en tableau dense, avec recherche instantanée et filtres combinables (fournisseur, harnais, famille de tâches, statut, contexte, bugs ouverts, effort, capacités). Le filtre « Contexte » propose : Tous, Seuil fiable documenté, Aucun palier de prix connu, Annoncé ≥ 1M.
   - **Fiche détaillée par modèle** : notes par rôle, mesures indépendantes séparées des chiffres de l’éditeur, prix, limites, bugs suivis, règle prête à copier et sources. Une donnée absente est affichée « Non documenté ». Chaque fiche a son lien direct (`#fiche=<id>`).
   - **Comparateur côte à côte (2 à 3 modèles)** : sélectionnez vos modèles ou lancez un duel en un clic.
   - **Assistant de choix** : cliquez sur un type de tâche pour voir le #1 recommandé, l’alternative, l’effort conseillé et l’auditeur de revue croisée idéal (sur un autre harnais).
 - **Orchestrateurs A2A** : une fiche structurée pour chacun des 8 orchestrateurs, avec recherche et filtres.
-- **Dossiers de fond** : les 4 rapports Deep Research complets, les dossiers approfondis par modèle (lien direct `#dossier=<id>`, même lecteur avec sommaire suivi au défilement, recherche rapide, graphiques agrandissables et appels de note), le registre filtrable des pièges & contournements terrain et la page « Notation », qui explique comment les notes de 1 à 5 sont calculées (`src/data/notation.md`).
+- **Dossiers de fond** : les 4 rapports Deep Research complets (`#rapport=<id>`), les dossiers approfondis par modèle (lien direct `#dossier=<id>`, même lecteur avec sommaire suivi au défilement, recherche rapide, graphiques agrandissables et appels de note), le registre filtrable des pièges & contournements terrain (`#section=pieges`) et la page « Notation » (`#section=notation`), qui explique comment les notes de 1 à 5 sont calculées (`src/data/notation.md`).
 
 ### 2. Configurateur `.md` & Studio de sorties
 Choisissez votre orchestrateur, ou un outil seul (groupe « Sans orchestrateur »), puis vos abonnements actifs et vos préférences à gauche ; vos fichiers se mettent à jour instantanément à droite dans un studio à 5 onglets (ouvert automatiquement lors de la visite d’un lien partagé `#config=...`).
@@ -120,7 +123,7 @@ npm run ingest:model -- <model-id> "<chemin-du-zip>" --date=AAAA-MM-JJ
 
 1. Dans Google Docs, exportez le document via **Fichier > Télécharger > Page Web (.html, compressé)**.
 2. Lancez `npm run ingest:model -- <model-id> "<chemin-du-zip>" --date=AAAA-MM-JJ`.
-3. Vérifiez le rendu local avec `npm run dev` (onglet **Dossiers de fond > Modèles**, ou lien `#dossier=<model-id>`).
+3. Vérifiez le rendu local avec `npm run dev` (menu **Dossiers de fond > Modèles étudiés**, ou lien `#dossier=<model-id>`).
 4. Contrôlez avec `npm run lint`, `npm run typecheck`, `npm run test` et `npm run build`.
 5. Committez les fichiers générés avec le ZIP archivé dans `sources/raw/modeles/<model-id>.zip`.
 
