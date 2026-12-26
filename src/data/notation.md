@@ -58,7 +58,7 @@ La justification, dans la fiche du modèle, cite la mesure, l'effort, la version
 ## Règles de comparaison
 
 - **Même version de test.** Un score obtenu en version 2.0 ne se place pas dans une grille prévue pour la version 2.1.
-- **Meilleur score publié, avec son effort.** Si ce score exige un effort que la fiche déconseille, on prend celui de l'effort recommandé.
+- **Meilleur score publié, avec son effort.** Si ce score exige un effort que la fiche déconseille pour ce rôle, on prend celui de l'effort recommandé.
 - **Bugs d'outil.** Un bug ne baisse la note que s'il touche tous les outils du modèle ou n'a aucun contournement. Sinon, il reste une simple alerte.
 - **Nouvelle version d'un test.** Les seuils sont revus pour tous les modèles à la fois.
 - **Prix.** Il ne compte que pour le Lead, les Bâtisseurs et Data & Éclaireurs. Ailleurs, on paie pour la qualité.
@@ -217,8 +217,9 @@ Si le Joker principal n'est pas apte, Takt ajoute le meilleur modèle apte de vo
 
 ## Limites et état d'application
 
-- **Deux modèles revus seulement.** Seules les fiches de Gemini 4 Carbon et de GPT-6.1 Terra ont été revues avec cette échelle. Les autres notes sont plus anciennes. Elles s'appuient sur la justification de leur fiche et peuvent s'écarter des grilles.
+- **Trois modèles revus seulement.** Seules les fiches de Gemini 4 Carbon, de GPT-6.1 Terra et de Claude Fable 5.2 ont été revues avec cette échelle. Les autres notes sont plus anciennes. Elles s'appuient sur la justification de leur fiche et peuvent s'écarter des grilles.
 - **Une note décidée à la main.** Claude Sonnet 5.6 a 5 en Chirurgiens par choix du propriétaire de Takt, le 25 décembre 2026. Sa fiche le précise.
+- **Deux notes liées à l'effort `max`.** Pour Claude Fable 5.2, le propriétaire de Takt a choisi `max` en Lead et en Joker, le 26 décembre 2026. À l'effort inférieur conseillé en repli, le Lead passerait de 4 à 3 et le Joker de 5 à 4. `max` reste déconseillé pour ses autres rôles.
 - **Des seuils réglés sur ces mêmes modèles.** Les seuils ont été choisis en regardant les modèles qu'ils notent. Un bon accord entre les grilles et les notes ne prouve donc pas que l'échelle est juste.
 - **Une mesure indirecte pour le Lead.** Aucun test commun ne mesure l'orchestration. L'indice utilisé mesure le raisonnement général.
 - **Des mesures incomplètes.** Plusieurs mesures communes manquent encore pour une partie des modèles.

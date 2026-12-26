@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-26",
   "sourceReportId": "02-modeles-capacites",
   "models": [
     {
@@ -805,19 +805,14 @@
       ],
       "defaultEffort": "medium",
       "recommendedEfforts": {
-        "lead": "medium–high",
+        "lead": "max (repli high)",
         "builders": "high",
         "ui_systems": "high–xhigh",
         "surgeons": "high–xhigh",
-        "joker": "xhigh",
+        "joker": "max (repli xhigh)",
         "auditor": "high"
       },
-      "avoidEfforts": [
-        {
-          "effort": "max",
-          "reason": "Régresse sur FrontierCode 2.0 (49,1 % xhigh à 14,19 $ -> 45,7 % max à 44,70 $ avec 22/660 timeouts) et sur ARC-AGI-3 Standard (81,2 % xhigh -> 65,7 % max avec 28/55 jeux au timeout 12 h)."
-        }
-      ],
+      "avoidEfforts": [],
       "announcedContextK": 1000,
       "announcedContextLabel": "1M (128K sortie ; ~555k mots sur tokenizer courant)",
       "reliableContextK": null,
@@ -828,7 +823,7 @@
       "scores": {
         "lead": 4,
         "builders": 4,
-        "ui_systems": 4,
+        "ui_systems": 5,
         "surgeons": 5,
         "data_scouts": 1,
         "joker": 5,
@@ -841,16 +836,16 @@
         "cveSecurity": true,
         "lowHallucination": false
       },
-      "rationale": "#2 Vals Index (70,35 %), 62 AA Index v5.1.1 (max), 98,5 %/93,8 %/81,2 % ARC-AGI-1/2/3 (xhigh), 78,5 % pass@1 CWE-bench v2 (public 100), 49,1 % FrontierCode 2.0 (xhigh), 93,0 % SWE-Pro et 69,9 % FrontierSWE v2 ; freiné par coût (14,19–32,67 $/tâche), cap 50 % pool hebdo, dérive sous-agents et classifieurs cyber/cryptanalyse.",
-      "compactLimit": "fable-5-2 : plafonner à xhigh (jamais max), borner sous-agents (#119320), cap 50 % pool hebdo, fallback cyber->Opus 4.8",
+      "rationale": "61,9 AA Index v5.1.1 et 74,8 % TB-Science à max, 58,2 AA Coding Agent Index v2.1 et 49,1 % FrontierCode-AA 2.0 à high, 1815 Elo WebDev (4e), 75,0 % CWE-bench v2 (3e), #2 Vals Index (70,35 %) ; max réservé au Lead et au Joker ; freiné par coût (11,00 $/tâche à high, 32,67 $ à max sur l'index), cap 50 % pool hebdo, dérive sous-agents et classifieurs cyber/cryptanalyse.",
+      "compactLimit": "fable-5-2 : max seulement en Lead/Joker (32,67 $/tâche), sinon ≤xhigh ; borner sous-agents (#119320), cap 50 % hebdo, cyber->Opus 4.8",
       "pitfalls": [
         {
           "id": "fable-5-2-overthinking-cap",
           "severity": "high",
           "category": "model",
-          "summary": "Régression en max, cap 50 % pool hebdo et dérive autonome de sous-agents",
-          "impact": "Coût ×3 et timeouts en max (44,70 $/tâche, 22/660 timeouts FrontierCode 2.0 ; 28/55 timeouts 12 h ARC-AGI-3) ; fan-out jusqu'à 47 sous-agents / 2 571 appels épuisant 98–99 % du quota hebdo.",
-          "rule": "Plafonner à xhigh (jamais max), borner explicitement les sous-agents dans le prompt et réserver aux impasses lourdes.",
+          "summary": "Régression en code à max, cap 50 % pool hebdo et dérive autonome de sous-agents",
+          "impact": "À max, 32,67 $/tâche sur l'index AA ; en code, 44,22 $/tâche pour un score plus bas qu'à high (55,7 contre 58,2) et des timeouts (22/660 sur FrontierCode 2.0) ; fan-out jusqu'à 47 sous-agents / 2 571 appels épuisant 98–99 % du quota hebdo.",
+          "rule": "Réserver max au Lead et au Joker ; plafonner à xhigh pour le code, l'UI et l'audit ; borner explicitement les sous-agents dans le prompt.",
           "issueRef": "claude-code#119320 / #117597"
         },
         {
@@ -872,8 +867,7 @@
         }
       ],
       "uncertainFields": [
-        "Aucune courbe de dégradation long contexte (GraphWalks 1M / MRCR) publiée pour Fable 5.2 (seuls l'auto-compact CLI ~400K par défaut et ProgramBench sont documentés)",
-        "Débit de sortie (tok/s) non lisible en texte statique sur Artificial Analysis (seuls TTFA et durée moyenne par tâche sont relevés)"
+        "Aucune courbe de dégradation long contexte (GraphWalks 1M / MRCR) publiée pour Fable 5.2 (seuls l'auto-compact CLI ~400K par défaut et ProgramBench sont documentés)"
       ],
       "cardStatus": "active",
       "harnessBugs": [
@@ -886,7 +880,7 @@
           "status": "open",
           "symptom": "Sur Fable 5.2, une seule requête de recherche approfondie déclenche une orchestration autonome de 47 sous-agents et 2 571 appels modèle en 48 minutes, épuisant 98–99 % du quota hebdomadaire fraîchement réinitialisé sans confirmation.",
           "workaround": "Borner explicitement le nombre maximal de sous-agents dans le prompt, proscrire la délégation non bornée et contrôler /usage en cours de session.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "claude-code-117597",
@@ -897,7 +891,18 @@
           "status": "open",
           "symptom": "Sur Claude Code v2.1.347 (Linux), Fable lance de manière autonome des centaines de sous-agents et de tests non demandés pendant plus de 5 heures en ignorant la tâche assignée.",
           "workaround": "Cadrer strictement le périmètre et la délégation dans le prompt et interrompre immédiatement la session en cas de fan-out non demandé.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
+        },
+        {
+          "id": "claude-code-114200",
+          "ref": "anthropics/claude-code#114200",
+          "url": "https://github.com/anthropics/claude-code/issues/114200",
+          "harness": "claude",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Reprendre 12 sous-agents Fable 5.2 le lendemain vide la limite de 5 heures en moins d'une minute : chacun renvoie tout son historique (environ 400 000 tokens).",
+          "workaround": "Éviter de reprendre plusieurs gros sous-agents à la fois. Piste citée dans le ticket, non confirmée : abaisser `autoCompactWindow`.",
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "claude-code-108726",
@@ -908,7 +913,7 @@
           "status": "open",
           "symptom": "Avec DISABLE_TELEMETRY=1 (ou sous VSCodium où la télémétrie est désactivée), Claude Code ignore les feature flags et masque Fable 5.2 du sélecteur /model (l'alias Fable reste figé sur Fable 5.1).",
           "workaround": "Sélectionner explicitement le modèle via /model claude-fable-5-2 ou déclarer une entrée dédiée dans modelPicker.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "vscode-341514",
@@ -917,9 +922,9 @@
           "harness": "copilot",
           "severity": "critical",
           "status": "open",
-          "symptom": "Dans VS Code Copilot Chat (BYOK Claude API ou Amazon Bedrock), les longues boucles d'outils — notamment à l'activation différée d'un outil MCP — provoquent HTTP 400 'thinking block bound to a different conversation' par modification du préfixe d'historique.",
+          "symptom": "Dans VS Code Copilot Chat (BYOK Claude API ou Amazon Bedrock), les longues boucles d'outils — notamment à l'activation différée d'un outil MCP — provoquent HTTP 400 'thinking block bound to a different conversation' par modification du préfixe d'historique. Ticket ouvert avant la sortie de Fable 5.2 : les essais décrits portent sur Opus, Sonnet et Haiku 5.5.",
           "workaround": "Éviter d'activer des outils MCP dynamiquement ou d'éditer l'historique en cours de tour ; ouvrir une nouvelle session si la signature de thinking est invalidée.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "opencode-55298",
@@ -930,7 +935,7 @@
           "status": "open",
           "symptom": "Dans OpenCode, les notes de progression émises par les modèles Claude (dont Fable 5+) avant un appel d'outil arrivent en blocs thinking (vides sous display: omitted, ou repliés comme raisonnement sous summarized) et ne s'affichent jamais comme message utilisateur.",
           "workaround": "Ne pas s'appuyer sur le texte pré-outil (notamment avant l'outil question) ; demander une synthèse finale après les appels d'outils.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         }
       ]
     },

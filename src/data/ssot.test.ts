@@ -109,6 +109,7 @@ interface RawModel {
   defaultEffort: string;
   recommendedEfforts: Record<string, string | undefined>;
   avoidEfforts: { effort: string; reason: string }[];
+  compactLimit: string;
   scores: Record<string, number>;
   pitfalls: { issueRef?: string }[];
 }
@@ -381,6 +382,18 @@ describe('effort recommendations (m-08)', () => {
     const neon = rawModels.find((m) => m.id === 'gemini-4-neon')!;
     expect(neon.recommendedEfforts.joker).toContain('xhigh');
     expect(neon.avoidEfforts.map((a) => a.effort)).not.toContain('xhigh');
+  });
+
+  it('réserve max au Lead et au Joker pour claude-fable-5-2 (décision utilisateur du 2026-12-26)', () => {
+    const fable = rawModels.find((m) => m.id === 'claude-fable-5-2')!;
+    const citesMax = Object.entries(fable.recommendedEfforts)
+      .filter(([, text]) => text && extractEffortMentions(text, fable.supportedEfforts).positive.has('max'))
+      .map(([role]) => role);
+    expect(citesMax.sort()).toEqual(['joker', 'lead']);
+    // Le repli reste affiché, et la règle injectée dans les guides garde la limite et le coût.
+    expect(fable.recommendedEfforts.lead).toContain('repli high');
+    expect(fable.recommendedEfforts.joker).toContain('repli xhigh');
+    expect(fable.compactLimit).toContain('max seulement en Lead/Joker (32,67 $/tâche)');
   });
 });
 
