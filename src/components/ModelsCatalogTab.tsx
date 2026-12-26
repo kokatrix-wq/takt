@@ -9,7 +9,6 @@ import { CompareDock } from './catalog/CompareDock';
 import { NO_FILTERS, filterModels, sortModels, type SortDir, type SortKey } from './catalog/filters';
 import { plural } from './catalog/format';
 import { ModelCardsView } from './catalog/ModelCardsView';
-import { ModelCompareModal } from './catalog/ModelCompareModal';
 import { ModelTableView } from './catalog/ModelTableView';
 import { MAX_COMPARE, QUICK_COMPARE_PRESETS, ROLE_COLUMNS } from './catalog/roles';
 import { ScoreCell } from './catalog/ScoreCell';
@@ -17,6 +16,9 @@ import { ChunkErrorBoundary } from './ChunkErrorBoundary';
 
 const ChoiceAssistant = lazy(() =>
   import('./catalog/ChoiceAssistant').then((m) => ({ default: m.ChoiceAssistant })),
+);
+const ModelCompareModal = lazy(() =>
+  import('./catalog/ModelCompareModal').then((m) => ({ default: m.ModelCompareModal })),
 );
 
 interface ModelsCatalogTabProps {
@@ -303,13 +305,20 @@ export function ModelsCatalogTab({
         />
       )}
       {compareModalOpen && !cardOpen && comparedModels.length >= 2 && (
-        <ModelCompareModal
-          models={comparedModels}
-          enabledSet={enabledSet}
-          onClose={() => setCompareModalOpen(false)}
-          onRemoveModel={toggleCompare}
-          onToggleInConfig={onToggleModelInConfig}
-        />
+        <ChunkErrorBoundary
+          title="Le comparateur n’a pas pu être chargé."
+          advice="Vérifiez votre connexion et rechargez la page."
+        >
+          <Suspense fallback={<p role="status" className="text-center text-sm">Ouverture…</p>}>
+            <ModelCompareModal
+              models={comparedModels}
+              enabledSet={enabledSet}
+              onClose={() => setCompareModalOpen(false)}
+              onRemoveModel={toggleCompare}
+              onToggleInConfig={onToggleModelInConfig}
+            />
+          </Suspense>
+        </ChunkErrorBoundary>
       )}
     </div>
   );

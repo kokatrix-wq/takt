@@ -57,9 +57,9 @@ describe('graphe de démarrage (imports statiques)', () => {
   const entry = resolve(SRC, 'components/ModelsCatalogTab.tsx');
   const reached = reachableFrom(entry);
 
-  it('charge la fenêtre « Donner à mon IA » et la méthode uniquement à l’ouverture', () => {
+  it('charge « Donner à mon IA », sa méthode et le comparateur uniquement à l’ouverture', () => {
     const app = reachableFrom(resolve(SRC, 'App.tsx'));
-    for (const file of ['components/GiveToAiDialog.tsx', 'agent/agentMd.ts']) {
+    for (const file of ['components/GiveToAiDialog.tsx', 'agent/agentMd.ts', 'components/catalog/ModelCompareModal.tsx']) {
       expect(show(app.get(resolve(SRC, file)))).toBe('');
     }
   });
@@ -81,7 +81,7 @@ describe('graphe de démarrage (imports statiques)', () => {
 
   it('le parcours est bien exécuté (garde-fou contre un test vide)', () => {
     expect(reached.size).toBeGreaterThan(5);
-    expect([...reached.keys()].some((k) => k.endsWith('useModalDialog.ts'))).toBe(true);
+    expect([...reached.keys()].some((k) => /catalog[\\/]CompareDock\.tsx$/.test(k))).toBe(true);
     expect([...reached.keys()].some((k) => /data[\\/]ssot\.ts$/.test(k))).toBe(true);
   });
 
