@@ -314,8 +314,8 @@ export function App() {
           <div className="flex min-w-0 items-center gap-2.5 max-sm:items-start">
             <BackToTop />
             <p className="min-w-0">
-              — Choisissez vos agents IA et générez vos fichiers guides prêts à coller · 100 % navigateur,
-              zéro compte, zéro stockage local.
+              — Répertoire détaillé, guides et réglages pour vos agents IA · Gratuit, sans compte, rien n’est
+              enregistré dans votre navigateur.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
