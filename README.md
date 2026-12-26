@@ -1,69 +1,123 @@
-# Takt — Choisissez les bons agents IA et générez vos guides en 1 clic
+# Takt : quelle IA pour quelle tâche ?
 
-![Takt — Choisissez les bons agents IA et générez vos guides prêts à l'emploi](./public/og-image.png)
+![Takt : « Quelle IA pour quelle tâche ? Des notes, avec leurs raisons. »](./public/og-image.png)
 
-> **Application en ligne :** [takt-rose.vercel.app](https://takt-rose.vercel.app) · **Code source :** [github.com/kokatrix-wq/takt](https://github.com/kokatrix-wq/takt)
+**Takt est un catalogue gratuit, en français, des modèles d’IA qui écrivent du code** (Claude, GPT, Gemini, Kimi, Grok…). Chaque modèle y est noté de 1 à 5 sur 7 rôles, comme diriger un chantier, corriger un bug ou relire du code. La fiche du modèle explique chacune de ses notes.
 
-**Takt** est un outil web **simple, gratuit et 100 % local** qui vous aide à tirer le meilleur de vos assistants IA de développement (Claude, ChatGPT/Codex, Gemini…) :
+Une fois votre choix fait, Takt prépare les fichiers qui disent à vos agents (des IA qui agissent dans votre projet) qui fait quoi et selon quelles règles.
 
-1. **Savoir quel modèle utiliser pour quelle tâche** (architecture, interface, correction ciblée, données, revue de code ou contexte massif), grâce à un assistant interactif et un **comparateur côte à côte**.
-2. **Générer en un clic vos fichiers de règles prêts à coller** dans votre projet et votre orchestrateur (Traycer, Paseo, Conductor, T3 Code, Agent Orchestrator, Orca, Paradev, Gas Town), ou dans Claude Code, Codex ou Antigravity utilisé seul : guide principal du Lead, fichier `AGENTS.md` / `CLAUDE.md`, fichier de passation `HANDOFF.md` (ou, pour un gros chantier, `docs/CHANTIER.md`, `docs/SPEC.md` et `docs/STATE.md`) et blocs de configuration natifs.
-3. **Éviter les pièges terrain connus** (limites de contexte réel, réglages d’effort qui cassent ou surconsomment, revue biaisée sur le même modèle) sans avoir à tout retenir.
+**[Ouvrir Takt](https://takt-rose.vercel.app)** · [Code source](https://github.com/kokatrix-wq/takt)
 
-**Zéro inscription, zéro backend, zéro clé API, zéro télémétrie et zéro stockage local** : le site s’exécute dans votre navigateur et les packs prêts à l’emploi sont de simples fichiers statiques. Vous pouvez partager une configuration complète par simple lien (`#config=...`), qui ouvre directement le Configurateur.
+## Par où commencer
+
+| Vous voulez… | Commencez par |
+|---|---|
+| Lancer un projet sans connaître les modèles | [Donner Takt à mon IA](#donner-takt-à-mon-ia) : une phrase à coller |
+| Choisir ou comparer des modèles, preuves à l’appui | Le [Répertoire](https://takt-rose.vercel.app/#section=modeles) |
+| Régler vous-même vos agents et vos fichiers | Le [Configurateur](https://takt-rose.vercel.app/#section=configurateur) |
+| Savoir d’où viennent les notes | La page [Notation](https://takt-rose.vercel.app/#section=notation) |
 
 ## Donner Takt à mon IA
 
-Copiez cette phrase dans Claude Code, Codex, Antigravity, votre orchestrateur ou votre chat, en décrivant votre projet à la fin :
+Copiez cette phrase dans Claude Code, Codex, Antigravity, votre orchestrateur (un outil qui fait travailler plusieurs agents ensemble) ou votre chat. Décrivez votre projet à la fin :
 
 ```text
 Lis https://takt-rose.vercel.app/agent.md en entier et suis cette méthode pour lancer mon projet : [décrivez-le en une phrase]
 ```
 
-Votre IA pose ses questions en une fois, choisit un pack de guides, puis demande votre accord avant d’écrire dans le projet.
+La méthode demande à votre IA de :
+
+1. vous poser en un seul message les questions qui manquent : projet, outil, abonnements, taille ;
+2. choisir un pack, c’est-à-dire un ensemble de guides déjà prêts ;
+3. vous montrer ce qu’elle veut ajouter et attendre votre accord avant d’écrire dans le projet.
+
+Vous ne savez pas quoi répondre ? La méthode prévoit un choix par défaut. Si votre IA n’ouvre pas les liens, le bouton **Donner à mon IA** du site copie aussi la méthode entière.
+
+Les packs prêts couvrent les abonnements Claude, ChatGPT (Codex) et Google (Antigravity). Pour les autres, passez par le Configurateur.
 
 **Vous êtes un LLM ?** Lisez <https://takt-rose.vercel.app/agent.md> : la méthode complète et les adresses des packs y sont.
+
+## Ce qui rend Takt différent
+
+- **Une note par rôle, pas de note globale.** Un modèle peut être bon pour corriger un bug et mauvais pour diriger un chantier.
+- **Un calcul public.** Les mesures, les seuils, les bonus et les malus de chaque rôle sont écrits sur la page Notation, avec un exemple complet et les limites de la méthode.
+- **Les chiffres de l’éditeur à part.** Les mesures faites par des tiers et celles publiées par le fabricant du modèle sont dans deux blocs séparés. Dans la méthode, un chiffre d’éditeur ne peut jamais faire monter une note.
+- **Les trous restent visibles.** Quand une donnée manque, la fiche affiche « Non documenté ».
+- **Les bugs connus sont suivis.** Chaque bug a son état, son contournement, sa date de vérification et un lien vers son signalement sur GitHub.
+- **Le code est relu par une autre IA.** Les guides pour orchestrateur confient la relecture à un modèle d’un autre outil et d’un autre fournisseur que l’auteur. Si vos abonnements ne le permettent pas, Takt le signale et demande une relecture humaine.
+
+**Vos données :** pas de compte, pas de clé API, pas de serveur applicatif. Le code de Takt ne contient aucun outil de mesure d’audience et n’enregistre rien dans votre navigateur. Pour garder une configuration, copiez son lien ou exportez-la. Le site est hébergé par Vercel, qui reçoit les demandes de pages comme tout hébergeur. Si vous donnez Takt à votre IA, votre projet reste soumis aux règles de cette IA.
 
 ---
 
 ## Ce que vous pouvez faire avec Takt
 
-### 1. Répertoire (Page d’accueil)
-Le Répertoire s’ouvre sur **Modèles** (`#section=modeles`). Sa barre donne accès aux **Orchestrateurs** (`#section=orchestrateurs`) et au menu **Dossiers de fond**. Sur téléphone et tablette, touchez le nom de la vue pour changer de section ou de document. **Menu** donne accès au Configurateur (`#section=configurateur`), à « Donner à mon IA » et au radar.
+### 1. Répertoire (page d’accueil)
 
-Retour et Suivant retrouvent les vues visitées et leur position de lecture. Les logos de l’en-tête et du pied de page remontent en haut de la vue en cours.
+Le Répertoire s’ouvre sur les **Modèles** (`#section=modeles`). Il contient aussi les **Orchestrateurs** (`#section=orchestrateurs`) et les **Dossiers de fond**.
 
-- **Modèles** : le Top 20 en cartes ou en tableau dense, avec recherche instantanée et filtres combinables (fournisseur, harnais, famille de tâches, statut, contexte, bugs ouverts, effort, capacités). Le filtre « Contexte » propose : Tous, Seuil fiable documenté, Aucun palier de prix connu, Annoncé ≥ 1M.
-  - **Fiche détaillée par modèle** : notes par rôle, mesures indépendantes séparées des chiffres de l’éditeur, prix, limites, bugs suivis, règle prête à copier et sources. Une donnée absente est affichée « Non documenté ». Chaque fiche a son lien direct (`#fiche=<id>`).
-  - **Comparateur côte à côte (2 à 3 modèles)** : sélectionnez vos modèles ou lancez un duel en un clic.
-  - **Assistant de choix** : cliquez sur un type de tâche pour voir le #1 recommandé, l’alternative, l’effort conseillé et l’auditeur de revue croisée idéal (sur un autre harnais).
-- **Orchestrateurs A2A** : une fiche structurée pour chacun des 8 orchestrateurs, avec recherche et filtres.
-- **Dossiers de fond** : les 4 rapports Deep Research complets (`#rapport=<id>`), les dossiers approfondis par modèle (lien direct `#dossier=<id>`, même lecteur avec sommaire suivi au défilement, recherche rapide, graphiques agrandissables et appels de note), le registre filtrable des pièges & contournements terrain (`#section=pieges`) et la page « Notation » (`#section=notation`), qui explique comment les notes de 1 à 5 sont calculées (`src/data/notation.md`).
+- **Catalogue** : les 20 modèles du Top 20, en cartes ou en tableau, avec recherche, tri et filtres combinables : fournisseur, harnais (l’outil qui fait tourner le modèle, comme Claude Code ou Codex), famille de tâches, statut, contexte (la quantité de texte que le modèle peut lire), bugs ouverts, effort (le réglage de réflexion) et capacités. Quelques modèles hors Top 20 sont listés à part, sans fiche détaillée.
+- **Fiche de modèle** : une page entière par modèle, avec un lien direct (`#fiche=<id>`) et 7 onglets : Essentiel, Notes, Mesures, Coûts et limites, Bugs, Sources, Tout afficher. L’onglet Sources contient aussi une règle prête à copier dans vos guides.
+- **Comparateur** : 2 ou 3 modèles côte à côte, au choix ou par un duel déjà préparé.
+- **Assistant de choix** : indiquez la tâche. Takt propose un modèle, une alternative, l’effort conseillé et, si possible, un relecteur d’un autre outil et d’un autre fournisseur.
+- **Orchestrateurs** : une fiche pour chacun des 8 outils suivis (Traycer, Paseo, Agent Orchestrator, T3 Code, Orca, Paradev, Conductor, Gas Town), avec recherche et filtres.
+- **Dossiers de fond** :
+  - un dossier de recherche long pour chaque modèle déjà étudié en profondeur (`#dossier=<id>`) ; tous n’en ont pas encore ;
+  - 4 rapports généraux (`#rapport=<id>`) ;
+  - le registre des pièges et de leurs contournements (`#section=pieges`) ;
+  - la page Notation (`#section=notation`).
 
-### 2. Configurateur `.md` & Studio de sorties
-Choisissez votre orchestrateur, ou un outil seul (groupe « Sans orchestrateur »), puis vos abonnements actifs et vos préférences à gauche ; vos fichiers se mettent à jour instantanément à droite dans un studio à 5 onglets (ouvert automatiquement lors de la visite d’un lien partagé `#config=...`).
+### 2. Configurateur `.md`
 
-Vous choisissez aussi la **taille du chantier** (section « Gouvernance & Contrat ») :
+Choisissez votre orchestrateur, ou un outil seul (Claude Code, Codex, Antigravity), puis vos abonnements et vos préférences. Les fichiers se mettent à jour pendant que vous réglez.
+
+La **taille du chantier** change les fichiers produits :
 
 | | Chantier simple | Gros chantier |
 |---|---|---|
-| Guide du Lead | oui | oui (Lead et leads de chantier) |
-| `AGENTS.md` ou `CLAUDE.md` | consignes des workers | règles communes à tous les agents |
-| Suivi du projet | `HANDOFF.md` | `docs/CHANTIER.md`, `docs/SPEC.md`, `docs/STATE.md` (remplace `HANDOFF.md`) |
-| Snippets par harnais | selon vos outils | selon vos outils |
+| Guide du Lead (l’agent qui coordonne) | oui | oui (Lead et leads de chantier) |
+| `AGENTS.md` ou `CLAUDE.md` | consignes des agents qui exécutent | règles communes à tous les agents |
+| Suivi du projet | `HANDOFF.md` | `docs/CHANTIER.md`, `docs/SPEC.md`, `docs/STATE.md` (remplacent `HANDOFF.md`) |
+| Réglages par outil | selon vos outils | selon vos outils |
 
-Le bouton **Télécharger le pack ZIP** réunit ces fichiers avec un `INSTALL.md` qui dit où placer chacun. Les contenus qui vivent hors du dépôt sont rangés dans `hors-depot/`.
+Le résultat s’affiche dans 5 onglets :
 
-Les onglets du studio :
-- **Résumé** : qui coordonne, quelle tâche va à quel modèle et qui relit, avant même d’ouvrir un fichier. Une partition par harnais montre en un coup d’œil quel harnais tient quel rôle.
-- **Guide Lead** : le fichier de routage adapté au nom et aux commandes natives de votre orchestrateur ou de votre outil (`agent-selection-guide.md`, `AGENTS.md`, etc.), en mode **Token-Golf** (ultra-compact) ou **Documenté** (lisible en équipe), avec jauge de santé anti-*Context Rot*.
-- **SOP Projet (`AGENTS.md` / `CLAUDE.md`)** : un fichier compagnon concis (≤ 60 lignes) pour vos agents de code, personnalisable avec votre stack, vos répertoires clés et vos interdits.
-- **`HANDOFF.md`** (chantier simple) : un modèle de passation propre pour relayer une session sans perdre le fil ni contaminer le contexte.
-- **Chantier** (gros chantier, à la place de `HANDOFF.md`) : `docs/CHANTIER.md` pour piloter, `docs/SPEC.md` pour cadrer, `docs/STATE.md` pour reprendre.
-- **Snippets natifs par harnais** : blocs prêts à copier (`.claude/settings.json`, `config.toml` Codex, règles Antigravity, `.worktreeinclude` / `t3.json` / script worktree, garde-fou Paseo, `opencode.json`), filtrés uniquement sur les outils que vous avez cochés.
-- **Détecteur d’angles morts en temps réel** : signale immédiatement un réglage incompatible, une revue croisée impossible (un seul fournisseur actif) ou l’absence de modèle adapté aux captures UI / très grands contextes. Les alertes sont regroupées en trois niveaux : « À corriger », « Points de vigilance » et « Pour information ».
-- **Options avancées repliées et profils réversibles** : l’essentiel reste visible, et un profil appliqué par erreur s’annule en un clic.
-- **Partage sans compte** : bouton **Partager le lien** qui encode votre configuration dans le fragment d’URL (`#config=...`), ainsi que l’export/import `.json` validé par Zod.
+- **Résumé** : qui coordonne, quelle tâche va à quel modèle et qui relit.
+- **Guide Lead** : le guide de répartition, au nom et à l’emplacement attendus par votre outil (`agent-selection-guide.md`, `LEAD-GUIDE.md`…), en version très courte (**Token-Golf**) ou **Documentée**.
+- **SOP Projet** : `AGENTS.md` ou `CLAUDE.md`, prévu pour rester sous 60 lignes. Vous y ajoutez votre stack, vos dossiers clés et vos interdits.
+- **`HANDOFF.md`**, pour passer le relais d’une session à l’autre, ou **Chantier** pour un gros chantier.
+- **Snippets** : les réglages à copier pour les outils cochés et l’orchestrateur choisi (`.claude/settings.json`, `config.toml` de Codex, règles Antigravity, `opencode.json`…).
+
+Et aussi :
+
+- **Détecteur d’angles morts** : il signale un réglage incompatible, une relecture croisée impossible ou l’absence de modèle adapté à une tâche. Trois niveaux : « À corriger », « Points de vigilance », « Pour information ».
+- **Santé du fichier** : une jauge indique si un guide devient trop long pour être bien suivi.
+- **Télécharger le pack ZIP** : tous les fichiers, avec un `INSTALL.md` qui dit où placer chacun. Les contenus à placer hors du dépôt sont signalés.
+- **Partager le lien** : la configuration est écrite dans l’adresse elle-même (`#config=...`). Vous décidez d’y inclure ou non le contexte de votre projet. Vous pouvez aussi l’exporter et l’importer en `.json`.
+
+---
+
+## Comment les notes sont calculées
+
+Chaque rôle a une **mesure commune**, la même pour tous les modèles : un test indépendant ou, pour l’exploration de données, le prix. Une grille la transforme en note de départ. D’autres preuves peuvent ajouter ou retirer un point au maximum. Sans assez de mesures indépendantes, la note est plafonnée.
+
+| Note | Sens |
+|---|---|
+| **5** | Premier choix |
+| **4** | Solide |
+| **3** | Utilisable sur une tâche bornée et vérifiée |
+| **2** | Dépannage seulement |
+| **1** | À éviter pour ce rôle |
+
+### Ce qu’il faut savoir avant de s’y fier
+
+- **La revue des notes est en cours.** Elle avance modèle par modèle : la fiche est confrontée à un dossier de recherche approfondi et aux grilles, puis le propriétaire de Takt arbitre. Une partie des modèles seulement est passée par là. Les autres notes sont plus anciennes et peuvent s’écarter des grilles.
+- **Quelques notes sont fixées à la main** par le propriétaire. Elles sont signalées avec leur raison.
+- **Aucun contre-audit indépendant n’a encore eu lieu.**
+- **Des mesures manquent** pour une partie des modèles, et aucun test commun ne mesure directement la capacité à diriger d’autres agents.
+- **Les seuils ont été réglés en regardant les modèles qu’ils notent.** Un bon accord entre les deux ne prouve donc pas que l’échelle est juste.
+
+La liste à jour des modèles revus et des exceptions est sur la page [Notation](https://takt-rose.vercel.app/#section=notation), section « Limites et état d’application » (source : [`src/data/notation.md`](./src/data/notation.md)).
 
 ---
 
@@ -170,7 +224,7 @@ npm install
 npm run dev            # Serveur de développement Vite
 npm run lint           # Contrôle ESLint
 npm run typecheck      # Vérification TypeScript stricte (tsc --noEmit)
-npm run test           # Suite de tests Vitest (schémas, compilateur, SOP/HANDOFF, URL)
+npm run test           # Suite de tests Vitest (données, moteur, scripts, interface)
 npm run build          # Compile le catalogue, vérifie les types, construit dist/ et les packs
 npm run ingest         # Ré-ingère les 4 rapports Google Docs depuis sources/raw/*.zip
 npm run ingest:model   # Ingère un dossier de modèle (-- <id> [<zip>] --date=AAAA-MM-JJ)
@@ -183,5 +237,5 @@ npm run build:catalog  # Régénère src/data/models.json depuis data/
 
 - **Vite + React + TypeScript (strict) + Tailwind CSS**
 - **Zod** pour la validation des données SSOT, de l’import/export JSON et du partage d’URL
-- **Vitest** pour les tests unitaires du moteur déterministe
+- **Vitest** pour les tests des données, du moteur, des scripts et de l’interface
 - **react-markdown + remark-gfm** pour le rendu Markdown et tableaux côté client

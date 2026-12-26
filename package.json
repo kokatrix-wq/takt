@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Takt — Choisissez les bons agents IA (Claude, Codex, Gemini) et générez vos guides AGENTS.md, CLAUDE.md, HANDOFF.md et réglages natifs en 1 clic.",
+  "description": "Takt — Catalogue de modèles d’IA pour le code : une note par rôle avec sa justification, des fiches sourcées, un comparateur et des guides pour vos agents.",
   "engines": {
     "node": ">=22.18"
   },
