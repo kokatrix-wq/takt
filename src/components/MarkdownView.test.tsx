@@ -423,8 +423,8 @@ describe('MarkdownView — mode éditorial des rapports (appels, sources, retour
     expect(marginNums).toEqual(['2', '1']);
 
     // Retour vers le texte présent pour 1 et 2, absent pour 3 (non citée).
-    expect(html).toContain('href="#source-1-ref-1"');
-    expect(html).toContain('href="#source-2-ref-1"');
+    expect(html).toContain('href="#ancre=source-1-ref-1"');
+    expect(html).toContain('href="#ancre=source-2-ref-1"');
     expect(html).toContain('id="source-3"');
     expect(html).not.toContain('Retour au texte (source 3)');
   });
@@ -462,7 +462,7 @@ describe('MarkdownView — mode éditorial des rapports (appels, sources, retour
     const html = renderToStaticMarkup(<MarkdownView markdown={md} editorialSources="full" />);
 
     // Le titre h2 a une ancre sans appel de note, et l'appel dans le titre + tableau est bien un exposant cliquable.
-    expect(html).toContain('<h2 id="chapitre-avec-appel">');
+    expect(html).toContain('<h2 id="chapitre-avec-appel" tabindex="-1">');
     expect(html).toContain('aria-label="Source 1"');
     expect(html).toContain('aria-label="Source 2"');
 
@@ -551,7 +551,7 @@ describe('Sommaire et recherche dans les rapports (sans appels de note)', () => 
     );
     expect(excerptHtml).toContain('class="takt-cite"');
     expect(excerptHtml).toMatch(/aria-label="Source \d+"/);
-    expect(excerptHtml).toMatch(/href="#source-\d+"/);
+    expect(excerptHtml).toMatch(/href="#ancre=source-\d+"/);
     expect(excerptHtml).not.toContain('takt-margin-notes');
   });
 });

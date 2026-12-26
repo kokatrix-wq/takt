@@ -14,6 +14,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Maximize2, X } from 'lucide-react';
 import { resolveReportAssetUrl, slugifyHeading } from '../data/reportsLoader';
+import { anchorHref, jumpToAnchor } from '../hashLink';
 import { useModalDialog } from './useModalDialog';
 
 export type EditorialSourcesMode = 'full' | 'excerpt';
@@ -231,7 +232,7 @@ function remarkEditorialHeadingIds() {
       const base = slugifyHeading(mdastHeadingTextWithoutCitations(heading).trim()) || 'section';
       const seen = counts.get(base) ?? 0;
       counts.set(base, seen + 1);
-      setNodeProp(heading, { id: seen === 0 ? base : `${base}-${seen}` });
+      setNodeProp(heading, { id: seen === 0 ? base : `${base}-${seen}`, tabIndex: -1 });
     });
   };
 }
@@ -516,19 +517,13 @@ function SourceBackLink({
     <>
       {' '}
       <a
-        href={`#${refId}`}
+        href={anchorHref(refId)}
         className="takt-source-back"
         aria-label={`Retour au texte (source ${sourceNum})`}
         onClick={(e) => {
-          const target = document.getElementById(refId);
-          if (!target) return;
-          if (window.location.hash === `#${refId}`) {
-            e.preventDefault();
-            target.scrollIntoView({ block: 'start' });
-          }
-          requestAnimationFrame(() => {
-            target.focus({ preventScroll: true });
-          });
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          jumpToAnchor(refId);
         }}
       >
         <span aria-hidden="true">↩</span> Retour
@@ -612,6 +607,67 @@ function stripInternalDomProps(props: Record<string, unknown>): Record<string, u
 // ---------------------------------------------------------------------------
 // Rendu
 // ---------------------------------------------------------------------------
+
+/** Tolérance d’un demi-pixel pour les positions fractionnaires au zoom. */
+export function tableEdges({ scrollLeft, scrollWidth, clientWidth }: Pick<HTMLElement, 'scrollLeft' | 'scrollWidth' | 'clientWidth'>) {
+  const remaining = scrollWidth - clientWidth;
+  return {
+    left: remaining > 0 && scrollLeft > 0.5,
+    right: remaining > 0 && scrollLeft < remaining - 0.5,
+  };
+}
+
+/** Les indicateurs suivent le conteneur et le tableau sans rendu React au défilement. */
+function ScrollableTable({ children }: { children?: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const area = ref.current!;
+    const table = area.querySelector('table')!;
+    const frame = area.parentElement!;
+    const update = () => {
+      const remaining = area.scrollWidth - area.clientWidth;
+      if (frame.hasAttribute('data-overlay') && remaining > 0) {
+        frame.style.setProperty('--table-position', `${100 * area.scrollLeft / remaining}%`);
+      }
+      const edges = tableEdges(area);
+      frame.toggleAttribute('data-left', edges.left);
+      frame.toggleAttribute('data-right', edges.right);
+    };
+    const measure = () => {
+      const overflow = area.scrollWidth > area.clientWidth;
+      const overlay = overflow && area.offsetHeight === area.clientHeight;
+      frame.toggleAttribute('data-overlay', overlay);
+      if (overlay) frame.style.setProperty('--table-thumb', `${100 * area.clientWidth / area.scrollWidth}%`);
+      if (overflow) {
+        area.tabIndex = 0;
+        area.setAttribute('role', 'region');
+        area.setAttribute('aria-label', 'Tableau à défilement horizontal');
+      } else {
+        area.removeAttribute('tabindex');
+        area.removeAttribute('role');
+        area.removeAttribute('aria-label');
+      }
+      update();
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(area);
+    observer.observe(table);
+    area.addEventListener('scroll', update, { passive: true });
+    return () => {
+      observer.disconnect();
+      area.removeEventListener('scroll', update);
+    };
+  }, []);
+
+  return (
+    <div className="table-wrap">
+      <div ref={ref} className="table-scroll">
+        <table>{children}</table>
+      </div>
+    </div>
+  );
+}
 
 function BlockedImage({ alt, inline }: { alt: string; inline: boolean }) {
   return (
@@ -724,11 +780,7 @@ export const MarkdownView = memo(function MarkdownView({
   const components = useMemo<React.ComponentProps<typeof ReactMarkdown>['components']>(() => {
     const base: React.ComponentProps<typeof ReactMarkdown>['components'] = {
       table({ children }) {
-        return (
-          <div className="table-wrap">
-            <table>{children}</table>
-          </div>
-        );
+        return <ScrollableTable>{children}</ScrollableTable>;
       },
       a(props) {
         const {
@@ -750,7 +802,7 @@ export const MarkdownView = memo(function MarkdownView({
             <sup className="takt-cite">
               <a
                 id={citeRef}
-                href={`#source-${sourceNum}`}
+                href={anchorHref(`source-${sourceNum}`)}
                 className="takt-cite-link"
                 aria-label={`Source ${sourceNum}`}
                 title={
@@ -759,26 +811,15 @@ export const MarkdownView = memo(function MarkdownView({
                     : `Aller à la source ${sourceNum}`
                 }
                 onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  if (isExcerpt && !onSourceJumpRef.current) return;
+                  e.preventDefault();
                   if (isExcerpt) {
-                    if (onSourceJumpRef.current) {
-                      e.preventDefault();
-                      onSourceJumpRef.current(sourceNum);
-                    }
+                    onSourceJumpRef.current?.(sourceNum);
                     return;
                   }
-                  if (citeRef) {
-                    returnStore.set(sourceNum, citeRef);
-                  }
-                  const targetId = `source-${sourceNum}`;
-                  const target = document.getElementById(targetId);
-                  if (!target) return;
-                  if (window.location.hash === `#${targetId}`) {
-                    e.preventDefault();
-                    target.scrollIntoView({ block: 'start' });
-                  }
-                  requestAnimationFrame(() => {
-                    target.focus({ preventScroll: true });
-                  });
+                  if (citeRef) returnStore.set(sourceNum, citeRef);
+                  jumpToAnchor(`source-${sourceNum}`);
                 }}
               >
                 {children}

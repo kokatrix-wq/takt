@@ -211,8 +211,8 @@ describe('Dossiers de fond — sous-onglet Modèles', () => {
     // Lecteur commun : sommaire, recherche, notes en marge, tableau, image locale non bloquée
     expect(html).toContain('Recherche dans GPT-6.2 Sol');
     expect(html).toContain('aria-label="Sommaire du dossier GPT-6.2 Sol"');
-    expect(html).toContain('href="#synthese-terrain"');
-    expect(html).toContain('href="#points-de-vigilance"');
+    expect(html).toContain('href="#ancre=synthese-terrain"');
+    expect(html).toContain('href="#ancre=points-de-vigilance"');
     expect(html).toContain('class="takt-cite"');
     expect(html).toContain('id="source-1"');
     expect(html).toContain('Terminal-Bench');

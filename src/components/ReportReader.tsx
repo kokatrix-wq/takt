@@ -8,8 +8,11 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { ListTree, RotateCw, Search, X } from 'lucide-react';
 import { extractTocHeadings, searchReportBlocks } from '../data/reportsLoader';
+import { anchorHref, jumpToAnchor, parseAnchor, withAnchor } from '../hashLink';
+import { useModalDialog } from './useModalDialog';
 import { MarkdownView } from './MarkdownView';
 
 export interface ReportReaderProps {
@@ -39,10 +42,46 @@ export interface ReportReaderProps {
   emptySearchSubject?: string;
   /** Attribut `aria-label` du sommaire. */
   tocAriaLabel?: string;
-  /** Identifiant DOM du `tabpanel` du lecteur. */
+  /** La navigation restaure déjà la position de lecture lors d’un retour. */
+  restoreScroll?: boolean;
+  /** Identifiant DOM de la région du lecteur. */
   panelId: string;
-  /** Identifiant DOM de l'onglet actif contrôlant ce lecteur. */
+  /** Identifiant DOM du libellé de ce lecteur. */
   labelledById: string;
+}
+
+function MobileContents({ children, onClose }: { children: ReactNode; onClose: () => void }) {
+  const ref = useModalDialog(onClose);
+
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    desktop.addEventListener('change', onClose);
+    return () => desktop.removeEventListener('change', onClose);
+  }, [onClose]);
+
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-bg/80" onClick={onClose}>
+      <div
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Sommaire et recherche"
+        tabIndex={-1}
+        onClick={(event) => event.stopPropagation()}
+        className="flex max-h-[92dvh] w-full max-w-xl flex-col rounded-t-xl border border-border bg-surface p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-xl"
+      >
+        <div className="mb-2 flex items-center justify-between pl-2 font-semibold text-ink">
+          Sommaire et recherche
+          <button type="button" aria-label="Fermer le sommaire" onClick={onClose}
+            className="grid size-10 place-items-center rounded-lg border border-border">
+            <X className="size-5" aria-hidden="true" />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>,
+    document.body,
+  );
 }
 
 /**
@@ -64,6 +103,7 @@ export function ReportReader({
   resetSearchLabel = 'Voir tout le rapport',
   emptySearchSubject = 'ce rapport',
   tocAriaLabel = 'Sommaire du rapport',
+  restoreScroll = false,
   panelId,
   labelledById,
 }: ReportReaderProps) {
@@ -73,10 +113,15 @@ export function ReportReader({
   const [searchQuery, setSearchQuery] = useState('');
   const [activeHeadingId, setActiveHeadingId] = useState<string | null>(null);
 
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [draft, setDraft] = useState('');
+  const closeMobile = useCallback(() => setMobileOpen(false), []);
+  const articleRef = useRef<HTMLElement>(null);
   const tocNavRef = useRef<HTMLElement | null>(null);
   const tocLinkRefs = useRef<Map<string, HTMLAnchorElement>>(new Map());
   const clickLockRef = useRef<{ id: string; until: number } | null>(null);
-  const pendingJumpRef = useRef<{ id: string; focus: boolean } | null>(null);
+  const pendingJumpRef = useRef<string | null>(null);
+  const initialJump = useRef(true);
 
   // Fins de ligne normalisées : sur une copie de travail Windows (autocrlf), les `.md` importés en
   // `?raw` contiennent des CRLF, et `extractTocHeadings` (regex ligne à ligne) ne trouverait aucun
@@ -108,61 +153,61 @@ export function ReportReader({
 
   // Revenir au document complet sur `#source-N` depuis un appel de note dans les extraits de recherche.
   const handleJumpToSourceFromSearch = useCallback((sourceNum: number) => {
-    pendingJumpRef.current = { id: `source-${sourceNum}`, focus: true };
+    pendingJumpRef.current = `source-${sourceNum}`;
     setSearchQuery('');
   }, []);
 
-  // Exécute un saut différé (ex. clic sur un appel de note ou un chapitre du sommaire pendant une recherche).
+  // Attendre le texte complet et la restitution du focus à la fermeture du panneau.
   useEffect(() => {
-    if (normalizedMarkdown === null || searchResults !== null) return;
-    const pending = pendingJumpRef.current;
-    if (!pending) return;
-    pendingJumpRef.current = null;
-
-    const frame = requestAnimationFrame(() => {
-      const target = document.getElementById(pending.id);
-      if (!target) return;
-      window.history.replaceState(window.history.state, '', `#${pending.id}`);
-      target.scrollIntoView({ block: 'start' });
-      if (pending.focus) {
-        target.focus({ preventScroll: true });
-      }
+    if (normalizedMarkdown === null || searchResults !== null || mobileOpen) return;
+    if (!initialJump.current && !pendingJumpRef.current) return;
+    // Chrome rétablit la barre verticale en deux temps après le déverrouillage du body.
+    // Sur un long dossier, mesurer dès la première frame peut décaler la cible de plusieurs écrans.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(jump);
     });
+    function jump() {
+      const pending = pendingJumpRef.current;
+      const id = pending ?? (initialJump.current ? parseAnchor(window.location.hash) : null);
+      initialJump.current = false;
+      pendingJumpRef.current = null;
+      if (id) jumpToAnchor(id, !pending && restoreScroll);
+    }
     return () => cancelAnimationFrame(frame);
-  }, [normalizedMarkdown, searchResults]);
+  }, [normalizedMarkdown, searchResults, mobileOpen, restoreScroll]);
 
   // Suivi du chapitre actif au défilement (lecture seule dans rAF, sans re-rendre MarkdownView).
   useEffect(() => {
     if (normalizedMarkdown === null || searchResults !== null || toc.length === 0) return;
 
-    const getHeaderThreshold = () => {
-      const header = document.querySelector('header');
-      const headerHeight = header ? header.getBoundingClientRect().height : 65;
-      return headerHeight + 36;
-    };
+    const headings = toc.map(({ id }) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (!headings.length) return;
 
+    let lastId: string | null = null;
     let rafId: number | null = null;
     const updateActiveHeading = () => {
       rafId = null;
       const lock = clickLockRef.current;
       if (lock && Date.now() < lock.until) {
-        setActiveHeadingId((prev) => (prev === lock.id ? prev : lock.id));
+        lastId = lock.id;
         return;
       }
       clickLockRef.current = null;
 
-      const threshold = getHeaderThreshold();
-      let currentId = toc[0]!.id;
-      for (const item of toc) {
-        const el = document.getElementById(item.id);
-        if (!el) continue;
-        if (el.getBoundingClientRect().top <= threshold) {
-          currentId = item.id;
-        } else {
-          break;
-        }
+      const threshold = parseFloat(getComputedStyle(headings[0]!).scrollMarginTop) + 12;
+      let low = 0;
+      let high = headings.length;
+      while (low + 1 < high) {
+        const mid = Math.floor((low + high) / 2);
+        if (headings[mid]!.getBoundingClientRect().top <= threshold) low = mid;
+        else high = mid;
       }
-      setActiveHeadingId((prev) => (prev === currentId ? prev : currentId));
+      const currentId = headings[low]!.id;
+      if (currentId !== lastId) {
+        lastId = currentId;
+        setActiveHeadingId(currentId);
+      }
     };
 
     const scheduleUpdate = () => {
@@ -204,130 +249,175 @@ export function ReportReader({
     } else if (linkRect.bottom > navRect.bottom - pad) {
       nav.scrollTop += linkRect.bottom - (navRect.bottom - pad);
     }
-  }, [effectiveActiveHeadingId]);
+  }, [effectiveActiveHeadingId, mobileOpen]);
 
   const handleTocClick = useCallback(
     (event: MouseEvent<HTMLAnchorElement>, headingId: string) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       setActiveHeadingId(headingId);
       clickLockRef.current = { id: headingId, until: Date.now() + 1800 };
 
-      if (searchQuery) {
-        pendingJumpRef.current = { id: headingId, focus: false };
+      if (searchQuery || mobileOpen) {
+        pendingJumpRef.current = headingId;
         setSearchQuery('');
-        return;
+        closeMobile();
+      } else {
+        jumpToAnchor(headingId);
       }
-
-      const target = document.getElementById(headingId);
-      if (!target) return;
-      window.history.replaceState(window.history.state, '', `#${headingId}`);
-      target.scrollIntoView({ block: 'start' });
     },
-    [searchQuery],
+    [searchQuery, mobileOpen, closeMobile],
   );
 
   const hasHeader = Boolean(sourceFile || dateValue || extraHeaderMeta);
   const searchDisabled = normalizedMarkdown === null;
 
+  const query = mobileOpen ? draft : searchQuery;
+  const updateQuery = mobileOpen ? setDraft : setSearchQuery;
+  const contents = (
+    <div className="flex min-h-0 flex-col gap-3 overflow-y-auto lg:gap-4 lg:overflow-visible">
+      <form
+        className="rounded-xl border border-border bg-surface/60 p-3.5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!mobileOpen) return;
+          setSearchQuery(draft);
+          closeMobile();
+          requestAnimationFrame(() => {
+            articleRef.current?.scrollIntoView({ block: 'start' });
+            articleRef.current?.focus({ preventScroll: true });
+          });
+        }}
+      >
+        <label
+          htmlFor={searchInputId}
+          className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-muted"
+        >
+          {searchLabel}
+        </label>
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-ink-muted"
+            aria-hidden="true"
+          />
+          <input
+            id={searchInputId}
+            type="text"
+            disabled={searchDisabled}
+            value={query}
+            onChange={(e) => updateQuery(e.target.value)}
+            placeholder="Mot-clé, issue, modèle..."
+            className="min-h-10 w-full rounded-lg border border-border bg-bg py-2 pl-8 pr-10 text-base lg:pr-7 lg:min-h-0 lg:text-sm text-ink placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus focus:border-action/60 disabled:cursor-not-allowed disabled:opacity-55"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => updateQuery('')}
+              className="absolute right-0 top-0 grid size-10 place-items-center lg:right-2 lg:top-2 lg:size-4 text-ink-muted hover:text-ink"
+              aria-label="Effacer la recherche"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+        {mobileOpen ? (
+          <button type="submit" disabled={searchDisabled}
+            className="mt-2 min-h-10 w-full rounded-lg bg-action text-sm font-medium text-action-ink">
+            {draft.trim() ? 'Rechercher' : resetSearchLabel}
+          </button>
+        ) : searchResults && (
+          <p role="status" className="mt-2 text-[13px] tabular-nums text-ink-secondary">
+            {searchResults.count} bloc{searchResults.count > 1 ? 's' : ''} trouvé
+            {searchResults.count > 1 ? 's' : ''} pour « {searchResults.query} »
+          </p>
+        )}
+      </form>
+
+      <div className="flex min-h-36 flex-col lg:min-h-0 rounded-xl border border-border bg-surface/60 p-3.5">
+        <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+          <ListTree className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+          Sommaire ({toc.length})
+        </div>
+        {loading ? (
+          <p className="text-xs text-ink-muted">Chargement du sommaire…</p>
+        ) : toc.length === 0 ? (
+          <p className="text-xs text-ink-muted">Aucune section détectée.</p>
+        ) : (
+          <nav
+            ref={tocNavRef}
+            aria-label={tocAriaLabel}
+            className="space-y-0.5 overflow-y-auto overscroll-contain pr-1 lg:max-h-[max(8rem,calc(100dvh-var(--takt-header-h)-13rem))]"
+          >
+            {toc.map((item) => {
+              const isActive = searchResults === null && effectiveActiveHeadingId === item.id;
+              return (
+                <a
+                  key={item.id}
+                  ref={(el) => {
+                    if (el) tocLinkRefs.current.set(item.id, el);
+                    else tocLinkRefs.current.delete(item.id);
+                  }}
+                  href={anchorHref(item.id)}
+                  aria-current={isActive ? 'location' : undefined}
+                  onClick={(e) => handleTocClick(e, item.id)}
+                  className={`block min-h-10 border-l-2 py-2.5 lg:min-h-0 lg:py-1.5 pr-2 text-sm leading-snug transition ${
+                    item.level === 2 ? 'pl-2.5' : 'pl-4 text-[13px]'
+                  } ${
+                    isActive
+                      ? 'rounded-r-md border-action bg-action-surface/70 font-medium text-action-text-strong'
+                      : item.level === 2
+                        ? 'rounded-r-md border-transparent font-medium text-ink-secondary hover:bg-surface-active hover:text-ink'
+                        : 'rounded-r-md border-transparent text-ink-muted hover:bg-surface-active hover:text-ink'
+                  }`}
+                >
+                  {item.text}
+                </a>
+              );
+            })}
+          </nav>
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <div
-      role="tabpanel"
+      role="region"
       id={panelId}
       aria-labelledby={labelledById}
-      className="grid grid-cols-1 gap-6 lg:grid-cols-[224px_minmax(0,1fr)] lg:items-start 2xl:grid-cols-[240px_minmax(0,1fr)]"
+      className="grid grid-cols-1 gap-6 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:grid-cols-[224px_minmax(0,1fr)] lg:items-start lg:pb-0 2xl:grid-cols-[240px_minmax(0,1fr)]"
     >
-      {/* Left Sidebar: Quick Search + TOC */}
-      <aside className="min-w-0 space-y-4 lg:sticky lg:top-[calc(var(--takt-header-h)+12px)]">
-        {/* Quick In-Document Search */}
-        <div className="rounded-xl border border-border bg-surface/60 p-3.5">
-          <label
-            htmlFor={searchInputId}
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-muted"
-          >
-            {searchLabel}
-          </label>
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-ink-muted"
-              aria-hidden="true"
-            />
-            <input
-              id={searchInputId}
-              type="text"
-              disabled={searchDisabled}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Mot-clé, issue, modèle..."
-              className="w-full rounded-lg border border-border bg-bg py-2 pl-8 pr-7 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus focus:border-action/60 disabled:cursor-not-allowed disabled:opacity-55"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2 top-2 text-ink-muted hover:text-ink"
-                aria-label="Effacer la recherche"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
-          {searchResults && (
-            <p role="status" className="mt-2 text-[13px] tabular-nums text-ink-secondary">
-              {searchResults.count} bloc{searchResults.count > 1 ? 's' : ''} trouvé
-              {searchResults.count > 1 ? 's' : ''} pour « {searchResults.query} »
-            </p>
-          )}
-        </div>
-
-        {/* Auto-generated TOC (H2/H3) */}
-        <div className="rounded-xl border border-border bg-surface/60 p-3.5">
-          <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-muted">
-            <ListTree className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-            Sommaire ({toc.length})
-          </div>
-          {loading ? (
-            <p className="text-xs text-ink-muted">Chargement du sommaire…</p>
-          ) : toc.length === 0 ? (
-            <p className="text-xs text-ink-muted">Aucune section détectée.</p>
-          ) : (
-            <nav
-              ref={tocNavRef}
-              aria-label={tocAriaLabel}
-              className="max-h-[calc(100vh-300px)] space-y-0.5 overflow-y-auto pr-1"
-            >
-              {toc.map((item) => {
-                const isActive = searchResults === null && effectiveActiveHeadingId === item.id;
-                return (
-                  <a
-                    key={item.id}
-                    ref={(el) => {
-                      if (el) tocLinkRefs.current.set(item.id, el);
-                      else tocLinkRefs.current.delete(item.id);
-                    }}
-                    href={`#${item.id}`}
-                    aria-current={isActive ? 'location' : undefined}
-                    onClick={(e) => handleTocClick(e, item.id)}
-                    className={`block border-l-2 py-1.5 pr-2 text-sm leading-snug transition ${
-                      item.level === 2 ? 'pl-2.5' : 'pl-4 text-[13px]'
-                    } ${
-                      isActive
-                        ? 'rounded-r-md border-action bg-action-surface/70 font-medium text-action-text-strong'
-                        : item.level === 2
-                          ? 'rounded-r-md border-transparent font-medium text-ink-secondary hover:bg-surface-active hover:text-ink'
-                          : 'rounded-r-md border-transparent text-ink-muted hover:bg-surface-active hover:text-ink'
-                    }`}
-                  >
-                    {item.text}
-                  </a>
-                );
-              })}
-            </nav>
-          )}
-        </div>
-      </aside>
+      {mobileOpen ? (
+        <MobileContents onClose={closeMobile}>{contents}</MobileContents>
+      ) : (
+        <aside className="hidden min-w-0 lg:sticky lg:top-[calc(var(--takt-header-h)+12px)] lg:block">
+          {contents}
+        </aside>
+      )}
+      <div className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 flex gap-2 text-sm font-medium text-ink lg:hidden">
+        <button type="button" aria-haspopup="dialog" aria-expanded={mobileOpen}
+          className="min-h-11 rounded-xl border border-border-strong bg-surface px-4 shadow-lg"
+          onClick={() => {
+            setDraft(searchQuery);
+            setMobileOpen(true);
+          }}>
+          Sommaire
+        </button>
+        <button type="button"
+          className="min-h-11 rounded-xl border border-border-strong bg-surface px-4 shadow-lg"
+          onClick={() => {
+            clickLockRef.current = null;
+            const hash = withAnchor(window.location.hash, '');
+            window.history.replaceState(window.history.state, '', hash || window.location.pathname + window.location.search);
+            document.querySelector('[data-reader-target]')?.removeAttribute('data-reader-target');
+            window.scrollTo({ top: 0 });
+          }}>
+          ↑ Haut
+        </button>
+      </div>
 
       {/* Right Main Column: Markdown + Margin Notes + Full-Width Tables & Charts */}
-      <article className="min-w-0 rounded-xl border border-border bg-surface/60 p-4 sm:p-6 xl:px-7 xl:py-7">
+      <article ref={articleRef} tabIndex={-1} className="min-w-0 scroll-mt-[calc(var(--takt-header-h)+1rem)] [overflow-wrap:anywhere] rounded-xl border border-border bg-surface/60 p-4 sm:p-6 xl:px-7 xl:py-7">
         {hasHeader && (
           <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3 text-[13px] text-ink-muted">
             {sourceFile && (
@@ -384,7 +474,7 @@ export function ReportReader({
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="rounded border border-action/45 bg-action-surface px-2.5 py-0.5 text-[13px] font-medium text-action-text-strong transition hover:border-action hover:bg-action hover:text-action-ink"
+                    className="min-h-10 rounded border border-action/45 lg:min-h-0 bg-action-surface px-2.5 py-0.5 text-[13px] font-medium text-action-text-strong transition hover:border-action hover:bg-action hover:text-action-ink"
                   >
                     {resetSearchLabel}
                   </button>

@@ -1,3 +1,4 @@
+import { parseAnchor } from '../hashLink';
 import * as cheerio from 'cheerio';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -36,7 +37,7 @@ describe('Dossiers de fond — sous-onglet Notation', () => {
     const tab = tabs.last();
     expect(tab.attr('aria-selected')).toBe('true');
     expect(tab.attr('tabindex')).toBe('0');
-    const panel = $('[role="tabpanel"]');
+    const panel = $('[role="region"][aria-labelledby]');
     expect(panel).toHaveLength(1);
     expect(panel.attr('id')).toBe(tab.attr('aria-controls'));
     expect(panel.attr('aria-labelledby')).toBe(tab.attr('id'));
@@ -48,7 +49,7 @@ describe('Dossiers de fond — sous-onglet Notation', () => {
     const links = $('nav[aria-label="Sommaire de la notation"] a').toArray();
     expect(links).toHaveLength(doc.match(/^#{2,3} /gm)!.length);
     const ids = new Set($('article [id]').toArray().map((el) => $(el).attr('id')));
-    for (const link of links) expect(ids).toContain($(link).attr('href')!.slice(1));
+    for (const link of links) expect(ids).toContain(parseAnchor($(link).attr('href')!));
     expect($('article').text()).not.toContain('Source archivée');
   });
 
