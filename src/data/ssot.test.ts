@@ -436,6 +436,23 @@ describe('effort recommendations (m-08)', () => {
     expect(grok.compactLimit).toContain('relecture : low, en lecture seule');
     expect(grok.compactLimit).toContain('jamais de droit d\'approbation');
   });
+
+  it('Qwen4 Max : notes de la revue (décision utilisateur du 2026-12-26)', () => {
+    const qwen = rawModels.find((m) => m.id === 'qwen4-max')!;
+    // Lead et Auditeurs : malus écarté. Bâtisseurs : mesure commune absente, note en place conservée.
+    expect(qwen.scores).toEqual({
+      lead: 2,
+      builders: 4,
+      ui_systems: 3,
+      surgeons: 2,
+      data_scouts: 4,
+      joker: 1,
+      auditor: 3,
+    });
+    expect(qwen.defaultEffort).toBe('high');
+    expect(qwen.compactLimit).toContain('interdis de modifier les tests');
+    expect(qwen.compactLimit).toContain('exige la sortie brute');
+  });
 });
 
 describe('role preferences (m-17)', () => {

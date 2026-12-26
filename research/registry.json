@@ -270,7 +270,7 @@
       "path": "data/models/alibaba/qwen4-max.json",
       "status": "active",
       "enrichment": "enriched",
-      "lastVerifiedAt": "2026-12-25",
+      "lastVerifiedAt": "2026-12-26",
       "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "qwen/qwen4-max",
       "note": null

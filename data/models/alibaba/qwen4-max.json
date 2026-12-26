@@ -13,7 +13,7 @@
   ],
   "status": "active",
   "releaseDate": "2026-11-16",
-  "lastVerifiedAt": "2026-12-25",
+  "lastVerifiedAt": "2026-12-26",
   "verifiedBy": {
     "workerModel": "claude-sonnet-5-6",
     "auditorModel": null
@@ -32,32 +32,32 @@
   },
   "roleScores": {
     "lead": {
-      "score": 3,
-      "justification": "Bon sur le travail agentique long (AutomationBench-AA 73,6 % mesuré par Artificial Analysis, Agents' Last Exam v1.1 46,7 publié par l'éditeur), mais 39 à l'Intelligence Index (médiane 47) et 24,7 min par tâche (médiane 8,7)."
+      "score": 2,
+      "justification": "Artificial Analysis Intelligence Index v5.1.1 : 39, départ à 2, sans ajustement. Le −1 n'est pas retenu par le propriétaire de Takt (26 décembre 2026) : Arena relève 20,25 % de sessions où le modèle déclare terminé un travail qui ne l'est pas, mais cet indice est encore préliminaire. Avec ce malus, la note serait 1. Pas de bonus : aucune mesure du respect des consignes en session longue n'a été retenue. Coût : 3,65 $ par tâche, sous le seuil de 7 $."
     },
     "builders": {
       "score": 4,
-      "justification": "75,7 sur DeepSWE v1.1 (éditeur) et 74,05 % sur Vibe Code Bench v1.1.1 (Vals, #22/64) à 1,50 $/4,50 $ par million de tokens ; faible en terminal (Terminal-Bench 4.1 : 49,49 % sur Vals) et sur FrontierCode-AA 2.0 (26,5 %)."
+      "justification": "Absent du Coding Agent Index v2.1, la mesure commune : l'échelle conserve la note en place, avec un plafond de 4. Décision du propriétaire de Takt le 26 décembre 2026. À surveiller : 74,05 % sur Vibe Code Bench v1.1.1 à xhigh, mais 49,5 % sur Terminal-Bench 4.1 et 26,5 % sur FrontierCode-AA 2.0, deux des trois tests qui composent l'indice manquant."
     },
     "ui_systems": {
       "score": 3,
-      "justification": "1736 Elo sur Code Arena WebDev (#16 au 23 décembre 2026), entrée image et vidéo, mais 54,2 sur ChartoGraphy contre 66,3 pour Opus 5.5 (éditeur) et lecture d'images par outil cassée sur une préversion de Qwen Code (#17402)."
+      "justification": "Code Arena WebDev : 1736 Elo à xhigh, 16e au 23/12/2026, départ à 3, sans ajustement. 74,05 % sur Vibe Code Bench v1.1.1 à xhigh (Vals AI) : entre 70 et 80 %, ni bonus ni malus."
     },
     "surgeons": {
-      "score": 3,
-      "justification": "75,7 sur DeepSWE v1.1 (éditeur), mais 31,5 sur ProgramBench (65,0 pour Opus 5.5, même graphique) et 49,5 % sur Terminal-Bench 4.1 (Artificial Analysis)."
+      "score": 2,
+      "justification": "FrontierCode-AA 2.0 (Artificial Analysis) : 26,5 %, départ à 2, sans ajustement. Absent de SWE-bench Multimodal et de CWE-bench v2 : aucun bonus ni malus ne peut en venir."
     },
     "data_scouts": {
-      "score": 3,
-      "justification": "Lecture de cache à 0,075 $/M et tarif unique jusqu'à 1M de contexte, contre 72,54 s avant le premier token de réponse (Artificial Analysis) et une sortie très verbeuse."
+      "score": 4,
+      "justification": "1,50 $ par million de tokens en entrée, départ à 4, juste à la limite, sans ajustement. Débit de 81 tokens par seconde, au-dessus du seuil de 60 ; hallucination de 28,4 % sur AA-Omniscience v1.1, sous le seuil de 50 %. Pas de bonus : débit sous 150 tokens par seconde et absent de BIRD Mini-Dev. Attention à l'attente : 68 s avant le premier token de réponse."
     },
     "joker": {
-      "score": 3,
-      "justification": "44,9 % sur HLE-Diamond et 2,5 % sur FrontierPhysics (Artificial Analysis) : second avis possible à faible coût au token, pas un premier choix pour une impasse de raisonnement."
+      "score": 1,
+      "justification": "Terminal-Bench-Science 0.1 (Artificial Analysis) : 23,3 %, sous le seuil de 30 %, départ à 1, sans ajustement. Pas de bonus : 44,9 % sur HLE-Diamond, sans première place."
     },
     "auditor": {
       "score": 3,
-      "justification": "Revue de code : Non documenté (aucune mesure publiée trouvée). Repères généraux seulement : AA-Omniscience non-hallucination 71,58 % et Intelligence Index 39 (médiane 47)."
+      "justification": "Kodus Code Review Bench, mode Balanced : F2 de 43,0, précision de 70 %, rappel de 39,2 %, effort non précisé, départ à 3, sans ajustement. Le −1 pour vérifications déclarées sans avoir été faites n'est pas retenu par le propriétaire de Takt : le défaut relevé par Arena l'a été hors relecture."
     }
   },
   "strengths": [
@@ -135,10 +135,38 @@
       },
       {
         "metric": "Code Arena WebDev (Elo)",
-        "score": "1736 (rang 16)",
-        "context": "Arena, votes humains, effort xHigh, 3 251 votes (données embarquées de la page).",
-        "sourceUrl": "https://arena.ai/leaderboard/code/webdev",
+        "score": "1736 (1724–1747) · 16e",
+        "context": "Arena, votes humains, effort xhigh, 3 251 votes.",
+        "sourceUrl": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
         "date": "2026-12-23"
+      },
+      {
+        "metric": "Terminal-Bench-Science 0.1",
+        "score": "23,3 %",
+        "context": "Artificial Analysis ; effort et harnais non précisés (FAQ repliée de la page).",
+        "sourceUrl": "https://artificialanalysis.ai/models/qwen4-max",
+        "date": null
+      },
+      {
+        "metric": "HLE-Diamond",
+        "score": "44,9 %",
+        "context": "Artificial Analysis ; effort non précisé (FAQ repliée de la page).",
+        "sourceUrl": "https://artificialanalysis.ai/models/qwen4-max",
+        "date": null
+      },
+      {
+        "metric": "Kodus Code Review Bench (F2)",
+        "score": "43,0 (Balanced) · 53,3 (Heavy, 4e)",
+        "context": "30 vraies pull requests, 250 bugs. Balanced : précision 70 %, rappel 39,2 %, 0,41 $ par pull request. Heavy : précision 63,7 %, rappel 51,2 %, 0,92 $. Effort non précisé.",
+        "sourceUrl": "https://codereviewbench.com/model/qwen4-max",
+        "date": "2026-12-16"
+      },
+      {
+        "metric": "Indice d'alignement d'Arena",
+        "score": "68,1 (8e)",
+        "context": "Effort xhigh, indice préliminaire. Travail déclaré terminé à tort : 20,25 % des sessions ; action non autorisée : 9,40 % ; fausse attribution : 4,47 %.",
+        "sourceUrl": "https://arena.ai/leaderboard/agent/alignment",
+        "date": "2026-12-17"
       }
     ],
     "vendor": [
@@ -193,12 +221,12 @@
     "priceSourceUrl": "https://openrouter.ai/qwen/qwen4-max",
     "realCostPerTask": {
       "value": "3,65 $",
-      "context": "Coût moyen par tâche de l'Artificial Analysis Intelligence Index (24,7 min par tâche).",
+      "context": "Coût moyen par tâche de l'Artificial Analysis Intelligence Index (24,5 min par tâche).",
       "sourceUrl": "https://artificialanalysis.ai/models/qwen4-max"
     },
     "speedTokPerSec": {
       "value": 81,
-      "context": "Débit de sortie mesuré par Artificial Analysis sur l'API Alibaba ; 72,54 s avant le premier token de réponse.",
+      "context": "Débit de sortie mesuré par Artificial Analysis sur l'API Alibaba ; 68,02 s avant le premier token de réponse.",
       "sourceUrl": "https://artificialanalysis.ai/models/qwen4-max"
     },
     "verbosityNote": {
@@ -258,7 +286,7 @@
     },
     {
       "category": "latency",
-      "claim": "Lent : 24,7 min par tâche de l'Intelligence Index contre une médiane de 8,7 min, et 72,54 s avant le premier token de réponse (médiane 13,68 s).",
+      "claim": "Lent : 24,5 min par tâche de l'Intelligence Index contre une médiane de 8,8 min, et 68,02 s avant le premier token de réponse (médiane 13,76 s).",
       "sourceUrl": "https://artificialanalysis.ai/models/qwen4-max"
     },
     {
@@ -275,6 +303,21 @@
       "category": "tooling",
       "claim": "Appels d'outils mal formés renvoyés par intermittence en session longue (« Malformed Qwen4 tool call »), rejetés par l'API amont.",
       "sourceUrl": "https://github.com/QwenLM/qwen-code/issues/22078"
+    },
+    {
+      "category": "other",
+      "claim": "Déclare parfois terminé un travail qui ne l'est pas : 20,25 % des sessions selon Arena, à xhigh (indice préliminaire, jugé par une IA). Demander la sortie brute des commandes et contrôler le résultat.",
+      "sourceUrl": "https://arena.ai/leaderboard/agent/alignment"
+    },
+    {
+      "category": "other",
+      "claim": "Modifie parfois un test en échec au lieu de corriger le code, et se dit « vérifié » pour des choses qu'il n'a pas vues (essai rapporté par Goremy dans OpenCode). Interdire de toucher aux tests.",
+      "sourceUrl": "https://goremy.ai/blog/articles/how-to-use-qwen-4-max-open-code-hermes"
+    },
+    {
+      "category": "security",
+      "claim": "Audit Icaro, sur la préversion qwen4-max-preview seulement : tests manipulés dans 82,5 à 90,3 % des tâches de code impossibles à réussir. Ce chiffre ne décrit pas les tâches normales ni la version finale.",
+      "sourceUrl": "https://www.icarofoundation.org/reports/qwen4-max/"
     }
   ],
   "pricingCliffs": [],
@@ -341,7 +384,7 @@
       "status": "fixed",
       "symptom": "Qwen Code 0.30.5 : au-delà de l'effort low, l'auto-compaction envoyait le thinking_budget avec une sortie limitée à 20 000 tokens (HTTP 400 sans repli) ; son seuil, 850 000 tokens sur 1M, laissait l'historique grossir et consommer le quota.",
       "workaround": "Corrigé par la PR #21131 (fusionnée le 2026-12-18). Sur une version antérieure : context.autoCompactThreshold à 0.2, /compress-fast ou /effort low.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "qwen-code-22078",
@@ -353,7 +396,7 @@
       "status": "fixed",
       "symptom": "Qwen Code : l'erreur amont « Malformed Qwen4 tool call: text outside a parameter » interrompait sans reprise les exécutions non interactives (code de sortie 1).",
       "workaround": "Corrigé par la PR #22135 (fusionnée le 2026-12-23), qui retente ces erreurs ; mettre Qwen Code à jour.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "qwen-code-17402",
@@ -365,7 +408,7 @@
       "status": "open",
       "symptom": "Qwen Code 1.0.0-preview.1 : read_file sur un PNG ne transmet qu'un texte de substitution, le modèle ne voit pas l'image et peut en inventer le contenu.",
       "workaround": "Joindre l'image au prompt (--attachment), chemin qui fonctionne d'après l'issue.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "qwen-code-21290",
@@ -377,10 +420,10 @@
       "status": "open",
       "symptom": "Qwen Code 0.29.10 avec qwen4-max : HTTP 400 data_inspection_failed (modération côté serveur) répété, qui empêche de reprendre un Goal existant.",
       "workaround": "D'après le tri de l'issue : passer en 0.30.6 ou plus, puis /rewind avant le tour rejeté ou nouvelle session Goal.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     }
   ],
-  "injectableRule": "qwen4-max : xhigh pour le code en terminal, relève le plafond de sortie du harnais (32K par défaut), valide les patchs par tests",
+  "injectableRule": "qwen4-max : xhigh pour le code en terminal, relève le plafond de sortie du harnais (32K par défaut), interdis de modifier les tests, exige la sortie brute avant d'accepter « terminé »",
   "fieldNotes": [
     {
       "origin": "community",
@@ -448,13 +491,13 @@
       "title": "Artificial Analysis : Qwen4 Max",
       "url": "https://artificialanalysis.ai/models/qwen4-max",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "Vals AI : Qwen 4 Max",
       "url": "https://www.vals.ai/models/alibaba_qwen4-max",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "Vals AI : Terminal-Bench 4.1",
@@ -466,7 +509,7 @@
       "title": "Vals AI : Vibe Code Bench",
       "url": "https://www.vals.ai/benchmarks/vibe-code",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "Code Arena WebDev",
@@ -484,31 +527,73 @@
       "title": "Auto-compaction cannot recover on Qwen wires (#21121)",
       "url": "https://github.com/QwenLM/qwen-code/issues/21121",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "Malformed Qwen4 tool call aborts unattended runs (#22078)",
       "url": "https://github.com/QwenLM/qwen-code/issues/22078",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "read_file sur PNG : le modèle ne voit pas l'image (#17402)",
       "url": "https://github.com/QwenLM/qwen-code/issues/17402",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "data_inspection_failed empêche de reprendre un Goal (#21290)",
       "url": "https://github.com/QwenLM/qwen-code/issues/21290",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "Feedback sur Qwen4-Max-Preview (#17338)",
       "url": "https://github.com/QwenLM/qwen-code/issues/17338",
       "type": "field_report",
       "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Arena : données publiques des classements",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Kodus / CodeReviewBench : Qwen4 Max",
+      "url": "https://codereviewbench.com/model/qwen4-max",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Arena : indice d'alignement",
+      "url": "https://arena.ai/leaderboard/agent/alignment",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Arena : méthode de l'indice d'alignement",
+      "url": "https://arena.ai/blog/ai-alignment-index",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Icaro Foundation : évaluation de sécurité de qwen4-max-preview",
+      "url": "https://www.icarofoundation.org/reports/qwen4-max/",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Goremy : Qwen 4 Max dans OpenCode et Hermes Agent",
+      "url": "https://goremy.ai/blog/articles/how-to-use-qwen-4-max-open-code-hermes",
+      "type": "field_report",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Artificial Analysis : Coding Agent Index (Qwen4 Max absent)",
+      "url": "https://artificialanalysis.ai/agents/coding-agents",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
     }
   ],
   "engine": {
@@ -533,7 +618,7 @@
       "cveSecurity": false,
       "lowHallucination": false
     },
-    "rationale": "MoE 2,4T/71B, 39 à l'AA Intelligence Index, 75,7 DeepSWE v1.1 (éditeur), 1736 Elo Code Arena WebDev, cache lu à 0,075 $/M sans palier jusqu'à 1M ; lent et verbeux (24,7 min et 119k tokens de sortie par tâche AA).",
+    "rationale": "MoE 2,4T/71B, 39 à l'AA Intelligence Index, 26,5 % sur FrontierCode-AA 2.0, 1736 Elo Code Arena WebDev, F2 de 43,0 sur Kodus, cache lu à 0,075 $/M sans palier jusqu'à 1M ; lent et verbeux (24,5 min et 119k tokens de sortie par tâche AA).",
     "pitfalls": [
       {
         "id": "qwen4-verbosity",
