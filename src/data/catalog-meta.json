@@ -7,8 +7,8 @@
     "audited": 0,
     "watch": 2,
     "backlog": 3,
-    "issuesTracked": 130,
-    "issuesOpen": 123
+    "issuesTracked": 133,
+    "issuesOpen": 126
   },
   "cards": [
     {
@@ -88,8 +88,8 @@
       "name": "GPT-6 Luna",
       "status": "active",
       "enrichment": "enriched",
-      "lastVerifiedAt": "2026-12-25",
-      "openBugs": 10
+      "lastVerifiedAt": "2026-12-26",
+      "openBugs": 13
     },
     {
       "id": "gemini-4-neon",

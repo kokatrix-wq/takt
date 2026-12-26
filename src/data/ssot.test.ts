@@ -488,6 +488,22 @@ describe('effort recommendations (m-08)', () => {
     expect(sol.recommendedEfforts.surgeons).not.toContain('xhigh');
     expect(sol.avoidEfforts.map((a) => a.effort)).toContain('max');
   });
+
+  it('GPT-6 Luna : notes de la revue, medium déconseillé (décision utilisateur du 2026-12-26)', () => {
+    const luna = rawModels.find((m) => m.id === 'gpt-6-luna')!;
+    // Bâtisseurs : malus d'arrêts prématurés retenu (2 sans lui). Data : malus d'hallucination.
+    expect(luna.scores).toEqual({
+      lead: 1,
+      builders: 1,
+      ui_systems: 1,
+      surgeons: 1,
+      data_scouts: 4,
+      joker: 1,
+      auditor: 1,
+    });
+    expect(luna.avoidEfforts.map((a) => a.effort)).toEqual(expect.arrayContaining(['none', 'low', 'medium']));
+    expect(luna.defaultEffort).toBe('high');
+  });
 });
 
 describe('role preferences (m-17)', () => {
