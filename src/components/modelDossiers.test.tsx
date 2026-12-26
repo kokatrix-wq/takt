@@ -147,7 +147,7 @@ describe('lien profond #dossier=<id>', () => {
 });
 
 describe('Dossiers de fond — sous-onglet Modèles', () => {
-  it('affiche les 3 sous-onglets et l’état vide clair tant qu’aucun dossier n’est publié', () => {
+  it('affiche les sous-onglets et l’état vide clair tant qu’aucun dossier n’est publié', () => {
     const html = renderToStaticMarkup(<KnowledgeBaseTab initialSubView="models" dossiers={[]} />);
     expect(html).toContain('Rapports sources (4)');
     expect(html).toContain('Modèles (0)');

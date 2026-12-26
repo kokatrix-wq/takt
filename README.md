@@ -35,7 +35,7 @@ Onglet ouvert au chargement (premier du menu), organisé en trois sous-onglets :
   - **Comparateur côte à côte (2 à 3 modèles)** : sélectionnez vos modèles ou lancez un duel en un clic.
   - **Assistant de choix** : cliquez sur un type de tâche pour voir le #1 recommandé, l’alternative, l’effort conseillé et l’auditeur de revue croisée idéal (sur un autre harnais).
 - **Orchestrateurs A2A** : une fiche structurée pour chacun des 8 orchestrateurs, avec recherche et filtres.
-- **Dossiers de fond** : les 4 rapports Deep Research complets, les dossiers approfondis par modèle (lien direct `#dossier=<id>`, même lecteur avec sommaire suivi au défilement, recherche rapide, graphiques agrandissables et appels de note) et le registre filtrable des pièges & contournements terrain.
+- **Dossiers de fond** : les 4 rapports Deep Research complets, les dossiers approfondis par modèle (lien direct `#dossier=<id>`, même lecteur avec sommaire suivi au défilement, recherche rapide, graphiques agrandissables et appels de note), le registre filtrable des pièges & contournements terrain et la page « Notation », qui explique comment les notes de 1 à 5 sont calculées (`src/data/notation.md`).
 
 ### 2. Configurateur `.md` & Studio de sorties
 Choisissez votre orchestrateur, ou un outil seul (groupe « Sans orchestrateur »), puis vos abonnements actifs et vos préférences à gauche ; vos fichiers se mettent à jour instantanément à droite dans un studio à 5 onglets (ouvert automatiquement lors de la visite d’un lien partagé `#config=...`).

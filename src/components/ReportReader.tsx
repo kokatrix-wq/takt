@@ -17,12 +17,12 @@ export interface ReportReaderProps {
   title: string;
   /** Libellé du champ de recherche (ex. « Recherche dans R1 » ou « Recherche dans GPT-6.2 Sol »). */
   searchLabel: string;
-  /** Nom de l'archive source affichée dans l'en-tête du lecteur. */
-  sourceFile: string;
+  /** Nom de l'archive source affichée dans l'en-tête du lecteur, si le document en a une. */
+  sourceFile?: string;
   /** Libellé de la date dans l'en-tête (ex. « Mis à jour » ou « Recherche du »). */
-  dateLabel: string;
+  dateLabel?: string;
   /** Date affichée dans l'en-tête. */
-  dateValue: string;
+  dateValue?: string;
   /** Informations complémentaires dans l'en-tête du lecteur (ex. date de sortie, lien fiche). */
   extraHeaderMeta?: ReactNode;
   /** Contenu Markdown du document, ou `null` pendant le chargement / en erreur. */
@@ -226,6 +226,7 @@ export function ReportReader({
     [searchQuery],
   );
 
+  const hasHeader = Boolean(sourceFile || dateValue || extraHeaderMeta);
   const searchDisabled = normalizedMarkdown === null;
 
   return (
@@ -327,17 +328,23 @@ export function ReportReader({
 
       {/* Right Main Column: Markdown + Margin Notes + Full-Width Tables & Charts */}
       <article className="min-w-0 rounded-xl border border-border bg-surface/60 p-4 sm:p-6 xl:px-7 xl:py-7">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3 text-[13px] text-ink-muted">
-          <span className="min-w-0 break-words">
-            Source archivée : <code className="font-mono text-ink">{sourceFile}</code>
-          </span>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            {extraHeaderMeta}
-            <span className="tabular-nums">
-              {dateLabel} : <strong className="text-ink">{dateValue}</strong>
-            </span>
+        {hasHeader && (
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3 text-[13px] text-ink-muted">
+            {sourceFile && (
+              <span className="min-w-0 break-words">
+                Source archivée : <code className="font-mono text-ink">{sourceFile}</code>
+              </span>
+            )}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              {extraHeaderMeta}
+              {dateValue && (
+                <span className="tabular-nums">
+                  {dateLabel} : <strong className="text-ink">{dateValue}</strong>
+                </span>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
         {loading ? (
           <p role="status" className="flex items-center gap-2 py-10 text-sm text-ink-muted">

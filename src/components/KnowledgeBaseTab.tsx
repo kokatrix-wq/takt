@@ -2,11 +2,11 @@ import { useCallback, useId, useMemo, useState } from 'react';
 import {
   AlertOctagon,
   BookMarked,
-  CalendarClock,
   Cpu,
   FileText,
   Filter,
   Image as ImageIcon,
+  Scale,
   Search,
 } from 'lucide-react';
 import {
@@ -14,7 +14,8 @@ import {
   loadModelDossierMarkdown,
   type ModelDossierMeta,
 } from '../data/modelReportsLoader';
-import { LOADED_REPORTS, REPORTS_GENERATED_AT } from '../data/reportsLoader';
+import notationMarkdown from '../data/notation.md?raw';
+import { LOADED_REPORTS } from '../data/reportsLoader';
 import { governanceData } from '../data/ssot';
 import { dossierHref, parseDossierHash } from '../dossierLink';
 import type { HarnessId, Severity } from '../types/schema';
@@ -24,9 +25,9 @@ import { ModelDossiersSection } from './ModelDossiersSection';
 import { ReportReader } from './ReportReader';
 import { tabKeyDown } from './tabKeyDown';
 
-export type KnowledgeSubView = 'reports' | 'models' | 'pitfalls';
+export type KnowledgeSubView = 'reports' | 'models' | 'pitfalls' | 'notation';
 
-const SUB_VIEWS: readonly KnowledgeSubView[] = ['reports', 'models', 'pitfalls'];
+const SUB_VIEWS: readonly KnowledgeSubView[] = ['reports', 'models', 'pitfalls', 'notation'];
 const REPORT_IDS: readonly string[] = LOADED_REPORTS.map((r) => r.id);
 
 export interface KnowledgeBaseTabProps {
@@ -138,8 +139,8 @@ export function KnowledgeBaseTab({
 
   return (
     <div>
-      {/* Sub-view Bar + Freshness */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface/60 px-4 py-3">
+      {/* Sub-view Bar */}
+      <div className="mb-6 rounded-xl border border-border bg-surface/60 px-4 py-3">
         <div
           role="tablist"
           aria-label="Dossiers de fond"
@@ -153,6 +154,7 @@ export function KnowledgeBaseTab({
               label: `Registre des pièges (${governanceData.pitfallsRegistry.length})`,
               icon: AlertOctagon,
             },
+            { id: 'notation' as const, label: 'Notation', icon: Scale },
           ].map(({ id, label, icon: Icon }) => {
             const active = subView === id;
             return (
@@ -180,16 +182,6 @@ export function KnowledgeBaseTab({
               </button>
             );
           })}
-        </div>
-
-        <div className="flex items-center gap-3 text-sm text-ink-muted">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-active px-2.5 py-1 text-[13px] tabular-nums text-ink-secondary">
-            <CalendarClock className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-            Fraîcheur SSOT : {governanceData.updatedAt}
-          </span>
-          <span className="hidden text-[13px] tabular-nums text-ink-muted sm:inline">
-            Ingestion : {REPORTS_GENERATED_AT}
-          </span>
         </div>
       </div>
 
@@ -402,6 +394,19 @@ export function KnowledgeBaseTab({
             labelledById={reportTabId(activeReport.id)}
           />
         </div>
+      )}
+
+      {subView === 'notation' && (
+        <ReportReader
+          title="Comment Takt note les modèles"
+          searchLabel="Recherche dans Notation"
+          markdown={notationMarkdown}
+          resetSearchLabel="Voir toute la page"
+          emptySearchSubject="cette page"
+          tocAriaLabel="Sommaire de la notation"
+          panelId={subPanelId('notation')}
+          labelledById={subTabId('notation')}
+        />
       )}
     </div>
   );
