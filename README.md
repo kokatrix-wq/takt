@@ -1,6 +1,6 @@
 # Takt : quelle IA pour quelle tâche ?
 
-![Takt : « Quelle IA pour quelle tâche ? Des notes, avec leurs raisons. »](./public/og-image.png)
+![Takt : « Quelle IA pour quelle tâche ? Des notes, avec leurs raisons. » Pour débutants et utilisateurs exigeants. Extrait de la fiche Claude Fable 5.2, notes sur 5 : Lead 4, UI & Systèmes 5, Chirurgiens 5, Data & Éclaireurs 1, Auditeurs 4.](./public/og-image.png)
 
 **Takt est un catalogue gratuit, en français, des modèles d’IA qui écrivent du code** (Claude, GPT, Gemini, Kimi, Grok…). Chaque modèle y est noté de 1 à 5 sur 7 rôles, comme diriger un chantier, corriger un bug ou relire du code. La fiche du modèle explique chacune de ses notes.
 

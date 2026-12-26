@@ -181,11 +181,11 @@ export function Header({ view = parseView(HOME)! }: { view?: View }) {
           <div className="flex items-center gap-2">
             <h1 aria-label="Takt"><BackToTop compact /></h1>
             <span className="hidden rounded-full border border-border bg-surface px-2 py-0.5 text-xs uppercase tracking-wider text-ink-secondary 2xl:inline-block">
-              100% Local · Sans compte
+              Gratuit · Sans compte
             </span>
           </div>
           <p className="hidden text-[13px] leading-5 text-ink-muted xl:block">
-            Guides &amp; réglages pour vos agents IA
+            Répertoire détaillé, guides et réglages pour vos agents IA
           </p>
         </div>
         {!wide && directory}
