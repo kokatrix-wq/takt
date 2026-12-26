@@ -86,6 +86,39 @@
       ]
     },
     {
+      "id": "gpt-6-luna",
+      "title": "GPT-6 Luna : dossier de fond",
+      "sourceFile": "gpt-6-luna.zip",
+      "researchedAt": "2026-12-26",
+      "releaseDate": "2026-09-22",
+      "lineCount": 693,
+      "wordCount": 15040,
+      "tableCount": 12,
+      "imageCount": 4,
+      "images": [
+        {
+          "fileName": "image2.png",
+          "publicPath": "/reports/modeles/gpt-6-luna/image2.png",
+          "bytes": 228467
+        },
+        {
+          "fileName": "image3.png",
+          "publicPath": "/reports/modeles/gpt-6-luna/image3.png",
+          "bytes": 348719
+        },
+        {
+          "fileName": "image4.png",
+          "publicPath": "/reports/modeles/gpt-6-luna/image4.png",
+          "bytes": 246321
+        },
+        {
+          "fileName": "image5.png",
+          "publicPath": "/reports/modeles/gpt-6-luna/image5.png",
+          "bytes": 442603
+        }
+      ]
+    },
+    {
       "id": "gpt-6.1-terra",
       "title": "GPT-6.1 Terra : dossier de fond",
       "sourceFile": "gpt-6.1-terra.zip",
