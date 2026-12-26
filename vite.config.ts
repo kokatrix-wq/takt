@@ -1,10 +1,20 @@
 /// <reference types="vitest/config" />
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { versionOgImage } from './src/ogImageVersion';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    {
+      name: 'takt-og-image-version',
+      transformIndexHtml: (html) =>
+        versionOgImage(html, readFileSync(new URL('./public/og-image.png', import.meta.url))),
+    },
+  ],
   build: {
     rollupOptions: {
       output: {
