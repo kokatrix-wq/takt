@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ORCHESTRATORS, STANDALONE_TARGETS, getModelById, getTargetById } from '../data/ssot';
 import { GeneratorConfigSchema } from '../types/schema';
 import {
@@ -13,6 +13,9 @@ import { buildInstallPack } from './bundle';
 import { normalizeProjectContext } from './companion';
 import { compileGuide, normalizeConfig, sanitizeDoneChecksCmd } from './compiler';
 import { getBlockedLeadHarnesses, getEffectiveHarness } from './ranking';
+
+// Catalogue figé : ces tests jugent le code, pas les notes (voir compiler.test.ts).
+vi.mock('../data/models.json', () => import('../test/models.frozen.json'));
 
 const packs = listPacks();
 const orchestratorIds = new Set(ORCHESTRATORS.map((o) => o.id));

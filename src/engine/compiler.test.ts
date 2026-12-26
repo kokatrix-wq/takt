@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, expectTypeOf, it } from 'vitest';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { MODELS, ORCHESTRATORS, getModelById, getOrchestratorById, governanceData } from '../data/ssot';
 import {
   DEFAULT_DONE_CHECKS_CMD,
@@ -16,12 +16,11 @@ import {
   toInlineCode,
 } from './compiler';
 import { DEFAULT_PROJECT_CONTEXT, type ProjectContextInput } from './companion';
-import { CONFIG_PRESETS, DEFAULT_CONFIG, REFERENCE_TRAYCER_MODEL_IDS } from './presets';
+import { CONFIG_PRESETS, DEFAULT_CONFIG } from './presets';
 import {
   compareAuditors,
   compareModelsForFamily,
   getEffectiveHarness,
-  getRecommendedEffort,
   rankModelsForRole,
   isWeakLead,
   handlesMassiveContext,
@@ -38,13 +37,18 @@ import {
 import {
   GeneratorConfigSchema,
   ProjectContextSchema,
-  type EffortLevel,
   type GeneratorConfig,
   type HarnessId,
   type ModelSpec,
   type Orchestrator,
   type ProjectContext,
 } from '../types/schema';
+import { assertMarkdownWellFormed, assertRoutingInvariants } from '../test/guideInvariants';
+
+// Ces tests jugent le moteur, pas les notes : ils tournent sur un catalogue figé, qu'une revue de fiche ne modifie pas.
+// Le catalogue réel est vérifié dans realCatalog.test.ts, les notes validées dans ssot.test.ts.
+// À recopier depuis src/data/models.json seulement si le schéma change ou si un preset ou governance.json cite un nouveau modèle.
+vi.mock('../data/models.json', () => import('../test/models.frozen.json'));
 
 describe('Takt deterministic compiler engine', () => {
   it('compiles a valid guide for every supported orchestrator with native filename and review command', () => {
@@ -245,143 +249,6 @@ describe('Takt deterministic compiler engine', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// C3 — Propriétés structurelles du Markdown
-// ---------------------------------------------------------------------------
-
-const EFFORT_WORD_RE = /\b(none|minimal|low|medium|med|high|xhigh|max)\b/g;
-
-/** Niveaux d'effort cités dans un texte d'effort (`med` = `medium`). */
-function effortWords(text: string): EffortLevel[] {
-  return Array.from(text.matchAll(EFFORT_WORD_RE), (m) => (m[1] === 'med' ? 'medium' : m[1]) as EffortLevel);
-}
-
-/** Retire les code spans d'une ligne ; renvoie null si un délimiteur reste ouvert. */
-function stripCodeSpans(line: string): string | null {
-  let out = '';
-  let i = 0;
-  while (i < line.length) {
-    if (line[i] !== '`') {
-      out += line[i];
-      i += 1;
-      continue;
-    }
-    let n = 0;
-    while (line[i + n] === '`') n += 1;
-    const fence = '`'.repeat(n);
-    let j = i + n;
-    let close = -1;
-    while (j < line.length) {
-      const k = line.indexOf(fence, j);
-      if (k === -1) break;
-      if (line[k + n] !== '`' && line[k - 1] !== '`') {
-        close = k;
-        break;
-      }
-      j = k + 1;
-      while (line[j] === '`') j += 1;
-    }
-    if (close === -1) return null;
-    out += 'CODE';
-    i = close + n;
-  }
-  return out;
-}
-
-function assertMarkdownWellFormed(markdown: string, context: string): void {
-  const lines = markdown.split('\n');
-  let tableCols: number | null = null;
-  for (const [idx, line] of lines.entries()) {
-    const where = `${context} l.${idx + 1}: ${line}`;
-    const stripped = stripCodeSpans(line);
-    expect(stripped, `backticks déséquilibrés — ${where}`).not.toBeNull();
-    const boldCount = (stripped!.match(/\*\*/g) ?? []).length;
-    expect(boldCount % 2, `gras déséquilibré — ${where}`).toBe(0);
-    if (line.startsWith('|')) {
-      const cols = stripped!.split(/(?<!\\)\|/).length - 2;
-      if (tableCols === null) tableCols = cols;
-      expect(cols, `colonnes de tableau — ${where}`).toBe(tableCols);
-    } else {
-      tableCols = null;
-    }
-  }
-  expect(markdown, `placeholder restant — ${context}`).not.toMatch(/\{[A-Za-z_]+\}/);
-  expect(markdown, `undefined/null — ${context}`).not.toMatch(/\bundefined\b|\bnull\b|\bNaN\b/);
-}
-
-function assertRoutingInvariants(config: GeneratorConfig, context: string): void {
-  const r = compileGuide(config);
-  const orch = r.orchestrator;
-  expect(r.fileName, context).not.toBe(orch.sopFile);
-
-  const routed: ModelSpec[] = [
-    ...r.routing.flatMap((row) => (row.primary ? [row.primary, ...row.fallbacks] : [])),
-    ...r.crossReview.pairs.flatMap((p) => (p.fallbackAuditor ? [p.auditor, p.fallbackAuditor] : [p.auditor])),
-    ...r.leadFallbacks,
-    ...(r.crossReview.criticalPrAuditor ? [r.crossReview.criticalPrAuditor] : []),
-    ...r.crossReview.criticalPrOverrides.flatMap((o) => o.reviewers.map((rv) => rv.model)),
-  ];
-  for (const m of routed) {
-    expect(getEffectiveHarness(m, orch), `${context}: ${m.id} non routable`).not.toBeNull();
-    expect(r.routableModels.map((x) => x.id), context).toContain(m.id);
-  }
-
-  // Efforts affichés ⊂ supportedEfforts
-  const efforts: [ModelSpec, string][] = [
-    ...r.routing.flatMap((row) =>
-      row.primary
-        ? [
-            [row.primary, row.primaryEffort] as [ModelSpec, string],
-            ...row.fallbacks.map((fb) => [fb, getRecommendedEffort(fb, row.familyId)] as [ModelSpec, string]),
-          ]
-        : [],
-    ),
-    ...r.crossReview.pairs.flatMap((p) => {
-      const list: [ModelSpec, string][] = [[p.auditor, p.auditorEffort]];
-      if (p.fallbackAuditor && p.fallbackEffort) list.push([p.fallbackAuditor, p.fallbackEffort]);
-      return list;
-    }),
-    ...r.leadFallbacks.map((m) => [m, getRecommendedEffort(m, 'lead')] as [ModelSpec, string]),
-    ...r.crossReview.criticalPrOverrides.flatMap((o) =>
-      o.reviewers.map((rv) => [rv.model, rv.effort] as [ModelSpec, string]),
-    ),
-  ];
-  if (r.crossReview.criticalPrAuditor && r.crossReview.criticalPrEffort) {
-    efforts.push([r.crossReview.criticalPrAuditor, r.crossReview.criticalPrEffort]);
-  }
-  if (r.leadModel) efforts.push([r.leadModel, config.leadEffort]);
-  for (const [model, text] of efforts) {
-    const words = effortWords(text);
-    expect(words.length, `${context}: effort illisible « ${text} » (${model.id})`).toBeGreaterThan(0);
-    for (const w of words) {
-      expect(model.supportedEfforts, `${context}: ${model.id} effort ${w}`).toContain(w);
-    }
-  }
-
-  // Auditeur jamais sur le harnais (ni la famille) du producteur — standard et critique
-  const producers = new Set(r.routableModels.map((m) => getEffectiveHarness(m, orch)!));
-  const providersOf = (h: HarnessId) =>
-    new Set(r.routableModels.filter((m) => getEffectiveHarness(m, orch) === h).map((m) => m.provider));
-  for (const p of r.crossReview.pairs) {
-    for (const a of [p.auditor, p.fallbackAuditor].filter((x): x is ModelSpec => x !== null)) {
-      expect(getEffectiveHarness(a, orch), context).not.toBe(p.producerHarness);
-      expect(providersOf(p.producerHarness).has(a.provider), context).toBe(false);
-      expect(a.scores.auditor, context).toBeGreaterThanOrEqual(governanceData.rolePreferences.minAuditorScore);
-    }
-  }
-  const critical = r.crossReview.criticalPrAuditor;
-  if (critical) {
-    for (const producer of producers) {
-      const override = r.crossReview.criticalPrOverrides.find((o) => o.producerHarness === producer);
-      const reviewers = override ? override.reviewers.map((rv) => rv.model) : [critical];
-      for (const a of reviewers) {
-        expect(getEffectiveHarness(a, orch), `${context}: critique ${a.id} / ${producer}`).not.toBe(producer);
-        expect(providersOf(producer).has(a.provider), context).toBe(false);
-      }
-    }
-  }
-}
-
 describe('C3 — matrice 8 orchestrateurs × 4 presets × 2 densités', () => {
   const cases = ORCHESTRATORS.flatMap((orch) =>
     CONFIG_PRESETS.flatMap((preset) =>
@@ -441,13 +308,6 @@ describe('C3 — ranking.ts (M-12, m-17)', () => {
       // Kimi reste à 4 (décision utilisateur du 2026-12-26) : F2 54,3 sur Kodus ; malus écarté, l'incident Vals est isolé et hors relecture.
       auditor: ['gpt-6.3-astra', 'gemini-4-neon', 'claude-opus-5-5', 'kimi-k3.1-pro'],
     });
-  });
-
-  it('Terra : UI à 2, Joker à 3 réservé à l’effort max (décision utilisateur du 2026-12-25)', () => {
-    // WebDev 1694 Elo (22e sur 178) ; Terminal-Bench-Science 58,1 % à max mais 41,9 % à xhigh.
-    const terra = getModelById('gpt-6.1-terra')!;
-    expect(terra.scores).toMatchObject({ ui_systems: 2, joker: 3 });
-    expect(getRecommendedEffort(terra, 'joker')).toBe('max (uniquement)');
   });
 
   it('Bâtisseurs : rolePreferences avant le contexte fiable, contexte fiable ensuite pour les non listés', () => {
@@ -513,28 +373,6 @@ describe('C3 — ranking.ts (M-12, m-17)', () => {
     expect(
       compareModelsForFamily('builders', getModelById('gemini-4-neon')!, getModelById('gpt-6.3-astra')!),
     ).toBeLessThan(0);
-  });
-
-  it('ne référence que des modèles existants dans rolePreferences', () => {
-    const ids = new Set(MODELS.map((m) => m.id));
-    const prefs = governanceData.rolePreferences;
-    const all = [
-      ...Object.values(prefs.families).flat(),
-      ...prefs.auditor,
-      ...prefs.lead,
-      ...Object.values(prefs.auditorByProducer).flat(),
-      prefs.criticalPr.primary,
-      ...prefs.criticalPr.fallbackDoubleReview,
-    ];
-    for (const id of all) expect(ids.has(id), id).toBe(true);
-  });
-
-  it('ne code plus aucun ID de modèle en dur dans compiler.ts', () => {
-    const source = readFileSync(fileURLToPath(new URL('./compiler.ts', import.meta.url)), 'utf8');
-    for (const m of MODELS) {
-      expect(source.includes(`'${m.id}'`), m.id).toBe(false);
-      expect(source.includes(`"${m.id}"`), m.id).toBe(false);
-    }
   });
 
   it('selectLeadFallbacks : routables, hors Lead et hors harnais bloqué, effort réel affiché', () => {
@@ -1247,23 +1085,6 @@ describe('Presets sur Opus 5.6 et Sonnet 5.6', () => {
   /** Configuration d’un preset telle qu’elle était partagée avant le passage aux 5.6. */
   const before56 = (config: (typeof CONFIG_PRESETS)[number]['config']) =>
     JSON.parse(JSON.stringify(config).replaceAll('opus-5-6', 'opus-5-5').replaceAll('sonnet-5-6', 'sonnet-5-5')) as typeof config;
-
-  it.each(CONFIG_PRESETS)('$id : modèles existants, Lead autorisé, aucune alerte critique', ({ config }) => {
-    for (const id of config.enabledModelIds) expect(getModelById(id), id).toBeDefined();
-    expect(config.enabledModelIds).not.toContain('claude-opus-5-5');
-    expect(config.enabledModelIds).not.toContain('claude-sonnet-5-5');
-    expect(config.enabledModelIds).toContain(config.leadModelId);
-    const result = compileGuide(config);
-    const orch = getOrchestratorById(config.orchestratorId)!;
-    const leadHarness = getEffectiveHarness(result.leadModel!, orch)!;
-    expect(orch.forbiddenLeadHarnesses.map((f) => f.harness)).not.toContain(leadHarness);
-    expect(result.alerts.filter((a) => a.severity === 'critical')).toEqual([]);
-  });
-
-  it('le marqueur inReferencePreset désigne exactement les modèles du preset de référence', () => {
-    const marked = MODELS.filter((m) => m.inReferencePreset).map((m) => m.id);
-    expect(marked.sort()).toEqual([...REFERENCE_TRAYCER_MODEL_IDS].sort());
-  });
 
   it.each(CONFIG_PRESETS)('$id : un ancien lien ou export en 5.5 garde exactement ses modèles et son Lead', ({ config }) => {
     const old = before56(config);

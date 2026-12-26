@@ -114,18 +114,12 @@ describe('note calls after a bare URL', () => {
 });
 
 describe('regenerated reports', () => {
-  const EXPECTED: Record<string, number> = {
-    '01-orchestrateurs-a2a': 378,
-    '02-modeles-capacites': 199,
-    '03-pieges-bugs-terrain': 180,
-    '04-standards-agents-md': 213,
-  };
-
-  for (const [id, expected] of Object.entries(EXPECTED)) {
+  // Le nombre d'appels vient du rapport lui-même : corriger ou compléter un rapport ne casse rien.
+  for (const id of ['01-orchestrateurs-a2a', '02-modeles-capacites', '03-pieges-bugs-terrain', '04-standards-agents-md']) {
     it(`${id}: every note call is rendered as its own #source-N link`, () => {
       const markdown = readFileSync(resolve(__dirname, 'reports', `${id}.md`), 'utf8');
       const { markup, notes } = render(markdown);
-      expect(notes).toHaveLength(expected);
+      expect(notes).toHaveLength((markdown.match(/\]\(#source-\d+\)/g) ?? []).length);
       expect(markup).not.toContain('](#source');
       for (const note of notes) {
         expect(note.href).toBe(`#source-${note.text}`);

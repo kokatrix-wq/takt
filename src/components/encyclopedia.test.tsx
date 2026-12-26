@@ -23,6 +23,9 @@ import { HARNESS_STYLES } from './harnessStyles';
 import { OrchestratorsTab } from './OrchestratorsTab';
 import { tabKeyDown } from './tabKeyDown';
 
+// Catalogue figé : ces tests jugent le code, pas les notes (voir compiler.test.ts).
+vi.mock('../data/models.json', () => import('../test/models.frozen.json'));
+
 afterEach(() => vi.unstubAllGlobals());
 
 const ids = (models: { id: string }[]) => models.map((m) => m.id);

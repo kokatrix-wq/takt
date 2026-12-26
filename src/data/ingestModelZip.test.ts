@@ -482,12 +482,6 @@ describe('ingestion de dossiers modèles (scripts/ingest-model-zip.mjs)', () => 
     expect(apply(`reste ${img('c')} 5`)).toBe(`reste ${img('c')} 5`);
   });
 
-  it('le dossier Fable 5.2 publié n’a plus de prix en image', () => {
-    const md = fs.readFileSync(path.resolve('src/data/model-reports/claude-fable-5-2.md'), 'utf8');
-    expect(md).not.toContain('symbole-inline-');
-    expect(md).toContain('same $4/$20 price');
-  });
-
   it('le manifeste commité correspond aux fichiers publiés, et n’est pas exclu par .gitignore', () => {
     const manifestPath = path.resolve(process.cwd(), 'src', 'data', 'model-reports', 'manifest.json');
     const parsed = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));

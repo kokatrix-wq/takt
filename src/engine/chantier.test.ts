@@ -1,7 +1,7 @@
 import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ORCHESTRATORS } from '../data/ssot';
 import { PROJECT_CONTEXT_LIMITS, type GeneratorConfig } from '../types/schema';
 import { buildInstallPack } from './bundle';
@@ -14,6 +14,9 @@ import {
 import { compileGuide, parseConfigJson, serializeConfig } from './compiler';
 import { CONFIG_PRESETS, DEFAULT_CONFIG } from './presets';
 import { decodeConfigFromHash, encodeConfigToHash } from './urlState';
+
+// Catalogue figé : ces tests jugent le code, pas les notes (voir compiler.test.ts).
+vi.mock('../data/models.json', () => import('../test/models.frozen.json'));
 
 const SOP_TARGETS = ['AGENTS.md', 'CLAUDE.md'] as const;
 const DENSITIES = ['token-golf', 'documented'] as const;

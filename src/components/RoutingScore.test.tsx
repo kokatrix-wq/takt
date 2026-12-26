@@ -1,6 +1,6 @@
 import * as cheerio from 'cheerio';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { MODELS, governanceData } from '../data/ssot';
 import { compileGuide, type CompiledGuideResult } from '../engine/compiler';
 import { CONFIG_PRESETS, DEFAULT_CONFIG } from '../engine/presets';
@@ -9,6 +9,9 @@ import type { GeneratorConfig, HarnessId } from '../types/schema';
 import { HARNESS_STYLES } from './harnessStyles';
 import { RoutingScore } from './RoutingScore';
 import { RoutingSummary } from './RoutingSummary';
+
+// Catalogue figé : ces tests jugent l'affichage, pas les notes (voir compiler.test.ts).
+vi.mock('../data/models.json', () => import('../test/models.frozen.json'));
 
 const HARNESS_NAMES = new Map(governanceData.harnesses.map((h) => [h.id, h.name]));
 

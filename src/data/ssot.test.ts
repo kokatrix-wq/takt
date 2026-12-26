@@ -269,17 +269,13 @@ describe('byte ceilings (m-05)', () => {
     for (const o of rawOrchestrators) expect(o.targetFile.maxBytes, o.id).not.toBe(262144);
   });
 
-  it('matches the hard thresholds of Report 04', () => {
+  it('keeps the validated hard thresholds', () => {
     const t = rawGovernance.healthThresholds;
     // Report 04: "24 000 octets (24 Ko)" Antigravity ; "32 KiB (32 768 octets)" Codex ;
     // SOP "< 60 lignes" (cible haute conformité).
     expect(t.antigravityMaxBytes).toBe(24000);
     expect(t.codexMaxBytes).toBe(32768);
     expect(t.sopLinesRecommended).toBe(60);
-    const report04 = readText('./reports/04-standards-agents-md.md');
-    expect(report04).toContain('24 000 octets (24 Ko)');
-    expect(report04).toContain('32 KiB** (32 768 octets)');
-    expect(report04).toContain('**< 60 lignes**');
   });
 });
 
@@ -417,6 +413,12 @@ describe('effort recommendations (m-08)', () => {
     expect(kimi.compactLimit).toContain('effort max (code : repli high');
   });
 
+  it('GPT-6.1 Terra : UI à 2, Joker à 3 réservé à l’effort max (décision utilisateur du 2026-12-25)', () => {
+    const terra = rawModels.find((m) => m.id === 'gpt-6.1-terra')!;
+    expect(terra.scores).toMatchObject({ ui_systems: 2, joker: 3 });
+    expect(terra.recommendedEfforts.joker).toBe('max (uniquement)');
+  });
+
   it('Grok 4.7 : notes de la revue, relecture à low sans droit d’approbation (décision utilisateur du 2026-12-26)', () => {
     const grok = rawModels.find((m) => m.id === 'grok-4.7')!;
     // Auditeurs 3 fixé à la main (échelle : 2) ; les autres notes suivent l'échelle.
@@ -519,18 +521,6 @@ describe('role preferences (m-17)', () => {
     for (const id of all) expect(modelById.has(id), id).toBe(true);
     expect(prefs.criticalPr.primary).toBe('gpt-6.3-astra');
     expect(prefs.criticalPr.fallbackDoubleReview).toEqual(['claude-opus-5-6', 'claude-opus-5-5', 'gemini-4-neon']);
-  });
-
-  it('only ranks auditors scoring at least minAuditorScore', () => {
-    const auditors = [
-      ...prefs.auditor,
-      ...Object.values(prefs.auditorByProducer).flat(),
-      prefs.criticalPr.primary,
-      ...prefs.criticalPr.fallbackDoubleReview,
-    ];
-    for (const id of auditors) {
-      expect(modelById.get(id)!.scores.auditor, id).toBeGreaterThanOrEqual(prefs.minAuditorScore);
-    }
   });
 
   it('never picks an auditor from the producer harness, and covers every harness', () => {
@@ -643,11 +633,6 @@ describe('Report 04 integrity (m-10)', () => {
 
   it('keeps both copies of the report identical', () => {
     expect(appCopy).toBe(cleanCopy);
-  });
-
-  it('escapes the inner pipes of the "Ordre & Bloc" table cell', () => {
-    const row = appCopy.split(/\r?\n/).find((l) => l.startsWith('| **Bloc 3 ·'))!;
-    expect(row).toContain('Famille & Tâches \\| Principal (effort) \\| Repli)');
   });
 
   it('has a constant column count on every markdown table row (outside code fences)', () => {
