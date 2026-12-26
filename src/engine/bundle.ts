@@ -127,7 +127,7 @@ export function buildPackFileName(orchestratorId: string, projectName: string): 
 const MERGE_TIPS: Readonly<Record<string, string>> = {
   'AGENTS.md': 'ajoutez les sections de la SOP à la suite de votre contenu, sans remplacer vos règles.',
   'CLAUDE.md': 'ajoutez les sections de la SOP à la suite de votre contenu, sans remplacer vos règles.',
-  '.claude/settings.json': 'fusionnez les clés ; concaténez `permissions.deny` et `hooks.PreToolUse` avec vos listes.',
+  '.claude/settings.json': 'fusionnez les clés ; concaténez `permissions.deny` et `hooks.PreToolUse` avec vos listes, en gardant les règles `!` après `.env.*` (placées avant, elles sont sans effet).',
   '.codex/config.toml': 'fusionnez les clés ; la table `[agents]` ne peut apparaître qu’une seule fois.',
   'opencode.json': 'fusionnez les clés (`instructions` : ajoutez l’entrée à votre liste).',
   't3.json': 'ajoutez le script au tableau `scripts` existant (50 scripts maximum).',
@@ -347,7 +347,7 @@ function buildInstallMarkdown(
   }
   steps.push([
     '**Vérification finale :**',
-    '   - `git status` : seuls les fichiers attendus sont modifiés ; aucun secret (`.env*`) n’est ajouté.',
+    '   - `git status` : seuls les fichiers attendus sont modifiés ; aucun secret (`.env`, `.env.local`…) n’est ajouté.',
     large
       ? `   - Lancez la commande Done Checks (étape 1) : elle doit se terminer en \`exit 0\` (projet neuf : à la fin du socle ; dépôt existant : notez l’état constaté dans ${toInlineCode(STATE_PATH)}).`
       : `   - Lancez la commande Done Checks (étape 1) : elle doit se terminer en \`exit 0\` (projet neuf : dès que le projet a du code ; dépôt existant : notez l’état constaté).`,
@@ -355,6 +355,7 @@ function buildInstallMarkdown(
     ...(active.has('claude') && snippets.some((s) => s.id === 'claude-settings')
       ? [
           '   - Claude Code : demandez à l’agent de modifier `.env` — la modification doit être **refusée** (message `Takt guard` du hook, ou règle `permissions.deny`). Le hook exige `node` dans le PATH.',
+          '   - Claude Code : `.env.example`, `.env.sample` et `.env.template` restent lisibles et modifiables (modèles sans secret) ; demandez à l’agent d’en lire un s’il existe.',
           '   - **Windows sans Git Bash :** Claude Code exécute alors le hook dans PowerShell et sa documentation ne précise pas comment le code de sortie y est propagé : ce test du hook est **indispensable**. Si `.env` n’est pas refusé, ne comptez que sur `permissions.deny` (ou installez Git for Windows).',
         ]
       : []),

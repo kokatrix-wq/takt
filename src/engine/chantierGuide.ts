@@ -6,6 +6,7 @@
  * - Outil utilisé seul (`kind: 'standalone'`) : ni orchestrateur, ni autre harnais.
  */
 import type { GovernanceData, ModelSpec, Orchestrator } from '../types/schema';
+import { getBlockedLeadHarnesses, getEffectiveHarness } from './ranking';
 
 export const CHANTIER_PATH = 'docs/CHANTIER.md';
 export const SPEC_PATH = 'docs/SPEC.md';
@@ -103,6 +104,37 @@ export function unusableLeadNote(orchestrator: Orchestrator, lead: ModelSpec | u
   return ` (⚠️ ne tourne pas dans ${orchestrator.shortName} : à remplacer)`;
 }
 
+/**
+ * Le rôle prime sur la famille : un lead de chantier reprend le modèle de la ligne Lead. `lead` hors d'état
+ * de tenir ce rôle ici (inconnu, non exécutable ou bloqué) : la ligne le signale, comme les alertes.
+ */
+export function chantierLeadModelLine(
+  orchestrator: Orchestrator,
+  lead: ModelSpec | undefined,
+  singleLead: boolean,
+): string {
+  const label = '**Modèle d’un lead de chantier :**';
+  const harness = lead ? getEffectiveHarness(lead, orchestrator) : null;
+  if (!lead || !harness || getBlockedLeadHarnesses(orchestrator).has(harness)) {
+    return `${label} ⚠️ le modèle de la ligne Lead ne peut pas tenir ce rôle ici : le remplacer avant de créer un lead de chantier.`;
+  }
+  const same = singleLead ? 'même effort, mêmes interdits, aucun repli prévu' : 'même effort, mêmes replis, mêmes interdits';
+  const launch = toolTexts(orchestrator)?.chantierLeadLaunch?.(lead) ?? '';
+  return `${label} celui de la ligne Lead (${same}), quelle que soit la famille de ses lots.${launch} Il choisit ensuite, lot par lot, le modèle de la famille de chaque lot.`;
+}
+
+/** Correspondance entre le nom à passer et la version visée, pour les modèles actifs. */
+export function passedNamesLine(orchestrator: Orchestrator, models: readonly ModelSpec[]): string | null {
+  const naming = orchestrator.modelNaming;
+  if (!naming) return null;
+  const pairs = models.flatMap((m) => {
+    const entry = naming.names[m.id];
+    return entry && entry.name !== m.id ? [`\`${entry.name}\` = ${entry.version}`] : [];
+  });
+  if (pairs.length === 0) return null;
+  return `**Noms ${orchestrator.shortName} :** ${pairs.join(', ')}. Alias = dernière version, vérifier : \`${naming.checkWith}\`.`;
+}
+
 export interface ToolTexts {
   /** Isolation des sous-agents qui écrivent, précédée de « Isolation : ». */
   isolation: string;
@@ -116,21 +148,31 @@ export interface ToolTexts {
   matrixColumn: string;
   /** Comment fixer le modèle d'un sous-agent ; `models` : modèles routables. */
   subagentModel: (models: readonly ModelSpec[]) => string;
+  /** Valeur à donner au lancement d'un lead de chantier ; absent si l'outil n'en a pas. */
+  chantierLeadLaunch?: (lead: ModelSpec) => string;
   /** Étape « worktrees » d'INSTALL.md. */
   installWorktrees: string;
 }
 
 const CLAUDE_ALIASES = ['opus', 'sonnet', 'haiku'] as const;
 
+const claudeAlias = (m: ModelSpec) =>
+  m.inReferencePreset ? CLAUDE_ALIASES.find((alias) => m.id.startsWith(`claude-${alias}-`)) : undefined;
+
+function claudeChantierLead(lead: ModelSpec): string {
+  const alias = claudeAlias(lead);
+  return alias
+    ? ` Au lancement : alias \`${alias}\`.`
+    : ` Pas d’alias : identifiant complet \`${lead.id}\` dans \`.claude/agents/<nom>.md\`.`;
+}
+
 /** L'outil `Agent` de Claude Code ne prend qu'un alias, qui suit la version courante de sa famille. */
 function claudeSubagentModel(models: readonly ModelSpec[]): string {
-  const aliasOf = (m: ModelSpec) =>
-    m.inReferencePreset ? CLAUDE_ALIASES.find((alias) => m.id.startsWith(`claude-${alias}-`)) : undefined;
   const mapped = models.flatMap((m) => {
-    const alias = aliasOf(m);
+    const alias = claudeAlias(m);
     return alias ? [`\`${alias}\` → ${m.id}`] : [];
   });
-  const unmapped = models.filter((m) => !aliasOf(m)).map((m) => `\`${m.id}\``);
+  const unmapped = models.filter((m) => !claudeAlias(m)).map((m) => `\`${m.id}\``);
   const list = mapped.length > 0 ? mapped.join(', ') : CLAUDE_ALIASES.map((a) => `\`${a}\``).join(', ');
   const others = unmapped.length > 0 ? ` Sans alias (${unmapped.join(', ')}) : identifiant complet.` : '';
   return `au lancement, l'outil \`Agent\` n'accepte qu'un alias (${list} ; l'alias suit la version courante). Identifiant complet et effort : \`.claude/agents/<nom>.md\` (\`model\`, \`effort\` ; \`CLAUDE_CODE_EFFORT_LEVEL\` prime sur l'effort).${others}`;
@@ -144,6 +186,7 @@ const TOOL_TEXTS: Readonly<Record<string, ToolTexts>> = {
     reviewShort: 'session neuve, `/code-review`',
     matrixColumn: 'Principal (effort)',
     subagentModel: claudeSubagentModel,
+    chantierLeadLaunch: claudeChantierLead,
     installWorktrees:
       'Worktrees natifs : `claude --worktree`, ou `isolation: worktree` pour un sous-agent. `.worktreeinclude` (syntaxe `.gitignore`) liste les fichiers ignorés par Git à copier : adaptez-le aux vôtres.',
   },
@@ -167,6 +210,8 @@ const TOOL_TEXTS: Readonly<Record<string, ToolTexts>> = {
     matrixColumn: 'Modèle de session conseillé (effort)',
     subagentModel: () =>
       'la matrice conseille le modèle de la SESSION (effort : `/effort`, `--effort`). Un sous-agent se règle par `inherit` | `flash` | `pro` : `inherit` par défaut (aucun modèle ne correspond officiellement à `flash` ou `pro`), sans effort propre. Lot qui justifie un autre modèle : propose à l’utilisateur une conversation sur ce modèle.',
+    chantierLeadLaunch: () =>
+      ' Au lancement : `inherit` (la session du Lead tourne déjà sur ce modèle ; sinon, propose à l’utilisateur une conversation sur ce modèle).',
     installWorktrees:
       'Worktrees : mode *New Worktree* par conversation, espace `branch` par sous-agent. La copie des fichiers ignorés par Git n’est pas documentée : copiez à la main vos fichiers locaux (`.env.local`…) dans le worktree, sans les committer.',
   },

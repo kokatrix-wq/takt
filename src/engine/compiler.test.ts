@@ -542,7 +542,7 @@ describe('C3 — ranking.ts (M-12, m-17)', () => {
     for (const m of fallbacks) expect(m.harness).not.toBe('antigravity');
 
     const res = compileGuide({ ...traycer, singleLeadStrict: false });
-    expect(res.markdown).toContain('Repli : gpt-6.3-astra (med–high) -> claude-sonnet-5-6 (high (basculer Opus 5.6 si complexe)).');
+    expect(res.markdown).toContain('Repli : gpt-6.3-astra (med–high) -> sonnet (high (basculer Opus 5.6 si complexe)).');
     expect(res.markdown).not.toMatch(/gpt-6\.3-astra \(high\) ->/);
   });
 });
@@ -559,7 +559,7 @@ describe('C3 — Handoff (M-03)', () => {
     const res = compileGuide({ ...DEFAULT_CONFIG, singleLeadStrict: false });
     const line = res.markdown.split('\n').find((l) => l.includes('Handoff'))!;
     expect(line).toBe(
-      '- **Handoff (repli autorisé : gpt-6.3-astra (med–high) -> claude-sonnet-5-6 (high (basculer Opus 5.6 si complexe))) :** avant seuil contexte ou 80 % quota, figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests, prochaine étape) puis basculer proprement sans /compact sur session corrompue.',
+      '- **Handoff (repli autorisé : gpt-6.3-astra (med–high) -> sonnet (high (basculer Opus 5.6 si complexe))) :** avant seuil contexte ou 80 % quota, figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests, prochaine étape) puis basculer proprement sans /compact sur session corrompue.',
     );
   });
 });
@@ -772,7 +772,7 @@ describe('C3 — commande Done Checks et chaînes libres (M-08, m-02)', () => {
 describe('C3 — corrections (efforts, updatedAt, métriques)', () => {
   it('ne perd plus les consignes d’effort entre parenthèses en Token-Golf', () => {
     const res = compileGuide(DEFAULT_CONFIG);
-    expect(res.markdown).toContain('claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review))');
+    expect(res.markdown).toContain('opus (high (low/med triage ; xhigh non monotone en review))');
     expect(res.markdown).toContain('`gemini-neon` (high (med si tâche cadrée))');
   });
 

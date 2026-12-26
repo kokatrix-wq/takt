@@ -23,10 +23,12 @@ import {
 import {
   CHANTIER_PATH,
   LARGE_GUIDE_TEMPLATES,
+  chantierLeadModelLine,
   hasChantierLeads,
   largeLeadNotice,
   largeModelLimit,
   largeOrchestratorText,
+  passedNamesLine,
   standaloneTemplates,
   toolTexts,
   unusableLeadNote,
@@ -223,11 +225,25 @@ function cell(text: string): string {
 // Routage
 // ---------------------------------------------------------------------------
 
-function modelLabel(model: ModelSpec, orchestrator: Orchestrator, compact: boolean): string {
+/** Nom à écrire là où le modèle est une valeur à utiliser. */
+export function modelLabel(model: ModelSpec, orchestrator: Orchestrator, compact = false): string {
+  const passed = orchestrator.modelNaming?.names[model.id]?.name;
+  if (passed) return passed;
   if (orchestrator.id === 'traycer' && compact) {
     return model.shortId;
   }
   return model.id;
+}
+
+/** Limite d'un modèle, sans valeur que l'orchestrateur refuserait (préfixe compris). */
+function passedLimit(model: ModelSpec, orchestrator: Orchestrator): string {
+  const naming = orchestrator.modelNaming;
+  if (!naming) return model.compactLimit;
+  const rewritten = Object.entries(naming.limitRewrites).reduce(
+    (text, [from, to]) => text.split(from).join(to),
+    model.compactLimit,
+  );
+  return rewritten.replace(/^[\w.-]+(?= : )/, () => modelLabel(model, orchestrator));
 }
 
 export function selectModelsForFamily(
@@ -531,6 +547,10 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
   const leadNotice = large ? largeLeadNotice(orchestrator) : orchestrator.injectionRules.leadOnlyNotice;
   const native = (text: string) => (large ? largeOrchestratorText(orchestrator, text) : text);
   const fx = (effort: string) => (compact ? formatShortEffort(effort) : effort);
+  const modelLines = [
+    large && chantierLeads ? chantierLeadModelLine(orchestrator, leadModel, config.singleLeadStrict) : null,
+    passedNamesLine(orchestrator, routableModels),
+  ].flatMap((line) => (line ? [`- ${line}`] : []));
 
   const sections: string[] = [];
 
@@ -582,6 +602,7 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
       : `- **${leadTitle} (#1) :** ${leadIdCode} (${leadEffortShort}). Repli : ${fallbackListText} (un seul ${leadTitle} à la fois). ${levels}.`;
     const leadHeader = large ? largeHeader : simpleHeader;
     leadLines.push(forbiddenClause ? `${leadHeader} ${forbiddenClause}.` : leadHeader);
+    leadLines.push(...modelLines);
 
     leadLines.push(
       `- ${
@@ -630,6 +651,7 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
     if (forbiddenClause) {
       leadLines.push(`- **Restriction ${orchestrator.shortName} :** ${forbiddenClause}.`);
     }
+    leadLines.push(...modelLines);
     leadLines.push(
       `- ${
         config.singleLeadStrict
@@ -770,14 +792,17 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
 
   // Bloc 4 (Documented) / Integrated in Contrat (Compact): Selective Model Limits
   const limitModels = config.selectiveLimitsOnly ? routableModels : [...MODELS];
-  const limitOf = (m: ModelSpec) => (large ? largeModelLimit(m.compactLimit) : m.compactLimit);
+  const limitOf = (m: ModelSpec) => {
+    const limit = passedLimit(m, orchestrator);
+    return large ? largeModelLimit(limit) : limit;
+  };
 
   if (!compact) {
     const secNum = config.includeUpstreamFlow ? 4 : 3;
     const limitLines: string[] = [
       `## ${secNum}. Contraintes sélectives des modèles actifs`,
       ...(limitModels.length > 0
-        ? limitModels.map((m) => `- **${toInlineCode(m.id)} :** ${limitOf(m)}.`)
+        ? limitModels.map((m) => `- **${toInlineCode(modelLabel(m, orchestrator))} :** ${limitOf(m)}.`)
         : ['- Aucun modèle actif routable.']),
     ];
     sections.push(limitLines.join('\n'));
