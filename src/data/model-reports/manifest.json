@@ -86,6 +86,34 @@
       ]
     },
     {
+      "id": "grok-4.7",
+      "title": "Grok 4.7 : dossier de fond",
+      "sourceFile": "grok-4.7.zip",
+      "researchedAt": "2026-12-26",
+      "releaseDate": "2026-09-21",
+      "lineCount": 712,
+      "wordCount": 16821,
+      "tableCount": 10,
+      "imageCount": 3,
+      "images": [
+        {
+          "fileName": "image2.png",
+          "publicPath": "/reports/modeles/grok-4.7/image2.png",
+          "bytes": 315495
+        },
+        {
+          "fileName": "image3.png",
+          "publicPath": "/reports/modeles/grok-4.7/image3.png",
+          "bytes": 321768
+        },
+        {
+          "fileName": "image4.png",
+          "publicPath": "/reports/modeles/grok-4.7/image4.png",
+          "bytes": 239413
+        }
+      ]
+    },
+    {
       "id": "kimi-k3.1-pro",
       "title": "Kimi K3.1 Pro : dossier de fond",
       "sourceFile": "kimi-k3.1-pro.zip",
