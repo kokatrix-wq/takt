@@ -485,7 +485,7 @@ describe('ingestion de dossiers modèles (scripts/ingest-model-zip.mjs)', () => 
   it('le dossier Fable 5.2 publié n’a plus de prix en image', () => {
     const md = fs.readFileSync(path.resolve('src/data/model-reports/claude-fable-5-2.md'), 'utf8');
     expect(md).not.toContain('symbole-inline-');
-    expect(md).toContain('deux fois plus cher au token ($8/$40 contre $4/$20)');
+    expect(md).toContain('same $4/$20 price');
   });
 
   it('le manifeste commité correspond aux fichiers publiés, et n’est pas exclu par .gitignore', () => {

@@ -1,31 +1,31 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "dossiers": [
     {
       "id": "claude-fable-5-2",
       "title": "Claude Fable 5.2 : dossier de fond",
       "sourceFile": "claude-fable-5-2.zip",
-      "researchedAt": "2026-12-25",
+      "researchedAt": "2026-12-26",
       "releaseDate": "2026-11-09",
-      "lineCount": 677,
-      "wordCount": 15130,
-      "tableCount": 7,
+      "lineCount": 662,
+      "wordCount": 15312,
+      "tableCount": 11,
       "imageCount": 3,
       "images": [
         {
-          "fileName": "image21.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image21.png",
-          "bytes": 258034
+          "fileName": "image2.png",
+          "publicPath": "/reports/modeles/claude-fable-5-2/image2.png",
+          "bytes": 245275
         },
         {
-          "fileName": "image22.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image22.png",
-          "bytes": 519302
+          "fileName": "image3.png",
+          "publicPath": "/reports/modeles/claude-fable-5-2/image3.png",
+          "bytes": 303324
         },
         {
-          "fileName": "image23.png",
-          "publicPath": "/reports/modeles/claude-fable-5-2/image23.png",
-          "bytes": 205967
+          "fileName": "image4.png",
+          "publicPath": "/reports/modeles/claude-fable-5-2/image4.png",
+          "bytes": 259783
         }
       ]
     },
