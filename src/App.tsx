@@ -243,7 +243,7 @@ export function App() {
 
   /** Nouvelle entrée d'historique : « Précédent » rouvre la fiche. */
   const handleCloseCard = () => {
-    window.history.pushState(null, '', urlKeeping((p) => parseCardHash(p) === null));
+    window.history.pushState(null, '', urlKeeping((p) => parseCardHash(p) === null && !p.startsWith('onglet=')));
     setCardId(null);
   };
 

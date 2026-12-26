@@ -1,10 +1,11 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useLayoutEffect, useRef } from 'react';
 import { BookMarked, Cpu, Layers, X, type LucideIcon } from 'lucide-react';
 import { CATALOG_COUNTS, CATALOG_UPDATED_AT, getCardMeta } from '../data/cards';
 import { DOSSIER_COUNT } from '../data/dossierCount';
 import { ORCHESTRATORS, getModelById, governanceData, orchestratorsData } from '../data/ssot';
 import type { HarnessId } from '../types/schema';
-import { ModelCardDialog } from './card/ModelCardDialog';
+import { ModelCardPage } from './card/ModelCardPage';
+import { cardTriggerId } from './catalog/ModelBadges';
 import { formatDate } from './catalog/format';
 import { ChunkErrorBoundary } from './ChunkErrorBoundary';
 import { ModelsCatalogTab } from './ModelsCatalogTab';
@@ -74,6 +75,25 @@ export function EncyclopediaTab({
 }: EncyclopediaTabProps) {
   const card = cardId === null ? undefined : getCardMeta(cardId);
 
+  // Conserver le premier modèle, même après plusieurs passages au modèle suivant.
+  const origin = useRef<string | null>(null);
+  const position = useRef(0);
+  useLayoutEffect(() => {
+    if (card) {
+      origin.current ??= card.id;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+    if (origin.current && section === 'models') {
+      document.getElementById(cardTriggerId(origin.current))?.focus({ preventScroll: true });
+      window.scrollTo({ top: position.current, behavior: 'instant' });
+    }
+    origin.current = null;
+    const save = () => { position.current = window.scrollY; };
+    window.addEventListener('scroll', save);
+    return () => window.removeEventListener('scroll', save);
+  }, [card, section]);
+
   return (
     <div className="mx-auto max-w-[1520px] px-4 py-5 sm:px-6">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -135,7 +155,7 @@ export function EncyclopediaTab({
         </div>
       )}
 
-      <div role="tabpanel" id={sectionPanelId(section)} aria-labelledby={sectionTabId(section)}>
+      <div hidden={!!card} role="tabpanel" id={sectionPanelId(section)} aria-labelledby={sectionTabId(section)}>
         {section === 'models' ? (
           <ModelsCatalogTab
             enabledModelIds={enabledModelIds}
@@ -170,7 +190,7 @@ export function EncyclopediaTab({
       </div>
 
       {card && (
-        <ModelCardDialog
+        <ModelCardPage
           key={card.id}
           meta={card}
           enabled={enabledModelIds.includes(card.id)}
