@@ -84,6 +84,39 @@
           "bytes": 317772
         }
       ]
+    },
+    {
+      "id": "kimi-k3.1-pro",
+      "title": "Kimi K3.1 Pro : dossier de fond",
+      "sourceFile": "kimi-k3.1-pro.zip",
+      "researchedAt": "2026-12-26",
+      "releaseDate": "2026-10-24",
+      "lineCount": 792,
+      "wordCount": 18179,
+      "tableCount": 16,
+      "imageCount": 4,
+      "images": [
+        {
+          "fileName": "image1.png",
+          "publicPath": "/reports/modeles/kimi-k3.1-pro/image1.png",
+          "bytes": 598931
+        },
+        {
+          "fileName": "image2.png",
+          "publicPath": "/reports/modeles/kimi-k3.1-pro/image2.png",
+          "bytes": 478763
+        },
+        {
+          "fileName": "image3.png",
+          "publicPath": "/reports/modeles/kimi-k3.1-pro/image3.png",
+          "bytes": 286030
+        },
+        {
+          "fileName": "image4.png",
+          "publicPath": "/reports/modeles/kimi-k3.1-pro/image4.png",
+          "bytes": 415205
+        }
+      ]
     }
   ]
 }
