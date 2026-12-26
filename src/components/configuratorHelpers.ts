@@ -161,6 +161,7 @@ export interface AlertGroup {
   label: string;
   alerts: BlindSpotAlert[];
   alwaysOpen: boolean;
+  /** Le groupe contient un bouton de correction (Lead ou effort). */
   hasLeadFix: boolean;
   /** Empreinte des alertes à correction Lead dans ce groupe, pour l'ouverture automatique. */
   leadFixSignature: string;
@@ -189,7 +190,9 @@ export function groupAlertsBySeverity(alerts: readonly BlindSpotAlert[]): AlertG
   for (const def of ALERT_GROUP_DEFS) {
     const groupAlerts = alerts.filter((a) => a.severity === def.severity);
     if (groupAlerts.length === 0) continue;
-    const leadFixIds = groupAlerts.filter((a) => LEAD_FIX_CODES.has(a.code)).map((a) => a.id);
+    const leadFixIds = groupAlerts
+      .filter((a) => LEAD_FIX_CODES.has(a.code) || a.fallbackEffort)
+      .map((a) => a.id);
     groups.push({
       severity: def.severity,
       label: def.label,
@@ -206,7 +209,7 @@ export function groupAlertsBySeverity(alerts: readonly BlindSpotAlert[]): AlertG
  * Détermine si un groupe d'alertes doit être déplié :
  * - « À corriger » (`critical`) est toujours déplié ;
  * - « Points de vigilance » et « Pour information » sont repliés par défaut, mais s'ouvrent
- *   automatiquement s'ils contiennent une alerte avec bouton de correction de Lead ;
+ *   automatiquement s'ils contiennent une alerte avec bouton de correction (Lead ou effort) ;
  * - un clic utilisateur prévaut tant que les alertes de correction de Lead du groupe ne changent pas.
  */
 export function isAlertGroupExpanded(

@@ -813,6 +813,16 @@
     ],
     "defaultEffort": "medium",
     "avoidEfforts": [],
+    "costlyEfforts": [
+      {
+        "effort": "max",
+        "cost": "32,67 $",
+        "fallbackEffort": "high",
+        "fallbackCost": "11,00 $",
+        "costUnit": "par tâche de l'indice général d'Artificial Analysis v5.1.1",
+        "consequence": "À high, la note Lead passe de 4/5 à 3/5."
+      }
+    ],
     "pricingCliffK": null,
     "status": "specialized",
     "inReferencePreset": false,

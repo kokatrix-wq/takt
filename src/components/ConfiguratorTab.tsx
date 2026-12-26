@@ -1,4 +1,5 @@
 import React, { Fragment, Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import {
   AlertOctagon,
   AlertTriangle,
@@ -422,6 +423,7 @@ export function ConfiguratorTab({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const noticeTimerRef = useRef<number | null>(null);
   const shareToggleRef = useRef<HTMLButtonElement>(null);
+  const effortSelectRef = useRef<HTMLSelectElement>(null);
   const shareFallbackInputRef = useRef<HTMLInputElement>(null);
   const projectToggleRef = useRef<HTMLButtonElement>(null);
   const outputTabRefs = useRef<Partial<Record<OutputTab, HTMLButtonElement | null>>>({});
@@ -618,6 +620,12 @@ export function ConfiguratorTab({
   const applySuggestedLead = () => {
     if (leadSuggestion.kind !== 'ok') return;
     update({ leadModelId: leadSuggestion.model.id, leadEffort: leadSuggestion.effort });
+  };
+
+  const applyFallbackEffort = (effort: EffortLevel) => {
+    flushSync(() => update({ leadEffort: effort }));
+    // Le bouton disparaît avec l'alerte : le focus va sur le réglage qui vient de changer.
+    effortSelectRef.current?.focus();
   };
 
   // ---------------------------------------------------------------------------
@@ -1018,6 +1026,23 @@ export function ConfiguratorTab({
             {disabledReason}
           </span>
         )}
+      </div>
+    );
+  };
+
+  const renderEffortFix = (alert: BlindSpotAlert) => {
+    const effort = alert.fallbackEffort;
+    if (!effort) return null;
+    return (
+      <div className="mt-1.5">
+        <button
+          type="button"
+          onClick={() => applyFallbackEffort(effort)}
+          aria-describedby={`${idBase}-${alert.id}-title`}
+          className="inline-flex min-h-8 items-center gap-1 rounded-md border border-current/40 bg-black/30 px-2 py-1 text-[13px] font-semibold transition hover:bg-black/50"
+        >
+          Passer à {effort}
+        </button>
       </div>
     );
   };
@@ -1466,6 +1491,7 @@ export function ConfiguratorTab({
                   Effort du Lead
                 </label>
                 <select
+                  ref={effortSelectRef}
                   id={ids.effort}
                   value={config.leadEffort}
                   onChange={(e) => update({ leadEffort: e.target.value as EffortLevel })}
@@ -1912,7 +1938,7 @@ export function ConfiguratorTab({
                             <GroupIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center justify-between gap-1 font-semibold">
-                                <span>{alert.title}</span>
+                                <span id={`${idBase}-${alert.id}-title`}>{alert.title}</span>
                                 {alert.issueRef && (
                                   <span className="flex flex-wrap gap-1">
                                     <IssueRefLinks
@@ -1949,6 +1975,7 @@ export function ConfiguratorTab({
                                 </p>
                               )}
                               {renderLeadFix(alert)}
+                              {renderEffortFix(alert)}
                             </div>
                           </div>
                         </div>

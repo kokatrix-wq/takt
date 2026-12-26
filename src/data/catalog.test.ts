@@ -327,3 +327,18 @@ describe('règles de l’Onglet 1', () => {
     }
   });
 });
+
+describe('engine.costlyEfforts', () => {
+  const fable = () =>
+    JSON.parse(readFileSync(join(ROOT, 'data/models/anthropic/claude-fable-5-2.json'), 'utf8')) as ModelCard;
+
+  it('refuse un effort ou un repli non supporté, ou un repli identique', () => {
+    expect(ModelCardSchema.safeParse(fable()).success).toBe(true);
+    for (const patch of [{ effort: 'none' }, { fallbackEffort: 'minimal' }, { fallbackEffort: 'max' }] as const) {
+      const card = fable();
+      Object.assign(card.engine!.costlyEfforts![0]!, patch);
+      const result = ModelCardSchema.safeParse(card);
+      expect(result.error?.issues.map((i) => i.path.join('.'))).toEqual(['engine.costlyEfforts']);
+    }
+  });
+});

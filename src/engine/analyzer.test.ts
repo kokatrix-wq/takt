@@ -273,3 +273,41 @@ describe('analyzeBlindSpots — bugs ouverts des couples harnais × modèle (HAR
     expect(alerts[0]!.id).toBe('harness-bug-codex-m-b');
   });
 });
+
+describe('analyzeBlindSpots — effort Lead coûteux (EFFORT_COSTLY)', () => {
+  const fable = 'claude-fable-5-2';
+  const config = (patch: Partial<GeneratorConfig>): GeneratorConfig => ({
+    ...DEFAULT_CONFIG,
+    leadModelId: fable,
+    leadEffort: 'max',
+    enabledModelIds: [...new Set([...DEFAULT_CONFIG.enabledModelIds, fable])],
+    ...patch,
+  });
+  const costly = (c: GeneratorConfig) => compileGuide(c).alerts.filter((a) => a.code === 'EFFORT_COSTLY');
+
+  it('avertit pour Fable Lead à max, avec les deux coûts, l’unité et le repli', () => {
+    const [alert, ...rest] = costly(config({}));
+    expect(rest).toEqual([]);
+    expect(alert).toMatchObject({
+      id: 'lead-effort-costly',
+      severity: 'warning',
+      title: 'Effort "max" coûteux sur claude-fable-5-2',
+      detail:
+        "32,67 $ à max contre 11,00 $ à high, par tâche de l'indice général d'Artificial Analysis v5.1.1. À high, la note Lead passe de 4/5 à 3/5.",
+      remediation: '"max" reste un choix valable et recommandé ; pour payer moins, repliez le Lead sur "high".',
+      fallbackEffort: 'high',
+    });
+    expect(compileGuide(config({})).alerts.map((a) => a.code)).not.toContain('EFFORT_OVERTHINKING');
+  });
+
+  it('se tait à high, quand Fable n’est pas Lead, et pour les autres modèles', () => {
+    expect(costly(config({ leadEffort: 'high' }))).toEqual([]);
+    expect(costly(config({ leadModelId: DEFAULT_CONFIG.leadModelId }))).toEqual([]);
+    for (const model of MODELS.filter((m) => m.id !== fable)) {
+      for (const leadEffort of model.supportedEfforts) {
+        const enabledModelIds = [...new Set([...DEFAULT_CONFIG.enabledModelIds, model.id])];
+        expect(costly(config({ leadModelId: model.id, leadEffort, enabledModelIds }))).toEqual([]);
+      }
+    }
+  });
+});

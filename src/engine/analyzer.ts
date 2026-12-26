@@ -3,6 +3,7 @@ import { ofName } from './chantierGuide';
 import { MODELS, governanceData } from '../data/ssot';
 import type {
   DensityMode,
+  EffortLevel,
   GeneratorConfig,
   HarnessId,
   ModelHarnessBug,
@@ -33,6 +34,8 @@ export interface BlindSpotAlert {
   detail: string;
   remediation: string;
   issueRef?: string;
+  /** Effort Lead de repli, appliqué par un bouton du Configurateur. */
+  fallbackEffort?: EffortLevel;
   /** Fiches des modèles concernés (absent pour les modèles sans fiche). */
   cardLinks?: readonly { modelId: string; href: string }[];
 }
@@ -555,6 +558,18 @@ export function analyzeBlindSpots(
           title: `Effort "${config.leadEffort}" contre-productif sur ${leadModel.id}`,
           detail: avoided.reason,
           remediation: `Ramenez l'effort du Lead sur "${leadModel.defaultEffort}" ou "high".`,
+        });
+      }
+      const costly = avoided ? undefined : leadModel.costlyEfforts?.find((c) => c.effort === config.leadEffort);
+      if (costly) {
+        alerts.push({
+          id: 'lead-effort-costly',
+          severity: 'warning',
+          code: 'EFFORT_COSTLY',
+          title: `Effort "${costly.effort}" coûteux sur ${leadModel.id}`,
+          detail: `${costly.cost} à ${costly.effort} contre ${costly.fallbackCost} à ${costly.fallbackEffort}, ${costly.costUnit}. ${costly.consequence}`,
+          remediation: `"${costly.effort}" reste un choix valable et recommandé ; pour payer moins, repliez le Lead sur "${costly.fallbackEffort}".`,
+          fallbackEffort: costly.fallbackEffort,
         });
       }
     }

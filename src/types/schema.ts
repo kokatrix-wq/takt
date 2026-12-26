@@ -192,6 +192,31 @@ export const ModelHarnessBugSchema = z.object({
 });
 export type ModelHarnessBug = z.infer<typeof ModelHarnessBugSchema>;
 
+/** Effort valable en Lead mais cher : le Configurateur avertit et propose le repli. */
+export const CostlyEffortSchema = z.strictObject({
+  effort: EffortLevelSchema,
+  cost: z.string().min(1),
+  fallbackEffort: EffortLevelSchema,
+  fallbackCost: z.string().min(1),
+  /** Ce que couvrent les deux coûts, ex. « par tâche de l'indice … ». */
+  costUnit: z.string().min(1),
+  /** Phrase complète : ce qu'on perd au repli. */
+  consequence: z.string().min(1),
+});
+
+/** Efforts et replis doivent être supportés par le modèle, et différents. */
+export function costlyEffortErrors(
+  supported: readonly z.infer<typeof EffortLevelSchema>[],
+  costly: readonly z.infer<typeof CostlyEffortSchema>[] = [],
+): string[] {
+  return costly.flatMap(({ effort, fallbackEffort }) => [
+    ...[effort, fallbackEffort]
+      .filter((e) => !supported.includes(e))
+      .map((e) => `costlyEfforts cite « ${e} », non supporté par le modèle`),
+    ...(effort === fallbackEffort ? [`costlyEfforts : « ${effort} » est son propre repli`] : []),
+  ]);
+}
+
 export const ModelSchema = z.object({
   id: z.string().min(1),
   shortId: z.string().min(1),
@@ -216,6 +241,7 @@ export const ModelSchema = z.object({
       reason: z.string().min(1),
     }),
   ),
+  costlyEfforts: z.array(CostlyEffortSchema).optional(),
   announcedContextK: z.number().int().positive(),
   announcedContextLabel: z.string().min(1),
   reliableContextK: z.number().int().positive().nullable(),
@@ -253,6 +279,12 @@ export const ModelsDataSchema = z.object({
   updatedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   sourceReportId: z.string().min(1),
   models: z.array(ModelSchema).min(10),
+}).superRefine(({ models }, ctx) => {
+  models.forEach((model, i) => {
+    for (const message of costlyEffortErrors(model.supportedEfforts, model.costlyEfforts)) {
+      ctx.addIssue({ code: 'custom', path: ['models', i, 'costlyEfforts'], message: `${model.id} : ${message}` });
+    }
+  });
 });
 export type ModelsData = z.infer<typeof ModelsDataSchema>;
 

@@ -79,6 +79,7 @@ export function toModelSpec(card) {
     defaultEffort: engine.defaultEffort,
     recommendedEfforts: card.recommendedEffortByRole,
     avoidEfforts: engine.avoidEfforts,
+    costlyEfforts: engine.costlyEfforts,
     announcedContextK: card.contextWindow.advertised.tokensK,
     announcedContextLabel: card.contextWindow.advertised.label,
     reliableContextK: card.contextWindow.reliableThreshold.tokensK,

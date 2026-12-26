@@ -1,6 +1,6 @@
 import { z } from 'zod';
 // Extension `.ts` explicite : ce module est aussi chargé par Node (scripts/*.mjs, type stripping).
-import { EffortLevelSchema, ModelSchema, type HarnessId } from './schema.ts';
+import { costlyEffortErrors, EffortLevelSchema, ModelSchema, type HarnessId } from './schema.ts';
 
 /** Date réelle `YYYY-MM-DD`. */
 export const IsoDateSchema = z.iso.date();
@@ -168,6 +168,7 @@ export const EngineFieldsSchema = z.strictObject(
     compatibleHarnesses: true,
     defaultEffort: true,
     avoidEfforts: true,
+    costlyEfforts: true,
     pricingCliffK: true,
     status: true,
     inReferencePreset: true,
@@ -296,6 +297,9 @@ export const ModelCardSchema = z
       }
       if (!card.effortsSupported.includes(card.engine.defaultEffort)) {
         fail(['engine', 'defaultEffort'], 'defaultEffort absent de effortsSupported');
+      }
+      for (const message of costlyEffortErrors(card.effortsSupported, card.engine.costlyEfforts)) {
+        fail(['engine', 'costlyEfforts'], message);
       }
     }
 

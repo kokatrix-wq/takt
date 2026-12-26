@@ -813,6 +813,16 @@
         "auditor": "high"
       },
       "avoidEfforts": [],
+      "costlyEfforts": [
+        {
+          "effort": "max",
+          "cost": "32,67 $",
+          "fallbackEffort": "high",
+          "fallbackCost": "11,00 $",
+          "costUnit": "par tâche de l'indice général d'Artificial Analysis v5.1.1",
+          "consequence": "À high, la note Lead passe de 4/5 à 3/5."
+        }
+      ],
       "announcedContextK": 1000,
       "announcedContextLabel": "1M (128K sortie ; ~555k mots sur tokenizer courant)",
       "reliableContextK": null,
