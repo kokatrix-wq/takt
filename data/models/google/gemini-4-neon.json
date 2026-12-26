@@ -11,7 +11,7 @@
   ],
   "status": "active",
   "releaseDate": "2026-11-18",
-  "lastVerifiedAt": "2026-12-25",
+  "lastVerifiedAt": "2026-12-26",
   "verifiedBy": {
     "workerModel": "claude-sonnet-5-6",
     "auditorModel": null
@@ -34,31 +34,31 @@
   "roleScores": {
     "lead": {
       "score": 4,
-      "justification": "Planificateur par défaut d’Orchestrator dans Antigravity, 61 à l’AA Intelligence Index au lancement (xhigh) et 0,09 % de trajectoires désalignées (Google) ; freiné par le cache perdu au changement d’effort (#2713) et des passations muettes sur ACP (#2709)."
+      "justification": "Artificial Analysis Intelligence Index v5.1.1 : 59,4 à xhigh, 56,8 à high, départ à 4 aux deux efforts, sans ajustement. Bonus écarté par le propriétaire de Takt (26 décembre 2026) : dans Devin, les consignes sont répétées 25,1 % moins souvent qu'avec Opus 5.5, mais la mesure ne compare que deux modèles, sans préciser l'effort. Avec ce bonus, la note serait 5. Coût : 4,36 $ par tâche à high, sous le seuil de 7 $."
     },
     "builders": {
       "score": 5,
-      "justification": "2e à l’AA Coding Agent Index (59, xhigh, Antigravity CLI) et 2e à CursorBench 4.1 (65,4 %), à 3 $/15 $ sans palier de contexte. Réserves : environ 3 points derrière Claude Opus 5.5 au score combiné VulcanBench, et un essai terrain a produit 1 189 lignes contre 207 pour GPT-6.3 Astra."
+      "justification": "Artificial Analysis Coding Agent Index v2.1 dans Antigravity CLI : 58,8 à xhigh, seul effort publié, départ à 5, sans ajustement. Second appui indépendant : 2e sur CursorBench 4.1 (65,4 % à xhigh, 63,7 % à high). Pas de malus : 4,36 $ par tâche de l'Intelligence Index à high, l'effort conseillé ; à xhigh, ce serait 7,54 $, au-dessus du seuil de 7 $."
     },
     "ui_systems": {
       "score": 4,
-      "justification": "80,23 % sur Vibe Code Bench v1.1.1 (6e sur 64, Vals) et 1er en qualité de présentation sur AA-Briefcase au lancement (1771 Elo) ; 3D jugée faible sur un essai terrain."
+      "justification": "Code Arena WebDev : 1762 Elo à xhigh, 9e au 23/12/2026, départ à 3. +1 : 80,23 % sur Vibe Code Bench v1.1.1 à xhigh (Vals AI), juste au-dessus du seuil de 80 %. Le −1 pour défaut visuel n'est pas retenu par le propriétaire de Takt (26 décembre 2026) : un seul test vérifié montre un affichage cassé, en 3D. Avec ce malus, la note serait 3."
     },
     "surgeons": {
       "score": 4,
-      "justification": "70,7 % sur CWE-bench v2 (audit et correctif, effort high, Antigravity) et 76 % sur le palier difficile d’AutoBaxBench ; la perte de cache entre tours renchérit les longues boucles d’outils (#1665)."
+      "justification": "FrontierCode-AA 2.0 (Artificial Analysis) : 43,3 % à high, départ à 3. +1 : 70,7 % au premier essai sur CWE-bench v2 à high (250 tâches, 5e). Note retenue à high, l'effort conseillé pour ce rôle ; à xhigh (44,4 %), elle serait de 5. Absent de SWE-bench Multimodal."
     },
     "data_scouts": {
-      "score": 3,
-      "justification": "Fenêtre de 1M (512K dans Antigravity) et 95,2 % sur GraphWalks 256K–1M (Google), mais verbeux (158k tokens de sortie par tâche AA, médiane 62,8k) et lent en xhigh (56,58 s avant le premier token de réponse)."
+      "score": 2,
+      "justification": "3 $ par million de tokens en entrée, départ à 2, sans ajustement. Pas de bonus : 127 tokens par seconde à xhigh, sous le seuil de 150, et absent de BIRD Mini-Dev. Pas de malus : 14,4 % d'hallucination à xhigh sur AA-Omniscience v1.1, sous le seuil de 50 %."
     },
     "joker": {
       "score": 4,
-      "justification": "71,3 % sur HLE-Diamond et 90,5 % sur SEC-bench Pro (Google) ; xhigh apporte peu sur le code (FrontierCode 2.0 : 44,8 % contre 46,2 % en high)."
+      "justification": "Terminal-Bench-Science 0.1 (Artificial Analysis) : 71,9 % à xhigh, 65,7 % à high, départ à 4 aux deux efforts, sans ajustement. Pas de bonus : 4e sur HLE-Diamond (71,3 %) et 6e sur DeepRSI. Pas de malus : aucun refus sur les 966 essais du Coding Agent Index v2.1."
     },
     "auditor": {
-      "score": 5,
-      "justification": "102 bugs plantés trouvés sur 102 et 17,3 % des commentaires humains retrouvés (Qodex, effort medium), devant Claude Opus 5.5 (101 ; 12,6 %) ; 70,7 % sur CWE-bench v2. Vérifier les affirmations non testées : 14,4 % d’hallucination sur AA-Omniscience."
+      "score": 4,
+      "justification": "Absent de Kodus, la mesure commune : la note est plafonnée à 4. En tête chez Qodex à medium : 102 bugs plantés trouvés sur 102 et 17,3 % des commentaires humains retrouvés, devant Claude Opus 5.5 (101 ; 12,6 %). À surveiller : sur 43 revues à xhigh (Huuhka), GPT-6.2 Sol a trouvé 34 bugs graves manqués par Neon, contre 17 dans l'autre sens."
     }
   },
   "strengths": [
@@ -74,8 +74,8 @@
     },
     {
       "taskFamily": "surgeons",
-      "claim": "Correction de vulnérabilités : 70,7 % sur CWE-bench v2 (250 tâches, effort high, harnais Antigravity), en conservant les tests fonctionnels et de régression ; 2e au classement (rapport de sécurité p.73).",
-      "sourceUrl": "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_safety_report.pdf"
+      "claim": "Correction de vulnérabilités : 70,7 % au premier essai sur CWE-bench v2 (250 tâches, effort high, Antigravity), 5e au classement public.",
+      "sourceUrl": "https://cwe-bench.collinear.ai/"
     },
     {
       "taskFamily": "general",
@@ -97,14 +97,14 @@
     "independent": [
       {
         "metric": "AA Intelligence Index v5.1.1",
-        "score": "59 (xhigh) ; 57 (high) ; 51 (medium) ; 39 (low)",
-        "context": "Artificial Analysis, API Google ; page lue le 2026-12-25. Au lancement, l’article AA donnait 61 en xhigh.",
+        "score": "59,4 (xhigh) ; 56,8 (high) ; 50,5 (medium) ; 38,8 (low)",
+        "context": "Artificial Analysis, API Google ; page lue le 2026-12-26. Coût par tâche : 7,54 $ (xhigh), 4,36 $ (high). Le 61 du lancement vient d'une version antérieure de l'indice.",
         "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-neon",
         "date": null
       },
       {
         "metric": "AA Coding Agent Index v2.1",
-        "score": "59",
+        "score": "58,8",
         "context": "Antigravity CLI, xhigh ; 2e derrière Claude Code + Opus 5.6 max (60) à la date de lecture. 6,86 $ et 30,5 min par tâche.",
         "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents",
         "date": null
@@ -140,33 +140,75 @@
       {
         "metric": "Terminal-Bench 4.1",
         "score": "63,64 % ± 5,56",
-        "context": "Vals AI (7e sur 50) ; effort et harnais non précisés sur la page.",
+        "context": "Vals AI (7e sur 50), effort xhigh.",
         "sourceUrl": "https://www.vals.ai/models/google_gemini-4-neon",
         "date": null
       },
       {
         "metric": "Vals Index",
         "score": "69,76 % ± 1,19",
-        "context": "Vals AI, 4e sur 41 à la date de lecture (#2 à 70,87 % au lancement) ; effort non précisé.",
+        "context": "Vals AI, 4e sur 41 à la date de lecture (#2 à 70,87 % au lancement), effort xhigh.",
         "sourceUrl": "https://www.vals.ai/models/google_gemini-4-neon",
         "date": null
       },
       {
         "metric": "Vibe Code Bench v1.1.1",
         "score": "80,23 % ± 3,25",
-        "context": "Vals AI, 6e sur 64 ; effort et harnais non précisés sur la page.",
+        "context": "Vals AI, 6e sur 64, effort xhigh, harnais OpenHands.",
         "sourceUrl": "https://www.vals.ai/models/google_gemini-4-neon",
+        "date": null
+      },
+      {
+        "metric": "CWE-bench v2 (pass@1)",
+        "score": "70,7 % (5e)",
+        "context": "Classement public de Collinear AI : 250 tâches, 4 essais par tâche, effort high, Antigravity.",
+        "sourceUrl": "https://cwe-bench.collinear.ai/",
+        "date": null
+      },
+      {
+        "metric": "FrontierCode-AA 2.0",
+        "score": "44,4 % (xhigh) ; 43,3 % (high) ; 36,9 % (medium) ; 26,9 % (low)",
+        "context": "Artificial Analysis, API Google.",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-neon",
+        "date": null
+      },
+      {
+        "metric": "Terminal-Bench-Science 0.1",
+        "score": "71,9 % (xhigh) ; 65,7 % (high) ; 54,8 % (medium) ; 27,1 % (low)",
+        "context": "Artificial Analysis, API Google.",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-neon",
+        "date": null
+      },
+      {
+        "metric": "HLE-Diamond",
+        "score": "71,3 % (xhigh, 4e) ; 68,4 % (high)",
+        "context": "Artificial Analysis, API Google.",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-neon",
+        "date": null
+      },
+      {
+        "metric": "AA-Omniscience v1.1, taux d’hallucination",
+        "score": "14,4 % (xhigh) ; 13,9 % (high) ; 16,2 % (medium) ; 18,8 % (low)",
+        "context": "Artificial Analysis, API Google.",
+        "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-neon",
+        "date": null
+      },
+      {
+        "metric": "Code Arena WebDev (Elo)",
+        "score": "1762 (1752–1771) · 9e",
+        "context": "Arena, votes humains, effort xhigh, 5 166 votes.",
+        "sourceUrl": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-23"
+      },
+      {
+        "metric": "Test A/B dans Devin, face à Claude Opus 5.5",
+        "score": "−25,1 % de consignes répétées ; −22,1 % de plaintes de dépassement de périmètre",
+        "context": "Cognition, sessions réelles, effort non précisé. Les consignes répétées sont mesurées sur les sessions Devin Bot. En contrepartie, Opus lance les tests locaux 28 % plus souvent.",
+        "sourceUrl": "https://devin.ai/blog/neon-vs-opus",
         "date": null
       }
     ],
     "vendor": [
-      {
-        "metric": "CWE-bench v2 (pass@1)",
-        "score": "70,7 %",
-        "context": "Effort high, harnais Antigravity, 4 essais par tâche, 250 tâches (rapport de sécurité p.73).",
-        "sourceUrl": "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_safety_report.pdf",
-        "date": "2026-11"
-      },
       {
         "metric": "SEC-bench Pro (pass@1)",
         "score": "90,5 %",
@@ -222,8 +264,8 @@
       "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
     },
     "speedTokPerSec": {
-      "value": 128,
-      "context": "Artificial Analysis, API Google, xhigh (56,58 s avant le premier token de réponse) ; lu le 2026-12-25.",
+      "value": 127,
+      "context": "Artificial Analysis, API Google, xhigh (55,72 s avant le premier token de réponse) ; lu le 2026-12-26.",
       "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-neon"
     },
     "verbosityNote": {
@@ -285,7 +327,7 @@
   "intrinsicLimits": [
     {
       "category": "latency",
-      "claim": "En xhigh : 56,58 s avant le premier token de réponse et 20,6 min par tâche de l’AA Intelligence Index (médiane 8,9 min).",
+      "claim": "En xhigh : 55,72 s avant le premier token de réponse et 20,8 min par tâche de l’AA Intelligence Index (médiane 8,8 min).",
       "sourceUrl": "https://artificialanalysis.ai/models/gemini-4-neon"
     },
     {
@@ -307,6 +349,11 @@
       "category": "security",
       "claim": "Google classe la résistance aux injections de prompt indirectes comme un axe encore à améliorer (rapport de sécurité p.5).",
       "sourceUrl": "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_safety_report.pdf"
+    },
+    {
+      "category": "other",
+      "claim": "Lance moins souvent les tests locaux et les hooks pre-commit que Claude Opus 5.5 s'ils ne sont pas demandés : hooks lancés dans 3 essais sur 12, contre 12 sur 12 (Cognition). Donner la commande de vérification dans le brief.",
+      "sourceUrl": "https://devin.ai/blog/neon-vs-opus"
     }
   ],
   "pricingCliffs": [
@@ -354,7 +401,7 @@
       "status": "open",
       "symptom": "Sur agy 1.5.11–1.5.12 (18–19 nov.), cache perdu après ~25–30 s entre tours : 33,6 % de hits à 30–60 s, 9,0 % à 1–2 min, environ 2,5 fois plus de quota. Un commentaire du 27/11 (agy 1.5.18) mesure 96–98 % sous 60 s, avec des ratés restants au-delà de 1 min.",
       "workaround": "Aucun contournement documenté. Utiliser une version récente d’agy et surveiller les tokens non cachés.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "antigravity-cli-2713",
@@ -366,7 +413,7 @@
       "status": "open",
       "symptom": "agy acp 1.6.1 : changer thought_level (high ↔ xhigh) change le model_id interne ; la première bascule donne 0 % de cache et rejoue tout le préfixe (283 916 tokens dans la trace).",
       "workaround": "Garder un seul niveau d’effort par session (conseil aussi donné par la documentation de cache de l’API).",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "antigravity-cli-2709",
@@ -378,7 +425,7 @@
       "status": "open",
       "symptom": "Orchestrator (Neon) via agy acp 1.5.32 : plusieurs minutes sans message avant exit_plan_mode, puis réponses intermédiaires sans frontière de phase, repliées par les clients ACP.",
       "workaround": "Aucun contournement documenté dans l’issue.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "antigravity-cli-2798",
@@ -390,7 +437,7 @@
       "status": "open",
       "symptom": "agy 1.6.2 (Neon Medium et Helium) : un appel de modèle reste parfois sans premier fragment jusqu’au délai d’inactivité de 5 min ; des commentaires le reproduisent en 1.6.3 et dans l’App 2.43.0.",
       "workaround": "La relance automatique aboutit en quelques secondes ; aucun moyen d’éviter l’attente n’est documenté.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "antigravity-cli-1540",
@@ -402,7 +449,7 @@
       "status": "open",
       "symptom": "Mode ACP : AGENTS.md, GEMINI.md et rules/*.md ne sont pas chargés au démarrage d’une session.",
       "workaround": "Injecter les règles côté client (_meta.antigravity.systemPrompt.append) ou les coller dans le premier message.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "traycer-5261",
@@ -450,7 +497,7 @@
       "status": "fixed",
       "symptom": "Journal d’une tâche en arrière-plan réécrit en entier chaque seconde (287 Go en ~3 h 30, signalé avec Orchestrator Carbon). Corrigé ; un commentaire du 21/12 le reproduit encore sur l’App 2.42.0.",
       "workaround": "Mettre à jour vers agy ≥ 1.5.31 ou App ≥ 2.40.1 et redémarrer les processus déjà lancés.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     }
   ],
   "injectableRule": "neon : high par défaut, effort fixe par session, règles complètes dans le 1er brief, exige un diff concis, 512K max sur agy",
@@ -557,19 +604,19 @@
       "title": "Artificial Analysis — Gemini 4 Neon",
       "url": "https://artificialanalysis.ai/models/gemini-4-neon",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "Artificial Analysis — Coding Agents",
       "url": "https://artificialanalysis.ai/agents/coding-agents",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "Vals AI — Gemini 4 Neon",
       "url": "https://www.vals.ai/models/google_gemini-4-neon",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "Cognition — FrontierCode",
@@ -581,7 +628,7 @@
       "title": "Cursor — CursorBench 4.1",
       "url": "https://cursor.com/cursorbench",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "VulcanBench — Gemini 4 Neon across every effort level",
@@ -593,13 +640,13 @@
       "title": "Qodex — Gemini 4 Neon vs Opus 5.5 vs GPT-6.2 Sol (code review)",
       "url": "https://qodex.ai/blog/gemini-4-neon-vs-claude-opus-5-5-vs-gpt-6-2-sol",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "Flavio Copes — Gemini 4 Neon is a great model",
       "url": "https://flaviocopes.com/gemini-4-neon-review/",
       "type": "field_report",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "Flavio Copes — GPT-6.3 Astra vs Gemini 4 Neon",
@@ -611,43 +658,43 @@
       "title": "google-antigravity/antigravity-cli#1665",
       "url": "https://github.com/google-antigravity/antigravity-cli/issues/1665",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "google-antigravity/antigravity-cli#2713",
       "url": "https://github.com/google-antigravity/antigravity-cli/issues/2713",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "google-antigravity/antigravity-cli#2709",
       "url": "https://github.com/google-antigravity/antigravity-cli/issues/2709",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "google-antigravity/antigravity-cli#2798",
       "url": "https://github.com/google-antigravity/antigravity-cli/issues/2798",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "google-antigravity/antigravity-cli#1540",
       "url": "https://github.com/google-antigravity/antigravity-cli/issues/1540",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "google-antigravity/antigravity-cli#1641",
       "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "google-antigravity/antigravity-cli#1724",
       "url": "https://github.com/google-antigravity/antigravity-cli/issues/1724",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "google-antigravity/antigravity-cli#2819",
@@ -680,10 +727,58 @@
       "accessedAt": "2026-12-25"
     },
     {
-      "title": "anomalyco/opencode#65277 (Neon utilisé dans OpenCode)",
+      "title": "anomalyco/opencode#65277 (faux blocs de sous-agents avec Neon ; fermée, non reproduite depuis OpenCode 2.5)",
       "url": "https://github.com/anomalyco/opencode/issues/65277",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Collinear AI : CWE-bench v2",
+      "url": "https://cwe-bench.collinear.ai/",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Arena : données publiques des classements",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Vals AI : Vibe Code Bench",
+      "url": "https://www.vals.ai/benchmarks/vibe-code",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Artificial Analysis : HLE-Diamond",
+      "url": "https://artificialanalysis.ai/evaluations/hle-diamond",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Artificial Analysis : DeepRSI",
+      "url": "https://artificialanalysis.ai/evaluations/deeprsi",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Kodus / CodeReviewBench (Gemini 4 Neon absent)",
+      "url": "https://codereviewbench.com/api/leaderboard.json",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Cognition : Neon et Opus dans Devin",
+      "url": "https://devin.ai/blog/neon-vs-opus",
+      "type": "field_report",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Pasi Huuhka : Gemini 4 Neon en relecture de code",
+      "url": "https://www.huuhka.net/testing-gemini-4-neon-as-a-code-reviewer/",
+      "type": "field_report",
+      "accessedAt": "2026-12-26"
     }
   ],
   "engine": {
@@ -709,7 +804,7 @@
       "cveSecurity": true,
       "lowHallucination": true
     },
-    "rationale": "2e à l’AA Coding Agent Index (59, xhigh) derrière Opus 5.6 max (60), 102/102 bugs plantés en revue (Qodex, medium), 70,7 % CWE-bench v2 et 95,2 % GraphWalks (Google), 3 $/15 $ sans palier de contexte ; code parfois verbeux. Effort : high par défaut ; xhigh réservé aux problèmes où high échoue (FrontierCode 2.0 : 46,2 % high, 44,8 % xhigh).",
+    "rationale": "2e à l’AA Coding Agent Index (58,8, xhigh) derrière Opus 5.6 max (60), 102/102 bugs plantés en revue (Qodex, medium), 70,7 % CWE-bench v2, 95,2 % GraphWalks (Google), 3 $/15 $ sans palier de contexte ; code parfois verbeux. Effort : high par défaut ; xhigh réservé aux problèmes où high échoue (FrontierCode 2.0 : 46,2 % high, 44,8 % xhigh).",
     "pitfalls": [
       {
         "id": "neon-cache-eviction-1665",

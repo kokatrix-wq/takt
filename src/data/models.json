@@ -1853,9 +1853,9 @@
         "builders": 5,
         "ui_systems": 4,
         "surgeons": 4,
-        "data_scouts": 3,
+        "data_scouts": 2,
         "joker": 4,
-        "auditor": 5
+        "auditor": 4
       },
       "capabilities": {
         "visualUiDebug": true,
@@ -1864,7 +1864,7 @@
         "cveSecurity": true,
         "lowHallucination": true
       },
-      "rationale": "2e à l’AA Coding Agent Index (59, xhigh) derrière Opus 5.6 max (60), 102/102 bugs plantés en revue (Qodex, medium), 70,7 % CWE-bench v2 et 95,2 % GraphWalks (Google), 3 $/15 $ sans palier de contexte ; code parfois verbeux. Effort : high par défaut ; xhigh réservé aux problèmes où high échoue (FrontierCode 2.0 : 46,2 % high, 44,8 % xhigh).",
+      "rationale": "2e à l’AA Coding Agent Index (58,8, xhigh) derrière Opus 5.6 max (60), 102/102 bugs plantés en revue (Qodex, medium), 70,7 % CWE-bench v2, 95,2 % GraphWalks (Google), 3 $/15 $ sans palier de contexte ; code parfois verbeux. Effort : high par défaut ; xhigh réservé aux problèmes où high échoue (FrontierCode 2.0 : 46,2 % high, 44,8 % xhigh).",
       "compactLimit": "neon : high par défaut, effort fixe par session, règles complètes dans le 1er brief, exige un diff concis, 512K max sur agy",
       "pitfalls": [
         {
@@ -1915,7 +1915,7 @@
           "status": "open",
           "symptom": "Sur agy 1.5.11–1.5.12 (18–19 nov.), cache perdu après ~25–30 s entre tours : 33,6 % de hits à 30–60 s, 9,0 % à 1–2 min, environ 2,5 fois plus de quota. Un commentaire du 27/11 (agy 1.5.18) mesure 96–98 % sous 60 s, avec des ratés restants au-delà de 1 min.",
           "workaround": "Aucun contournement documenté. Utiliser une version récente d’agy et surveiller les tokens non cachés.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "antigravity-cli-2713",
@@ -1926,7 +1926,7 @@
           "status": "open",
           "symptom": "agy acp 1.6.1 : changer thought_level (high ↔ xhigh) change le model_id interne ; la première bascule donne 0 % de cache et rejoue tout le préfixe (283 916 tokens dans la trace).",
           "workaround": "Garder un seul niveau d’effort par session (conseil aussi donné par la documentation de cache de l’API).",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "antigravity-cli-2709",
@@ -1937,7 +1937,7 @@
           "status": "open",
           "symptom": "Orchestrator (Neon) via agy acp 1.5.32 : plusieurs minutes sans message avant exit_plan_mode, puis réponses intermédiaires sans frontière de phase, repliées par les clients ACP.",
           "workaround": "Aucun contournement documenté dans l’issue.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "antigravity-cli-2798",
@@ -1948,7 +1948,7 @@
           "status": "open",
           "symptom": "agy 1.6.2 (Neon Medium et Helium) : un appel de modèle reste parfois sans premier fragment jusqu’au délai d’inactivité de 5 min ; des commentaires le reproduisent en 1.6.3 et dans l’App 2.43.0.",
           "workaround": "La relance automatique aboutit en quelques secondes ; aucun moyen d’éviter l’attente n’est documenté.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "antigravity-cli-1540",
@@ -1959,7 +1959,7 @@
           "status": "open",
           "symptom": "Mode ACP : AGENTS.md, GEMINI.md et rules/*.md ne sont pas chargés au démarrage d’une session.",
           "workaround": "Injecter les règles côté client (_meta.antigravity.systemPrompt.append) ou les coller dans le premier message.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "traycer-5261",
@@ -2003,7 +2003,7 @@
           "status": "fixed",
           "symptom": "Journal d’une tâche en arrière-plan réécrit en entier chaque seconde (287 Go en ~3 h 30, signalé avec Orchestrator Carbon). Corrigé ; un commentaire du 21/12 le reproduit encore sur l’App 2.42.0.",
           "workaround": "Mettre à jour vers agy ≥ 1.5.31 ou App ≥ 2.40.1 et redémarrer les processus déjà lancés.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         }
       ]
     },

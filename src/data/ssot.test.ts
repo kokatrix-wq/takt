@@ -453,6 +453,21 @@ describe('effort recommendations (m-08)', () => {
     expect(qwen.compactLimit).toContain('interdis de modifier les tests');
     expect(qwen.compactLimit).toContain('exige la sortie brute');
   });
+
+  it('Gemini 4 Neon : notes de la revue (décision utilisateur du 2026-12-26)', () => {
+    const neon = rawModels.find((m) => m.id === 'gemini-4-neon')!;
+    // Lead : bonus écarté. UI : malus écarté. Chirurgiens : mesure à high. Auditeurs : plafond sans mesure commune.
+    expect(neon.scores).toEqual({
+      lead: 4,
+      builders: 5,
+      ui_systems: 4,
+      surgeons: 4,
+      data_scouts: 2,
+      joker: 4,
+      auditor: 4,
+    });
+    expect(neon.defaultEffort).toBe('high');
+  });
 });
 
 describe('role preferences (m-17)', () => {

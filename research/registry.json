@@ -140,7 +140,7 @@
       "path": "data/models/google/gemini-4-neon.json",
       "status": "active",
       "enrichment": "enriched",
-      "lastVerifiedAt": "2026-12-25",
+      "lastVerifiedAt": "2026-12-26",
       "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "google/gemini-4-neon",
       "note": null
