@@ -58,6 +58,34 @@
       ]
     },
     {
+      "id": "gemini-4-neon",
+      "title": "Gemini 4 Neon : dossier de fond",
+      "sourceFile": "gemini-4-neon.zip",
+      "researchedAt": "2026-12-26",
+      "releaseDate": "2026-11-18",
+      "lineCount": 645,
+      "wordCount": 16645,
+      "tableCount": 10,
+      "imageCount": 3,
+      "images": [
+        {
+          "fileName": "image1.png",
+          "publicPath": "/reports/modeles/gemini-4-neon/image1.png",
+          "bytes": 270425
+        },
+        {
+          "fileName": "image2.png",
+          "publicPath": "/reports/modeles/gemini-4-neon/image2.png",
+          "bytes": 540157
+        },
+        {
+          "fileName": "image3.png",
+          "publicPath": "/reports/modeles/gemini-4-neon/image3.png",
+          "bytes": 437298
+        }
+      ]
+    },
+    {
       "id": "gpt-6.1-terra",
       "title": "GPT-6.1 Terra : dossier de fond",
       "sourceFile": "gpt-6.1-terra.zip",
