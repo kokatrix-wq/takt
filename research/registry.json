@@ -101,7 +101,7 @@
       "path": "data/models/openai/gpt-6.2-sol.json",
       "status": "active",
       "enrichment": "enriched",
-      "lastVerifiedAt": "2026-12-25",
+      "lastVerifiedAt": "2026-12-26",
       "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "openai/gpt-6.2-sol",
       "note": null

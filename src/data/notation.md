@@ -49,7 +49,7 @@ D'autres preuves donnent des +1 et des −1, listés sous chaque grille. On les 
 - **Pas de mesure commune ni d'autre mesure indépendante :** 3 au maximum.
 - **Chiffre publié par l'éditeur :** il ne peut jamais faire monter une note.
 
-Sans mesure commune, l'échelle fixe un plafond, mais pas de note de départ. La note déjà en place est alors conservée, dans la limite du plafond. C'est le cas de Gemini 4 Carbon, de GPT-6.1 Terra et de Gemini 4 Neon en Auditeurs.
+Sans mesure commune, l'échelle fixe un plafond, mais pas de note de départ. La note déjà en place est alors conservée, dans la limite du plafond. C'est le cas de Gemini 4 Carbon, de GPT-6.1 Terra, de Gemini 4 Neon et de GPT-6.2 Sol en Auditeurs.
 
 ### 4. La trace
 
@@ -217,8 +217,8 @@ Si le Joker principal n'est pas apte, Takt ajoute le meilleur modèle apte de vo
 
 ## Limites et état d'application
 
-- **Sept modèles revus seulement.** Seules les fiches de Gemini 4 Carbon, de GPT-6.1 Terra, de Claude Fable 5.2, de Kimi K3.1 Pro, de Grok 4.7, de Qwen4 Max et de Gemini 4 Neon ont été revues avec cette échelle. Les autres notes sont plus anciennes. Elles s'appuient sur la justification de leur fiche et peuvent s'écarter des grilles.
-- **Trois notes décidées à la main.** Le propriétaire de Takt a fixé Claude Sonnet 5.6 à 5 en Chirurgiens, le 25 décembre 2026, puis Kimi K3.1 Pro à 3 en Lead et Grok 4.7 à 3 en Auditeurs, le 26 décembre 2026. Pour Kimi, la grille donne 2 en Lead, sans malus. Pour Grok, l'échelle donne 2 en Auditeurs ; le 3 vaut à l'effort `low` et en lecture seule. Leurs fiches le précisent.
+- **Huit modèles revus seulement.** Seules les fiches de Gemini 4 Carbon, de GPT-6.1 Terra, de Claude Fable 5.2, de Kimi K3.1 Pro, de Grok 4.7, de Qwen4 Max, de Gemini 4 Neon et de GPT-6.2 Sol ont été revues avec cette échelle. Les autres notes sont plus anciennes. Elles s'appuient sur la justification de leur fiche et peuvent s'écarter des grilles.
+- **Quatre notes décidées à la main.** Le propriétaire de Takt a fixé Claude Sonnet 5.6 à 5 en Chirurgiens, le 25 décembre 2026, puis Kimi K3.1 Pro à 3 en Lead, Grok 4.7 à 3 en Auditeurs et GPT-6.2 Sol à 4 en Chirurgiens, le 26 décembre 2026. Pour Kimi, la grille donne 2 en Lead, sans malus. Pour Grok, l'échelle donne 2 en Auditeurs ; le 3 vaut à l'effort `low` et en lecture seule. Pour GPT-6.2 Sol, la grille donne 3 en Chirurgiens à `high`, l'effort conseillé (40,2 %) ; elle ne donne 4 qu'à `max` (44,4 %), un effort que sa fiche déconseille. Leurs fiches le précisent.
 - **Quatre malus écartés.** En Auditeurs, Kimi K3.1 Pro garde le 4 de la grille : le propriétaire de Takt n'a pas retenu le −1 pour vérification déclarée sans avoir été faite, car l'incident est isolé et survenu hors relecture. Qwen4 Max garde de même son 3 en Auditeurs, et son 2 en Lead : Arena relève 20,25 % de sessions où il déclare terminé un travail qui ne l'est pas, mais cet indice est encore préliminaire et ne porte pas sur la relecture. Avec ces malus, Qwen4 Max aurait 1 en Lead et 2 en Auditeurs. Gemini 4 Neon garde son 4 en Architectes UI & Systèmes, et non 3 : un seul test vérifié montre un affichage cassé.
 - **Un bonus écarté.** Gemini 4 Neon garde le 4 de la grille en Lead. Dans Devin, ses utilisateurs répètent leurs consignes 25,1 % moins souvent qu'avec Claude Opus 5.5, mais la mesure ne compare que deux modèles, sans préciser l'effort. Avec ce bonus, il aurait 5.
 - **Une note conservée faute de mesure commune.** Qwen4 Max est absent du Coding Agent Index. En Bâtisseurs, il garde donc le 4 déjà en place, alors que deux des trois tests de cet indice, publiés séparément, lui sont peu favorables : 49,5 % sur Terminal-Bench 4.1 et 26,5 % sur FrontierCode-AA 2.0.
@@ -226,6 +226,8 @@ Si le Joker principal n'est pas apte, Takt ajoute le meilleur modèle apte de vo
 - **Des notes mesurées à `max` pour Kimi K3.1 Pro.** En Bâtisseurs, son 3 tomberait à 2 à l'effort `high`. En Lead, UI, Chirurgiens et Joker, la mesure commune n'est publiée qu'à `max`.
 - **Des notes mesurées à `xhigh` pour Grok 4.7.** Sa fiche déconseille cet effort, mais c'est le seul publié pour les mesures communes des Bâtisseurs et des Architectes UI & Systèmes, et pour le test qui donne le −1 en Chirurgiens. Le propriétaire de Takt a choisi de les utiliser : sur les mesures communes publiées aux deux efforts, `high` fait un peu moins bien.
 - **Des efforts différents pour Gemini 4 Neon.** En Bâtisseurs et en Architectes UI & Systèmes, la mesure commune n'est publiée qu'à `xhigh`, alors que sa fiche conseille `high`. En Chirurgiens, le propriétaire de Takt a retenu `high`, l'effort conseillé : à `xhigh`, la note passerait de 4 à 5.
+- **Un malus qui coûte deux points à GPT-6.2 Sol.** Ses arrêts avant la fin d'un plan approuvé, signalés dans plusieurs tickets, lui retirent un point en Lead et un en Bâtisseurs, comme pour GPT-6.1 Terra. Sans ce malus, il aurait 3 en Lead et 4 en Bâtisseurs.
+- **Une mesure à `max` pour GPT-6.2 Sol.** En Architectes UI & Systèmes, la mesure commune n'a été relevée qu'à `max`, un effort que sa fiche déconseille.
 - **Des seuils réglés sur ces mêmes modèles.** Les seuils ont été choisis en regardant les modèles qu'ils notent. Un bon accord entre les grilles et les notes ne prouve donc pas que l'échelle est juste.
 - **Une mesure indirecte pour le Lead.** Aucun test commun ne mesure l'orchestration. L'indice utilisé mesure le raisonnement général.
 - **Des mesures incomplètes.** Plusieurs mesures communes manquent encore pour une partie des modèles.

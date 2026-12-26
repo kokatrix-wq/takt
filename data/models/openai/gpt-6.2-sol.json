@@ -12,7 +12,7 @@
   ],
   "status": "active",
   "releaseDate": "2026-11-17",
-  "lastVerifiedAt": "2026-12-25",
+  "lastVerifiedAt": "2026-12-26",
   "verifiedBy": {
     "workerModel": "gemini-neon",
     "auditorModel": null
@@ -28,39 +28,39 @@
     "lead": "high (xhigh arbitrage multi-étapes)",
     "builders": "medium–high (xhigh sur tâches complexes)",
     "ui_systems": "medium–high",
-    "surgeons": "high (scan sécu/tests cadrés ; xhigh si complexe)",
+    "surgeons": "high (scan sécu/tests cadrés)",
     "data_scouts": "low–medium",
     "joker": "xhigh",
-    "auditor": "high (second avis cadré ; bruyant en revue PR)"
+    "auditor": "low–medium (second avis cadré ; plus bruyant à high)"
   },
   "roleScores": {
     "lead": {
-      "score": 3,
-      "justification": "AA Intelligence Index v5.1.1 de 54 à max (52 xhigh, 51 high, 48 medium), au-dessus de la médiane des pairs >1 $/M (47) mais distancé par les modèles d'architecture de tête ; recul sur AA Coding Agent Index (49,79 à xhigh vs 52,16 pour GPT-6.1 Sol max), omissions d'obstacles sans prompt Codex (System Card p.90–91) et arrêts prématurés (#63434, #63466)."
+      "score": 2,
+      "justification": "Artificial Analysis Intelligence Index v5.1.1 : 51,1 à high, 51,8 à xhigh, 53,8 à max, départ à 3 à ces trois efforts. −1 : arrêts avant la fin d'un plan approuvé et avancement mal rapporté dans Codex (codex#63434, #62195, #65102), malus retenu par le propriétaire de Takt (26 décembre 2026). Sans ce malus, la note serait 3. Coût : 0,65 $ par tâche à high, sous le seuil de 7 $."
     },
     "builders": {
-      "score": 4,
-      "justification": "Très bon rapport qualité/prix en exécution quotidienne (2 $/10 $/M, lecture cache 0,10 $/M) : 61,5 % ± 2,8 % sur Terminal-Bench 4.1 dans Codex pour 0,3k $ (proche de GPT-6.2 Astra à 62,1 % pour ~4,7× moins cher), 49,79 sur AA Coding Agent Index à xhigh pour 0,90 $/tâche et sorties concises (45,4k tok/tâche à max vs médiane 62,8k). Vigilance sur les arrêts prématurés (#63434) et les faux positifs sécurité (#63939)."
+      "score": 3,
+      "justification": "Artificial Analysis Coding Agent Index v2.1 dans Codex : 49,8 à xhigh, 47,5 à high, départ à 3. +1 : 0,90 $ par tâche à xhigh, sous le seuil de 1,50 $. −1 : arrêts prématurés signalés dans plusieurs tickets distincts (codex#63434, #62195, #65102, #66083), malus retenu par le propriétaire de Takt (26 décembre 2026). Total nul ; sans ce malus, la note serait 4. À medium, l'indice tombe à 45,4, ce qui donnerait un départ à 2."
     },
     "ui_systems": {
       "score": 3,
-      "justification": "Entrée multimodale texte et image et score AA-3D v2 de 1281 Elo, mais aucun benchmark indépendant dédié au debug UI sur captures ou à la fidélité frontend ; la documentation officielle OpenAI (model-selection) place GPT-6.3 Astra devant Sol pour la conception d'interfaces et le design 3D (baisse de la note V1 de 4 à 3)."
+      "justification": "Code Arena WebDev : 1756 Elo à max, 12e au 23/12/2026, départ à 3, sans ajustement ; aucun autre effort relevé. 79,48 % sur Vibe Code Bench v1.1.1 à max (Vals AI) : entre 70 et 80 %, ni bonus ni malus, à un demi-point du bonus. OpenAI place GPT-6.3 Astra devant Sol pour la conception d'interfaces et la 3D."
     },
     "surgeons": {
       "score": 4,
-      "justification": "#1 global de l'étude Semgrep Colosseum en sécurité (Macro F1 0,620, précision 93,4 %, rappel 47,4 %), 97/102 bugs implantés détectés sur Qodex (85/90 critiques+majeurs) à 0,29 $/revue et 61,5 % sur Terminal-Bench 4.1. Limité en pratique par des refus sécurité conservateurs (Cyber Utility 69,5 %, #63939, #70603) et des commandes shell rejetées dans Semgrep."
+      "justification": "Note fixée à la main par le propriétaire de Takt (26 décembre 2026) : solide pour ce rôle, à utiliser à high. La grille donne 3 : FrontierCode-AA 2.0 à 40,2 % à high et 42,8 % à xhigh ; seul max, déconseillé, atteint le seuil de 4 (44,4 %). Pas de bonus : 66,0 % au premier essai sur CWE-bench v2 (12e), sous le seuil de 70 %. En appui : 1er de l'étude Semgrep Colosseum (Macro F1 0,620). Attention aux refus sécurité sur du code ordinaire (codex#63939, #70603)."
     },
     "data_scouts": {
-      "score": 4,
-      "justification": "Tarif API compétitif (2 $/10 $/M, lecture cache 0,10 $/M), fenêtre annoncée 1,05M (500K par défaut dans Codex, extensible à 872K) et 68,9 % sur AutomationBench-AA v1.5 ; limité par MLCR-AA modeste (37,2 %), un taux d'hallucination de 55,43 % sur AA-Omniscience v1.1 et une falaise tarifaire rétroactive au-delà de 272K en API."
+      "score": 2,
+      "justification": "2 $ par million de tokens en entrée, départ à 3. −1 : 60,0 % d'hallucination à high et 61,1 % à medium sur AA-Omniscience v1.1, au-dessus du seuil de 50 % à tous les efforts. Pas de bonus : 67 tokens par seconde à high, sous le seuil de 150, et absent de BIRD Mini-Dev. Tarif doublé en entrée au-delà de 272K tokens."
     },
     "joker": {
-      "score": 3,
-      "justification": "Scores honnêtes à coût contenu sur DeepRSI v1.1 (1570 Elo), HLE-Diamond (64,0 %) et Terminal-Bench-Science 0.1 (67,6 %), plus support de reasoning.mode=pro en Responses API ; en retrait sur la recherche complexe (FrontierPhysics 21,8 %, sous le seuil High en AI Self-Improvement dans la System Card p.8)."
+      "score": 4,
+      "justification": "Terminal-Bench-Science 0.1 (Artificial Analysis) : 66,7 % à xhigh, 67,6 % à high et à max, départ à 4, sans ajustement. Second appui indépendant : 67,1 % à max chez Vals AI. Pas de bonus : 8e sur HLE-Diamond (64,0 % à max) et 6e sur DeepRSI. À medium, 60,5 % donnerait 3."
     },
     "auditor": {
       "score": 2,
-      "justification": "Sur PR réelles (Qodex AACR-Bench, 70 revues à medium), précision de 12,7 % (87,3 % de constats non appariés), 14,6 % de correspondance humaine (F1 0,14), 8,49 constats/revue, 2/4 fausses alertes sur code propre et 11 bugs critiques déclassés en majeurs ; 55,43 % d'hallucination sur AA-Omniscience v1.1 et blocages cyber_policy sur revues ordinaires (#70603) (baisse de la note V1 de 3 à 2)."
+      "justification": "Absent de Kodus, la mesure commune : l'échelle conserve la note en place, confirmée par le propriétaire de Takt (26 décembre 2026). Beaucoup de bruit sur de vraies PR : 27,5 % de précision à high chez CodeRabbit (21/12/2026) et 12,7 % à medium chez Qodex. Il trouve pourtant 75,5 % des bugs connus chez CodeRabbit, autant que Claude Opus 5.6, et atteint 91,6 % de précision à high sur MacroscopeBench. À réserver à un second avis filtré."
     }
   },
   "variants": [
@@ -179,15 +179,15 @@
       },
       {
         "metric": "AA Intelligence Index v5.1.1",
-        "score": "54 (max) / 52 (xhigh) / 51 (high) / 48 (medium) / 36 (low)",
-        "context": "API OpenAI (médiane des pairs >1 $/M : 47) ; coût max 1,14 $/tâche",
+        "score": "53.8 (max) / 51.8 (xhigh) / 51.1 (high) / 47.9 (medium) / 35.9 (low)",
+        "context": "API OpenAI (médiane des pairs >1 $/M : 47) ; coût 1,14 $/tâche à max, 0,65 $ à high ; le 54 affiché à max est un arrondi",
         "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-2-sol",
-        "date": "2026-12"
+        "date": "2026-12-26"
       },
       {
         "metric": "FrontierCode-AA 2.0",
-        "score": "44.4%",
-        "context": "effort max, évaluation Artificial Analysis",
+        "score": "44.4% (max) / 42.8% (xhigh) / 40.2% (high) / 41.4% (medium) / 31.4% (low)",
+        "context": "évaluation Artificial Analysis",
         "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-2-sol",
         "date": "2026-12"
       },
@@ -207,8 +207,8 @@
       },
       {
         "metric": "Terminal-Bench-Science 0.1",
-        "score": "67.6%",
-        "context": "effort max, évaluation Artificial Analysis",
+        "score": "67.6% (max) / 66.7% (xhigh) / 67.6% (high) / 60.5% (medium) / 37.1% (low)",
+        "context": "évaluation Artificial Analysis ; 67,14 % ± 5,65 à max chez Vals AI",
         "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-2-sol",
         "date": "2026-12"
       },
@@ -222,7 +222,7 @@
       {
         "metric": "AA-Omniscience v1.1",
         "score": "61.63% précision / 44.57% non-hallucination",
-        "context": "effort max, évaluation Artificial Analysis (soit 55,43 % de taux d'hallucination)",
+        "context": "effort max, évaluation Artificial Analysis ; taux d'hallucination : 55,4 % (max), 56,2 % (xhigh), 60,0 % (high), 61,1 % (medium), 65,8 % (low)",
         "sourceUrl": "https://artificialanalysis.ai/models/gpt-6-2-sol",
         "date": "2026-12"
       },
@@ -253,6 +253,55 @@
         "context": "effort medium, 70 revues (35 PR × 2), 594 constats (8,49/revue vs 3,44 Opus 5.5), 275 s/revue (2,35× plus lent qu'Opus 5.5), 0,98 $/commentaire humain apparié",
         "sourceUrl": "https://qodex.ai/blog/gemini-4-neon-vs-claude-opus-5-5-vs-gpt-6-2-sol",
         "date": "2026-11"
+      },
+      {
+        "metric": "Code Arena WebDev (Elo)",
+        "score": "1756 (12e)",
+        "context": "Arena, votes humains, effort max, 4 559 votes",
+        "sourceUrl": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-23"
+      },
+      {
+        "metric": "Vibe Code Bench v1.1.1",
+        "score": "79.48% (7e)",
+        "context": "Vals AI, effort max, harnais OpenHands, 3,23 $ et 47 min 51 s par test",
+        "sourceUrl": "https://www.vals.ai/benchmarks/vibe-code",
+        "date": null
+      },
+      {
+        "metric": "CWE-bench v2",
+        "score": "66.0% au premier essai (12e) / 74.0% sur 4 essais",
+        "context": "Classement public de Collinear AI : 250 tâches, Codex, 0,81 $ par essai",
+        "sourceUrl": "https://cwe-bench.collinear.ai/",
+        "date": null
+      },
+      {
+        "metric": "CodeRabbit (21 déc. 2026)",
+        "score": "75.5% de rappel / 27.5% de précision",
+        "context": "effort high, 31,3 commentaires par PR (Claude Opus 5.6 : 75,5 % / 38,5 %, 20,3 commentaires) ; précision donnée comme un plancher",
+        "sourceUrl": "https://www.coderabbit.ai/blog/claude-opus-sonnet-5-6-code-review",
+        "date": "2026-12-21"
+      },
+      {
+        "metric": "CodeRabbit (19 nov. 2026)",
+        "score": "74.1% de rappel / 25.9% de précision (high) ; 72.8% / 32.7% (low)",
+        "context": "ancien protocole, non comparable aux chiffres du 21 décembre",
+        "sourceUrl": "https://www.coderabbit.ai/blog/gpt-6-2-sol-and-astra-review",
+        "date": "2026-11-19"
+      },
+      {
+        "metric": "MacroscopeBench",
+        "score": "81.7 (high) / 80.0 (medium) / 73.0 (low)",
+        "context": "rappel 73,8 % et précision 91,6 % à high, 0,69 $ par revue",
+        "sourceUrl": "https://macroscope.com/benchmark",
+        "date": null
+      },
+      {
+        "metric": "CursorBench 4.1",
+        "score": "57.3% (max) / 53.8% (xhigh) / 53.0% (high) / 50.5% (medium) / 38.4% (low)",
+        "context": "Cursor ; coût moyen par tâche : 1,67 $ (max), 1,23 $ (xhigh), 1,06 $ (high), 0,79 $ (medium), 0,36 $ (low)",
+        "sourceUrl": "https://cursor.com/cursorbench",
+        "date": null
       }
     ],
     "vendor": [
@@ -482,7 +531,7 @@
       "status": "open",
       "symptom": "Régressions comportementales récurrentes sur GPT-6.2 Astra et Sol (y compris à effort xhigh) : instructions ignorées, travail incomplet, initiatives hors périmètre, rapports de fin inexacts et répétition d'erreurs après correction (13 interventions correctives sur Sol dans l'audit du rapporteur).",
       "workaround": "Découper en étapes courtes, cadrer explicitement les fichiers autorisés, imposer une vérification exécutable et ne pas laisser en autonomie longue sans point de contrôle.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "codex-63434",
@@ -494,7 +543,7 @@
       "status": "open",
       "symptom": "GPT-6.2 Sol dans Codex s'arrête de façon répétée après une fraction seulement d'un plan approuvé, malgré PRD, AGENTS.md, checklists et critères d'acceptation documentés.",
       "workaround": "Piloter l'exécution ligne par ligne à partir d'un seul critère d'acceptation non coché et de la commande de test d'intégration correspondante, plutôt que d'ajouter une consigne générique « continue ».",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "codex-63939",
@@ -506,7 +555,7 @@
       "status": "open",
       "symptom": "Faux positifs cybersécurité répétés sur gpt-6.2-sol (Codex CLI 0.172.0 et extension VS Code, y compris en sandbox hors ligne) pendant du débogage C++, du développement Vulkan/shaders, d'émulateur ou de micro-noyau Rust.",
       "workaround": "Reformuler les tâches en isolant le vocabulaire bas niveau/mémoire, ou basculer vers un autre modèle (ou demander Daybreak Red si éligible).",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "codex-70603",
@@ -518,7 +567,7 @@
       "status": "open",
       "symptom": "Deux revues non interactives (`codex exec -m gpt-6.2-sol`, CLI 0.178.0) sur du code PHP propre ont été interrompues à 69 257 et 111 825 tokens sans sortie par le filtre `cyber_policy`, même après suppression de la section sécurité du prompt.",
       "workaround": "Éviter `codex exec -m gpt-6.2-sol` pour les revues non interactives à connotation sécurité/fiabilité ou utiliser un autre modèle pour la revue.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "codex-68524",
@@ -530,7 +579,7 @@
       "status": "open",
       "symptom": "Épuisement anormalement rapide du quota 5 h ChatGPT Plus avec GPT-6.2 Sol (High et Medium) depuis la fusion Chat/Work (15–16 déc. 2026) : 1–2 % sur une réponse triviale sans outil, 12 % pour deux petites tâches à Medium, confirmé dans les journaux JSONL locaux de Codex.",
       "workaround": "Surveiller `/status` et Settings → Usage, abaisser l'effort à `low`/`medium` et réserver GPT-6 Luna aux échanges simples.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "codex-62246",
@@ -542,7 +591,7 @@
       "status": "open",
       "symptom": "Avec Codex CLI 0.169.1 sur un endpoint Responses (`store: false`), la frontière de cache implicite de gpt-6.2-sol exclut la sortie assistant du tour précédent (contrairement à gpt-6.1-sol), laissant un écart d'environ `previous.output_tokens + ~200` tokens non cachés à chaque tour.",
       "workaround": "Garder des sorties assistant concises, préserver un préfixe strictement append-only et contrôler `cached_tokens` en usage clé API.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "codex-66433",
@@ -554,7 +603,7 @@
       "status": "open",
       "symptom": "Sur Codex Desktop macOS, l'option `ultra` (et parfois `max`) disparaît de manière intermittente du sélecteur pour `gpt-6.2-sol` local sans message explicatif, bien que `codex app-server` `model/list` et `models_cache.json` la déclarent supportée.",
       "workaround": "Activer « Ultra in model picker slider » dans Settings > Configuration ou sélectionner l'effort via Codex CLI (`/model` → More reasoning).",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "codex-66199",
@@ -566,7 +615,7 @@
       "status": "open",
       "symptom": "Sur Windows avec Pro 200 $, `gpt-6.2-sol` à `xhigh` en `service_tier=\"ultrafast\"` (et en comparaison `fast`) subit des rejets répétés `server_is_overloaded` (Retry-After ~336–346 s, jusqu'à ~724 s avant première sortie) et retombe à ~24 tok/s.",
       "workaround": "Revenir au palier de vitesse Standard par défaut tant que la capacité Fast/Ultrafast est saturée.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "codex-62239",
@@ -578,7 +627,7 @@
       "status": "open",
       "symptom": "Dans Codex Desktop, `gpt-6.2-sol` (effort max) enregistre `model_context_window = 475000` au démarrage du tour mais rapporte `258400` dans les événements `token_count` alors que `input_tokens` atteint 453 331 (6 compactions automatiques en ~15 min).",
       "workaround": "Ne pas se fier uniquement à la jauge UI et déclencher un handoff propre avant 250K tokens.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "codex-32486",
@@ -590,7 +639,7 @@
       "status": "open",
       "symptom": "Ouverte sur GPT-5.6 Sol/Luna (fenêtre par défaut Codex 372K / 353,4K effective franchissant le seuil tarifaire 272K sans opt-in) ; la même exposition existe en usage API sur gpt-6.2-sol dont le défaut Codex est 500K face au palier 272K (×2 entrée/cache, ×1,5 sortie).",
       "workaround": "En usage clé API, plafonner `model_context_window` sous 272K dans `config.toml` ou compacter/effectuer un handoff avant 250K tokens.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "codex-13491",
@@ -602,7 +651,7 @@
       "status": "open",
       "symptom": "Un worker lancé dans Codex avec `fork_context: true` hérite du dernier message utilisateur du thread parent (adressé à l'orchestrateur) et tente à son tour de déléguer récursivement au lieu d'exécuter sa tâche assignée.",
       "workaround": "Ne pas utiliser `fork_context: true` ; instancier les sous-agents avec un prompt autonome explicitant leur périmètre exact.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "codex-28316",
@@ -614,7 +663,7 @@
       "status": "open",
       "symptom": "Codex persiste les images `data:image/*;base64,...` (`FunctionCallOutputContentItem::InputImage`) dans l'historique d'outils et les renvoie à chaque requête `/v1/responses` suivante, provoquant une croissance non bornée (cas observé : 8,34 Mo / ~5,7M tokens, échecs 502/524).",
       "workaround": "Isoler les analyses de captures/images dans une session courte dédiée et ne transférer que le résumé textuel dans le fil principal.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "paseo-2231",
@@ -626,7 +675,7 @@
       "status": "fixed",
       "symptom": "Dans Paseo, configurer un `appendSystemPrompt` global remplaçait `collaborationMode.settings.developer_instructions` de Codex et lui faisait éditer du code en Plan mode ; corrigé le 16 nov. 2026 via PR #9781.",
       "workaround": "Mettre à jour Paseo vers une version incluant #9781 (ou laisser `appendSystemPrompt` global vide sur versions antérieures).",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     }
   ],
   "injectableRule": "gpt-6.2-sol : ≤272K API (falaise ×2), med–xhigh (≠none/max), lister obstacles, tâches cadrées (#63434), éviter revue PR",
@@ -739,13 +788,13 @@
       "title": "Artificial Analysis — GPT-6.2 Sol Model Page",
       "url": "https://artificialanalysis.ai/models/gpt-6-2-sol",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "Artificial Analysis — AI Coding Agent Benchmarks & Leaderboard",
       "url": "https://artificialanalysis.ai/agents/coding-agents",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "Semgrep — Best AI Models for Security Engineering (Colosseum Study)",
@@ -775,73 +824,73 @@
       "title": "openai/codex#63466",
       "url": "https://github.com/openai/codex/issues/63466",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "openai/codex#63434",
       "url": "https://github.com/openai/codex/issues/63434",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "openai/codex#63939",
       "url": "https://github.com/openai/codex/issues/63939",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "openai/codex#70603",
       "url": "https://github.com/openai/codex/issues/70603",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "openai/codex#68524",
       "url": "https://github.com/openai/codex/issues/68524",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "openai/codex#62246",
       "url": "https://github.com/openai/codex/issues/62246",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "openai/codex#66433",
       "url": "https://github.com/openai/codex/issues/66433",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "openai/codex#66199",
       "url": "https://github.com/openai/codex/issues/66199",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "openai/codex#62239",
       "url": "https://github.com/openai/codex/issues/62239",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "openai/codex#32486",
       "url": "https://github.com/openai/codex/issues/32486",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "openai/codex#13491",
       "url": "https://github.com/openai/codex/issues/13491",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "openai/codex#28316",
       "url": "https://github.com/openai/codex/issues/28316",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "openai/codex#65394",
@@ -853,7 +902,79 @@
       "title": "getpaseo/paseo#2231",
       "url": "https://github.com/getpaseo/paseo/issues/2231",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Arena — leaderboard-dataset (Code Arena WebDev)",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Vals AI — Vibe Code Bench v1.1.1",
+      "url": "https://www.vals.ai/benchmarks/vibe-code",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Vals AI — GPT-6.2 Sol",
+      "url": "https://www.vals.ai/models/openai_gpt-6.2-sol",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Collinear AI — CWE-bench v2",
+      "url": "https://cwe-bench.collinear.ai/",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "CodeRabbit — Opus 5.6 and Sonnet 5.6 for code review",
+      "url": "https://www.coderabbit.ai/blog/claude-opus-sonnet-5-6-code-review",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "CodeRabbit — GPT-6.2 Sol and Astra review",
+      "url": "https://www.coderabbit.ai/blog/gpt-6-2-sol-and-astra-review",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Macroscope — MacroscopeBench",
+      "url": "https://macroscope.com/benchmark",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Cursor — CursorBench 4.1",
+      "url": "https://cursor.com/cursorbench",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Kodus — Best LLMs for code review (GPT-6.2 Sol absent)",
+      "url": "https://kodus.io/en/best-llms-for-code-review/",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "openai/codex#62195",
+      "url": "https://github.com/openai/codex/issues/62195",
+      "type": "github_issue",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "openai/codex#65102",
+      "url": "https://github.com/openai/codex/issues/65102",
+      "type": "github_issue",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "openai/codex#66083",
+      "url": "https://github.com/openai/codex/issues/66083",
+      "type": "github_issue",
+      "accessedAt": "2026-12-26"
     }
   ],
   "engine": {

@@ -468,6 +468,24 @@ describe('effort recommendations (m-08)', () => {
     });
     expect(neon.defaultEffort).toBe('high');
   });
+
+  it('GPT-6.2 Sol : notes de la revue, Chirurgiens à high (décision utilisateur du 2026-12-26)', () => {
+    const sol = rawModels.find((m) => m.id === 'gpt-6.2-sol')!;
+    // Lead et Bâtisseurs : malus d'arrêts prématurés retenu. Chirurgiens 4 fixé à la main (grille : 3 à high).
+    // Auditeurs : mesure commune absente, note en place conservée.
+    expect(sol.scores).toEqual({
+      lead: 2,
+      builders: 3,
+      ui_systems: 3,
+      surgeons: 4,
+      data_scouts: 2,
+      joker: 4,
+      auditor: 2,
+    });
+    expect(sol.recommendedEfforts.surgeons).toMatch(/^high/);
+    expect(sol.recommendedEfforts.surgeons).not.toContain('xhigh');
+    expect(sol.avoidEfforts.map((a) => a.effort)).toContain('max');
+  });
 });
 
 describe('role preferences (m-17)', () => {

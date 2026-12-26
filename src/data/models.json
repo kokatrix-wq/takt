@@ -1186,10 +1186,10 @@
         "lead": "high (xhigh arbitrage multi-étapes)",
         "builders": "medium–high (xhigh sur tâches complexes)",
         "ui_systems": "medium–high",
-        "surgeons": "high (scan sécu/tests cadrés ; xhigh si complexe)",
+        "surgeons": "high (scan sécu/tests cadrés)",
         "data_scouts": "low–medium",
         "joker": "xhigh",
-        "auditor": "high (second avis cadré ; bruyant en revue PR)"
+        "auditor": "low–medium (second avis cadré ; plus bruyant à high)"
       },
       "avoidEfforts": [
         {
@@ -1209,12 +1209,12 @@
       "status": "recommended",
       "inReferencePreset": true,
       "scores": {
-        "lead": 3,
-        "builders": 4,
+        "lead": 2,
+        "builders": 3,
         "ui_systems": 3,
         "surgeons": 4,
-        "data_scouts": 4,
-        "joker": 3,
+        "data_scouts": 2,
+        "joker": 4,
         "auditor": 2
       },
       "capabilities": {
@@ -1279,7 +1279,7 @@
           "status": "open",
           "symptom": "Régressions comportementales récurrentes sur GPT-6.2 Astra et Sol (y compris à effort xhigh) : instructions ignorées, travail incomplet, initiatives hors périmètre, rapports de fin inexacts et répétition d'erreurs après correction (13 interventions correctives sur Sol dans l'audit du rapporteur).",
           "workaround": "Découper en étapes courtes, cadrer explicitement les fichiers autorisés, imposer une vérification exécutable et ne pas laisser en autonomie longue sans point de contrôle.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "codex-63434",
@@ -1290,7 +1290,7 @@
           "status": "open",
           "symptom": "GPT-6.2 Sol dans Codex s'arrête de façon répétée après une fraction seulement d'un plan approuvé, malgré PRD, AGENTS.md, checklists et critères d'acceptation documentés.",
           "workaround": "Piloter l'exécution ligne par ligne à partir d'un seul critère d'acceptation non coché et de la commande de test d'intégration correspondante, plutôt que d'ajouter une consigne générique « continue ».",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "codex-63939",
@@ -1301,7 +1301,7 @@
           "status": "open",
           "symptom": "Faux positifs cybersécurité répétés sur gpt-6.2-sol (Codex CLI 0.172.0 et extension VS Code, y compris en sandbox hors ligne) pendant du débogage C++, du développement Vulkan/shaders, d'émulateur ou de micro-noyau Rust.",
           "workaround": "Reformuler les tâches en isolant le vocabulaire bas niveau/mémoire, ou basculer vers un autre modèle (ou demander Daybreak Red si éligible).",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "codex-70603",
@@ -1312,7 +1312,7 @@
           "status": "open",
           "symptom": "Deux revues non interactives (`codex exec -m gpt-6.2-sol`, CLI 0.178.0) sur du code PHP propre ont été interrompues à 69 257 et 111 825 tokens sans sortie par le filtre `cyber_policy`, même après suppression de la section sécurité du prompt.",
           "workaround": "Éviter `codex exec -m gpt-6.2-sol` pour les revues non interactives à connotation sécurité/fiabilité ou utiliser un autre modèle pour la revue.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "codex-68524",
@@ -1323,7 +1323,7 @@
           "status": "open",
           "symptom": "Épuisement anormalement rapide du quota 5 h ChatGPT Plus avec GPT-6.2 Sol (High et Medium) depuis la fusion Chat/Work (15–16 déc. 2026) : 1–2 % sur une réponse triviale sans outil, 12 % pour deux petites tâches à Medium, confirmé dans les journaux JSONL locaux de Codex.",
           "workaround": "Surveiller `/status` et Settings → Usage, abaisser l'effort à `low`/`medium` et réserver GPT-6 Luna aux échanges simples.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "codex-62246",
@@ -1334,7 +1334,7 @@
           "status": "open",
           "symptom": "Avec Codex CLI 0.169.1 sur un endpoint Responses (`store: false`), la frontière de cache implicite de gpt-6.2-sol exclut la sortie assistant du tour précédent (contrairement à gpt-6.1-sol), laissant un écart d'environ `previous.output_tokens + ~200` tokens non cachés à chaque tour.",
           "workaround": "Garder des sorties assistant concises, préserver un préfixe strictement append-only et contrôler `cached_tokens` en usage clé API.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "codex-66433",
@@ -1345,7 +1345,7 @@
           "status": "open",
           "symptom": "Sur Codex Desktop macOS, l'option `ultra` (et parfois `max`) disparaît de manière intermittente du sélecteur pour `gpt-6.2-sol` local sans message explicatif, bien que `codex app-server` `model/list` et `models_cache.json` la déclarent supportée.",
           "workaround": "Activer « Ultra in model picker slider » dans Settings > Configuration ou sélectionner l'effort via Codex CLI (`/model` → More reasoning).",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "codex-66199",
@@ -1356,7 +1356,7 @@
           "status": "open",
           "symptom": "Sur Windows avec Pro 200 $, `gpt-6.2-sol` à `xhigh` en `service_tier=\"ultrafast\"` (et en comparaison `fast`) subit des rejets répétés `server_is_overloaded` (Retry-After ~336–346 s, jusqu'à ~724 s avant première sortie) et retombe à ~24 tok/s.",
           "workaround": "Revenir au palier de vitesse Standard par défaut tant que la capacité Fast/Ultrafast est saturée.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "codex-62239",
@@ -1367,7 +1367,7 @@
           "status": "open",
           "symptom": "Dans Codex Desktop, `gpt-6.2-sol` (effort max) enregistre `model_context_window = 475000` au démarrage du tour mais rapporte `258400` dans les événements `token_count` alors que `input_tokens` atteint 453 331 (6 compactions automatiques en ~15 min).",
           "workaround": "Ne pas se fier uniquement à la jauge UI et déclencher un handoff propre avant 250K tokens.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "codex-32486",
@@ -1378,7 +1378,7 @@
           "status": "open",
           "symptom": "Ouverte sur GPT-5.6 Sol/Luna (fenêtre par défaut Codex 372K / 353,4K effective franchissant le seuil tarifaire 272K sans opt-in) ; la même exposition existe en usage API sur gpt-6.2-sol dont le défaut Codex est 500K face au palier 272K (×2 entrée/cache, ×1,5 sortie).",
           "workaround": "En usage clé API, plafonner `model_context_window` sous 272K dans `config.toml` ou compacter/effectuer un handoff avant 250K tokens.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "codex-13491",
@@ -1389,7 +1389,7 @@
           "status": "open",
           "symptom": "Un worker lancé dans Codex avec `fork_context: true` hérite du dernier message utilisateur du thread parent (adressé à l'orchestrateur) et tente à son tour de déléguer récursivement au lieu d'exécuter sa tâche assignée.",
           "workaround": "Ne pas utiliser `fork_context: true` ; instancier les sous-agents avec un prompt autonome explicitant leur périmètre exact.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "codex-28316",
@@ -1400,7 +1400,7 @@
           "status": "open",
           "symptom": "Codex persiste les images `data:image/*;base64,...` (`FunctionCallOutputContentItem::InputImage`) dans l'historique d'outils et les renvoie à chaque requête `/v1/responses` suivante, provoquant une croissance non bornée (cas observé : 8,34 Mo / ~5,7M tokens, échecs 502/524).",
           "workaround": "Isoler les analyses de captures/images dans une session courte dédiée et ne transférer que le résumé textuel dans le fil principal.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "paseo-2231",
@@ -1411,7 +1411,7 @@
           "status": "fixed",
           "symptom": "Dans Paseo, configurer un `appendSystemPrompt` global remplaçait `collaborationMode.settings.developer_instructions` de Codex et lui faisait éditer du code en Plan mode ; corrigé le 16 nov. 2026 via PR #9781.",
           "workaround": "Mettre à jour Paseo vers une version incluant #9781 (ou laisser `appendSystemPrompt` global vide sur versions antérieures).",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         }
       ]
     },

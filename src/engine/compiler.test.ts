@@ -427,7 +427,8 @@ describe('C3 — ranking.ts (M-12, m-17)', () => {
     );
     expect(top4).toEqual({
       lead: ['claude-opus-5-5', 'claude-fable-5-2', 'gemini-4-neon', 'gpt-6.3-astra'],
-      builders: ['gemini-4-neon', 'gpt-6.3-astra', 'claude-sonnet-5-5', 'gpt-6.2-sol'],
+      // Sol 4 -> 3 (décision utilisateur du 2026-12-26) : arrêts avant la fin du plan. DeepSeek V4.1 Flash 1214 prend la 4e place.
+      builders: ['gemini-4-neon', 'gpt-6.3-astra', 'claude-sonnet-5-5', 'deepseek-v4.1-flash-1214'],
       ui_systems: ['gpt-6.3-astra', 'claude-fable-5-2', 'gemini-4-neon', 'claude-opus-5-5'],
       // Fable 5.2 : chirurgiens 4 -> 5 (fiche V2 : FrontierCode 2.0, FrontierSWE v2, CWE-bench v2).
       surgeons: ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-2', 'gemini-4-neon'],
@@ -1075,8 +1076,9 @@ describe('C3 — harnais déconseillés en Lead : rétrogradés, pas exclus', ()
       'claude-opus-5-6',
       'claude-sonnet-5-6',
       'gpt-6.3-astra',
-      'gpt-6.2-sol',
       'claude-haiku-5-5',
+      // Sol 3 -> 2 en Lead (décision utilisateur du 2026-12-26) : il rejoint les Leads faibles.
+      'gpt-6.2-sol',
       'gpt-6-luna',
     ]);
     const group = (m: ModelSpec) =>
@@ -1274,7 +1276,8 @@ describe('Presets sur Opus 5.6 et Sonnet 5.6', () => {
   });
 
   // Valeurs relevées sur les presets 5.5, avant le passage aux 5.6 ; dans Paseo, Astra remplace Kimi en 2e repli du Joker
-  // depuis que Kimi y est noté 2 (décision utilisateur du 2026-12-26) :
+  // depuis que Kimi y est noté 2 ; dans le duo, Sol quitte les replis des Bâtisseurs et de Data et passe 1er repli du Joker
+  // depuis sa revue (décisions utilisateur du 2026-12-26) :
   // replis Lead | familles « principal>repli,repli » | auditeurs « producteur>auditeur,repli » | double avis PR critique.
   const ROUTING_55: Record<string, string[]> = {
     'traycer-reference': [
@@ -1297,7 +1300,7 @@ describe('Presets sur Opus 5.6 et Sonnet 5.6', () => {
     ],
     'duo-claude-codex': [
       'gpt-6.3-astra,claude-sonnet-5-5',
-      'gpt-6.3-astra>claude-sonnet-5-5,gpt-6.2-sol gpt-6.3-astra>claude-opus-5-5,gpt-6.2-sol claude-sonnet-5-5>claude-opus-5-5,gpt-6.2-sol claude-haiku-5-5>gpt-6-luna,gpt-6.2-sol gpt-6.3-astra>claude-opus-5-5,gpt-6.2-sol',
+      'gpt-6.3-astra>claude-sonnet-5-5,claude-opus-5-5 gpt-6.3-astra>claude-opus-5-5,gpt-6.2-sol claude-sonnet-5-5>claude-opus-5-5,gpt-6.2-sol claude-haiku-5-5>gpt-6-luna,claude-sonnet-5-5 gpt-6.3-astra>gpt-6.2-sol,claude-opus-5-5',
       'claude>gpt-6.3-astra codex>claude-opus-5-5,claude-sonnet-5-5',
       'codex>claude-opus-5-5',
     ],
