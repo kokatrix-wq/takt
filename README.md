@@ -41,9 +41,10 @@ Les packs prêts couvrent les abonnements Claude, ChatGPT (Codex) et Google (Ant
 
 - **Une note par rôle, pas de note globale.** Un modèle peut être bon pour corriger un bug et mauvais pour diriger un chantier.
 - **Un calcul public.** Les mesures, les seuils, les bonus et les malus de chaque rôle sont écrits sur la page Notation, avec un exemple complet et les limites de la méthode.
+- **Une revue croisée des notes.** Pour chaque modèle revu, la fiche est confrontée à un dossier de recherche approfondi et aux grilles publiées. Les écarts sont relevés, puis le propriétaire de Takt arbitre. Ce travail avance modèle par modèle : tous ne sont pas encore passés par là.
 - **Les chiffres de l’éditeur à part.** Les mesures faites par des tiers et celles publiées par le fabricant du modèle sont dans deux blocs séparés. Dans la méthode, un chiffre d’éditeur ne peut jamais faire monter une note.
 - **Les trous restent visibles.** Quand une donnée manque, la fiche affiche « Non documenté ».
-- **Les bugs connus sont suivis.** Chaque bug a son état, son contournement, sa date de vérification et un lien vers son signalement sur GitHub.
+- **Les bugs connus sont suivis.** Chaque bug a son état, son contournement quand il existe, sa date de vérification et un lien vers son signalement sur GitHub.
 - **Le code est relu par une autre IA.** Les guides pour orchestrateur confient la relecture à un modèle d’un autre outil et d’un autre fournisseur que l’auteur. Si vos abonnements ne le permettent pas, Takt le signale et demande une relecture humaine.
 
 **Vos données :** pas de compte, pas de clé API, pas de serveur applicatif. Le code de Takt ne contient aucun outil de mesure d’audience et n’enregistre rien dans votre navigateur. Pour garder une configuration, copiez son lien ou exportez-la. Le site est hébergé par Vercel, qui reçoit les demandes de pages comme tout hébergeur. Si vous donnez Takt à votre IA, votre projet reste soumis aux règles de cette IA.
@@ -90,7 +91,7 @@ Le résultat s’affiche dans 5 onglets :
 
 Et aussi :
 
-- **Détecteur d’angles morts** : il signale un réglage incompatible, une relecture croisée impossible ou l’absence de modèle adapté à une tâche. Trois niveaux : « À corriger », « Points de vigilance », « Pour information ».
+- **Détecteur d’angles morts** : il signale un réglage incompatible, une relecture du code par un autre outil impossible ou l’absence de modèle adapté à une tâche. Trois niveaux : « À corriger », « Points de vigilance », « Pour information ».
 - **Santé du fichier** : une jauge indique si un guide devient trop long pour être bien suivi.
 - **Télécharger le pack ZIP** : tous les fichiers, avec un `INSTALL.md` qui dit où placer chacun. Les contenus à placer hors du dépôt sont signalés.
 - **Partager le lien** : la configuration est écrite dans l’adresse elle-même (`#config=...`). Vous décidez d’y inclure ou non le contexte de votre projet. Vous pouvez aussi l’exporter et l’importer en `.json`.
@@ -111,7 +112,7 @@ Chaque rôle a une **mesure commune**, la même pour tous les modèles : un test
 
 ### Ce qu’il faut savoir avant de s’y fier
 
-- **La revue des notes est en cours.** Elle avance modèle par modèle : la fiche est confrontée à un dossier de recherche approfondi et aux grilles, puis le propriétaire de Takt arbitre. Une partie des modèles seulement est passée par là. Les autres notes sont plus anciennes et peuvent s’écarter des grilles.
+- **La revue croisée des notes est en cours.** Les notes des modèles pas encore revus sont plus anciennes et peuvent s’écarter des grilles.
 - **Quelques notes sont fixées à la main** par le propriétaire. Elles sont signalées avec leur raison.
 - **Aucun contre-audit indépendant n’a encore eu lieu.**
 - **Des mesures manquent** pour une partie des modèles, et aucun test commun ne mesure directement la capacité à diriger d’autres agents.
