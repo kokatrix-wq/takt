@@ -504,6 +504,22 @@ describe('effort recommendations (m-08)', () => {
     expect(luna.avoidEfforts.map((a) => a.effort)).toEqual(expect.arrayContaining(['none', 'low', 'medium']));
     expect(luna.defaultEffort).toBe('high');
   });
+
+  it('Claude Haiku 5.5 : notes de la revue, xhigh et max déconseillés (décision utilisateur du 2026-12-26)', () => {
+    const haiku = rawModels.find((m) => m.id === 'claude-haiku-5-5')!;
+    // Auditeurs : mesure commune absente, note en place conservée.
+    expect(haiku.scores).toEqual({
+      lead: 1,
+      builders: 1,
+      ui_systems: 1,
+      surgeons: 1,
+      data_scouts: 5,
+      joker: 1,
+      auditor: 2,
+    });
+    expect(haiku.avoidEfforts.map((a) => a.effort)).toEqual(expect.arrayContaining(['xhigh', 'max']));
+    expect(haiku.defaultEffort).toBe('medium');
+  });
 });
 
 describe('role preferences (m-17)', () => {

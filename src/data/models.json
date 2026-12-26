@@ -654,6 +654,10 @@
       },
       "avoidEfforts": [
         {
+          "effort": "xhigh",
+          "reason": "Réponses visibles parfois vides en conversation multi-tours (Anthropic) et 1,33 $/tâche sur AA Index v5.1.1, contre 0,46 $ à medium."
+        },
+        {
           "effort": "max",
           "reason": "Très verbeux et coûteux sur AA Index v5.1.1 : 2,28 $/tâche, 18,3 min/tâche (TTFA 178,91 s) et 281k tokens de sortie pour un score de 34."
         }
@@ -661,15 +665,15 @@
       "announcedContextK": 1000,
       "announcedContextLabel": "1M (128K out ; surtaxe ×5 >100K)",
       "reliableContextK": null,
-      "reliableContextLabel": "Non documenté (falaise tarifaire ×5 >100K)",
+      "reliableContextLabel": "Aucun seuil unique établi : dépend de la réflexion et du type de question (falaise tarifaire ×5 >100K)",
       "pricingCliffK": 100,
       "status": "recommended",
       "inReferencePreset": true,
       "scores": {
         "lead": 1,
-        "builders": 2,
-        "ui_systems": 2,
-        "surgeons": 2,
+        "builders": 1,
+        "ui_systems": 1,
+        "surgeons": 1,
         "data_scouts": 5,
         "joker": 1,
         "auditor": 2
@@ -681,8 +685,8 @@
         "cveSecurity": false,
         "lowHallucination": false
       },
-      "rationale": "Éclaireur rapide et économique ≤100K (154 tok/s direct Anthropic, 0,10 $/0,50 $/M, 82,7 % AA-LCR, 34,3 % TB 4.1 max / 15,2 % med) ; falaise ×5 confirmée >100K, hallucinations élevées (AA-Omniscience 65,77 % max) et très verbeux à max (2,28 $/tâche).",
-      "compactLimit": "haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585)",
+      "rationale": "Éclaireur rapide et économique ≤100K (223 tok/s à medium selon AA, 0,10 $/0,50 $/M, 82,7 % AA-LCR, 34,3 % TB 4.1 max / 15,2 % med) ; falaise ×5 confirmée >100K, réponses factuelles peu fiables sans source (40,4 % d'hallucination à medium) et très verbeux à max (2,28 $/tâche).",
+      "compactLimit": "haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠xhigh/max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585)",
       "pitfalls": [
         {
           "id": "haiku-5-5-cliff-100k",
@@ -690,7 +694,7 @@
           "category": "api",
           "summary": "Falaise tarifaire ×5 dès 100K tokens (cache et blocs de réflexion inclus) et verbosité excessive à max",
           "impact": "Toute requête >100K passe à 0,50 $/2,50 $/M ; à effort max, 281k tokens de sortie et 2,28 $/tâche (18,3 min) sur AA Index.",
-          "rule": "Compacter sous 90K tokens (trigger < 100K) et rester en medium/high ; éviter max."
+          "rule": "Compacter sous 90K tokens (trigger < 100K) et rester en medium/high ; éviter xhigh et max."
         },
         {
           "id": "haiku-5-5-idle-compaction-alias",
@@ -734,7 +738,7 @@
           "status": "open",
           "symptom": "Avec --model haiku (alias qui bascule sur Sonnet en mode plan), la compaction d'inactivité à 54 min est systématiquement ignorée avec le motif prefix_changed, laissant les sessions longues non compactées.",
           "workaround": "Lancer Claude Code avec --model claude-haiku-5-5 au lieu de l'alias --model haiku.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "claude-code-115585",
@@ -745,7 +749,7 @@
           "status": "open",
           "symptom": "Faux positifs du garde-fou reasoning_extraction sur des sous-agents Haiku 5.5 analysant des traces reasoning_content d'un autre modèle open-weight (Qwen4) : 11 requêtes bloquées sans modèle de repli.",
           "workaround": "Éviter de transmettre des champs bruts reasoning_content ou balises <thinking> à un sous-agent Haiku 5.5 (renommer les champs ou confier la revue de traces à un autre modèle).",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "claude-code-112162",
@@ -756,7 +760,7 @@
           "status": "open",
           "symptom": "Faux positifs du filtre general_harms dans Claude Desktop (« Paused — Haiku 5.5 safety filters flagged this message. [general_harms] ») bloquant des messages anodins de salutation ou de code sur plusieurs sessions.",
           "workaround": "Aucun correctif confirmé dans l'issue ; ouvrir une nouvelle session ou changer de modèle en cas de blocage.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "opencode-62555",
@@ -767,7 +771,7 @@
           "status": "open",
           "symptom": "Dans OpenCode, revenir à la variante par défaut d'un modèle Claude 5+ émet le marqueur high au lieu du défaut medium de Haiku 5.5, désactiver/réactiver le thinking envoie un effort invalide \"none\" et les changements d'effort/revert/fork invalident le cache prompt.",
           "workaround": "Éviter les bascules de variante ou de thinking en cours de session sur les modèles Claude 5+ dans OpenCode.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "opencode-63318",
@@ -778,7 +782,7 @@
           "status": "open",
           "symptom": "Claude Haiku 5.5 via le provider commandcode dans OpenCode échoue en HTTP 400 (« Invalid discriminator value ... messages.N.role ») en session v2 longue car OpenCode suppose que les endpoints Claude 5+ acceptent des messages system en milieu de conversation.",
           "workaround": "Démarrer une nouvelle session v2 ou éviter le provider commandcode sur les sessions longues.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         }
       ]
     },

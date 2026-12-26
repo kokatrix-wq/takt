@@ -12,7 +12,7 @@
   ],
   "status": "active",
   "releaseDate": "2026-10-07",
-  "lastVerifiedAt": "2026-12-25",
+  "lastVerifiedAt": "2026-12-26",
   "verifiedBy": {
     "workerModel": "gemini-neon",
     "auditorModel": null
@@ -30,31 +30,31 @@
   "roleScores": {
     "lead": {
       "score": 1,
-      "justification": "Score limité sur AA Intelligence Index v5.1.1 (22 à medium, 34 à max) et FrontierCode-AA 2.0 (16,1 % à medium, 34,9 % à max) ; Anthropic le positionne sur l'exécution bornée et les sous-agents, avec surtaxe ×5 au-delà de 100K tokens."
+      "justification": "Artificial Analysis Intelligence Index v5.1.1 : 34,2 à max, 26,3 à high, 22,1 à medium, départ à 1 à tous les efforts (seuil du 2 : 35), sans ajustement. Anthropic le destine à l'exécution bornée et aux sous-agents."
     },
     "builders": {
-      "score": 2,
-      "justification": "Scores d'agent de code modestes : Terminal-Bench 4.1 à 15,2 % (medium), 22,7 % (high) et 34,3 % (max) sur AA (35,86 % sur Vals AI) et FrontierCode-AA 2.0 à 16,1 %–34,9 % ; déclare parfois un travail terminé sans lancer les vérifications à low/medium et devient coûteux/lent à max (2,28 $/tâche, 18,3 min)."
+      "score": 1,
+      "justification": "Artificial Analysis Coding Agent Index v2.1 dans Claude Code : 29,6 à max, seul effort publié et déconseillé, départ à 1 (seuil du 2 : 38). Pas de bonus : 2,25 $ par tâche à cet effort, au-dessus du seuil de 1,50 $. À low et medium, il déclare parfois un travail terminé sans lancer les vérifications (Anthropic). Une petite tâche bien décrite reste possible, avec des tests."
     },
     "ui_systems": {
-      "score": 2,
-      "justification": "Entrée multimodale haute résolution (jusqu'à 2 576 px / 4 784 tokens visuels), 76,59 % sur Vibe Code Bench v1.1.1 (Vals AI) et 72,4 % partiel sur OSWorld 2.1 (éditeur), mais faible sur SWE-bench Multimodal (30,7 % éditeur ; 43,96 % Vals AI) et ~2,5× plus coûteux en tokens visuels sur image 2000×1500 que Haiku 4.5."
+      "score": 1,
+      "justification": "Code Arena WebDev : 1595 Elo à high, 56e au 23/12/2026, départ à 1 (seuil du 2 : 1650), sans ajustement. 76,59 % sur Vibe Code Bench v1.1.1 à max (Vals AI) : entre 70 et 80 %, ni bonus ni malus."
     },
     "surgeons": {
-      "score": 2,
-      "justification": "Faible en débogage complexe (5,72 % sur SRE Bench Vals AI ; 22,7 % à high et 34,3 % à max sur Terminal-Bench 4.1 AA) ; 1,8 % d'essais Terminal-Bench 4.0 interrompus par les garde-fous sans modèle de repli (System Card p. 115) et tendance à omettre les vérifications à low/medium."
+      "score": 1,
+      "justification": "FrontierCode-AA 2.0 : 16,1 % à medium et 23,2 % à high, départ à 1. À xhigh (29,9 %) et à max (34,9 %), le départ serait de 2, ramené à 1 par le −1 : 43,96 % sur SWE-bench Multimodal à max (Vals AI), sous le seuil de 45 %. La note est donc 1 à tous les efforts. En appui : 5,72 % sur SRE Bench."
     },
     "data_scouts": {
       "score": 5,
-      "justification": "Premier choix sous 100K tokens : 0,10 $/0,50 $/M, 0,01 $/M en lecture cache, 154 tok/s (Anthropic direct, OpenRouter), 82,7 % (max) et 77,3 % (medium) sur AA-LCR v1.1. À écarter au-delà de 100K (tarif ×5, cache compris) et pour l’extraction multi-documents longue (MLCR-AA : 16,1 % en medium)."
+      "justification": "0,10 $ par million de tokens en entrée, départ à 5, note maximale. Pas de malus : 40,4 % d'hallucination à medium sur AA-Omniscience v1.1, sous le seuil de 50 % à tous les efforts. Rapide : 223 tokens par seconde à medium selon Artificial Analysis. Second appui indépendant : 77,3 % à medium sur AA-LCR v1.1. Ne vaut que sous 100K tokens : au-delà, le prix passe à 0,50 $, soit un départ à 4."
     },
     "joker": {
       "score": 1,
-      "justification": "Performances scientifiques et de recherche ouverte faibles : Terminal-Bench-Science 0.1 à 20,0 % (AA), 20,6 % (éditeur) et 11,43 % (Vals AI), et FrontierPhysics à 5,9 % (AA, effort max)."
+      "justification": "Terminal-Bench-Science 0.1 (Artificial Analysis) : 20,0 % à max, 10,0 % à high, départ à 1 (seuil du 2 : 30 %), sans ajustement. En appui : 11,43 % chez Vals AI et 29,6 % à max sur HLE-Diamond."
     },
     "auditor": {
       "score": 2,
-      "justification": "AA-Omniscience v1.1 limité à 34,67 % précision / 65,77 % non-hallucination à max (31,73 % / 59,62 % à medium), taux de sur-refus le plus élevé des modèles testés dans l'audit comportemental Anthropic (System Card p. 64) et faux positifs bloquants sans repli (#115585, #112162)."
+      "justification": "Absent de Kodus, la mesure commune : l'échelle conserve la note en place, confirmée par le propriétaire de Takt (26 décembre 2026). Signal favorable mais isolé : à high, 74 de ses 80 constats confirmés et aucun faux dans l'audit d'un seul dépôt, jugé par Claude Opus 5.5 et sans vraies pull requests (S. Neethling). Refus possibles sans modèle de repli (claude-code#115585, #112162)."
     }
   },
   "strengths": [
@@ -98,10 +98,10 @@
     "independent": [
       {
         "metric": "AA Intelligence Index v5.1.1",
-        "score": "34 (max) / 31 (xhigh) / 26 (high) / 22 (medium) / 17 (low)",
+        "score": "34.2 (max) / 31.2 (xhigh) / 26.3 (high) / 22.1 (medium) / 17.2 (low)",
         "context": "API Anthropic, évaluation Artificial Analysis (médiane de la classe de prix 0,15–1 $/M : 26)",
         "sourceUrl": "https://artificialanalysis.ai/models/claude-haiku-5-5",
-        "date": "2026-10-07"
+        "date": "2026-12-26"
       },
       {
         "metric": "Terminal-Bench 4.1",
@@ -141,16 +141,16 @@
       {
         "metric": "AA-Omniscience v1.1",
         "score": "34.67% précision / 65.77% non-hallucination (max)",
-        "context": "API Anthropic, évaluation Artificial Analysis (score net 12,3 à max ; à medium : 31,73 % précision / 59,62 % non-hallucination, net 4,2)",
+        "context": "API Anthropic, évaluation Artificial Analysis ; taux d'hallucination : 34,2 % (max), 39,2 % (xhigh), 38,9 % (high), 40,4 % (medium), 40,5 % (low) ; score net 12,3 à max et 4,2 à medium",
         "sourceUrl": "https://artificialanalysis.ai/models/claude-haiku-5-5",
-        "date": "2026-10-07"
+        "date": "2026-12-26"
       },
       {
         "metric": "Terminal-Bench-Science 0.1",
-        "score": "20.0%",
-        "context": "effort max, API Anthropic, évaluation Artificial Analysis",
+        "score": "20.0% (max) / 18.1% (xhigh) / 10.0% (high) / 7.1% (medium) / 1.9% (low)",
+        "context": "API Anthropic, évaluation Artificial Analysis",
         "sourceUrl": "https://artificialanalysis.ai/models/claude-haiku-5-5",
-        "date": "2026-10-07"
+        "date": "2026-12-26"
       },
       {
         "metric": "FrontierPhysics",
@@ -227,6 +227,41 @@
         "score": "11.43%",
         "context": "effort max, évaluation Vals AI (1 tâche sur 70 refusée par les garde-fous)",
         "sourceUrl": "https://www.vals.ai/models/anthropic_claude-haiku-5-5",
+        "date": null
+      },
+      {
+        "metric": "Artificial Analysis Coding Agent Index v2.1",
+        "score": "29.6 (max)",
+        "context": "Claude Code, 2,25 $ par tâche ; aucun autre effort publié",
+        "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents",
+        "date": "2026-12-26"
+      },
+      {
+        "metric": "Code Arena WebDev (Elo)",
+        "score": "1595 (56e)",
+        "context": "Arena, votes humains, effort high, 13 828 votes",
+        "sourceUrl": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-23"
+      },
+      {
+        "metric": "BIRD Mini-Dev (Text-to-SQL EX)",
+        "score": "57.80%",
+        "context": "1 500 questions : SQLite 59,60 %, MySQL 55,20 %, PostgreSQL 58,60 %",
+        "sourceUrl": "https://huggingface.co/datasets/birdsql/bird_mini_dev/raw/main/README.md",
+        "date": null
+      },
+      {
+        "metric": "Audit d'un dépôt (S. Neethling)",
+        "score": "74 constats confirmés sur 80 (93%)",
+        "context": "effort high, Claude Code, 6 constats en partie justes, aucun faux ; jugé par Claude Opus 5.5 sur un seul dépôt ; 11,90 $ estimés",
+        "sourceUrl": "https://schalkneethling.com/posts/subq-savant-versus-a-claude-agent-with-search-tools/",
+        "date": null
+      },
+      {
+        "metric": "Contexte long, réflexion active (Vidyal)",
+        "score": "à 96K : 100% (suivi de variables) / 58% (question indirecte)",
+        "context": "effort medium ; sans réflexion, à la même longueur : 0 % et 8 %, et 75 % en recherche littérale",
+        "sourceUrl": "https://vidyal.ai/blog/long-context-evals/",
         "date": null
       }
     ],
@@ -321,9 +356,9 @@
       "sourceUrl": "https://artificialanalysis.ai/models/claude-haiku-5-5"
     },
     "speedTokPerSec": {
-      "value": 154,
-      "context": "Débit mesuré sur le fournisseur direct Anthropic via OpenRouter (latence 1,21 s ; 163 tok/s Claude Platform on AWS, 164 tok/s Google Vertex, 138 tok/s Azure, 171 tok/s Amazon Bedrock)",
-      "sourceUrl": "https://openrouter.ai/anthropic/claude-haiku-5.5"
+      "value": 223,
+      "context": "Artificial Analysis à medium (221 à low, 228 à high, 241 à xhigh, 257 à max), premier token après 10,1 s à medium et 176,5 s à max. Sur OpenRouter, relevé du 25/12/2026 : 154 tok/s chez Anthropic, 138 à 171 chez les autres fournisseurs",
+      "sourceUrl": "https://artificialanalysis.ai/models/claude-haiku-5-5"
     },
     "verbosityNote": {
       "claim": "Très verbeux à effort max sur AA Intelligence Index v5.1.1 : 281k tokens de sortie/tâche (médiane des pairs : 134k), contre 164k (xhigh), 109k (high), 70,2k (medium) et 39,8k (low).",
@@ -338,8 +373,8 @@
     },
     "reliableThreshold": {
       "tokensK": null,
-      "label": "Non documenté (falaise tarifaire ×5 >100K)",
-      "sourceUrl": null
+      "label": "Aucun seuil unique établi : dépend de la réflexion et du type de question (falaise tarifaire ×5 >100K)",
+      "sourceUrl": "https://vidyal.ai/blog/long-context-evals/"
     },
     "rotBehavior": {
       "claim": "Les blocs de réflexion des tours assistants précédents restent dans le contexte et sont comptés comme tokens d'entrée (contrairement à Haiku 4.5 qui ne conservait que le dernier tour), accélérant le franchissement du seuil tarifaire 100K sans purge explicite ; modifier un tour antérieur, le prompt système ou les outils invalide ces blocs (HTTP 400).",
@@ -358,6 +393,12 @@
       "kind": "other",
       "claim": "En conversation multi-tours à effort xhigh, le modèle rédige parfois toute la réponse dans son bloc de réflexion et renvoie une réponse visible vide ; envoyer thinking.type=disabled renvoie HTTP 400 à xhigh et max (autorisé seulement à high ou moins).",
       "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5"
+    },
+    {
+      "effort": "xhigh",
+      "kind": "cost",
+      "claim": "À xhigh, 1,33 $ et 11,3 min par tâche sur l'AA Intelligence Index v5.1.1, contre 0,46 $ et 5,3 min à medium, pour un score de 31,2 contre 22,1. Anthropic conseille de comparer avec Claude Sonnet 5.6 dès cet effort.",
+      "sourceUrl": "https://artificialanalysis.ai/models/claude-haiku-5-5"
     },
     {
       "effort": "low",
@@ -391,7 +432,7 @@
     },
     {
       "category": "hallucination",
-      "claim": "Taux d'hallucination élevé sur AA-Omniscience v1.1 : 34,67 % précision et 65,77 % non-hallucination à max (31,73 % et 59,62 % à medium ; score net 12,3 à max et 4,2 à medium).",
+      "claim": "Sans document source, ses réponses factuelles restent peu fiables : 31,7 % de bonnes réponses et 40,4 % d'hallucination à medium sur AA-Omniscience v1.1 (34,7 % et 34,2 % à max). C'est bien moins d'hallucination que GPT-6 Luna (85,3 % à medium), au même prix d'entrée sous 100K tokens.",
       "sourceUrl": "https://artificialanalysis.ai/models/claude-haiku-5-5"
     },
     {
@@ -418,6 +459,11 @@
       "category": "tooling",
       "claim": "Ruptures de comptage vs Haiku 4.5 : le tokenizer Claude 4.7+ génère ~30 % de tokens supplémentaires sur le même texte et la vision haute résolution consomme ~2,5× plus de tokens visuels sur une image 2 000×1 500.",
       "sourceUrl": "https://platform.claude.com/docs/en/models/haiku-5-5/migration-guide"
+    },
+    {
+      "category": "context",
+      "claim": "Avec la réflexion désactivée, la qualité chute bien avant 100K tokens : dès 8K, il ne répond qu'à 4 % des questions demandant une déduction, et la recherche littérale passe de 88 % à 62K à 75 % à 96K. Avec la réflexion adaptative à medium, il remonte à 58 % et suit toutes les variables à 96K (test Vidyal, petit échantillon).",
+      "sourceUrl": "https://vidyal.ai/blog/long-context-evals/"
     }
   ],
   "pricingCliffs": [
@@ -472,6 +518,11 @@
       "surface": "subscription",
       "claim": "Crédits API mensuels utilisables sur la Claude Platform introduits au lancement pour les abonnés Max (100 $/mois), Ultra (200 $/mois) et Team (jusqu'à 500 $/mois mutualisés).",
       "sourceUrl": "https://www.anthropic.com/claude-haiku-5-5"
+    },
+    {
+      "surface": "cli",
+      "claim": "Dans Claude Code, le sous-agent intégré Explore n'utilise plus Haiku par défaut : il suit le modèle de la session (sous Fable, il passe sur Opus ou reste sur Fable selon la connexion). Pour garder Haiku 5.5, définir son propre sous-agent Explore avec ce modèle.",
+      "sourceUrl": "https://code.claude.com/docs/en/sub-agents"
     }
   ],
   "harnessBugs": [
@@ -485,7 +536,7 @@
       "status": "open",
       "symptom": "Avec --model haiku (alias qui bascule sur Sonnet en mode plan), la compaction d'inactivité à 54 min est systématiquement ignorée avec le motif prefix_changed, laissant les sessions longues non compactées.",
       "workaround": "Lancer Claude Code avec --model claude-haiku-5-5 au lieu de l'alias --model haiku.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "claude-code-115585",
@@ -497,7 +548,7 @@
       "status": "open",
       "symptom": "Faux positifs du garde-fou reasoning_extraction sur des sous-agents Haiku 5.5 analysant des traces reasoning_content d'un autre modèle open-weight (Qwen4) : 11 requêtes bloquées sans modèle de repli.",
       "workaround": "Éviter de transmettre des champs bruts reasoning_content ou balises <thinking> à un sous-agent Haiku 5.5 (renommer les champs ou confier la revue de traces à un autre modèle).",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "claude-code-112162",
@@ -509,7 +560,7 @@
       "status": "open",
       "symptom": "Faux positifs du filtre general_harms dans Claude Desktop (« Paused — Haiku 5.5 safety filters flagged this message. [general_harms] ») bloquant des messages anodins de salutation ou de code sur plusieurs sessions.",
       "workaround": "Aucun correctif confirmé dans l'issue ; ouvrir une nouvelle session ou changer de modèle en cas de blocage.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "opencode-62555",
@@ -521,7 +572,7 @@
       "status": "open",
       "symptom": "Dans OpenCode, revenir à la variante par défaut d'un modèle Claude 5+ émet le marqueur high au lieu du défaut medium de Haiku 5.5, désactiver/réactiver le thinking envoie un effort invalide \"none\" et les changements d'effort/revert/fork invalident le cache prompt.",
       "workaround": "Éviter les bascules de variante ou de thinking en cours de session sur les modèles Claude 5+ dans OpenCode.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     },
     {
       "id": "opencode-63318",
@@ -533,10 +584,10 @@
       "status": "open",
       "symptom": "Claude Haiku 5.5 via le provider commandcode dans OpenCode échoue en HTTP 400 (« Invalid discriminator value ... messages.N.role ») en session v2 longue car OpenCode suppose que les endpoints Claude 5+ acceptent des messages system en milieu de conversation.",
       "workaround": "Démarrer une nouvelle session v2 ou éviter le provider commandcode sur les sessions longues.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-26"
     }
   ],
-  "injectableRule": "haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585)",
+  "injectableRule": "haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠xhigh/max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585)",
   "fieldNotes": [
     {
       "origin": "community",
@@ -568,7 +619,7 @@
       "title": "Claude Platform Docs — Claude Haiku 5.5 Overview",
       "url": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "Claude Platform Docs — What's new in Claude Haiku 5.5",
@@ -586,7 +637,7 @@
       "title": "Claude Platform Docs — Prompting Claude Haiku 5.5",
       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "Claude Platform Docs — Pricing",
@@ -604,7 +655,7 @@
       "title": "Claude Code Docs — Model configuration",
       "url": "https://code.claude.com/docs/en/model-config",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "GitHub Changelog — Claude Haiku 5.5 in GitHub Copilot",
@@ -616,19 +667,19 @@
       "title": "Artificial Analysis — Claude Haiku 5.5 Model Page",
       "url": "https://artificialanalysis.ai/models/claude-haiku-5-5",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "Vals AI — Claude Haiku 5.5 Evaluation",
       "url": "https://www.vals.ai/models/anthropic_claude-haiku-5-5",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "OpenRouter — Anthropic Claude Haiku 5.5",
       "url": "https://openrouter.ai/anthropic/claude-haiku-5.5",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "OpenCode — Claude Haiku 5.5 usage data",
@@ -640,31 +691,73 @@
       "title": "anthropics/claude-code#103243",
       "url": "https://github.com/anthropics/claude-code/issues/103243",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "anthropics/claude-code#115585",
       "url": "https://github.com/anthropics/claude-code/issues/115585",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "anthropics/claude-code#112162",
       "url": "https://github.com/anthropics/claude-code/issues/112162",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "anomalyco/opencode#62555",
       "url": "https://github.com/anomalyco/opencode/issues/62555",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
     },
     {
       "title": "anomalyco/opencode#63318",
       "url": "https://github.com/anomalyco/opencode/issues/63318",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Artificial Analysis — Coding Agent Index v2.1",
+      "url": "https://artificialanalysis.ai/agents/coding-agents",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Arena — leaderboard-dataset (Code Arena WebDev)",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "BIRD Mini-Dev (Hugging Face)",
+      "url": "https://huggingface.co/datasets/birdsql/bird_mini_dev/raw/main/README.md",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Schalk Neethling — SubQ Savant Versus a Claude Agent With Search Tools",
+      "url": "https://schalkneethling.com/posts/subq-savant-versus-a-claude-agent-with-search-tools/",
+      "type": "field_report",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Vidyal — Long-context evals (Claude Haiku 5.5)",
+      "url": "https://vidyal.ai/blog/long-context-evals/",
+      "type": "field_report",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Claude Code Docs — Subagents",
+      "url": "https://code.claude.com/docs/en/sub-agents",
+      "type": "official_doc",
+      "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Kodus — Code Review Bench (Claude Haiku 5.5 absent)",
+      "url": "https://codereviewbench.com/api/leaderboard.json",
+      "type": "benchmark",
+      "accessedAt": "2026-12-26"
     }
   ],
   "engine": {
@@ -682,6 +775,10 @@
     "defaultEffort": "medium",
     "avoidEfforts": [
       {
+        "effort": "xhigh",
+        "reason": "Réponses visibles parfois vides en conversation multi-tours (Anthropic) et 1,33 $/tâche sur AA Index v5.1.1, contre 0,46 $ à medium."
+      },
+      {
         "effort": "max",
         "reason": "Très verbeux et coûteux sur AA Index v5.1.1 : 2,28 $/tâche, 18,3 min/tâche (TTFA 178,91 s) et 281k tokens de sortie pour un score de 34."
       }
@@ -696,7 +793,7 @@
       "cveSecurity": false,
       "lowHallucination": false
     },
-    "rationale": "Éclaireur rapide et économique ≤100K (154 tok/s direct Anthropic, 0,10 $/0,50 $/M, 82,7 % AA-LCR, 34,3 % TB 4.1 max / 15,2 % med) ; falaise ×5 confirmée >100K, hallucinations élevées (AA-Omniscience 65,77 % max) et très verbeux à max (2,28 $/tâche).",
+    "rationale": "Éclaireur rapide et économique ≤100K (223 tok/s à medium selon AA, 0,10 $/0,50 $/M, 82,7 % AA-LCR, 34,3 % TB 4.1 max / 15,2 % med) ; falaise ×5 confirmée >100K, réponses factuelles peu fiables sans source (40,4 % d'hallucination à medium) et très verbeux à max (2,28 $/tâche).",
     "pitfalls": [
       {
         "id": "haiku-5-5-cliff-100k",
@@ -704,7 +801,7 @@
         "category": "api",
         "summary": "Falaise tarifaire ×5 dès 100K tokens (cache et blocs de réflexion inclus) et verbosité excessive à max",
         "impact": "Toute requête >100K passe à 0,50 $/2,50 $/M ; à effort max, 281k tokens de sortie et 2,28 $/tâche (18,3 min) sur AA Index.",
-        "rule": "Compacter sous 90K tokens (trigger < 100K) et rester en medium/high ; éviter max."
+        "rule": "Compacter sous 90K tokens (trigger < 100K) et rester en medium/high ; éviter xhigh et max."
       },
       {
         "id": "haiku-5-5-idle-compaction-alias",
