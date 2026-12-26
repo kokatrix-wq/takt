@@ -145,6 +145,34 @@
           "bytes": 415205
         }
       ]
+    },
+    {
+      "id": "qwen4-max",
+      "title": "Qwen4 Max : dossier de fond",
+      "sourceFile": "qwen4-max.zip",
+      "researchedAt": "2026-12-26",
+      "releaseDate": "2026-11-16",
+      "lineCount": 667,
+      "wordCount": 14164,
+      "tableCount": 15,
+      "imageCount": 3,
+      "images": [
+        {
+          "fileName": "image2.png",
+          "publicPath": "/reports/modeles/qwen4-max/image2.png",
+          "bytes": 231517
+        },
+        {
+          "fileName": "image3.png",
+          "publicPath": "/reports/modeles/qwen4-max/image3.png",
+          "bytes": 317029
+        },
+        {
+          "fileName": "image4.png",
+          "publicPath": "/reports/modeles/qwen4-max/image4.png",
+          "bytes": 318380
+        }
+      ]
     }
   ]
 }
