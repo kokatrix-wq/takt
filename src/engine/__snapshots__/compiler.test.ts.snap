@@ -2944,8 +2944,9 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 > **Cible :** \`~/.traycer/agent-selection-guide.md ou <repo>/.traycer/agent-selection-guide.md\` · **SOP Workers :** \`AGENTS.md\`
 
 ## 1. Souveraineté Lead & Règles d’Orchestration
-- **Lead principal :** \`claude-opus-5-6\` (effort \`medium\`) — **Lead unique**, rôle jamais délégué.
+- **Lead principal :** \`opus\` (effort \`medium\`) — **Lead unique**, rôle jamais délégué.
 - **Restriction Traycer :** antigravity interdit en Lead (#5466 / #5174).
+- **Noms Traycer :** \`opus\` = Opus 5.6, \`sonnet\` = Sonnet 5.6, \`haiku\` = Haiku 5.5, \`gemini-neon\` = Gemini 4 Neon, \`gemini-carbon\` = Gemini 4 Carbon. Alias = dernière version, vérifier : \`traycer_list_harness_models\`.
 - **Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.
 - **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
 
@@ -2957,24 +2958,24 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (medium si tâche cadrée)) | gpt-6.3-astra (high (med std)) / claude-opus-5-6 (med–high (xhigh complexe)) |
-| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
-| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
-| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
-| **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
-| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-neon\` (high (medium si tâche cadrée)) | gpt-6.3-astra (high (med std)) / opus (med–high (xhigh complexe)) |
+| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-neon (high (med en prototypage interactif)) / opus (med–high) |
+| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`sonnet\` (medium–high) | opus (high (low/med triage ; xhigh non monotone en review)) / gemini-neon (med–high) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | haiku (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`opus\` (high–xhigh) · **>250K :** \`gemini-carbon\` (medium (high impasse)) | gemini-carbon (med (high impasse)) / gemini-neon (xhigh (problème dur où high échoue)) |
+| **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-neon\`(med–high) · codex->\`opus\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-neon / opus |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`opus\`(high (revue PR)) + \`gemini-neon\`(med–high) |
 
 ## 4. Contraintes sélectives des modèles actifs
-- **\`claude-opus-5-6\` :** opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720).
-- **\`claude-sonnet-5-6\` :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
-- **\`claude-haiku-5-5\` :** haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585).
-- **\`gpt-6.3-astra\` :** astra : high déf. (≠minimal/persistent sans vérif.), <250K (falaise 272K), ≠captures UI (43,1 %), verrous warnings (29,3 %).
+- **\`opus\` :** opus : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720).
+- **\`sonnet\` :** sonnet : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
+- **\`haiku\` :** haiku : ≤100K strict (falaise ×5), medium/high (≠max), compacter avant 100K (#103243), sans traces reasoning (#115585).
+- **\`gpt-6.3-astra\` :** gpt-6.3-astra : high déf. (≠minimal/persistent sans vérif.), <250K (falaise 272K), ≠captures UI (43,1 %), verrous warnings (29,3 %).
 - **\`gpt-6.2-sol\` :** gpt-6.2-sol : ≤272K API (falaise ×2), med–xhigh (≠none/max), lister obstacles, tâches cadrées (#63434), éviter revue PR.
-- **\`gpt-6-luna\` :** luna : extraction/triage ≤128K (≤272K littéral), effort high min, pas de revue PR ni SWE complexe, sans sous-agents auto.
-- **\`gemini-4-neon\` :** neon : high par défaut, effort fixe par session, règles complètes dans le 1er brief, exige un diff concis, 512K max sur agy.
-- **\`gemini-4-carbon\` :** carbon : garde medium, effort figé en session, exige la sortie d’outil de chaque action, pas de xhigh/max.
-- **\`gemini-helium\` :** helium : xhigh pour écrire du code, high pour lire, évite low/minimal, vérifie les « fait », cache perdu après ~5 min (#2712).
+- **\`gpt-6-luna\` :** gpt-6-luna : extraction/triage ≤128K (≤272K littéral), effort high min, pas de revue PR ni SWE complexe, sans sous-agents auto.
+- **\`gemini-neon\` :** gemini-neon : high par défaut, effort fixe par session, règles complètes dans le 1er brief, exige un diff concis, 512K max sur agy.
+- **\`gemini-carbon\` :** gemini-carbon : garde medium, effort figé en session, exige la sortie d’outil de chaque action, pas de xhigh/max.
+- **\`gemini-helium\` :** gemini-helium : xhigh pour écrire du code, high pour lire, évite low/minimal, vérifie les « fait », cache perdu après ~5 min (#2712).
 
 ## 5. Contrat d'exécution & Garde-fous (Traycer)
 
@@ -3000,9 +3001,9 @@ Lancer \`$traycer-review\` sur le worktree existant dans une **session vierge en
 
 <!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
 ## Actifs (2026-12-20)
-- claude: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5
+- claude: opus, sonnet, haiku
 - codex: gpt-6.3-astra, gpt-6.2-sol, gpt-6-luna
-- antigravity: gemini-4-neon, gemini-4-carbon, gemini-helium
+- antigravity: gemini-neon, gemini-carbon, gemini-helium
 <!-- AUTO-MODELS-END -->
 "
 `;
@@ -3012,7 +3013,8 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 > Orchestrateur seul. Ne pas injecter aux workers.
 
 ## Lead & règles
-- **Lead unique (#1) :** \`claude-opus-5-6\` (med) — jamais délégué (0 sous-orchestrateur A2A). antigravity interdit en Lead (#5466 / #5174).
+- **Lead unique (#1) :** \`opus\` (med) — jamais délégué (0 sous-orchestrateur A2A). antigravity interdit en Lead (#5466 / #5174).
+- **Noms Traycer :** \`opus\` = Opus 5.6, \`sonnet\` = Sonnet 5.6, \`haiku\` = Haiku 5.5, \`gemini-neon\` = Gemini 4 Neon, \`gemini-carbon\` = Gemini 4 Carbon. Alias = dernière version, vérifier : \`traycer_list_harness_models\`.
 - **Handoff (Lead unique — jamais délégué) :** si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).
 - **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
 - **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
@@ -3020,24 +3022,24 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-neon\` (high (med si tâche cadrée)) | gpt-6.3-astra (high (med std)) / claude-opus-5-6 (med–high (xhigh complexe)) |
-| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
-| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-neon (med–high) |
-| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-carbon\` (med (high impasse)) | gemini-carbon (med (high impasse)) / gemini-neon (xhigh (problème dur où high échoue)) |
-| **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-neon / claude-opus-5-6 |
-| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-neon\`(med–high) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-neon\` (high (med si tâche cadrée)) | gpt-6.3-astra (high (med std)) / opus (med–high (xhigh complexe)) |
+| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-neon (high (med en prototypage interactif)) / opus (med–high) |
+| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`sonnet\` (med–high) | opus (high (low/med triage ; xhigh non monotone en review)) / gemini-neon (med–high) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | haiku (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`opus\` (high–xhigh) · **>250K :** \`gemini-carbon\` (med (high impasse)) | gemini-carbon (med (high impasse)) / gemini-neon (xhigh (problème dur où high échoue)) |
+| **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-neon\`(med–high) · codex->\`opus\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-neon / opus |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`opus\`(high (revue PR)) + \`gemini-neon\`(med–high) |
 
 ## Contrat
 1. **Preuves :** exécuter \`npm run lint && npm run typecheck && npm run test && npm run build\` avant revue ; brief = commande + fichiers ; lire git diff + sortie brute (exit 0 + SHA HEAD, 0 auto-certification).
 2. **Revue :** agent vierge, Existing worktree (\`$traycer-review\`), lecture seule, harnais ≠ auteur ; entrées = git diff brut + ticket + règles + sorties brutes (0 résumé worker).
-3. **Limites :** opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720) · sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585) · astra : high déf. (≠minimal/persistent sans vérif.), <250K (falaise 272K), ≠captures UI (43,1 %), verrous warnings (29,3 %) · gpt-6.2-sol : ≤272K API (falaise ×2), med–xhigh (≠none/max), lister obstacles, tâches cadrées (#63434), éviter revue PR · luna : extraction/triage ≤128K (≤272K littéral), effort high min, pas de revue PR ni SWE complexe, sans sous-agents auto · neon : high par défaut, effort fixe par session, règles complètes dans le 1er brief, exige un diff concis, 512K max sur agy · carbon : garde medium, effort figé en session, exige la sortie d’outil de chaque action, pas de xhigh/max · helium : xhigh pour écrire du code, high pour lire, évite low/minimal, vérifie les « fait », cache perdu après ~5 min (#2712).
+3. **Limites :** opus : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720) · sonnet : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · haiku : ≤100K strict (falaise ×5), medium/high (≠max), compacter avant 100K (#103243), sans traces reasoning (#115585) · gpt-6.3-astra : high déf. (≠minimal/persistent sans vérif.), <250K (falaise 272K), ≠captures UI (43,1 %), verrous warnings (29,3 %) · gpt-6.2-sol : ≤272K API (falaise ×2), med–xhigh (≠none/max), lister obstacles, tâches cadrées (#63434), éviter revue PR · gpt-6-luna : extraction/triage ≤128K (≤272K littéral), effort high min, pas de revue PR ni SWE complexe, sans sous-agents auto · gemini-neon : high par défaut, effort fixe par session, règles complètes dans le 1er brief, exige un diff concis, 512K max sur agy · gemini-carbon : garde medium, effort figé en session, exige la sortie d’outil de chaque action, pas de xhigh/max · gemini-helium : xhigh pour écrire du code, high pour lire, évite low/minimal, vérifie les « fait », cache perdu après ~5 min (#2712).
 4. **Isolation & Retry :** 1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol). Merge séquentiel branche par branche. Retry : 1->même worker (sortie brute) · 2->escalade Joker · 3 (ou 3 refus / dérive Non-Goals)->STOP + HANDOFF.md + humain.
 5. **Traycer :** cible \`agent-selection-guide.md\` · primitives \`$traycer-epic-brief\`, \`$traycer-core-flows\`, \`$traycer-tech-plan\`.
 
 <!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
 ## Actifs (2026-12-20)
-- claude: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5
+- claude: opus, sonnet, haiku
 - codex: gpt-6.3-astra, gpt-6.2-sol, gpt-6-luna
 - antigravity: gemini-neon, gemini-carbon, gemini-helium
 <!-- AUTO-MODELS-END -->
@@ -3050,8 +3052,9 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 > **Cible :** \`~/.traycer/agent-selection-guide.md ou <repo>/.traycer/agent-selection-guide.md\` · **SOP Workers :** \`AGENTS.md\`
 
 ## 1. Souveraineté Lead & Règles d’Orchestration
-- **Lead principal :** \`claude-opus-5-6\` (effort \`medium\`) — **Lead unique**, rôle jamais délégué.
+- **Lead principal :** \`opus\` (effort \`medium\`) — **Lead unique**, rôle jamais délégué.
 - **Restriction Traycer :** antigravity interdit en Lead (#5466 / #5174).
+- **Noms Traycer :** \`opus\` = Opus 5.6, \`sonnet\` = Sonnet 5.6, \`haiku\` = Haiku 5.5. Alias = dernière version, vérifier : \`traycer_list_harness_models\`.
 - **Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.
 - **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
 - **Garde-fou obligatoire :** ne jamais lancer la revue croisée automatiquement ; obtenir l'**accord explicite de l'utilisateur** avant toute création d'agent auditeur.
@@ -3059,21 +3062,21 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 ## 2. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gpt-6.3-astra\` (high (medium std)) | claude-opus-5-6 (med–high (xhigh complexe)) / claude-sonnet-5-6 (med) |
-| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | claude-opus-5-6 (med–high) / gpt-6.2-sol (med–high) |
-| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gpt-6.2-sol (high (scan sécu/tests cadrés ; xhigh si complexe)) |
-| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-haiku-5-5\` (medium (≤100K ; low pour tri rapide)) | gpt-6-luna (high (xhigh si multi-étapes ≤128K)) / claude-sonnet-5-6 (med) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) ⚠️ Dégradé (<250K uniquement) | gpt-6.3-astra (xhigh (<250K)) / gpt-6.2-sol (xhigh) |
-| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gpt-6.3-astra\`(high (xhigh critique)) · codex->\`claude-opus-5-6\`(high (revue PR)) | claude-sonnet-5-6 |
-| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->\`claude-opus-5-6\`(high (revue PR)) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gpt-6.3-astra\` (high (medium std)) | opus (med–high (xhigh complexe)) / sonnet (med) |
+| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | opus (med–high) / gpt-6.2-sol (med–high) |
+| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`sonnet\` (medium–high) | opus (high (low/med triage ; xhigh non monotone en review)) / gpt-6.2-sol (high (scan sécu/tests cadrés ; xhigh si complexe)) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`haiku\` (medium (≤100K ; low pour tri rapide)) | gpt-6-luna (high (xhigh si multi-étapes ≤128K)) / sonnet (med) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`opus\` (high–xhigh) ⚠️ Dégradé (<250K uniquement) | gpt-6.3-astra (xhigh (<250K)) / gpt-6.2-sol (xhigh) |
+| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gpt-6.3-astra\`(high (xhigh critique)) · codex->\`opus\`(high (revue PR)) | sonnet |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->\`opus\`(high (revue PR)) |
 
 ## 3. Contraintes sélectives des modèles actifs
-- **\`claude-opus-5-6\` :** opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720).
-- **\`claude-sonnet-5-6\` :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
-- **\`claude-haiku-5-5\` :** haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585).
-- **\`gpt-6.3-astra\` :** astra : high déf. (≠minimal/persistent sans vérif.), <250K (falaise 272K), ≠captures UI (43,1 %), verrous warnings (29,3 %).
+- **\`opus\` :** opus : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720).
+- **\`sonnet\` :** sonnet : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
+- **\`haiku\` :** haiku : ≤100K strict (falaise ×5), medium/high (≠max), compacter avant 100K (#103243), sans traces reasoning (#115585).
+- **\`gpt-6.3-astra\` :** gpt-6.3-astra : high déf. (≠minimal/persistent sans vérif.), <250K (falaise 272K), ≠captures UI (43,1 %), verrous warnings (29,3 %).
 - **\`gpt-6.2-sol\` :** gpt-6.2-sol : ≤272K API (falaise ×2), med–xhigh (≠none/max), lister obstacles, tâches cadrées (#63434), éviter revue PR.
-- **\`gpt-6-luna\` :** luna : extraction/triage ≤128K (≤272K littéral), effort high min, pas de revue PR ni SWE complexe, sans sous-agents auto.
+- **\`gpt-6-luna\` :** gpt-6-luna : extraction/triage ≤128K (≤272K littéral), effort high min, pas de revue PR ni SWE complexe, sans sous-agents auto.
 
 ## 4. Contrat d'exécution & Garde-fous (Traycer)
 
@@ -3100,7 +3103,7 @@ Lancer \`$traycer-review\` sur le worktree existant dans une **session vierge en
 
 <!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
 ## Actifs (2026-12-20)
-- claude: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5
+- claude: opus, sonnet, haiku
 - codex: gpt-6.3-astra, gpt-6.2-sol, gpt-6-luna
 <!-- AUTO-MODELS-END -->
 "
@@ -3111,7 +3114,8 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 > Orchestrateur seul. Ne pas injecter aux workers.
 
 ## Lead & règles
-- **Lead unique (#1) :** \`claude-opus-5-6\` (med) — jamais délégué (0 sous-orchestrateur A2A). antigravity interdit en Lead (#5466 / #5174).
+- **Lead unique (#1) :** \`opus\` (med) — jamais délégué (0 sous-orchestrateur A2A). antigravity interdit en Lead (#5466 / #5174).
+- **Noms Traycer :** \`opus\` = Opus 5.6, \`sonnet\` = Sonnet 5.6, \`haiku\` = Haiku 5.5. Alias = dernière version, vérifier : \`traycer_list_harness_models\`.
 - **Handoff (Lead unique — jamais délégué) :** si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).
 - **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
 - **Revue croisée :** JAMAIS auto — accord explicite utilisateur obligatoire avant tout lancement.
@@ -3119,24 +3123,24 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gpt-6.3-astra\` (high (med std)) | claude-opus-5-6 (med–high (xhigh complexe)) / claude-sonnet-5-6 (med) |
-| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | claude-opus-5-6 (med–high) / gpt-6.2-sol (med–high) |
-| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gpt-6.2-sol (high (scan sécu/tests cadrés ; xhigh si complexe)) |
-| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-haiku-5-5\` (med (≤100K ; low pour tri rapide)) | gpt-6-luna (high (xhigh si multi-étapes ≤128K)) / claude-sonnet-5-6 (med) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) ⚠️ Dégradé (<250K uniquement) | gpt-6.3-astra (xhigh (<250K)) / gpt-6.2-sol (xhigh) |
-| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gpt-6.3-astra\`(high (xhigh critique)) · codex->\`claude-opus-5-6\`(high (revue PR)) | claude-sonnet-5-6 |
-| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->\`claude-opus-5-6\`(high (revue PR)) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gpt-6.3-astra\` (high (med std)) | opus (med–high (xhigh complexe)) / sonnet (med) |
+| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | opus (med–high) / gpt-6.2-sol (med–high) |
+| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`sonnet\` (med–high) | opus (high (low/med triage ; xhigh non monotone en review)) / gpt-6.2-sol (high (scan sécu/tests cadrés ; xhigh si complexe)) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`haiku\` (med (≤100K ; low pour tri rapide)) | gpt-6-luna (high (xhigh si multi-étapes ≤128K)) / sonnet (med) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`opus\` (high–xhigh) ⚠️ Dégradé (<250K uniquement) | gpt-6.3-astra (xhigh (<250K)) / gpt-6.2-sol (xhigh) |
+| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gpt-6.3-astra\`(high (xhigh critique)) · codex->\`opus\`(high (revue PR)) | sonnet |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->\`opus\`(high (revue PR)) |
 
 ## Contrat
 1. **Preuves :** exécuter \`npm run typecheck && npm run test && npm run build\` avant revue ; brief = commande + fichiers ; lire git diff + sortie brute (exit 0 + SHA HEAD, 0 auto-certification).
 2. **Revue (accord requis) :** agent vierge, Existing worktree (\`$traycer-review\`), lecture seule, harnais ≠ auteur ; entrées = git diff brut + ticket + règles + sorties brutes (0 résumé worker).
-3. **Limites :** opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720) · sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585) · astra : high déf. (≠minimal/persistent sans vérif.), <250K (falaise 272K), ≠captures UI (43,1 %), verrous warnings (29,3 %) · gpt-6.2-sol : ≤272K API (falaise ×2), med–xhigh (≠none/max), lister obstacles, tâches cadrées (#63434), éviter revue PR · luna : extraction/triage ≤128K (≤272K littéral), effort high min, pas de revue PR ni SWE complexe, sans sous-agents auto.
+3. **Limites :** opus : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720) · sonnet : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · haiku : ≤100K strict (falaise ×5), medium/high (≠max), compacter avant 100K (#103243), sans traces reasoning (#115585) · gpt-6.3-astra : high déf. (≠minimal/persistent sans vérif.), <250K (falaise 272K), ≠captures UI (43,1 %), verrous warnings (29,3 %) · gpt-6.2-sol : ≤272K API (falaise ×2), med–xhigh (≠none/max), lister obstacles, tâches cadrées (#63434), éviter revue PR · gpt-6-luna : extraction/triage ≤128K (≤272K littéral), effort high min, pas de revue PR ni SWE complexe, sans sous-agents auto.
 4. **Isolation & Retry :** 1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol). Merge séquentiel branche par branche. Retry : 1->même worker (sortie brute) · 2->escalade Joker · 3 (ou 3 refus / dérive Non-Goals)->STOP + HANDOFF.md + humain.
 5. **Traycer :** cible \`agent-selection-guide.md\` · primitives \`$traycer-epic-brief\`, \`$traycer-core-flows\`, \`$traycer-tech-plan\`.
 
 <!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
 ## Actifs (2026-12-20)
-- claude: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5
+- claude: opus, sonnet, haiku
 - codex: gpt-6.3-astra, gpt-6.2-sol, gpt-6-luna
 <!-- AUTO-MODELS-END -->
 "
@@ -3148,9 +3152,10 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 > **Cible :** \`~/.traycer/agent-selection-guide.md ou <repo>/.traycer/agent-selection-guide.md\` · **SOP Workers :** \`AGENTS.md\`
 
 ## 1. Souveraineté Lead & Règles d’Orchestration
-- **Lead principal :** \`claude-opus-5-6\` (effort \`medium\`) — repli autorisé vers gpt-6.3-astra (medium–high) -> claude-sonnet-5-6 (high (basculer Opus 5.6 si complexe)).
+- **Lead principal :** \`opus\` (effort \`medium\`) — repli autorisé vers gpt-6.3-astra (medium–high) -> sonnet (high (basculer Opus 5.6 si complexe)).
 - **Restriction Traycer :** antigravity interdit en Lead (#5466 / #5174).
-- **Handoff & Repli Lead autorisé (gpt-6.3-astra (medium–high) -> claude-sonnet-5-6 (high (basculer Opus 5.6 si complexe))) :** avant d'atteindre le seuil de contexte fiable ou 80 % de la fenêtre de quota, figer l'état vérifiable dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, tests exécutés/manquants, prochaine tâche atomique) puis basculer sur le Lead de repli dans une session neuve (ne jamais \`/compact\` une session contaminée).
+- **Noms Traycer :** \`opus\` = Opus 5.6, \`sonnet\` = Sonnet 5.6, \`haiku\` = Haiku 5.5, \`gemini-neon\` = Gemini 4 Neon, \`gemini-carbon\` = Gemini 4 Carbon. Alias = dernière version, vérifier : \`traycer_list_harness_models\`.
+- **Handoff & Repli Lead autorisé (gpt-6.3-astra (medium–high) -> sonnet (high (basculer Opus 5.6 si complexe))) :** avant d'atteindre le seuil de contexte fiable ou 80 % de la fenêtre de quota, figer l'état vérifiable dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, tests exécutés/manquants, prochaine tâche atomique) puis basculer sur le Lead de repli dans une session neuve (ne jamais \`/compact\` une session contaminée).
 - **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
 
 ## 2. Flux amont (Brainstorming & Prompt Building)
@@ -3161,24 +3166,24 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (medium si tâche cadrée)) | gpt-6.3-astra (high (med std)) / claude-opus-5-6 (med–high (xhigh complexe)) |
-| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
-| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
-| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
-| **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) · kimi->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
-| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-neon\` (high (medium si tâche cadrée)) | gpt-6.3-astra (high (med std)) / opus (med–high (xhigh complexe)) |
+| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-neon (high (med en prototypage interactif)) / opus (med–high) |
+| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`sonnet\` (medium–high) | opus (high (low/med triage ; xhigh non monotone en review)) / gemini-neon (med–high) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | haiku (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`opus\` (high–xhigh) · **>250K :** \`gemini-carbon\` (medium (high impasse)) | gemini-carbon (med (high impasse)) / gemini-neon (xhigh (problème dur où high échoue)) |
+| **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-neon\`(med–high) · codex->\`opus\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) · kimi->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-neon / opus |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`opus\`(high (revue PR)) + \`gemini-neon\`(med–high) |
 
 ## 4. Contraintes sélectives des modèles actifs
-- **\`claude-opus-5-6\` :** opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720).
-- **\`claude-sonnet-5-6\` :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
-- **\`claude-haiku-5-5\` :** haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585).
-- **\`gpt-6.3-astra\` :** astra : high déf. (≠minimal/persistent sans vérif.), <250K (falaise 272K), ≠captures UI (43,1 %), verrous warnings (29,3 %).
+- **\`opus\` :** opus : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720).
+- **\`sonnet\` :** sonnet : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
+- **\`haiku\` :** haiku : ≤100K strict (falaise ×5), medium/high (≠max), compacter avant 100K (#103243), sans traces reasoning (#115585).
+- **\`gpt-6.3-astra\` :** gpt-6.3-astra : high déf. (≠minimal/persistent sans vérif.), <250K (falaise 272K), ≠captures UI (43,1 %), verrous warnings (29,3 %).
 - **\`gpt-6.2-sol\` :** gpt-6.2-sol : ≤272K API (falaise ×2), med–xhigh (≠none/max), lister obstacles, tâches cadrées (#63434), éviter revue PR.
-- **\`gpt-6-luna\` :** luna : extraction/triage ≤128K (≤272K littéral), effort high min, pas de revue PR ni SWE complexe, sans sous-agents auto.
-- **\`gemini-4-neon\` :** neon : high par défaut, effort fixe par session, règles complètes dans le 1er brief, exige un diff concis, 512K max sur agy.
-- **\`gemini-4-carbon\` :** carbon : garde medium, effort figé en session, exige la sortie d’outil de chaque action, pas de xhigh/max.
-- **\`gemini-helium\` :** helium : xhigh pour écrire du code, high pour lire, évite low/minimal, vérifie les « fait », cache perdu après ~5 min (#2712).
+- **\`gpt-6-luna\` :** gpt-6-luna : extraction/triage ≤128K (≤272K littéral), effort high min, pas de revue PR ni SWE complexe, sans sous-agents auto.
+- **\`gemini-neon\` :** gemini-neon : high par défaut, effort fixe par session, règles complètes dans le 1er brief, exige un diff concis, 512K max sur agy.
+- **\`gemini-carbon\` :** gemini-carbon : garde medium, effort figé en session, exige la sortie d’outil de chaque action, pas de xhigh/max.
+- **\`gemini-helium\` :** gemini-helium : xhigh pour écrire du code, high pour lire, évite low/minimal, vérifie les « fait », cache perdu après ~5 min (#2712).
 - **\`kimi-k3.1-pro\` :** kimi-k3.1-pro : Highspeed en interactif (32 tok/s std), effort high (≠off=400), max_input_size=262144 (#4984), ≠audits cyber.
 
 ## 5. Contrat d'exécution & Garde-fous (Traycer)
@@ -3205,9 +3210,9 @@ Lancer \`$traycer-review\` sur le worktree existant dans une **session vierge en
 
 <!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
 ## Actifs (2026-12-20)
-- claude: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5
+- claude: opus, sonnet, haiku
 - codex: gpt-6.3-astra, gpt-6.2-sol, gpt-6-luna
-- antigravity: gemini-4-neon, gemini-4-carbon, gemini-helium
+- antigravity: gemini-neon, gemini-carbon, gemini-helium
 - kimi: kimi-k3.1-pro
 <!-- AUTO-MODELS-END -->
 "
@@ -3218,32 +3223,33 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 > Orchestrateur seul. Ne pas injecter aux workers.
 
 ## Lead & règles
-- **Lead (#1) :** \`claude-opus-5-6\` (med). Repli : gpt-6.3-astra (med–high) -> claude-sonnet-5-6 (high (basculer Opus 5.6 si complexe)). antigravity interdit en Lead (#5466 / #5174).
-- **Handoff (repli autorisé : gpt-6.3-astra (med–high) -> claude-sonnet-5-6 (high (basculer Opus 5.6 si complexe))) :** avant seuil contexte ou 80 % quota, figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests, prochaine étape) puis basculer proprement sans /compact sur session corrompue.
+- **Lead (#1) :** \`opus\` (med). Repli : gpt-6.3-astra (med–high) -> sonnet (high (basculer Opus 5.6 si complexe)). antigravity interdit en Lead (#5466 / #5174).
+- **Noms Traycer :** \`opus\` = Opus 5.6, \`sonnet\` = Sonnet 5.6, \`haiku\` = Haiku 5.5, \`gemini-neon\` = Gemini 4 Neon, \`gemini-carbon\` = Gemini 4 Carbon. Alias = dernière version, vérifier : \`traycer_list_harness_models\`.
+- **Handoff (repli autorisé : gpt-6.3-astra (med–high) -> sonnet (high (basculer Opus 5.6 si complexe))) :** avant seuil contexte ou 80 % quota, figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests, prochaine étape) puis basculer proprement sans /compact sur session corrompue.
 - **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
 - **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
 
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-neon\` (high (med si tâche cadrée)) | gpt-6.3-astra (high (med std)) / claude-opus-5-6 (med–high (xhigh complexe)) |
-| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
-| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-neon (med–high) |
-| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-carbon\` (med (high impasse)) | gemini-carbon (med (high impasse)) / gemini-neon (xhigh (problème dur où high échoue)) |
-| **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) · kimi->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-neon / claude-opus-5-6 |
-| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-neon\`(med–high) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-neon\` (high (med si tâche cadrée)) | gpt-6.3-astra (high (med std)) / opus (med–high (xhigh complexe)) |
+| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-neon (high (med en prototypage interactif)) / opus (med–high) |
+| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`sonnet\` (med–high) | opus (high (low/med triage ; xhigh non monotone en review)) / gemini-neon (med–high) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | haiku (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`opus\` (high–xhigh) · **>250K :** \`gemini-carbon\` (med (high impasse)) | gemini-carbon (med (high impasse)) / gemini-neon (xhigh (problème dur où high échoue)) |
+| **Auditeurs** · Revue croisée (harnais ≠ auteur) | Harnais ≠ : claude->\`gemini-neon\`(med–high) · codex->\`opus\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) · kimi->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-neon / opus |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`opus\`(high (revue PR)) + \`gemini-neon\`(med–high) |
 
 ## Contrat
 1. **Preuves :** exécuter \`npm run lint && npm run typecheck && npm run test && npm run build\` avant revue ; brief = commande + fichiers ; lire git diff + sortie brute (exit 0 + SHA HEAD, 0 auto-certification).
 2. **Revue :** agent vierge, Existing worktree (\`$traycer-review\`), lecture seule, harnais ≠ auteur ; entrées = git diff brut + ticket + règles + sorties brutes (0 résumé worker).
-3. **Limites :** opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720) · sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585) · astra : high déf. (≠minimal/persistent sans vérif.), <250K (falaise 272K), ≠captures UI (43,1 %), verrous warnings (29,3 %) · gpt-6.2-sol : ≤272K API (falaise ×2), med–xhigh (≠none/max), lister obstacles, tâches cadrées (#63434), éviter revue PR · luna : extraction/triage ≤128K (≤272K littéral), effort high min, pas de revue PR ni SWE complexe, sans sous-agents auto · neon : high par défaut, effort fixe par session, règles complètes dans le 1er brief, exige un diff concis, 512K max sur agy · carbon : garde medium, effort figé en session, exige la sortie d’outil de chaque action, pas de xhigh/max · helium : xhigh pour écrire du code, high pour lire, évite low/minimal, vérifie les « fait », cache perdu après ~5 min (#2712) · kimi-k3.1-pro : Highspeed en interactif (32 tok/s std), effort high (≠off=400), max_input_size=262144 (#4984), ≠audits cyber.
+3. **Limites :** opus : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720) · sonnet : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · haiku : ≤100K strict (falaise ×5), medium/high (≠max), compacter avant 100K (#103243), sans traces reasoning (#115585) · gpt-6.3-astra : high déf. (≠minimal/persistent sans vérif.), <250K (falaise 272K), ≠captures UI (43,1 %), verrous warnings (29,3 %) · gpt-6.2-sol : ≤272K API (falaise ×2), med–xhigh (≠none/max), lister obstacles, tâches cadrées (#63434), éviter revue PR · gpt-6-luna : extraction/triage ≤128K (≤272K littéral), effort high min, pas de revue PR ni SWE complexe, sans sous-agents auto · gemini-neon : high par défaut, effort fixe par session, règles complètes dans le 1er brief, exige un diff concis, 512K max sur agy · gemini-carbon : garde medium, effort figé en session, exige la sortie d’outil de chaque action, pas de xhigh/max · gemini-helium : xhigh pour écrire du code, high pour lire, évite low/minimal, vérifie les « fait », cache perdu après ~5 min (#2712) · kimi-k3.1-pro : Highspeed en interactif (32 tok/s std), effort high (≠off=400), max_input_size=262144 (#4984), ≠audits cyber.
 4. **Isolation & Retry :** 1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol). Merge séquentiel branche par branche. Retry : 1->même worker (sortie brute) · 2->escalade Joker · 3 (ou 3 refus / dérive Non-Goals)->STOP + HANDOFF.md + humain.
 5. **Traycer :** cible \`agent-selection-guide.md\` · primitives \`$traycer-epic-brief\`, \`$traycer-core-flows\`, \`$traycer-tech-plan\`.
 
 <!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
 ## Actifs (2026-12-20)
-- claude: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5
+- claude: opus, sonnet, haiku
 - codex: gpt-6.3-astra, gpt-6.2-sol, gpt-6-luna
 - antigravity: gemini-neon, gemini-carbon, gemini-helium
 - kimi: kimi-k3.1-pro
@@ -3257,8 +3263,9 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 > **Cible :** \`~/.traycer/agent-selection-guide.md ou <repo>/.traycer/agent-selection-guide.md\` · **SOP Workers :** \`AGENTS.md\`
 
 ## 1. Souveraineté Lead & Règles d’Orchestration
-- **Lead principal :** \`claude-opus-5-6\` (effort \`medium\`) — **Lead unique**, rôle jamais délégué.
+- **Lead principal :** \`opus\` (effort \`medium\`) — **Lead unique**, rôle jamais délégué.
 - **Restriction Traycer :** antigravity interdit en Lead (#5466 / #5174).
+- **Noms Traycer :** \`opus\` = Opus 5.6, \`sonnet\` = Sonnet 5.6, \`haiku\` = Haiku 5.5, \`gemini-neon\` = Gemini 4 Neon, \`gemini-carbon\` = Gemini 4 Carbon, \`gemini-hydrogen\` = Gemini 4 Hydrogen. Alias = dernière version, vérifier : \`traycer_list_harness_models\`.
 - **Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.
 - **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
 - **Garde-fou obligatoire :** ne jamais lancer la revue croisée automatiquement ; obtenir l'**accord explicite de l'utilisateur** avant toute création d'agent auditeur.
@@ -3271,26 +3278,26 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 ## 3. Matrice de routage (Familles pérennes)
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-4-neon\` (high (medium si tâche cadrée)) | gpt-6.3-astra (high (med std)) / claude-opus-5-6 (med–high (xhigh complexe)) |
-| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-4-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
-| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-4-neon (med–high) |
-| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-4-carbon\` (medium (high impasse)) | gemini-4-carbon (med (high impasse)) / gemini-4-neon (xhigh (problème dur où high échoue)) |
-| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-4-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-4-neon / claude-opus-5-6 |
-| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-4-neon\`(med–high) |
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`gemini-neon\` (high (medium si tâche cadrée)) | gpt-6.3-astra (high (med std)) / opus (med–high (xhigh complexe)) |
+| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-neon (high (med en prototypage interactif)) / opus (med–high) |
+| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`sonnet\` (medium–high) | opus (high (low/med triage ; xhigh non monotone en review)) / gemini-neon (med–high) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`gemini-helium\` (high (medium si la latence prime)) | haiku (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`opus\` (high–xhigh) · **>250K :** \`gemini-carbon\` (medium (high impasse)) | gemini-carbon (med (high impasse)) / gemini-neon (xhigh (problème dur où high échoue)) |
+| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-neon\`(med–high) · codex->\`opus\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-neon / opus |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`opus\`(high (revue PR)) + \`gemini-neon\`(med–high) |
 
 ## 4. Contraintes sélectives des modèles actifs
-- **\`claude-opus-5-6\` :** opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720).
-- **\`claude-sonnet-5-6\` :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
-- **\`claude-haiku-5-5\` :** haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585).
-- **\`gpt-6.3-astra\` :** astra : high déf. (≠minimal/persistent sans vérif.), <250K (falaise 272K), ≠captures UI (43,1 %), verrous warnings (29,3 %).
+- **\`opus\` :** opus : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720).
+- **\`sonnet\` :** sonnet : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
+- **\`haiku\` :** haiku : ≤100K strict (falaise ×5), medium/high (≠max), compacter avant 100K (#103243), sans traces reasoning (#115585).
+- **\`gpt-6.3-astra\` :** gpt-6.3-astra : high déf. (≠minimal/persistent sans vérif.), <250K (falaise 272K), ≠captures UI (43,1 %), verrous warnings (29,3 %).
 - **\`gpt-6.2-sol\` :** gpt-6.2-sol : ≤272K API (falaise ×2), med–xhigh (≠none/max), lister obstacles, tâches cadrées (#63434), éviter revue PR.
-- **\`gpt-6.1-terra\` :** terra : captures/scan sécu/extraction bornée (≠code complexe 50,3 % TB 4.0), figer effort ≥medium (≠low/#60133), <272K.
-- **\`gpt-6-luna\` :** luna : extraction/triage ≤128K (≤272K littéral), effort high min, pas de revue PR ni SWE complexe, sans sous-agents auto.
-- **\`gemini-4-neon\` :** neon : high par défaut, effort fixe par session, règles complètes dans le 1er brief, exige un diff concis, 512K max sur agy.
-- **\`gemini-4-carbon\` :** carbon : garde medium, effort figé en session, exige la sortie d’outil de chaque action, pas de xhigh/max.
-- **\`gemini-helium\` :** helium : xhigh pour écrire du code, high pour lire, évite low/minimal, vérifie les « fait », cache perdu après ~5 min (#2712).
-- **\`gemini-4-hydrogen\` :** hydrogen : code en high (medium décroche), xhigh seulement si high échoue, vérifie tout « terminé », gros contexte → Helium.
+- **\`gpt-6.1-terra\` :** gpt-6.1-terra : captures/scan sécu/extraction bornée (≠code complexe 50,3 % TB 4.0), figer effort ≥medium (≠low/#60133), <272K.
+- **\`gpt-6-luna\` :** gpt-6-luna : extraction/triage ≤128K (≤272K littéral), effort high min, pas de revue PR ni SWE complexe, sans sous-agents auto.
+- **\`gemini-neon\` :** gemini-neon : high par défaut, effort fixe par session, règles complètes dans le 1er brief, exige un diff concis, 512K max sur agy.
+- **\`gemini-carbon\` :** gemini-carbon : garde medium, effort figé en session, exige la sortie d’outil de chaque action, pas de xhigh/max.
+- **\`gemini-helium\` :** gemini-helium : xhigh pour écrire du code, high pour lire, évite low/minimal, vérifie les « fait », cache perdu après ~5 min (#2712).
+- **\`gemini-hydrogen\` :** gemini-hydrogen : code en high (medium décroche), xhigh seulement si high échoue, vérifie tout « terminé », gros contexte → Helium.
 
 ## 5. Contrat d'exécution & Garde-fous (Traycer)
 
@@ -3317,9 +3324,9 @@ Lancer \`$traycer-review\` sur le worktree existant dans une **session vierge en
 
 <!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
 ## Actifs (2026-12-20)
-- claude: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5
+- claude: opus, sonnet, haiku
 - codex: gpt-6.3-astra, gpt-6.2-sol, gpt-6.1-terra, gpt-6-luna
-- antigravity: gemini-4-neon, gemini-4-carbon, gemini-helium, gemini-4-hydrogen
+- antigravity: gemini-neon, gemini-carbon, gemini-helium, gemini-hydrogen
 <!-- AUTO-MODELS-END -->
 "
 `;
@@ -3329,7 +3336,8 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 > Orchestrateur seul. Ne pas injecter aux workers.
 
 ## Lead & règles
-- **Lead unique (#1) :** \`claude-opus-5-6\` (med) — jamais délégué (0 sous-orchestrateur A2A). antigravity interdit en Lead (#5466 / #5174).
+- **Lead unique (#1) :** \`opus\` (med) — jamais délégué (0 sous-orchestrateur A2A). antigravity interdit en Lead (#5466 / #5174).
+- **Noms Traycer :** \`opus\` = Opus 5.6, \`sonnet\` = Sonnet 5.6, \`haiku\` = Haiku 5.5, \`gemini-neon\` = Gemini 4 Neon, \`gemini-carbon\` = Gemini 4 Carbon, \`gemini-hydrogen\` = Gemini 4 Hydrogen. Alias = dernière version, vérifier : \`traycer_list_harness_models\`.
 - **Handoff (Lead unique — jamais délégué) :** si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).
 - **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
 - **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
@@ -3338,24 +3346,24 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 ## Matrice
 | Famille & Tâches | Principal (effort) | Repli |
 |---|---|---|
-| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-neon\` (high (med si tâche cadrée)) | gpt-6.3-astra (high (med std)) / claude-opus-5-6 (med–high (xhigh complexe)) |
-| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-neon (high (med en prototypage interactif)) / claude-opus-5-6 (med–high) |
-| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / gemini-neon (med–high) |
-| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | claude-haiku-5-5 (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
-| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) · **>250K :** \`gemini-carbon\` (med (high impasse)) | gemini-carbon (med (high impasse)) / gemini-neon (xhigh (problème dur où high échoue)) |
-| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-neon\`(med–high) · codex->\`claude-opus-5-6\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-neon / claude-opus-5-6 |
-| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`claude-opus-5-6\`(high (revue PR)) + \`gemini-neon\`(med–high) |
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`gemini-neon\` (high (med si tâche cadrée)) | gpt-6.3-astra (high (med std)) / opus (med–high (xhigh complexe)) |
+| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`gpt-6.3-astra\` (high (UI) / xhigh (mig. / rev. eng.)) | gemini-neon (high (med en prototypage interactif)) / opus (med–high) |
+| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`sonnet\` (med–high) | opus (high (low/med triage ; xhigh non monotone en review)) / gemini-neon (med–high) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`gemini-helium\` (high (med si la latence prime)) | haiku (med (≤100K ; low pour tri rapide)) / gpt-6-luna (high (xhigh si multi-étapes ≤128K)) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`opus\` (high–xhigh) · **>250K :** \`gemini-carbon\` (med (high impasse)) | gemini-carbon (med (high impasse)) / gemini-neon (xhigh (problème dur où high échoue)) |
+| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`gemini-neon\`(med–high) · codex->\`opus\`(high (revue PR)) · antigravity->\`gpt-6.3-astra\`(high (xhigh critique)) | gpt-6.3-astra / gemini-neon / opus |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`gpt-6.3-astra\` (high (xhigh critique)) + SAST | Même harnais : codex->double avis \`opus\`(high (revue PR)) + \`gemini-neon\`(med–high) |
 
 ## Contrat
 1. **Preuves :** exécuter \`npm run lint && npm run typecheck && npm run test && npm run build\` avant revue ; brief = commande + fichiers ; lire git diff + sortie brute (exit 0 + SHA HEAD, 0 auto-certification).
 2. **Revue (accord requis) :** agent vierge, Existing worktree (\`$traycer-review\`), lecture seule, harnais ≠ auteur ; entrées = git diff brut + ticket + règles + sorties brutes (0 résumé worker).
-3. **Limites :** opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720) · sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585) · astra : high déf. (≠minimal/persistent sans vérif.), <250K (falaise 272K), ≠captures UI (43,1 %), verrous warnings (29,3 %) · gpt-6.2-sol : ≤272K API (falaise ×2), med–xhigh (≠none/max), lister obstacles, tâches cadrées (#63434), éviter revue PR · terra : captures/scan sécu/extraction bornée (≠code complexe 50,3 % TB 4.0), figer effort ≥medium (≠low/#60133), <272K · luna : extraction/triage ≤128K (≤272K littéral), effort high min, pas de revue PR ni SWE complexe, sans sous-agents auto · neon : high par défaut, effort fixe par session, règles complètes dans le 1er brief, exige un diff concis, 512K max sur agy · carbon : garde medium, effort figé en session, exige la sortie d’outil de chaque action, pas de xhigh/max · helium : xhigh pour écrire du code, high pour lire, évite low/minimal, vérifie les « fait », cache perdu après ~5 min (#2712) · hydrogen : code en high (medium décroche), xhigh seulement si high échoue, vérifie tout « terminé », gros contexte → Helium.
+3. **Limites :** opus : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720) · sonnet : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · haiku : ≤100K strict (falaise ×5), medium/high (≠max), compacter avant 100K (#103243), sans traces reasoning (#115585) · gpt-6.3-astra : high déf. (≠minimal/persistent sans vérif.), <250K (falaise 272K), ≠captures UI (43,1 %), verrous warnings (29,3 %) · gpt-6.2-sol : ≤272K API (falaise ×2), med–xhigh (≠none/max), lister obstacles, tâches cadrées (#63434), éviter revue PR · gpt-6.1-terra : captures/scan sécu/extraction bornée (≠code complexe 50,3 % TB 4.0), figer effort ≥medium (≠low/#60133), <272K · gpt-6-luna : extraction/triage ≤128K (≤272K littéral), effort high min, pas de revue PR ni SWE complexe, sans sous-agents auto · gemini-neon : high par défaut, effort fixe par session, règles complètes dans le 1er brief, exige un diff concis, 512K max sur agy · gemini-carbon : garde medium, effort figé en session, exige la sortie d’outil de chaque action, pas de xhigh/max · gemini-helium : xhigh pour écrire du code, high pour lire, évite low/minimal, vérifie les « fait », cache perdu après ~5 min (#2712) · gemini-hydrogen : code en high (medium décroche), xhigh seulement si high échoue, vérifie tout « terminé », gros contexte → Helium.
 4. **Isolation & Retry :** 1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol). Merge séquentiel branche par branche. Retry : 1->même worker (sortie brute) · 2->escalade Joker · 3 (ou 3 refus / dérive Non-Goals)->STOP + HANDOFF.md + humain.
 5. **Traycer :** cible \`agent-selection-guide.md\` · primitives \`$traycer-epic-brief\`, \`$traycer-core-flows\`, \`$traycer-tech-plan\`.
 
 <!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
 ## Actifs (2026-12-20)
-- claude: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5
+- claude: opus, sonnet, haiku
 - codex: gpt-6.3-astra, gpt-6.2-sol, gpt-6.1-terra, gpt-6-luna
 - antigravity: gemini-neon, gemini-carbon, gemini-helium, gemini-hydrogen
 <!-- AUTO-MODELS-END -->

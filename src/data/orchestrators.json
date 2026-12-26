@@ -38,6 +38,22 @@
         "maxLines": null,
         "limitNote": "Plafond officiel non documenté (cible recommandée : 30–80 lignes, ≤ 6 Ko ; crédit Traycer Inference ×2 >200K tokens)."
       },
+      "modelNaming": {
+        "checkWith": "traycer_list_harness_models",
+        "names": {
+          "claude-opus-5-6": { "name": "opus", "version": "Opus 5.6" },
+          "claude-sonnet-5-6": { "name": "sonnet", "version": "Sonnet 5.6" },
+          "claude-fable-5-2": { "name": "fable", "version": "Fable 5.2" },
+          "claude-haiku-5-5": { "name": "haiku", "version": "Haiku 5.5" },
+          "gemini-4-neon": { "name": "gemini-neon", "version": "Gemini 4 Neon" },
+          "gemini-4-carbon": { "name": "gemini-carbon", "version": "Gemini 4 Carbon" },
+          "gemini-helium": { "name": "gemini-helium", "version": "Gemini Helium" },
+          "gemini-4-hydrogen": { "name": "gemini-hydrogen", "version": "Gemini 4 Hydrogen" }
+        },
+        "limitRewrites": {
+          "--model claude-haiku-5-5": "compacter avant 100K"
+        }
+      },
       "sopFile": "AGENTS.md",
       "guideSopStrategy": "separate-files",
       "worktreeSupport": {

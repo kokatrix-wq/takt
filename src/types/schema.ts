@@ -95,6 +95,17 @@ export const OrchestratorSchema = z.object({
     limitNote: z.string().min(1),
   }),
   sopFile: z.string().min(1),
+  /** Noms que l'orchestrateur attend à la place des identifiants. Absent : les identifiants sont repris. */
+  modelNaming: z
+    .object({
+      /** Commande ou outil qui liste les noms acceptés. */
+      checkWith: z.string().min(1),
+      /** Par identifiant de modèle : nom à passer, et version visée lisible. */
+      names: z.record(z.string(), z.object({ name: z.string().min(1), version: z.string().min(1) })),
+      /** Remplacements dans les limites de modèles qui citent une valeur refusée. */
+      limitRewrites: z.record(z.string().min(1), z.string()),
+    })
+    .optional(),
   /** Guide Lead et SOP Workers sont toujours deux fichiers distincts. */
   guideSopStrategy: z.literal('separate-files'),
   worktreeSupport: z.object({

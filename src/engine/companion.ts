@@ -3,7 +3,7 @@ import { PROJECT_CONTEXT_LIMITS, type GeneratorConfig, type HarnessId } from '..
 import { computeDocumentMetrics, sanitizeInlineLabel, type DocumentMetrics } from './analyzer';
 import { compileChantierDocuments, compileLargeSop } from './chantier';
 import { TOOL_BRANCH_RULE, isStandalone, ofName, toolTexts, unusableLeadNote } from './chantierGuide';
-import { sanitizeDoneChecksCmd, toInlineCode, type CompiledGuideResult } from './compiler';
+import { modelLabel, sanitizeDoneChecksCmd, toInlineCode, type CompiledGuideResult } from './compiler';
 import { getEffectiveHarness } from './ranking';
 
 export type SopTargetFile = 'AGENTS.md' | 'CLAUDE.md';
@@ -240,7 +240,9 @@ export function compileHandoffTemplate(
   const doneCmd = sanitizeDoneChecksCmd(config.customDoneChecksCmd).value;
   const tool = toolTexts(compiled.orchestrator);
   const leadId = `${toInlineCode(
-    compiled.leadModel?.id ?? (sanitizeInlineLabel(config.leadModelId) || 'Lead inconnu'),
+    compiled.leadModel
+      ? modelLabel(compiled.leadModel, compiled.orchestrator)
+      : sanitizeInlineLabel(config.leadModelId) || 'Lead inconnu',
   )}${unusableLeadNote(compiled.orchestrator, compiled.leadModel)}`;
   const reliable = compiled.leadModel?.reliableContextK;
   const contextTrigger = reliable
@@ -248,7 +250,7 @@ export function compileHandoffTemplate(
     : `seuil de contexte fiable du Lead non documenté : surveiller la jauge ${tool ? `de contexte ${ofName(compiled.orchestrator.shortName)}` : 'du harnais'}`;
   const fallbackNames =
     compiled.leadFallbacks.length > 0
-      ? compiled.leadFallbacks.map((m) => toInlineCode(m.id)).join(' → ')
+      ? compiled.leadFallbacks.map((m) => toInlineCode(modelLabel(m, compiled.orchestrator))).join(' → ')
       : 'bascule humaine requise';
 
   const relayLine = config.singleLeadStrict
@@ -356,10 +358,14 @@ export const ANTIGRAVITY_RULE_MAX_CHARS = 12_000;
 /** Chemin (dans le dépôt) du script d'initialisation Node partagé par Traycer, T3 Code et Paradev. */
 export const WORKTREE_SETUP_SCRIPT_PATH = 'scripts/takt-setup-worktree.mjs';
 
+/** Modèles de variables sans secret, que les agents tiennent à jour : seuls `.env.*` lisibles et modifiables. */
+export const ENV_EXAMPLE_FILES: readonly string[] = ['.env.example', '.env.sample', '.env.template'];
+
 /**
  * Commande du hook Claude Code `PreToolUse` : lit le JSON d'événement sur stdin
  * (`tool_input.file_path`, ou `notebook_path` pour NotebookEdit) et sort en 2 pour `.env`, `.env.*`,
- * `.claude/settings.json` et `.claude/settings.local.json`.
+ * `.claude/settings.json` et `.claude/settings.local.json`. `ENV_EXAMPLE_FILES` passent, au nom exact :
+ * une autre casse ou une espace finale reste bloquée.
  *
  * Contraintes de portabilité (bash, PowerShell, cmd) : le script JS ne contient aucun `"`, `\`, `$`,
  * backtick, `%`, `!`, `^`, `&`, `<` ni `>` ; il est donc transmis tel quel à `node -e "…"` par n'importe
@@ -384,11 +390,14 @@ export function buildClaudeGuardCommand(): string {
     "console.error('Takt guard: entree JSON illisible, edition refusee (exit 2)');",
     'process.exit(2)',
     '}',
-    "const s=p.toLowerCase().split(String.fromCharCode(92)).join('/').split('/').filter(Boolean);",
+    "const r=p.split(String.fromCharCode(92)).join('/').split('/').filter(Boolean);",
+    `const sample=[${ENV_EXAMPLE_FILES.map((f) => `'${f}'`).join(',')}].includes(r[r.length-1]);`,
+    'const s=r.map(function(x){return x.toLowerCase()});',
     "const b=(s[s.length-1]||'').trim();",
     "const q=s[s.length-2]||'';",
     "const claude=q==='.claude'?(b==='settings.json'||b==='settings.local.json'):false;",
-    "if(b==='.env'||b.indexOf('.env.')===0||claude){",
+    "const secret=sample?false:(b==='.env'||b.indexOf('.env.')===0);",
+    'if(secret||claude){',
     "console.error('Takt guard: chemin sensible bloque ('+p+')');",
     'process.exit(2)',
     '}',
@@ -651,9 +660,12 @@ export function generateHarnessSnippets(
         deny: [
           'Read(.env)',
           'Read(.env.*)',
+          // « ! » ne découpe que les règles listées avant lui : garder ces exceptions après `.env.*`.
+          ...ENV_EXAMPLE_FILES.map((f) => `Read(!${f})`),
           'Read(//proc/self/environ)',
           'Edit(.env)',
           'Edit(.env.*)',
+          ...ENV_EXAMPLE_FILES.map((f) => `Edit(!${f})`),
           'Edit(.claude/settings.json)',
           'Edit(.claude/settings.local.json)',
           'Bash(rm -rf *)',
@@ -680,7 +692,7 @@ export function generateHarnessSnippets(
       harness: 'claude',
       badge: 'Sécurité & Sous-agents',
       reason:
-        'Les sous-agents Claude Code peuvent ignorer CLAUDE.md après /compact (#59309). Placer les interdits dans permissions.deny et un hook PreToolUse verrouille les fichiers sensibles hors-prompt (exiger Claude Code ≥ 2.1.179). Le hook lit le JSON d’événement sur stdin (tool_input.file_path) et sort en 2 pour .env, .env.*, .claude/settings.json et .claude/settings.local.json ; la même commande tourne sous bash, PowerShell et cmd (aucun guillemet ni antislash dans le script) et exige node dans le PATH. Entrée illisible : fail-closed (exit 2, message sur stderr). permissions.deny garde la main même sans node ; syntaxe des chemins : docs « permissions » (« // » = absolu ; « Bash(git push --force* » couvre aussi --force-with-lease). FUSIONNER avec votre settings.json existant (listes deny et hooks.PreToolUse à concaténer).',
+        'Les sous-agents Claude Code peuvent ignorer CLAUDE.md après /compact (#59309). Placer les interdits dans permissions.deny et un hook PreToolUse verrouille les fichiers sensibles hors-prompt (exiger Claude Code ≥ 2.1.179). Le hook lit le JSON d’événement sur stdin (tool_input.file_path) et sort en 2 pour .env, .env.*, .claude/settings.json et .claude/settings.local.json. Exceptions, au nom exact : .env.example, .env.sample et .env.template (modèles sans secret) restent lisibles et modifiables ; dans permissions.deny, les règles « ! » les retirent de .env.* et doivent rester après elles (docs « permissions »). La version de Claude Code qui introduit ces exceptions n’est pas documentée. la même commande tourne sous bash, PowerShell et cmd (aucun guillemet ni antislash dans le script) et exige node dans le PATH. Entrée illisible : fail-closed (exit 2, message sur stderr). permissions.deny garde la main même sans node ; syntaxe des chemins : docs « permissions » (« // » = absolu ; « Bash(git push --force* » couvre aussi --force-with-lease). FUSIONNER avec votre settings.json existant (listes deny et hooks.PreToolUse à concaténer).',
       issueRefs: ['claude-code#59309', 'CVE-2026-45786', ...(hasFable ? ['claude-code#117597'] : [])],
       content: `${JSON.stringify(claudeSettings, null, 2)}\n`,
     });

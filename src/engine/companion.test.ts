@@ -420,6 +420,12 @@ const BLOCKED_PATHS = [
   'C:\\repo\\sub\\.env.test',
   '.ENV',
   '.env ',
+  '.env.prod',
+  '.env.example.local',
+  '.env.examples',
+  '.env.EXAMPLE',
+  '.env.example ',
+  '.env.example/.env',
   '.claude/settings.json',
   '/repo/.claude/settings.local.json',
   'C:\\repo\\.claude\\settings.json',
@@ -427,6 +433,9 @@ const BLOCKED_PATHS = [
   'src/../.env',
 ];
 const ALLOWED_PATHS = [
+  '.env.example',
+  '/repo/.env.sample',
+  'C:\\repo\\.env.template',
   'config.environment.ts',
   '.envrc.md',
   'src/env.ts',
@@ -452,7 +461,7 @@ describe('Claude Code PreToolUse hook (command executed for real)', () => {
   for (const shell of SHELLS) {
     it(`blocks sensitive paths (exit 2) and lets the others through (exit 0) — ${shell.name}`, async () => {
       const blocked = shell === SHELLS[0] ? BLOCKED_PATHS : BLOCKED_PATHS.slice(0, 4);
-      const allowed = shell === SHELLS[0] ? ALLOWED_PATHS : ALLOWED_PATHS.slice(0, 3);
+      const allowed = shell === SHELLS[0] ? ALLOWED_PATHS : ALLOWED_PATHS.slice(0, 6);
       const results = await Promise.all([
         ...blocked.map(async (p) => ({ p, want: 2, r: await shell.run(command, hookInput(p, 'Write')) })),
         ...allowed.map(async (p) => ({ p, want: 0, r: await shell.run(command, hookInput(p)) })),
@@ -498,6 +507,14 @@ describe('Claude Code PreToolUse hook (command executed for real)', () => {
         'Bash(rm -rf *)',
       ]),
     );
+    // « ! » ne découpe que ce qui le précède.
+    const deny = settings.permissions.deny;
+    for (const verb of ['Read', 'Edit']) {
+      expect(deny.filter((rule) => rule.startsWith(`${verb}(!`))).toEqual(
+        ['.env.example', '.env.sample', '.env.template'].map((f) => `${verb}(!${f})`),
+      );
+      expect(deny.indexOf(`${verb}(!.env.example)`)).toBeGreaterThan(deny.indexOf(`${verb}(.env.*)`));
+    }
     for (const rule of settings.permissions.deny) expect(rule).toMatch(/^(Read|Edit|Bash)\([^()]+\)$/);
     expect(settings.hooks.PreToolUse[0]!.matcher).toBe('Edit|Write|MultiEdit|NotebookEdit');
     expect(settings.hooks.PreToolUse[0]!.hooks[0]).toEqual({ type: 'command', command });

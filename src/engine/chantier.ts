@@ -22,6 +22,7 @@ import {
 import type { CompanionDocument, CompanionDocumentResult, ProjectContextInput } from './companion';
 import {
   describeForbiddenLeadHarnesses,
+  modelLabel,
   sanitizeDoneChecksCmd,
   toInlineCode,
   type CompiledGuideResult,
@@ -138,15 +139,21 @@ export function compileLargeSop(
   };
 }
 
+function leadCode(config: GeneratorConfig, compiled: CompiledGuideResult): string {
+  const { leadModel, orchestrator } = compiled;
+  const name = leadModel
+    ? modelLabel(leadModel, orchestrator)
+    : sanitizeInlineLabel(config.leadModelId) || 'Lead inconnu';
+  return `${toInlineCode(name)}${unusableLeadNote(orchestrator, leadModel)}`;
+}
+
 /** Relève du Lead global : une seule session Lead à la fois, avec ou sans repli de modèle. */
 function leadRelay(config: GeneratorConfig, compiled: CompiledGuideResult): string {
-  const leadId = `${toInlineCode(
-    compiled.leadModel?.id ?? (sanitizeInlineLabel(config.leadModelId) || 'Lead inconnu'),
-  )}${unusableLeadNote(compiled.orchestrator, compiled.leadModel)}`;
+  const leadId = leadCode(config, compiled);
   if (config.singleLeadStrict || compiled.leadFallbacks.length === 0) {
     return `le rôle de Lead ne se délègue pas. Si le Lead est bloqué (contexte, quota), il met ${toInlineCode(STATE_PATH)} à jour et demande à l’utilisateur d’ouvrir une nouvelle session ${leadId}.`;
   }
-  const fallbacks = compiled.leadFallbacks.map((m) => toInlineCode(m.id)).join(' → ');
+  const fallbacks = compiled.leadFallbacks.map((m) => toInlineCode(modelLabel(m, compiled.orchestrator))).join(' → ');
   return `le Lead met ${toInlineCode(STATE_PATH)} à jour, puis une session neuve (jamais un \`/compact\` sur une session contaminée) reprend sur ${fallbacks}. Il n’y a toujours qu’un Lead à la fois.`;
 }
 
@@ -195,6 +202,7 @@ function chantierMarkdown(config: GeneratorConfig, compiled: CompiledGuideResult
         ]
       : [
           `- **Exactement un niveau de leads de chantier :** Lead → Lead de chantier → ${tool ? 'sous-agents' : 'Workers'}. Un lead de chantier ne crée que des ${tool ? 'sous-agents' : 'workers'}.`,
+          `- **Modèle d’un lead de chantier :** le rôle prime sur la famille ; applique la ligne « Modèle d’un lead de chantier » de ${toInlineCode(leadGuideLocation(orch))}.`,
         ]),
     ...(tool
       ? []
@@ -311,9 +319,7 @@ function specMarkdown(ctx: ProjectContextInput): string {
 function stateMarkdown(config: GeneratorConfig, compiled: CompiledGuideResult, ctx: ProjectContextInput): string {
   const doneCmd = sanitizeDoneChecksCmd(config.customDoneChecksCmd).value;
   const tool = toolTexts(compiled.orchestrator);
-  const leadId = `${toInlineCode(
-    compiled.leadModel?.id ?? (sanitizeInlineLabel(config.leadModelId) || 'Lead inconnu'),
-  )}${unusableLeadNote(compiled.orchestrator, compiled.leadModel)}`;
+  const leadId = leadCode(config, compiled);
   const reliable = compiled.leadModel?.reliableContextK;
   const gauge = tool ? `de contexte ${ofName(compiled.orchestrator.shortName)}` : 'du harnais';
   const contextLimit = `le seuil de contexte fiable du Lead (${reliable ? `${reliable}K` : `non documenté : surveiller la jauge ${gauge}`})`;
