@@ -1,0 +1,412 @@
+<!--
+  Variante V2 (la preuve) — Image de partage Takt (1200 × 630 px, hors-ligne via @fontsource).
+
+  Commande pour régénérer design/og-variantes/v2.png depuis la racine du dépôt (après `npm ci`) :
+
+    Windows (PowerShell) :
+      & "C:\Program Files\Google\Chrome\Application\chrome.exe" `
+        --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 `
+        --window-size=1200,630 `
+        --screenshot="$(Resolve-Path design\og-variantes)\v2.png" `
+        "file:///$((Resolve-Path design\og-variantes\v2.html).Path -replace '\\','/')"
+
+    macOS / Linux :
+      google-chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
+        --window-size=1200,630 \
+        --screenshot="$(pwd)/design/og-variantes/v2.png" \
+        "file://$(pwd)/design/og-variantes/v2.html"
+-->
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1200, initial-scale=1.0" />
+    <title>Takt — Variante V2 la preuve (1200 × 630)</title>
+    <link rel="stylesheet" href="../../node_modules/@fontsource/ibm-plex-sans/latin-400.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/ibm-plex-sans/latin-500.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/ibm-plex-sans/latin-600.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/ibm-plex-sans/latin-700.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/ibm-plex-mono/latin-400.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/ibm-plex-mono/latin-500.css" />
+    <style>
+      :root {
+        --takt-bg: #060807;
+        --takt-surface: #121513;
+        --takt-surface-active: #1d201e;
+        --takt-ink: #f5f5f5;
+        --takt-ink-strong: #e8ece9;
+        --takt-ink-secondary: #d6dbd7;
+        --takt-ink-muted: #a0a7a2;
+        --takt-border-subtle: rgba(255, 255, 255, 0.08);
+        --takt-border: rgba(255, 255, 255, 0.13);
+        --takt-brand-1: #ef4444;
+        --takt-brand-2: #38bdf8;
+        --takt-brand-3: #fbbf24;
+        --takt-brand-4: #fb7185;
+        --takt-danger: #ff6568;
+        --takt-harness-claude: #e8693a;
+        --takt-score-5-bg: #0f301f;
+        --takt-score-5-text: #5ee9b5;
+        --takt-score-5-border: rgba(0, 195, 123, 0.55);
+        --takt-score-4-bg: rgba(0, 188, 254, 0.14);
+        --takt-score-4-text: #7dd3fc;
+        --takt-score-4-border: rgba(0, 188, 254, 0.35);
+        --takt-score-low-bg: rgba(255, 101, 104, 0.12);
+        --takt-score-low-text: #ff8f91;
+        --takt-score-low-border: rgba(255, 101, 104, 0.42);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: var(--takt-bg);
+        color: var(--takt-ink);
+        font-family: 'IBM Plex Sans', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: geometricPrecision;
+      }
+
+      .canvas {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        padding: 52px 58px;
+        display: grid;
+        grid-template-columns: 1.14fr 0.86fr;
+        gap: 44px;
+        align-items: stretch;
+        isolation: isolate;
+      }
+
+      .halos {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .halo {
+        position: absolute;
+        border-radius: 50%;
+      }
+
+      .halo-violet {
+        width: 700px;
+        height: 500px;
+        top: -210px;
+        left: -140px;
+        filter: blur(105px);
+        background: radial-gradient(circle, rgba(124, 58, 237, 0.25) 0%, rgba(99, 102, 241, 0.1) 45%, transparent 72%);
+      }
+
+      .halo-cyan {
+        width: 680px;
+        height: 460px;
+        bottom: -200px;
+        right: -100px;
+        filter: blur(110px);
+        background: radial-gradient(circle, rgba(14, 165, 233, 0.18) 0%, rgba(56, 189, 248, 0.08) 45%, transparent 72%);
+      }
+
+      .left {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-width: 0;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .brand-mark {
+        width: 48px;
+        height: 48px;
+        flex-shrink: 0;
+      }
+
+      .brand-name {
+        font-size: 44px;
+        font-weight: 600;
+        line-height: 1.12;
+        letter-spacing: -0.025em;
+      }
+
+      .brand-1 { color: var(--takt-brand-1); }
+      .brand-2 { color: var(--takt-brand-2); }
+      .brand-3 { color: var(--takt-brand-3); }
+      .brand-4 { color: var(--takt-brand-4); }
+
+      .pitch {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .headline {
+        font-size: 60px;
+        font-weight: 700;
+        line-height: 1.11;
+        letter-spacing: -0.03em;
+        color: var(--takt-ink);
+      }
+
+      .subheadline {
+        font-size: 33px;
+        font-weight: 500;
+        line-height: 1.24;
+        letter-spacing: -0.018em;
+        color: var(--takt-ink-secondary);
+      }
+
+      .foot {
+        border-top: 1px solid var(--takt-border);
+        padding-top: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .url {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 26px;
+        font-weight: 500;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+        color: var(--takt-ink-strong);
+      }
+
+      .meta {
+        font-size: 26px;
+        font-weight: 500;
+        line-height: 1.25;
+        color: var(--takt-ink-muted);
+      }
+
+      /* Carte modèle fidèle à HARNESS_STYLES.claude.catalogCard + ModelCardBody + ScoreCell */
+      .proof-card {
+        display: flex;
+        flex-direction: column;
+        border-radius: 16px;
+        border: 1px solid rgba(232, 105, 58, 0.38);
+        background:
+          linear-gradient(
+            135deg,
+            rgba(232, 105, 58, 0.14) 0%,
+            rgba(232, 105, 58, 0.05) 42%,
+            rgba(232, 105, 58, 0.015) 100%
+          ),
+          var(--takt-surface);
+        padding: 26px 28px 22px;
+        min-width: 0;
+      }
+
+      .card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 10px 18px 12px;
+        border-bottom: 1px solid var(--takt-border);
+      }
+
+      .model-id {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-width: 0;
+      }
+
+      .harness-dot {
+        width: 13px;
+        height: 13px;
+        border-radius: 9999px;
+        background: var(--takt-harness-claude);
+        flex-shrink: 0;
+      }
+
+      .model-name {
+        font-size: 30px;
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        color: var(--takt-ink);
+        white-space: nowrap;
+      }
+
+      .scale {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 26px;
+        font-weight: 500;
+        line-height: 1.2;
+        color: var(--takt-ink-muted);
+        width: 50px;
+        text-align: center;
+        flex-shrink: 0;
+      }
+
+      .scores {
+        list-style: none;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        margin-top: 8px;
+      }
+
+      .score-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 13px 10px 13px 12px;
+        border-bottom: 1px solid var(--takt-border-subtle);
+        border-radius: 10px;
+      }
+
+      .score-row:last-child {
+        border-bottom: none;
+      }
+
+      .score-row.is-low {
+        background: rgba(255, 101, 104, 0.07);
+        box-shadow: inset 3px 0 0 var(--takt-danger);
+      }
+
+      .score-cell {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 50px;
+        height: 50px;
+        border-radius: 10px;
+        border: 1.5px solid transparent;
+        font-size: 28px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.1;
+        flex-shrink: 0;
+      }
+
+      .score-5 {
+        background: var(--takt-score-5-bg);
+        color: var(--takt-score-5-text);
+        border-color: var(--takt-score-5-border);
+        font-weight: 700;
+      }
+
+      .score-4 {
+        background: var(--takt-score-4-bg);
+        color: var(--takt-score-4-text);
+        border-color: var(--takt-score-4-border);
+      }
+
+      .score-low {
+        background: var(--takt-score-low-bg);
+        color: var(--takt-score-low-text);
+        border-color: var(--takt-score-low-border);
+        font-weight: 700;
+      }
+
+      .role-label {
+        font-size: 28px;
+        font-weight: 500;
+        line-height: 1.25;
+        letter-spacing: -0.012em;
+        color: var(--takt-ink-strong);
+        white-space: nowrap;
+      }
+
+      .score-row.is-low .role-label {
+        color: var(--takt-ink);
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="canvas">
+      <div class="halos" aria-hidden="true">
+        <div class="halo halo-violet"></div>
+        <div class="halo halo-cyan"></div>
+      </div>
+
+      <section class="left">
+        <header class="brand">
+          <svg
+            class="brand-mark"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 16 16"
+            width="48"
+            height="48"
+            aria-hidden="true"
+          >
+            <rect x="1" y="1" width="2" height="14" fill="var(--takt-brand-1)" />
+            <rect x="5" y="5" width="2" height="6" fill="var(--takt-brand-2)" />
+            <rect x="9" y="5" width="2" height="6" fill="var(--takt-brand-3)" />
+            <rect x="13" y="5" width="2" height="6" fill="var(--takt-brand-4)" />
+          </svg>
+          <span class="brand-name" aria-label="Takt">
+            <span aria-hidden="true"><span class="brand-1">T</span><span class="brand-2">a</span><span class="brand-3">k</span><span class="brand-4">t</span></span>
+          </span>
+        </header>
+
+        <div class="pitch">
+          <h1 class="headline">
+            Quelle IA pour<br />
+            quelle tâche&#8239;?
+          </h1>
+          <p class="subheadline">Des notes, avec leurs raisons.</p>
+        </div>
+
+        <footer class="foot">
+          <span class="url">takt-rose.vercel.app</span>
+          <span class="meta">Gratuit · Sans compte</span>
+        </footer>
+      </section>
+
+      <aside class="proof-card" aria-label="Extrait de fiche Claude Fable 5.2">
+        <div class="card-head">
+          <div class="model-id">
+            <span class="harness-dot" aria-hidden="true"></span>
+            <span class="model-name">Claude Fable 5.2</span>
+          </div>
+          <span class="scale">/5</span>
+        </div>
+
+        <ul class="scores">
+          <li class="score-row">
+            <span class="role-label">Lead</span>
+            <span class="score-cell score-4">4</span>
+          </li>
+          <li class="score-row">
+            <span class="role-label">UI &amp; Systèmes</span>
+            <span class="score-cell score-5">5</span>
+          </li>
+          <li class="score-row">
+            <span class="role-label">Chirurgiens</span>
+            <span class="score-cell score-5">5</span>
+          </li>
+          <li class="score-row is-low">
+            <span class="role-label">Data &amp; Éclaireurs</span>
+            <span class="score-cell score-low">1</span>
+          </li>
+          <li class="score-row">
+            <span class="role-label">Auditeurs</span>
+            <span class="score-cell score-4">4</span>
+          </li>
+        </ul>
+      </aside>
+    </main>
+  </body>
+</html>
