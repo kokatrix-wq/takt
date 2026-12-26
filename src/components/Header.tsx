@@ -20,6 +20,11 @@ function subscribe(listener: () => void) {
   return () => media.removeEventListener('change', listener);
 }
 
+function subscribeScroll(listener: () => void) {
+  window.addEventListener('scroll', listener, { passive: true });
+  return () => window.removeEventListener('scroll', listener);
+}
+
 const sections = [
   { href: HOME, label: 'Modèles', count: CATALOG_COUNTS.cards },
   { href: '#section=orchestrateurs', label: 'Orchestrateurs', count: ORCHESTRATORS.length },
@@ -59,6 +64,7 @@ export const TABS = [
 
 export function Header({ view = parseView(HOME)! }: { view?: View }) {
   const wide = useSyncExternalStore(subscribe, () => desktop().matches, () => true);
+  const scrolled = useSyncExternalStore(subscribeScroll, () => window.scrollY > 8, () => false);
   const header = useRef<HTMLElement>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [open, setOpen] = useState<'directory' | 'main' | null>(null);
@@ -163,10 +169,13 @@ export function Header({ view = parseView(HOME)! }: { view?: View }) {
   );
 
   return (
-    <header ref={header} className="sticky top-0 z-40 border-b border-border bg-bg/90 backdrop-blur-xl"
+    <header ref={header} className="sticky top-0 z-40 border-b border-transparent"
       onClick={(event) => {
         if (open && (event.target as Element).closest('a')) dismiss();
       }}>
+      {/* Transparent en haut de page ; au défilement, la teinte du pied de page rendue presque opaque. */}
+      <div aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 top-0 -bottom-px -z-10 border-b border-border bg-[color-mix(in_srgb,var(--takt-surface)_60%,var(--takt-bg))]/90 backdrop-blur-xl transition-opacity duration-300 motion-reduce:transition-none ${scrolled ? 'opacity-100' : 'opacity-0'}`} />
       <div className="mx-auto flex min-h-[55px] max-w-[1520px] items-center justify-between gap-2 px-4 sm:px-6 lg:py-2.5 xl:py-1">
         <div className="shrink-0">
           <div className="flex items-center gap-2">
@@ -204,7 +213,7 @@ export function Header({ view = parseView(HOME)! }: { view?: View }) {
         </div>
         {wide && <FreshnessBadge />}
       </div>
-      {wide && initialTab === 'models' && <div className="border-t border-border-subtle">{directory}</div>}
+      {wide && initialTab === 'models' && <div className={`border-t transition-colors duration-300 motion-reduce:transition-none ${scrolled ? 'border-border-subtle' : 'border-transparent'}`}>{directory}</div>}
       {dialogOpen && (
         <ChunkErrorBoundary
           title="Impossible d’ouvrir « Donner à mon IA »."
