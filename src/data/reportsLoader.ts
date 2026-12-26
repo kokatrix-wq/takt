@@ -197,5 +197,3 @@ export const LOADED_REPORTS: readonly LoadedReport[] = manifestRaw.reports.map((
     toc: extractTocHeadings(markdown),
   };
 });
-
-export const REPORTS_GENERATED_AT: string = manifestRaw.generatedAt;

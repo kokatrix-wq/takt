@@ -190,20 +190,22 @@ export function ModelsCatalogTab({
             filtersOpen ? '' : 'max-md:hidden'
           }`}
         >
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <span className="text-ink-muted">Notes par rôle :</span>
             <span className="inline-flex items-center gap-1.5">
-              <ScoreCell value={5} /> Référence
+              <ScoreCell value={5} /> Premier choix
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <ScoreCell value={4} /> Très solide
+              <ScoreCell value={4} /> Solide
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <ScoreCell value={3} /> Dépannage / cadré
+              <ScoreCell value={3} /> Tâche bornée
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <ScoreCell value={2} />
-              <ScoreCell value={1} /> Déconseillé
+              <ScoreCell value={2} /> Dépannage
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <ScoreCell value={1} /> À éviter
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
