@@ -582,6 +582,35 @@ describe('C3 — compatibilité orchestrateur (M-04)', () => {
     expect(res.markdown).not.toContain('muse-');
   });
 
+  it('Grok 4.7 relit à low, en lecture seule et sans droit d’approbation (décision utilisateur du 2026-12-26)', () => {
+    const duo = CONFIG_PRESETS.find((p) => p.id === 'duo-claude-codex')!.config;
+    for (const density of ['token-golf', 'documented'] as const) {
+      const rule = "effort high (relecture : low, en lecture seule), jamais de droit d'approbation ni de fusion";
+      // Repli derrière Astra pour le code de Claude : l'effort et la consigne viennent de sa règle.
+      const added = compileGuide({
+        ...duo,
+        density,
+        enabledHarnesses: [...duo.enabledHarnesses, 'grok'],
+        enabledModelIds: [...duo.enabledModelIds, 'grok-4.7'],
+      });
+      const pair = added.crossReview.pairs.find((p) => p.producerHarness === 'claude')!;
+      expect(pair.auditor.id).toBe('gpt-6.3-astra');
+      expect(pair.fallbackAuditor?.id).toBe('grok-4.7');
+      expect(pair.fallbackEffort).toBe('low');
+      expect(added.markdown).toContain(rule);
+
+      // Seul relecteur possible : l'effort apparaît aussi dans la ligne Auditeurs.
+      const alone = compileGuide({
+        ...duo,
+        density,
+        enabledHarnesses: ['claude', 'grok'],
+        enabledModelIds: ['claude-opus-5-6', 'grok-4.7'],
+      });
+      expect(alone.markdown).toContain('claude->`grok-4.7`(low)');
+      expect(alone.markdown).toContain(rule);
+    }
+  });
+
   it('route via le premier harnais compatible supporté (kimi -> claude sur Conductor)', () => {
     const conductor = getOrchestratorById('conductor')!;
     const kimi = getModelById('kimi-k3.1-pro')!;

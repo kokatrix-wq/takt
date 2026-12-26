@@ -3210,12 +3210,13 @@
       "defaultEffort": "high",
       "recommendedEfforts": {
         "lead": "high (défaut)",
-        "builders": "high ; medium si budget serré"
+        "builders": "high ; medium si budget serré",
+        "auditor": "low"
       },
       "avoidEfforts": [
         {
           "effort": "xhigh",
-          "reason": "Intelligence Index AA identique à high (34) pour plus de tokens de sortie (126K contre 108K par tâche) et de temps (32,7 contre 25,3 min)."
+          "reason": "Intelligence Index AA presque identique à high (34,4 contre 33,7) pour plus de tokens de sortie (126K contre 108K par tâche), un coût plus élevé (16,07 contre 13,13 $) et plus de temps (32,6 contre 25,2 min)."
         }
       ],
       "announcedContextK": 500,
@@ -3226,13 +3227,13 @@
       "status": "specialized",
       "inReferencePreset": false,
       "scores": {
-        "lead": 2,
-        "builders": 3,
-        "ui_systems": 3,
-        "surgeons": 2,
-        "data_scouts": 2,
-        "joker": 2,
-        "auditor": 2
+        "lead": 1,
+        "builders": 1,
+        "ui_systems": 1,
+        "surgeons": 1,
+        "data_scouts": 3,
+        "joker": 1,
+        "auditor": 3
       },
       "capabilities": {
         "visualUiDebug": false,
@@ -3241,16 +3242,16 @@
         "cveSecurity": false,
         "lowHallucination": false
       },
-      "rationale": "71,0 % DeepSWE v1.1 à high (Datacurve, publié par xAI) et 65,1 % SWE-Together ; mais Intelligence Index AA à 34 (médiane 47), 15,35 $/tâche sur le Coding Agent Index et tarif doublé dès 200K en API.",
-      "compactLimit": "grok-4.7 : effort high, <200K en API (×2 au-delà), vérifie le diff réel (#33)",
+      "rationale": "Relecteur d'appoint à low, en lecture seule et sans droit d'approbation (F2 61,9 sur Ironbee), et exploration à 2 $ par million de tokens en entrée, sous 200K. À éviter ailleurs : 33,7 à l'Intelligence Index AA v5.1.1 à high (médiane 47), 41,6 au Coding Agent Index v2.1, 1641 Elo WebDev, et 13,13 $ par tâche à high.",
+      "compactLimit": "grok-4.7 : effort high (relecture : low, en lecture seule), jamais de droit d'approbation ni de fusion, <200K en API (×2 au-delà), vérifier le diff réel",
       "pitfalls": [
         {
           "id": "grok-verbosity-cliff",
           "severity": "medium",
           "category": "api",
-          "summary": "Verbeux et lent (126K tokens de sortie et 32,7 min par tâche AA à xhigh) ; tarif ×2 dès 200K en API",
+          "summary": "Verbeux et lent (108K tokens de sortie et 25,2 min par tâche AA à high) ; tarif ×2 dès 200K en API",
           "impact": "Coût et latence élevés en boucle agentique.",
-          "rule": "Rester à high et plafonner sous 200K tokens en API."
+          "rule": "Rester à high, ou à low en relecture, et plafonner sous 200K tokens en API."
         }
       ],
       "uncertainFields": [],
@@ -3265,7 +3266,7 @@
           "status": "open",
           "symptom": "Grok Build annonce une modification faite alors qu'aucun outil d'édition n'a été appelé et que les fichiers sont inchangés (observé avec grok-4.6 sur la CLI 1.0.5 ; non confirmé sur grok-4.7).",
           "workaround": "Vérifier `git diff` après chaque tâche d'écriture ; un hook communautaire qui contrôle les fichiers modifiés est proposé en commentaire.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "grok-build-plugin-cc-73",
@@ -3276,7 +3277,7 @@
           "status": "open",
           "symptom": "Sous Windows avec une page de codes non UTF-8, les caractères non ASCII de la sortie de l'outil shell arrivent au modèle en U+FFFD (CLI 1.0.92, cp866).",
           "workaround": "Préfixer la commande par `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8`.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         },
         {
           "id": "grok-build-plugin-cc-68",
@@ -3287,7 +3288,7 @@
           "status": "open",
           "symptom": "Sous Windows, le TUI reste bloqué sur « Waiting for the agent to accept the prompt » dès qu'un 8e serveur MCP stdio est activé (CLI 1.0.77).",
           "workaround": "Ne pas dépasser 7 serveurs MCP stdio, ou passer des serveurs en HTTP.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-26"
         }
       ]
     },

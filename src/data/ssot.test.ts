@@ -416,6 +416,26 @@ describe('effort recommendations (m-08)', () => {
     expect(kimi.avoidEfforts.map((a) => a.effort)).not.toContain('max');
     expect(kimi.compactLimit).toContain('effort max (code : repli high');
   });
+
+  it('Grok 4.7 : notes de la revue, relecture à low sans droit d’approbation (décision utilisateur du 2026-12-26)', () => {
+    const grok = rawModels.find((m) => m.id === 'grok-4.7')!;
+    // Auditeurs 3 fixé à la main (échelle : 2) ; les autres notes suivent l'échelle.
+    expect(grok.scores).toEqual({
+      lead: 1,
+      builders: 1,
+      ui_systems: 1,
+      surgeons: 1,
+      data_scouts: 3,
+      joker: 1,
+      auditor: 3,
+    });
+    // Le 3 en Auditeurs ne vaut qu'à low.
+    expect(grok.recommendedEfforts.auditor).toBe('low');
+    expect(grok.defaultEffort).toBe('high');
+    expect(grok.avoidEfforts.map((a) => a.effort)).toEqual(['xhigh']);
+    expect(grok.compactLimit).toContain('relecture : low, en lecture seule');
+    expect(grok.compactLimit).toContain('jamais de droit d\'approbation');
+  });
 });
 
 describe('role preferences (m-17)', () => {

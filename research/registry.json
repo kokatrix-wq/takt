@@ -244,7 +244,7 @@
       "path": "data/models/xai/grok-4.7.json",
       "status": "active",
       "enrichment": "enriched",
-      "lastVerifiedAt": "2026-12-25",
+      "lastVerifiedAt": "2026-12-26",
       "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "x-ai/grok-4.7",
       "note": null
