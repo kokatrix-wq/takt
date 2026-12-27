@@ -261,7 +261,7 @@
       "title": "Inversion qualité/coût à l'effort max (plus cher qu'Opus 5.5)",
       "trigger": "Exécution de Sonnet 5.5 à effort max (ou xhigh).",
       "impact": "Chute de 52,1 % à 46,2 % sur FrontierCode 1.1 et 22,22 $/run vs 14,30 $ pour Opus 5.5 sur TB 4.0.",
-      "workaround": "Plafonner strictement Sonnet 5.5 à ≤high ; basculer sur Opus 5.5 au-delà."
+      "workaround": "Plafonner strictement Sonnet 5.5 à ≤high ; basculer sur Sonnet 5.6 ou Opus 5.6 au-delà."
     },
     {
       "id": "reg-haiku-100k-cliff",
