@@ -292,6 +292,34 @@
       ]
     },
     {
+      "id": "muse-wonder-full-1.0",
+      "title": "Muse Wonder Full 1.0 : dossier de fond",
+      "sourceFile": "muse-wonder-full-1.0.zip",
+      "researchedAt": "2026-12-27",
+      "releaseDate": "2026-10-12",
+      "lineCount": 576,
+      "wordCount": 13168,
+      "tableCount": 9,
+      "imageCount": 3,
+      "images": [
+        {
+          "fileName": "image1.png",
+          "publicPath": "/reports/modeles/muse-wonder-full-1.0/image1.png",
+          "bytes": 285184
+        },
+        {
+          "fileName": "image2.png",
+          "publicPath": "/reports/modeles/muse-wonder-full-1.0/image2.png",
+          "bytes": 260362
+        },
+        {
+          "fileName": "image3.png",
+          "publicPath": "/reports/modeles/muse-wonder-full-1.0/image3.png",
+          "bytes": 249726
+        }
+      ]
+    },
+    {
       "id": "qwen4-max",
       "title": "Qwen4 Max : dossier de fond",
       "sourceFile": "qwen4-max.zip",
