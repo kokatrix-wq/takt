@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-27",
   "lastRadarAt": "2026-12-25T17:46:12.315Z",
   "counts": {
     "cards": 20,
@@ -7,7 +7,7 @@
     "audited": 0,
     "watch": 2,
     "backlog": 3,
-    "issuesTracked": 133,
+    "issuesTracked": 135,
     "issuesOpen": 126
   },
   "cards": [
@@ -24,7 +24,7 @@
       "name": "Claude Opus 5.5",
       "status": "active",
       "enrichment": "enriched",
-      "lastVerifiedAt": "2026-12-25",
+      "lastVerifiedAt": "2026-12-27",
       "openBugs": 3
     },
     {

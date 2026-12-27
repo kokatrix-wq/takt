@@ -111,6 +111,7 @@ interface RawModel {
   avoidEfforts: { effort: string; reason: string }[];
   compactLimit: string;
   scores: Record<string, number>;
+  capabilities: Record<string, boolean>;
   pitfalls: { issueRef?: string }[];
 }
 interface RawGovernance {
@@ -519,6 +520,25 @@ describe('effort recommendations (m-08)', () => {
     });
     expect(haiku.avoidEfforts.map((a) => a.effort)).toEqual(expect.arrayContaining(['xhigh', 'max']));
     expect(haiku.defaultEffort).toBe('medium');
+  });
+
+  it('Claude Opus 5.5 : notes de la revue, Lead à high (décision utilisateur du 2026-12-27)', () => {
+    const opus = rawModels.find((m) => m.id === 'claude-opus-5-5')!;
+    // Lead et Auditeurs : malus écartés. Bâtisseurs et Chirurgiens : mesure à medium.
+    expect(opus.scores).toEqual({
+      lead: 4,
+      builders: 3,
+      ui_systems: 4,
+      surgeons: 3,
+      data_scouts: 2,
+      joker: 3,
+      auditor: 4,
+    });
+    expect(opus.recommendedEfforts.lead).toBe('high');
+    expect(opus.recommendedEfforts.surgeons).toMatch(/^medium/);
+    expect(opus.recommendedEfforts.joker).toMatch(/^xhigh/);
+    expect(opus.avoidEfforts.map((a) => a.effort)).toEqual(['max']);
+    expect(opus.capabilities.lowHallucination).toBe(false);
   });
 });
 

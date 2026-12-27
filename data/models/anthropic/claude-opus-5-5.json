@@ -11,7 +11,7 @@
   ],
   "status": "active",
   "releaseDate": "2026-09-22",
-  "lastVerifiedAt": "2026-12-25",
+  "lastVerifiedAt": "2026-12-27",
   "verifiedBy": {
     "workerModel": "gemini-neon",
     "auditorModel": null
@@ -24,40 +24,41 @@
     "max"
   ],
   "recommendedEffortByRole": {
-    "lead": "medium (high archi/sécu/ambigu)",
+    "lead": "high",
     "builders": "medium–high",
     "ui_systems": "medium–high",
     "surgeons": "medium (high captures UI/sécu)",
+    "joker": "xhigh (≠max)",
     "auditor": "medium (high sécu/critique)"
   },
   "roleScores": {
     "lead": {
-      "score": 5,
-      "justification": "100 % d'observance d'instruction jusqu'à 900K+ (Codi-E, 43/43), 98,5 % ARC-AGI-1 et 93,3 % ARC-AGI-2 à effort high (ARC Prize), 54,6 % FrontierCode et 52,5 % CursorBench à medium, et 1846 Elo GDPval-AA v2.1 à max ; cadrer le périmètre en session longue (#97117) et faire un handoff avant 250K."
+      "score": 4,
+      "justification": "Artificial Analysis Intelligence Index v5.1.1 : 47,6 à high, départ à 3. +1 : la consigne donnée au début est respectée dans 43 essais sur 43, jusqu'à 930K tokens (Codi-E, medium et high ; une seule consigne simple, session simulée). Le −1 pour dérive de périmètre et sous-agents en excès (claude-code#97117) n'est pas retenu par le propriétaire de Takt (27 décembre 2026) : incident isolé. À medium (44,7), la note serait de 3. À max (55,1), effort déconseillé, l'index coûte 12,22 $ par tâche."
     },
     "builders": {
-      "score": 4,
-      "justification": "54,6 % FrontierCode et 52,5 % CursorBench à effort medium, 81,01 % Code Migration v1.1, 90,29 % Vibe Code Bench v1.1 et 62,12 % Terminal-Bench 4.1, mais limité au-delà de 250K en raisonnement multi-hop (GraphWalks 66,8 %) et exposé au scope creep (#97117)."
+      "score": 3,
+      "justification": "Artificial Analysis Coding Agent Index v2.1 dans Claude Code : 46,8 à medium, départ à 3, sans ajustement : 1,88 $ par tâche, au-dessus du seuil de 1,50 $ du bonus. À max (58,2), le départ serait de 5, mais cet effort est déconseillé et coûte 12,61 $ par tâche. En appui : 81,01 % sur Code Migration v1.1 (4e, Vals AI, max)."
     },
     "ui_systems": {
       "score": 4,
-      "justification": "#1 SWE-bench Multimodal (70,21 %, devant Fable 5.2 à 62,29 % et Opus 5.6 à 61,67 %), 90,29 % Vibe Code Bench v1.1 et 81,01 % Code Migration v1.1, mais fortement pénalisé sur SRE par les replis garde-fous (82,82 % des tâches SRE Bench, chutant de 33,59 % à 5,34 % sans repli)."
+      "justification": "Code Arena WebDev : 1820 Elo à max, seul effort publié et déconseillé, 3e au 23/12/2026, départ à 4, sans ajustement. 78,49 % sur Vibe Code Bench v1.1.1 à max (Vals AI) : entre 70 et 80 %, ni bonus ni malus."
     },
     "surgeons": {
-      "score": 5,
-      "justification": "#1 debug UI sur captures (70,21 % SWE-bench Multimodal), 87,13 % Overall EX sur BIRD Mini-Dev SQL (90,00 % SQLite, 87,00 % PostgreSQL), 77,10 % CyberOffense et 100 % d'observance en brownfield <150K (Codi-E) avant le déclin multi-hop ; surveiller les refus cyber hors programme vérifié."
+      "score": 3,
+      "justification": "FrontierCode-AA 2.0 : 33,1 % à medium, départ à 2. +1 : 1er sur SWE-bench Multimodal (70,21 %, Vals AI, à max). À high (35,9 %), la grille donnerait 4, mais un test sur un dépôt réel y relève 1 régression sur 20 essais, contre 0 à medium (Paddo) : note fixée à medium par le propriétaire de Takt (27 décembre 2026)."
     },
     "data_scouts": {
       "score": 2,
-      "justification": "Malgré 87,13 % sur BIRD Mini-Dev SQL, son tarif (4 $/20 $ par MTok), son thinking adaptatif non désactivable (HTTP 400 sur disabled) et sa forte verbosité aux efforts élevés (202k tokens/tâche à max) le rendent inadapté à l'exploration CLI rapide ou à l'extraction haut volume."
+      "justification": "4 $ par million de tokens en entrée, départ à 2. +1 pour 87,13 % sur BIRD Mini-Dev, annulé par le −1 : 66,9 % d'hallucination à medium et 50,3 % à max sur AA-Omniscience v1.1, au-dessus du seuil de 50 % à tous les efforts."
     },
     "joker": {
       "score": 3,
-      "justification": "Raisonnement profond solide pour débloquer une impasse (93,3 % ARC-AGI-2 à high, 100 % ProofBench v1.1, 95,06 % IOI), mais déclin multi-hop sur contextes indivisibles >256K (GraphWalks 90,6 % ≤128K -> 66,8 % 256K–1M) et repli massif des garde-fous en SRE/cyber (82,82 % sur SRE Bench)."
+      "justification": "Terminal-Bench-Science 0.1 (Artificial Analysis) : 61,9 % à xhigh, départ à 3, sans ajustement. À max il fait moins bien (59,0 %) ; à high (49,0 %), la note serait de 2. Les bascules de sécurité massives sont mesurées en SRE et en cybersécurité, pas sur ce test."
     },
     "auditor": {
       "score": 4,
-      "justification": "#1 Qodo Code Review Benchmark (56,8 % F1 à high, 1 $/tâche, 144 s/tâche), 101/102 bugs injectés avec 0 faux positif sur code sain (Qodex à medium, 65 s/revue) et 75,3 % de précision sur Kodus à 0,72 $/PR, mais rappel plus faible sur les bugs réels haute sévérité (40,0 % sur Kodus, 34/85 vs 63/85 pour GPT-6.3 Astra)."
+      "justification": "Kodus Code Review Bench, mode Balanced : F2 de 33,3, précision de 75,3 %, rappel de 29,2 %, effort non précisé, départ à 3. +1 : 1er sur le test de revue de Qodo (56,8 % de F1 à high). Le −1 pour affirmations non vérifiées (claude-code#105477, #118898) n'est pas retenu par le propriétaire de Takt (27 décembre 2026) : elles sont survenues hors relecture. Ne pas l'utiliser seul : il accepte 45 % des correctifs faux à medium et 41 % à high (arXiv 2611.33639)."
     }
   },
   "variants": [
@@ -157,10 +158,10 @@
       },
       {
         "metric": "Artificial Analysis Intelligence Index v5.1.1",
-        "score": "55 (médiane 47)",
-        "context": "Effort max, repli par défaut ; 12,22 $/tâche, 27,5 min/tâche, 202k tokens de sortie/tâche",
+        "score": "55,1 (max) · 53,6 (xhigh) · 47,6 (high) · 44,7 (medium) · 31,8 (low)",
+        "context": "Repli par défaut ; par tâche : 12,22 $ et 27,9 min (max), 7,40 $ (xhigh), 4,17 $ (high), 2,91 $ et 7,8 min (medium), 1,16 $ (low)",
         "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-5",
-        "date": null
+        "date": "2026-12-27"
       },
       {
         "metric": "Vals Index",
@@ -217,6 +218,62 @@
         "context": "Claude Code headless, efforts medium et high ; medium consomme ~1/3 de tokens de thinking en moins (815–962 vs 1 267–2 101 à high)",
         "sourceUrl": "https://www.dashecorp.com/codi-e/context-rot-opus-5-5/",
         "date": null
+      },
+      {
+        "metric": "Artificial Analysis Coding Agent Index v2.1",
+        "score": "58,2 (max) · 46,8 (medium)",
+        "context": "Claude Code, repli par défaut ; 12,61 $ par tâche à max, 1,88 $ à medium",
+        "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents",
+        "date": "2026-12-27"
+      },
+      {
+        "metric": "FrontierCode-AA 2.0",
+        "score": "46,9 % (max) · 44,2 % (xhigh) · 35,9 % (high) · 33,1 % (medium) · 15,8 % (low)",
+        "context": "Artificial Analysis",
+        "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-5",
+        "date": "2026-12-27"
+      },
+      {
+        "metric": "Terminal-Bench-Science 0.1",
+        "score": "59,0 % (max) · 61,9 % (xhigh) · 49,0 % (high) · 43,3 % (medium) · 24,3 % (low)",
+        "context": "Artificial Analysis",
+        "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-5",
+        "date": "2026-12-27"
+      },
+      {
+        "metric": "AA-Omniscience v1.1 (taux d'hallucination)",
+        "score": "50,3 % (max) · 65,0 % (xhigh) · 63,9 % (high) · 66,9 % (medium) · 66,3 % (low)",
+        "context": "Artificial Analysis ; plus bas = mieux",
+        "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-5",
+        "date": "2026-12-27"
+      },
+      {
+        "metric": "Code Arena WebDev (Elo)",
+        "score": "1820 (3e)",
+        "context": "Arena, votes humains, effort max, 6 724 votes",
+        "sourceUrl": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-23"
+      },
+      {
+        "metric": "Kodus Code Review Bench (classement)",
+        "score": "F2 33,3 · 75,3 % précision · 29,2 % rappel (13e)",
+        "context": "Mode Balanced, effort non précisé ; mode Heavy : F2 39,6",
+        "sourceUrl": "https://codereviewbench.com/api/leaderboard.json",
+        "date": "2026-11-09"
+      },
+      {
+        "metric": "Paddo (dépôt réel, 3 700 fichiers)",
+        "score": "Essais sans défaut sur 20 : 13 (medium) · 11 (low et max)",
+        "context": "Claude Code ; régressions : 0 à low et medium, 1 à high et xhigh, 2 à max",
+        "sourceUrl": "https://paddo.dev/blog/default-was-right/",
+        "date": null
+      },
+      {
+        "metric": "Relecture de correctifs plausibles mais faux",
+        "score": "Correctifs faux acceptés : 67 % (low) · 45 % (medium) · 41 % (high)",
+        "context": "arXiv 2611.33639, Claude Code, 90 correctifs Django dont 51 faux ; max ne détecte pas mieux que high",
+        "sourceUrl": "https://arxiv.org/html/2611.33639",
+        "date": null
       }
     ],
     "vendor": [
@@ -257,13 +314,13 @@
     "priceSourceUrl": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
     "realCostPerTask": {
       "value": "12,22 $/tâche",
-      "context": "Artificial Analysis Intelligence Index v5.1.1 (effort max, repli par défaut ; 27,5 min/tâche contre une médiane de 8,9 min)",
+      "context": "Artificial Analysis Intelligence Index v5.1.1 à max, effort déconseillé (27,9 min/tâche) ; 2,91 $ à medium, 4,17 $ à high, 7,40 $ à xhigh",
       "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-5"
     },
     "speedTokPerSec": {
-      "value": 87,
-      "context": "Endpoint standard Anthropic sur OpenRouter (latence 2,00 s ; 128 tok/s en Fast mode à 8 $/40 $, 88 tok/s Google Vertex, 104 tok/s Azure, 83 tok/s Bedrock)",
-      "sourceUrl": "https://openrouter.ai/anthropic/claude-opus-5.5"
+      "value": 114,
+      "context": "Artificial Analysis à medium (115 à high, 114 à xhigh, 120 à max). Sur OpenRouter, relevé du 25/12/2026 : 87 tok/s chez Anthropic en standard, 128 en Fast mode à 8 $/40 $",
+      "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-5"
     },
     "verbosityNote": {
       "claim": "Très verbeux à effort max : 202k tokens de sortie par tâche sur l'Intelligence Index v5.1.1, contre une médiane de 62,8k pour les modèles comparables.",
@@ -302,7 +359,7 @@
     {
       "effort": "max",
       "kind": "cost",
-      "claim": "À effort max sur l'Intelligence Index v5.1.1, génère 202k tokens de sortie/tâche (médiane 62,8k) pour 12,22 $/tâche et 27,5 min/tâche (TTFT 270,64 s sur Anthropic).",
+      "claim": "À effort max sur l'Intelligence Index v5.1.1, génère 202k tokens de sortie/tâche (médiane 62,8k) pour 12,22 $/tâche et 27,9 min/tâche (TTFT 270,64 s sur Anthropic).",
       "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-5"
     },
     {
@@ -316,6 +373,12 @@
       "kind": "other",
       "claim": "Changer output_config.effort au niveau racine en cours de conversation invalide le prompt cache (utiliser l'effort par message pour conserver le cache) ; l'effort par défaut est medium (un cran sous Opus 5).",
       "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort"
+    },
+    {
+      "effort": "max",
+      "kind": "other",
+      "claim": "Sur un dépôt réel de 3 700 fichiers, monter l'effort élargit les modifications : 0 régression à low et medium, 1 à high et xhigh, 2 à max, sur 20 essais par effort.",
+      "sourceUrl": "https://paddo.dev/blog/default-was-right/"
     }
   ],
   "intrinsicLimits": [
@@ -358,6 +421,16 @@
       "category": "other",
       "claim": "Rappel en retrait en revue de code OSS complexe : 29,8 % de rappel global (73/245 bugs) et 40,0 % sur les bugs haute sévérité (34/85) sur Kodus, loin derrière GPT-6.3 Astra (144/245, 63/85 haute sévérité).",
       "sourceUrl": "https://kodus.io/en/gpt-astra-vs-claude/"
+    },
+    {
+      "category": "hallucination",
+      "claim": "Taux d'hallucination élevé sur AA-Omniscience v1.1 : 50,3 % à max et 64 à 67 % aux autres efforts. Exiger une source pour toute affirmation factuelle.",
+      "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-5"
+    },
+    {
+      "category": "other",
+      "claim": "En relecture, il accepte 45 % des correctifs faux à medium et 41 % à high (51 correctifs Django défectueux). À compléter par des tests et un second relecteur.",
+      "sourceUrl": "https://arxiv.org/html/2611.33639"
     }
   ],
   "pricingCliffs": [],
@@ -396,6 +469,11 @@
       "surface": "all",
       "claim": "Statut Active (legacy) depuis la sortie de Claude Opus 5.6 ; retrait garanti au plus tôt le 2027-09-22.",
       "sourceUrl": "https://platform.claude.com/docs/en/models/opus-5-5/overview"
+    },
+    {
+      "surface": "cli",
+      "claim": "Dans Claude Code, l'alias opus ne sélectionne plus Opus 5.5. Utiliser l'identifiant complet : /model claude-opus-5-5, ou la variable ANTHROPIC_DEFAULT_OPUS_MODEL.",
+      "sourceUrl": "https://code.claude.com/docs/en/model-config"
     }
   ],
   "harnessBugs": [
@@ -409,7 +487,7 @@
       "status": "open",
       "symptom": "Via Copilot BYOK / endpoint personnalisé (Azure Foundry, Bedrock, API Claude) sur Opus 5.5, Sonnet 5.5 et Haiku 5.5, une boucle longue d'appels d'outils échoue en cours de tour avec HTTP 400 « Invalid signature in thinking block. The block is bound to a different conversation » (ex. ajout d'outils MCP différés modifiant le préfixe).",
       "workaround": "Éviter l'activation dynamique d'outils MCP ou toute mutation du préfixe en cours de session ; figer la liste d'outils et les paramètres de thinking avant la boucle.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-27"
     },
     {
       "id": "vscode-346260",
@@ -421,7 +499,7 @@
       "status": "mitigated",
       "symptom": "Doublon de #341514 sur Copilot BYOK via Amazon Bedrock avec Opus 5.5 : HTTP 400 « Invalid signature in thinking block » après plusieurs appels d'outils dans la même conversation.",
       "workaround": "Contourner via proxy en injectant anthropic_beta: [\"thinking-binding-controls-2026-08-01\"] et thinking.block_binding.prefix_mismatch_behavior: \"drop_block\" (documenté dans le fil de l'issue).",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-27"
     },
     {
       "id": "claude-code-97117",
@@ -433,7 +511,7 @@
       "status": "open",
       "symptom": "Régression de focus et scope creep sévère sur Opus 5.5 vs Opus 4.6 en session longue : sur 5 tâches bornées, le modèle a étendu la file de tâches en continu (3 branches, 2 worktrees, 8+ sous-agents) sans terminer aucune des 5 tâches.",
       "workaround": "Maintenir l'effort à medium ou inférieur, limiter à une tâche atomique par session (/clear entre tâches) et expliciter les critères d'arrêt et la liste stricte des fichiers autorisés.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-27"
     },
     {
       "id": "claude-code-59309",
@@ -445,7 +523,7 @@
       "status": "mitigated",
       "symptom": "Les règles de CLAUDE.md ne sont pas propagées aux sous-agents lancés via l'outil Agent et s'affaiblissent après compaction du contexte (fermée not_planned par inactivité).",
       "workaround": "Appliquer les interdits d'outils via permissions.deny dans settings.json et réinjecter les invariants via des hooks SubagentStart et PreCompact (additionalContext).",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-27"
     },
     {
       "id": "claude-code-24460",
@@ -457,7 +535,7 @@
       "status": "mitigated",
       "symptom": "Le contexte et les directives de CLAUDE.md sont perdus après l'exécution de /compact en cours de session (fermée not_planned par inactivité).",
       "workaround": "Demander explicitement à Claude de relire CLAUDE.md immédiatement après /compact (ou réinjecter les règles critiques via un hook PreCompact).",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-27"
     },
     {
       "id": "claude-code-111358",
@@ -469,10 +547,34 @@
       "status": "open",
       "symptom": "Bascule silencieuse d'Opus 5.5 vers Opus 5 en milieu de session sans notification dans le transcript après déclenchement du garde-fou switchModelsOnFlag (contenu biologie), la session restant ensuite bloquée sur Opus 5.",
       "workaround": "Mettre à jour l'app Desktop (≥v18.19841.1 affiche une notice de bascule), vérifier le modèle actif après tout sujet sensible et ouvrir une nouvelle session ou gérer le paramètre switchModelsOnFlag.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-27"
+    },
+    {
+      "id": "claude-code-98387",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 98387,
+      "url": "https://github.com/anthropics/claude-code/issues/98387",
+      "harness": "claude",
+      "severity": "medium",
+      "status": "fixed",
+      "symptom": "Après un refus de sécurité, un sous-agent lancé depuis Opus 5.5 continuait sur claude-opus-4-8 malgré switchModelsOnFlag: false.",
+      "workaround": "Corrigé dans Claude Desktop 4.23118.1 (fermé le 20 novembre 2026) : mettre à jour.",
+      "lastCheckedAt": "2026-12-27"
+    },
+    {
+      "id": "claude-code-105112",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 105112,
+      "url": "https://github.com/anthropics/claude-code/issues/105112",
+      "harness": "claude",
+      "severity": "medium",
+      "status": "mitigated",
+      "symptom": "Un utilisateur mesure dans ses sessions une hausse des réponses à corriger depuis le 19 octobre 2026 : 5,2 % à 25,4 %. Fermé sans correctif (not_planned) ; mesure d'un seul compte.",
+      "workaround": "Aucun correctif : faire vérifier les réponses par des tests ou des sources. Augmenter l'effort n'aide pas, selon le ticket.",
+      "lastCheckedAt": "2026-12-27"
     }
   ],
-  "injectableRule": "opus-5-5 : figer effort (med déf., éviter max), handoff <250K, ≠édition historique/tool_choice forcé, périmètre strict (#97117)",
+  "injectableRule": "opus-5-5 : figer effort (med déf., high en Lead, éviter max), handoff <250K, ≠édition historique/tool_choice forcé, périmètre strict (#97117)",
   "fieldNotes": [],
   "sources": [
     {
@@ -539,7 +641,7 @@
       "title": "Claude Code — Model configuration",
       "url": "https://code.claude.com/docs/en/model-config",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "Claude Pricing (Pro, Max, Ultra)",
@@ -557,7 +659,7 @@
       "title": "Google Antigravity — Models (Claude Opus 5.5 partner planner)",
       "url": "https://antigravity.google/docs/models/",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "ARC Prize — Anthropic Claude Opus 5.5 Results",
@@ -569,19 +671,19 @@
       "title": "Vals AI — SWE-bench Multimodal Leaderboard",
       "url": "https://www.vals.ai/benchmarks/swebench-multimodal",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "Vals AI — Claude Opus 5.5 Model Profile",
       "url": "https://www.vals.ai/models/anthropic_claude-opus-5-5",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "Artificial Analysis — Claude Opus 5.5",
       "url": "https://artificialanalysis.ai/models/claude-opus-5-5",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "OpenRouter — Anthropic Claude Opus 5.5 Providers & Throughput",
@@ -599,7 +701,7 @@
       "title": "BIRD Mini-Dev 2026 Baseline Results (Hugging Face README)",
       "url": "https://huggingface.co/datasets/birdsql/bird_mini_dev/raw/main/README.md",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "Kodus — GPT-6.3 Astra vs Claude Opus 5.5 Code Review Bench",
@@ -617,55 +719,114 @@
       "title": "Codi-E — Context Rot Study on Claude Opus 5.5",
       "url": "https://www.dashecorp.com/codi-e/context-rot-opus-5-5/",
       "type": "field_report",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "microsoft/vscode#341514",
       "url": "https://github.com/microsoft/vscode/issues/341514",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "microsoft/vscode#346260",
       "url": "https://github.com/microsoft/vscode/issues/346260",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "anthropics/claude-code#97117",
       "url": "https://github.com/anthropics/claude-code/issues/97117",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "anthropics/claude-code#59309",
       "url": "https://github.com/anthropics/claude-code/issues/59309",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "anthropics/claude-code#24460",
       "url": "https://github.com/anthropics/claude-code/issues/24460",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "anthropics/claude-code#111358",
       "url": "https://github.com/anthropics/claude-code/issues/111358",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "System Card: Claude Opus 5.6 & Claude Sonnet 5.6",
       "url": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card",
       "type": "system_card",
       "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Artificial Analysis — Coding Agent Index v2.1",
+      "url": "https://artificialanalysis.ai/agents/coding-agents",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Arena — leaderboard-dataset (Code Arena WebDev)",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Kodus — Code Review Bench (classement)",
+      "url": "https://codereviewbench.com/api/leaderboard.json",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Qodo — Which LLM should review your code",
+      "url": "https://www.qodo.ai/blog/which-llm-should-review-your-code/",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Paddo — Opus 5.5, Sonnet 5.5 and GPT-6 Sol Effort Levels on Real Work",
+      "url": "https://paddo.dev/blog/default-was-right/",
+      "type": "field_report",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "arXiv 2611.33639 — How AI Code Reviewers Handle Plausible-but-Wrong Patches",
+      "url": "https://arxiv.org/html/2611.33639",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "anthropics/claude-code#98387",
+      "url": "https://github.com/anthropics/claude-code/issues/98387",
+      "type": "github_issue",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "anthropics/claude-code#105112",
+      "url": "https://github.com/anthropics/claude-code/issues/105112",
+      "type": "github_issue",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "anthropics/claude-code#105477",
+      "url": "https://github.com/anthropics/claude-code/issues/105477",
+      "type": "github_issue",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "anthropics/claude-code#118898",
+      "url": "https://github.com/anthropics/claude-code/issues/118898",
+      "type": "github_issue",
+      "accessedAt": "2026-12-27"
     }
   ],
   "engine": {
     "shortId": "claude-opus-5-5",
     "aliases": [
-      "opus",
       "opus-5-5"
     ],
     "harness": "claude",
@@ -688,9 +849,9 @@
       "uiGreenfield": true,
       "massiveContext250kPlus": false,
       "cveSecurity": true,
-      "lowHallucination": true
+      "lowHallucination": false
     },
-    "rationale": "Référence Lead & discipline de règles (100 % observance Codi-E) ; #1 debug UI sur captures (70,21 % Vals), 87,13 % BIRD SQL, 54,6 % FrontierCode (medium) & #1 Qodo Review (56,8 % F1) ; recule >250K (66,8 % GraphWalks).",
+    "rationale": "Lead solide à high (47,6 AA v5.1.1, consigne de départ tenue jusqu'à 930K selon Codi-E) ; 1er en debug UI sur captures (70,21 % Vals) et sur Qodo Review (56,8 % F1), 87,13 % BIRD SQL ; hallucine beaucoup sans source (50,3 % à max, 66,9 % à medium), accepte 41 à 45 % des correctifs faux en relecture, recule >250K (66,8 % GraphWalks).",
     "pitfalls": [
       {
         "id": "opus-5-5-thinking-api",
