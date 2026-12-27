@@ -157,6 +157,23 @@ export function rankAuditorsForProducer(
   });
 }
 
+/** Écrit à la place d'une note qu'aucun test ne couvre : le nombre du moteur n'est alors jamais montré. */
+export const UNMEASURED_SHORT = 'n.m.';
+
+export function isUnmeasured(model: ModelSpec, role: RoleId): boolean {
+  return model.scoreFlags?.[role]?.unmeasured === true;
+}
+
+/** Meilleure note mesurée d'un rôle parmi ces modèles (0 si aucune ne l'est). */
+export function bestMeasuredScore(models: readonly ModelSpec[], role: RoleId): number {
+  return Math.max(0, ...models.filter((m) => !isUnmeasured(m, role)).map((m) => m.scores[role]));
+}
+
+/** Note d'un rôle telle qu'on l'écrit dans un texte : « 4/5 » ou « n.m. ». */
+export function formatScore(model: ModelSpec, role: RoleId): string {
+  return isUnmeasured(model, role) ? UNMEASURED_SHORT : `${model.scores[role]}/5`;
+}
+
 /** Effort recommandé (texte libre des données, ex. `medium (high sécu)`) ou effort par défaut. */
 export function getRecommendedEffort(model: ModelSpec, role: RoleId): string {
   return model.recommendedEfforts[role] ?? model.defaultEffort;

@@ -57,6 +57,14 @@ function parseFile(file, schema, root, errors) {
   return { where, data: result.data };
 }
 
+/** Ce que les vues doivent signaler ; `undefined` quand aucune note de la fiche n'a rien à dire. */
+function toScoreFlags(roleScores) {
+  const entries = Object.entries(roleScores).flatMap(([role, { unmeasured, borderlineWith }]) =>
+    unmeasured || borderlineWith ? [[role, { unmeasured, borderlineWith }]] : [],
+  );
+  return entries.length > 0 ? Object.fromEntries(entries) : undefined;
+}
+
 /** Fiche V2 -> entrée de l'Onglet 1 ; `null` pour un squelette sans données moteur. */
 export function toModelSpec(card) {
   if (!card.engine) return null;
@@ -98,6 +106,7 @@ export function toModelSpec(card) {
     status: engine.status,
     inReferencePreset: engine.inReferencePreset,
     scores: Object.fromEntries(Object.entries(card.roleScores).map(([role, { score }]) => [role, score])),
+    scoreFlags: toScoreFlags(card.roleScores),
     capabilities: engine.capabilities,
     rationale: engine.rationale,
     compactLimit: card.injectableRule,

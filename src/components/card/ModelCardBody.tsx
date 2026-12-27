@@ -3,10 +3,11 @@ import { BookOpen, Check, Copy, ExternalLink } from 'lucide-react';
 import { getModelDossierMeta } from '../../data/modelReportsLoader';
 import { dossierHref } from '../../dossierLink';
 import type { ModelCard } from '../../types/model-card.schema';
+import type { RoleId } from '../../types/schema';
 import { HarnessTag } from '../catalog/ModelBadges';
 import { UNDOCUMENTED, formatDate, formatUsd } from '../catalog/format';
 import { CAPABILITY_BADGES, ROLE_COLUMNS } from '../catalog/roles';
-import { ScoreCell } from '../catalog/ScoreCell';
+import { ScoreCell, UNMEASURED_LABEL, borderlineLabel } from '../catalog/ScoreCell';
 import { SEVERITY_LABELS } from '../harnessStyles';
 import { IssueRefLinks } from '../IssueRefLinks';
 import { CardTabs } from './CardTabs';
@@ -171,7 +172,7 @@ function Essential({ card, full }: { card: ModelCard; full: boolean }) {
                 <ul className="divide-y divide-border-subtle">
                   {ROLE_COLUMNS.map(({ id, shortHeader }) => (
                     <li key={id} className="grid grid-cols-[auto_1fr_1.2fr] items-center gap-2 py-1 text-sm">
-                      <ScoreCell value={roleScores[id].score} />
+                      <ScoreCell value={roleScores[id].score} flags={roleScores[id]} />
                       <span className="font-medium">{shortHeader}</span>
                       <span className="text-[13px] text-ink-muted">
                         {card.recommendedEffortByRole[id] || UNDOCUMENTED}
@@ -215,6 +216,30 @@ function Essential({ card, full }: { card: ModelCard; full: boolean }) {
         </div>
       )}
     </>
+  );
+}
+
+const CONFIDENCE_LABELS = { high: 'forte', medium: 'moyenne', low: 'faible' } as const;
+
+type RoleScore = NonNullable<ModelCard['roleScores']>[RoleId];
+
+/** Ce que la note ne dit pas seule : confiance, cas limite, absence de mesure. */
+function ScoreTags({ role, entry }: { role: RoleId; entry: RoleScore }) {
+  const tags = [
+    entry.unmeasured && UNMEASURED_LABEL,
+    entry.unmeasured && role === 'auditor' && 'Exclu de la relecture',
+    entry.confidence && `Confiance ${CONFIDENCE_LABELS[entry.confidence]}`,
+    entry.borderlineWith && borderlineLabel(entry.borderlineWith),
+  ].filter((tag): tag is string => Boolean(tag));
+  if (tags.length === 0) return null;
+  return (
+    <ul className="mt-1 flex flex-wrap gap-1">
+      {tags.map((tag) => (
+        <li key={tag} className="rounded-md border border-border bg-surface-active px-1.5 text-xs text-ink-strong">
+          {tag}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -262,19 +287,21 @@ function Identity({ card }: { card: ModelCard }) {
         {card.roleScores ? (
           <ul className="grid gap-3 lg:grid-cols-2">
             {ROLE_COLUMNS.map((role) => {
-              const { score, justification } = card.roleScores![role.id];
+              const entry = card.roleScores![role.id];
+              const { score, justification } = entry;
               const effort = card.recommendedEffortByRole[role.id];
               return (
                 <li
                   key={role.id}
                   className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-lg border border-border-subtle bg-surface p-3"
                 >
-                  <ScoreCell value={score} />
+                  <ScoreCell value={score} flags={{ unmeasured: entry.unmeasured }} />
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-ink">
                       {role.fullLabel}
                       {effort && <span className="font-normal text-ink-muted"> · effort {effort}</span>}
                     </p>
+                    <ScoreTags role={role.id} entry={entry} />
                     <p className="mt-0.5 text-[13px] leading-normal sm:leading-relaxed text-ink-secondary">{justification}</p>
                   </div>
                 </li>

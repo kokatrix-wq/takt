@@ -10,7 +10,14 @@ import type {
   ModelSpec,
   Orchestrator,
 } from '../types/schema';
-import { getEffectiveHarness, getRecommendedEffort, handlesMassiveContext, isWeakLead, rankLeadCandidates } from './ranking';
+import {
+  formatScore,
+  getEffectiveHarness,
+  getRecommendedEffort,
+  handlesMassiveContext,
+  isWeakLead,
+  rankLeadCandidates,
+} from './ranking';
 
 export type HealthLevel = 'green' | 'amber' | 'red';
 
@@ -580,7 +587,7 @@ export function analyzeBlindSpots(
         id: 'lead-low-score',
         severity: 'warning',
         code: 'LEAD_WEAK_ROLE',
-        title: `Modèle Lead sous-dimensionné (${leadModel.id} : ${leadModel.scores.lead}/5 en Lead)`,
+        title: `Modèle Lead sous-dimensionné (${leadModel.id} : ${formatScore(leadModel, 'lead')} en Lead)`,
         detail: `${leadModel.id} est spécialisé sur d'autres rôles et risque une érosion rapide des Non-Goals en orchestration.`,
         remediation: buildWeakLeadRemediation(orchestrator, routableModels, leadModel),
       });
@@ -624,7 +631,7 @@ export function analyzeBlindSpots(
     const best = weak
       .map((w) =>
         w.bestCandidate
-          ? `${w.producerHarness} : meilleur candidat ${w.bestCandidate.id} (${w.bestCandidate.scores.auditor}/5)`
+          ? `${w.producerHarness} : meilleur candidat ${w.bestCandidate.id} (${formatScore(w.bestCandidate, 'auditor')})`
           : null,
       )
       .filter((s): s is string => s !== null);

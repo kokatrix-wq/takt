@@ -45,7 +45,7 @@ export function BacklogSection({ enabledSet, onToggleModelInConfig, compareIds, 
                       {role.tinyHeader}
                     </dt>
                     <dd>
-                      <ScoreCell value={m.scores[role.id]} />
+                      <ScoreCell value={m.scores[role.id]} flags={m.scoreFlags?.[role.id]} />
                     </dd>
                   </div>
                 ))}

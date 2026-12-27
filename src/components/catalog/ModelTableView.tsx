@@ -131,6 +131,7 @@ export function ModelTableView({
                   <td key={role.id} className={`px-1 text-center ${cell}`}>
                     <ScoreCell
                       value={m.scores[role.id]}
+                      flags={m.scoreFlags?.[role.id]}
                       highlighted={sortKey === role.id || highlightedRole === role.id}
                     />
                   </td>

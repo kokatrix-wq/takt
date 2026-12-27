@@ -64,10 +64,29 @@ export const EnrichmentSchema = z.enum(['skeleton', 'enriched', 'audited']);
 export const BugStatusSchema = z.enum(['open', 'mitigated', 'fixed']);
 export const BugSeveritySchema = z.enum(['critical', 'high', 'medium', 'low']);
 
-const RoleScoreSchema = z.strictObject({
-  score: z.number().int().min(1).max(5),
-  justification: TextSchema,
-});
+const ScoreValueSchema = z.number().int().min(1).max(5);
+
+const RoleScoreSchema = z
+  .strictObject({
+    score: ScoreValueSchema,
+    justification: TextSchema,
+    /** Aucun test ne couvre ce rôle : `score` ne sert qu'au moteur. */
+    unmeasured: z.literal(true).optional(),
+    confidence: z.enum(['high', 'medium', 'low']).optional(),
+    /** Notes voisines entre lesquelles le cas est limite. */
+    borderlineWith: z.array(ScoreValueSchema).min(1).max(2).optional(),
+  })
+  .superRefine((entry, ctx) => {
+    const fail = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
+    if (entry.unmeasured) {
+      for (const key of ['confidence', 'borderlineWith'] as const) {
+        if (entry[key] !== undefined) fail(key, `Une note non mesurée n'a pas de ${key}`);
+      }
+    }
+    const neighbours = entry.borderlineWith ?? [];
+    if (neighbours.includes(entry.score)) fail('borderlineWith', 'borderlineWith ne peut pas citer la note elle-même');
+    if (new Set(neighbours).size !== neighbours.length) fail('borderlineWith', 'borderlineWith contient un doublon');
+  });
 
 const RoleScoresSchema = z.strictObject({
   lead: RoleScoreSchema,

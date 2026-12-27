@@ -63,7 +63,11 @@ function ModelCardTile({
               {role.tinyHeader}
             </dt>
             <dd>
-              <ScoreCell value={m.scores[role.id]} highlighted={highlightedRole === role.id} />
+              <ScoreCell
+                value={m.scores[role.id]}
+                flags={m.scoreFlags?.[role.id]}
+                highlighted={highlightedRole === role.id}
+              />
             </dd>
           </div>
         ))}

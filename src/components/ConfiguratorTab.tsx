@@ -53,6 +53,7 @@ import {
 } from '../engine/companion';
 import { CONFIG_PRESETS, type ConfigPreset } from '../engine/presets';
 import {
+  formatScore,
   getBlockedLeadHarnesses,
   getDiscouragedLeadHarnesses,
   getEffectiveHarness,
@@ -999,7 +1000,7 @@ export function ConfiguratorTab({
     ) {
       const { firstAllowed } = leadSuggestion;
       disabledReason = firstAllowed
-        ? `Les Leads disponibles hors harnais déconseillé sur ${orchestrator.shortName} sont sous-dimensionnés (meilleur : ${firstAllowed.id}, Lead ${firstAllowed.scores.lead}/5) : cochez un modèle mieux noté d’un autre harnais.`
+        ? `Les Leads disponibles hors harnais déconseillé sur ${orchestrator.shortName} sont sous-dimensionnés (meilleur : ${firstAllowed.id}, Lead ${formatScore(firstAllowed, 'lead')}) : cochez un modèle mieux noté d’un autre harnais.`
         : `Tous les Leads disponibles sont sur un harnais déconseillé sur ${orchestrator.shortName} : cochez un modèle d’un autre harnais.`;
     } else if (leadSuggestion.model.id === config.leadModelId) {
       disabledReason = `Le Lead actuel (${leadSuggestion.model.id}) est déjà le meilleur candidat actif sur ${orchestrator.shortName}.`;
@@ -1476,7 +1477,7 @@ export function ConfiguratorTab({
                       effectiveHarness !== null && blockedLeadHarnesses.has(effectiveHarness);
                     return (
                       <option key={m.id} value={m.id}>
-                        {m.id} ({m.harness} · Lead {m.scores.lead}/5)
+                        {m.id} ({m.harness} · Lead {formatScore(m, 'lead')})
                         {!isActive ? ' [inactif]' : ''}
                         {isForbidden ? ` [bloqué ${orchestrator.shortName}]` : ''}
                         {tool && effectiveHarness === null ? ` [hors ${orchestrator.shortName}]` : ''}

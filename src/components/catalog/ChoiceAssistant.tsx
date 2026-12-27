@@ -6,6 +6,7 @@ import { MODELS, governanceData } from '../../data/ssot';
 import {
   getRecommendedEffort,
   handlesMassiveContext,
+  isUnmeasured,
   rankAuditorsForProducer,
   rankModelsForRole,
   selectMassiveContextJoker,
@@ -14,7 +15,7 @@ import type { HarnessId, ModelSpec, RoleId } from '../../types/schema';
 import { backlogEntryId } from './BacklogSection';
 import { UNDOCUMENTED } from './format';
 import { HARNESS_META, ROLE_BY_ID, ROLE_COLUMNS } from './roles';
-import { ScoreCell } from './ScoreCell';
+import { ScoreCell, ScoreText } from './ScoreCell';
 
 interface ChoiceAssistantProps {
   id: string;
@@ -155,8 +156,8 @@ export function ChoiceAssistant({
                       </h4>
                     </div>
                     <span className="flex shrink-0 items-center gap-1.5 text-[13px] tabular-nums text-ink-muted">
-                      <ScoreCell value={m.scores[selectedTaskRole]} />
-                      /5
+                      <ScoreCell value={m.scores[selectedTaskRole]} flags={m.scoreFlags?.[selectedTaskRole]} />
+                      {!isUnmeasured(m, selectedTaskRole) && '/5'}
                     </span>
                   </div>
 
@@ -236,7 +237,10 @@ export function ChoiceAssistant({
                   <span className="font-mono font-semibold text-ink [overflow-wrap:anywhere]">
                     {taskRecommendations.suggestedAuditor.id}
                   </span>
-                  <ScoreCell value={taskRecommendations.suggestedAuditor.scores.auditor} />
+                  <ScoreCell
+                    value={taskRecommendations.suggestedAuditor.scores.auditor}
+                    flags={taskRecommendations.suggestedAuditor.scoreFlags?.auditor}
+                  />
                 </div>
                 <p>
                   Harnais {taskRecommendations.suggestedAuditor.harness}, différent de l’auteur (
@@ -259,7 +263,10 @@ export function ChoiceAssistant({
                   {taskRecommendations.massiveJoker.id}
                 </span>
                 <span className="shrink-0 tabular-nums text-ink-muted">
-                  {taskRecommendations.massiveJoker.scores.joker}/5
+                  <ScoreText
+                    value={taskRecommendations.massiveJoker.scores.joker}
+                    flags={taskRecommendations.massiveJoker.scoreFlags?.joker}
+                  />
                 </span>
               </p>
             </div>
@@ -272,7 +279,9 @@ export function ChoiceAssistant({
                 {taskRecommendations.fallbacks.map((f) => (
                   <li key={f.id} className="flex justify-between gap-2">
                     <span className="font-mono text-[13px] [overflow-wrap:anywhere]">{f.id}</span>
-                    <span className="shrink-0 tabular-nums text-ink-muted">{f.scores[selectedTaskRole]}/5</span>
+                    <span className="shrink-0 tabular-nums text-ink-muted">
+                      <ScoreText value={f.scores[selectedTaskRole]} flags={f.scoreFlags?.[selectedTaskRole]} />
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -299,8 +308,11 @@ export function ChoiceAssistant({
       </div>
 
       {taskRecommendations.primary &&
+        taskRecommendations.secondary &&
+        !isUnmeasured(taskRecommendations.primary, selectedTaskRole) &&
+        !isUnmeasured(taskRecommendations.secondary, selectedTaskRole) &&
         taskRecommendations.primary.scores[selectedTaskRole] ===
-          taskRecommendations.secondary?.scores[selectedTaskRole] && (
+          taskRecommendations.secondary.scores[selectedTaskRole] && (
           <p className="mt-3 text-[13px] text-ink-muted">
             À note égale, l’ordre suit les critères propres au rôle, puis les préférences du Rapport 02 et le
             statut du modèle.

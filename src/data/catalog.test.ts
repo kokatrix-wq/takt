@@ -191,6 +191,57 @@ describe('ModelCardSchema', () => {
   });
 });
 
+describe('confiance, cas limites et notes non mesurées', () => {
+  const withLead = (extra: object) => {
+    const card = enrichedCard();
+    card.roleScores!.lead = { score: 3, justification: 'Fait vérifiable.', ...extra };
+    return card;
+  };
+
+  it('accepte les trois champs, chacun facultatif', () => {
+    for (const extra of [
+      {},
+      { unmeasured: true },
+      { confidence: 'low' },
+      { borderlineWith: [4] },
+      { confidence: 'high', borderlineWith: [2, 4] },
+    ]) {
+      expect(messages(withLead(extra)), JSON.stringify(extra)).toEqual([]);
+    }
+  });
+
+  it('rejette une valeur inconnue ou une note voisine incohérente', () => {
+    for (const extra of [
+      { unmeasured: false },
+      { confidence: 'sure' },
+      { borderlineWith: [] },
+      { borderlineWith: [3] },
+      { borderlineWith: [4, 4] },
+      { borderlineWith: [6] },
+      { borderlineWith: [1, 2, 4] },
+    ]) {
+      expect(messages(withLead(extra)), JSON.stringify(extra)).not.toEqual([]);
+    }
+  });
+
+  it('refuse une confiance ou un cas limite sur une note non mesurée', () => {
+    expect(messages(withLead({ unmeasured: true, confidence: 'low' })).join()).toContain('pas de confidence');
+    expect(messages(withLead({ unmeasured: true, borderlineWith: [4] })).join()).toContain('pas de borderlineWith');
+  });
+
+  it('ne transmet au catalogue que ce que les vues signalent, et garde un nombre par rôle', () => {
+    expect(toModelSpec(withLead({ confidence: 'low' }))!.scoreFlags).toBeUndefined();
+    const card = withLead({ confidence: 'medium', borderlineWith: [4] });
+    card.roleScores!.auditor = { score: 2, justification: 'Fait vérifiable.', unmeasured: true };
+    const spec = toModelSpec(card)!;
+    expect(JSON.parse(JSON.stringify(spec.scoreFlags))).toEqual({
+      lead: { borderlineWith: [4] },
+      auditor: { unmeasured: true },
+    });
+    expect(spec.scores).toMatchObject({ lead: 3, auditor: 2 });
+  });
+});
+
 describe('toModelSpec — champs lus par l’Onglet 1', () => {
   it('reprend la règle injectable telle quelle et projette les bugs sur les harnais cochables', () => {
     const card = enrichedCard();

@@ -11,6 +11,7 @@ import {
   type HarnessId,
   type ModelSpec,
   type Orchestrator,
+  type RoleId,
   type TaskFamilyId,
 } from '../types/schema';
 import {
@@ -35,6 +36,7 @@ import {
 } from './chantierGuide';
 import {
   handlesMassiveContext,
+  isUnmeasured,
   rankLeadCandidates,
   getEffectiveHarness,
   getRecommendedEffort,
@@ -275,15 +277,18 @@ export function selectModelsForFamily(
   let degraded = false;
   let degradationNote: string | undefined;
 
+  const degradedScore = (model: ModelSpec, role: RoleId) =>
+    isUnmeasured(model, role) ? 'non mesuré' : `score ${model.scores[role]}/5`;
+
   if (primary.scores[familyId] <= 3) {
     degraded = true;
-    degradationNote = `Dégradé (score ${primary.scores[familyId]}/5)`;
+    degradationNote = `Dégradé (${degradedScore(primary, familyId)})`;
   } else if (needsMassiveJoker && !massiveModel) {
     degraded = true;
     degradationNote = 'Dégradé (<250K uniquement)';
   } else if (massiveModel && massiveModel.scores.joker <= 3) {
     degraded = true;
-    degradationNote = `Dégradé >250K (score ${massiveModel.scores.joker}/5)`;
+    degradationNote = `Dégradé >250K (${degradedScore(massiveModel, 'joker')})`;
   } else if (familyId === 'ui_systems' && !primary.capabilities.uiGreenfield) {
     degraded = true;
     degradationNote = 'Dégradé (hors UI greenfield dédié)';

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Check, GitCompareArrows, Minus, Plus, ShieldCheck, Trophy, X } from 'lucide-react';
 import { cardHref } from '../../cardLink';
 import { getCardMeta, loadCard } from '../../data/cards';
-import { getRecommendedEffort } from '../../engine/ranking';
+import { bestMeasuredScore, getRecommendedEffort, isUnmeasured } from '../../engine/ranking';
 import type { ModelCard } from '../../types/model-card.schema';
 import type { HarnessId, ModelSpec } from '../../types/schema';
 import { IssueRefLinks } from '../IssueRefLinks';
@@ -293,7 +293,7 @@ export function ModelCompareModal({
 
                 {/* 7 Role Scores with Winner Highlight */}
                 {ROLE_COLUMNS.map((role) => {
-                  const maxScore = Math.max(...models.map((m) => m.scores[role.id]));
+                  const bestScore = bestMeasuredScore(models, role.id);
                   return (
                     <tr key={role.id}>
                       <td className="py-2.5 pr-4 align-middle">
@@ -302,7 +302,7 @@ export function ModelCompareModal({
                       </td>
                       {models.map((m) => {
                         const score = m.scores[role.id];
-                        const isWinner = score === maxScore && maxScore >= 4;
+                        const isWinner = !isUnmeasured(m, role.id) && score === bestScore && bestScore >= 4;
                         return (
                           <td key={m.id} className="px-3 py-2.5 align-middle">
                             <div
@@ -313,7 +313,7 @@ export function ModelCompareModal({
                               }`}
                             >
                               <div className="flex items-center gap-2">
-                                <ScoreCell value={score} />
+                                <ScoreCell value={score} flags={m.scoreFlags?.[role.id]} />
                                 <span className="font-mono text-xs text-ink-muted">
                                   {getRecommendedEffort(m, role.id)}
                                 </span>

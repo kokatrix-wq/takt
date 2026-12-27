@@ -217,6 +217,15 @@ export function costlyEffortErrors(
   ]);
 }
 
+/** Ce que les vues disent d'une note en plus du nombre, seul lu par le moteur. */
+export const ScoreFlagsSchema = z.strictObject({
+  /** Aucun test ne couvre ce rôle : l'interface écrit « n.m. », jamais le nombre. */
+  unmeasured: z.literal(true).optional(),
+  /** Notes voisines entre lesquelles le cas est limite. */
+  borderlineWith: z.array(z.number().int().min(1).max(5)).min(1).max(2).optional(),
+});
+export type ScoreFlags = z.infer<typeof ScoreFlagsSchema>;
+
 export const ModelSchema = z.object({
   id: z.string().min(1),
   shortId: z.string().min(1),
@@ -258,6 +267,8 @@ export const ModelSchema = z.object({
     joker: z.number().int().min(1).max(5),
     auditor: z.number().int().min(1).max(5),
   }),
+  /** Absent : rien à signaler sur les notes du modèle. */
+  scoreFlags: z.partialRecord(RoleIdSchema, ScoreFlagsSchema).optional(),
   capabilities: z.object({
     visualUiDebug: z.boolean(),
     uiGreenfield: z.boolean(),
