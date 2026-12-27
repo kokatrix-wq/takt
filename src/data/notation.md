@@ -255,7 +255,7 @@ Si le Joker principal n'est pas apte, Takt ajoute le meilleur modèle apte de vo
 
 ## Limites et état d'application
 
-- **Treize modèles en revue croisée, sept en observation.** Les fiches de Gemini 4 Carbon, GPT-6.1 Terra, Claude Fable 5.2, Kimi K3.1 Pro, Grok 4.7, Qwen4 Max, Gemini 4 Neon, GPT-6.2 Sol, GPT-6 Luna, Claude Haiku 5.5, Claude Opus 5.5, Muse Wonder Full 1.0 et Claude Sonnet 5.5 ont été confrontées à un dossier de recherche. Elles portent le badge « Revue croisée ». Les sept autres sont « En observation » : leurs notes suivent le même calcul, mais leur fiche n'a pas encore eu cette revue. Elles restent provisoires.
+- **Quatorze modèles en revue croisée, six en observation.** Les fiches de Gemini 4 Carbon, GPT-6.1 Terra, Claude Fable 5.2, Kimi K3.1 Pro, Grok 4.7, Qwen4 Max, Gemini 4 Neon, GPT-6.2 Sol, GPT-6 Luna, Claude Haiku 5.5, Claude Opus 5.5, Muse Wonder Full 1.0, Claude Sonnet 5.5 et Gemini 4 Hydrogen ont été confrontées à un dossier de recherche. Elles portent le badge « Revue croisée ». Les six autres sont « En observation » : leurs notes suivent le même calcul, mais leur fiche n'a pas encore eu cette revue. Elles restent provisoires.
 - **Des seuils réglés sur ces mêmes modèles.** Les seuils ont été choisis en regardant les modèles qu'ils notent. Un bon accord entre les grilles et les notes ne prouve donc pas que l'échelle est juste. Aucun contrôle indépendant n'a encore eu lieu.
 - **Pas de test direct pour le Lead.** Aucun test commun ne mesure la capacité à diriger d'autres agents. Le raisonnement et le suivi des consignes s'en approchent seulement.
 - **La partie « systèmes » n'est pas mesurée** en Architectes UI & Systèmes : la note juge surtout la création d'interfaces.

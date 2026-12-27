@@ -554,6 +554,21 @@ describe('effort recommendations (m-08)', () => {
     expect(sonnet.capabilities.lowHallucination).toBe(false);
   });
 
+  it('Gemini 4 Hydrogen : notes calculées inchangées après la revue, xhigh déconseillé (2026-12-27)', () => {
+    const hydrogen = rawModels.find((m) => m.id === 'gemini-4-hydrogen')!;
+    expect(hydrogen.scores).toEqual({
+      lead: 3,
+      builders: 3,
+      ui_systems: 2,
+      surgeons: 3,
+      data_scouts: 3,
+      joker: 1,
+      auditor: 3,
+    });
+    expect(hydrogen.avoidEfforts.map((a) => a.effort)).toContain('xhigh');
+    expect(hydrogen.capabilities.lowHallucination).toBe(true);
+  });
+
   it('Muse Wonder Full 1.0 : notes validées (décision utilisateur du 2026-12-27)', () => {
     const muse = rawModels.find((m) => m.id === 'muse-wonder-full-1.0')!;
     expect(muse.scores).toEqual({

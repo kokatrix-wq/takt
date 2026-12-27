@@ -2735,7 +2735,7 @@
       "avoidEfforts": [
         {
           "effort": "xhigh",
-          "reason": "Pas par défaut : 3,74 $ et 14,0 min par tâche contre 2,19 $ et 8,4 min en high, Terminal-Bench 4.1 identique (Artificial Analysis) ; Google le réserve aux problèmes où high échoue."
+          "reason": "Pas par défaut : 3,74 $ et 14,1 min par tâche contre 2,19 $ et 8,5 min en high, Terminal-Bench 4.1 identique (Artificial Analysis) ; Google le réserve aux problèmes où high échoue."
         }
       ],
       "announcedContextK": 1000,
@@ -2811,9 +2811,9 @@
           "harness": "antigravity",
           "severity": "high",
           "status": "open",
-          "symptom": "Réponse réduite à un saut de ligne, sans appel d’outil, acceptée comme valide : le tour s’arrête en silence (Gemini 4 Neon et Hydrogen ; 12 cas signalés sur Hydrogen medium, high et xhigh, aussi sous 135K).",
+          "symptom": "Réponse réduite à un saut de ligne, sans appel d’outil, acceptée comme valide : le tour s’arrête en silence (Gemini 4 Neon et Hydrogen ; 12 cas signalés sur Hydrogen medium, high et xhigh, aussi sous 135K ; reproduit avec Neon sur agy 1.6.0 et Hub 2.43.1).",
           "workaround": "Relancer le tour ; l’issue suggère /compact, une conversation neuve avant ~200K ou high au lieu de xhigh, sans garantie (cas signalés aussi en medium et high).",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-27"
         },
         {
           "id": "antigravity-cli-2310",
@@ -2824,7 +2824,7 @@
           "status": "open",
           "symptom": "Mode print : 400 INVALID_ARGUMENT en plein flux après un call_mcp_tool dont les Arguments contiennent un tableau d’objets (22 sur 96 en hydrogen-high), erreur non rejouée.",
           "workaround": "Passer des arguments à plat, un élément par appel.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-27"
         },
         {
           "id": "antigravity-cli-2204",
@@ -2835,7 +2835,7 @@
           "status": "open",
           "symptom": "Longues exécutions en mode print (clé API, agy 1.5.22) : 400 INVALID_ARGUMENT sans détail après 110 à 165 appels d’outils réussis ; conversation non reprenable.",
           "workaround": "Aucun contournement documenté ; sauvegarder le travail par étapes.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-27"
         },
         {
           "id": "antigravity-cli-2306",
@@ -2844,9 +2844,9 @@
           "harness": "antigravity",
           "severity": "medium",
           "status": "open",
-          "symptom": "Échecs de cache intermittents à 300K–500K de contexte en session continue (Hydrogen et Neon), qui vident vite le quota de 5 h.",
+          "symptom": "Échecs de cache intermittents à 300K–500K de contexte en session continue (Hydrogen, Neon et Carbon), qui vident vite le quota de 5 h ; le cache revient souvent dès le tour suivant.",
           "workaround": "Aucun contournement documenté.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-27"
         },
         {
           "id": "antigravity-cli-2683",
@@ -2857,7 +2857,7 @@
           "status": "open",
           "symptom": "Sous-agents « flash » (résolus en Hydrogen high) parallèles : des centaines d’images en contexte sans compaction, quota consommé sans visibilité.",
           "workaround": "Surveiller et arrêter via /agents, limiter le parallélisme et faire lire les pages par petits lots ou en texte.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-27"
         },
         {
           "id": "antigravity-cli-2421",
@@ -2868,7 +2868,7 @@
           "status": "open",
           "symptom": "/teamwork épingle ses agents au palier flash, résolu en Hydrogen, quel que soit le modèle de la session ; Model \"inherit\" est ignoré (confirmé par un collaborateur).",
           "workaround": "Orchestrer depuis la session principale avec des sous-agents « self » en Model \"inherit\".",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-27"
         },
         {
           "id": "antigravity-cli-2139",
@@ -2879,7 +2879,7 @@
           "status": "open",
           "symptom": "App 2.37.0 : forker une conversation Neon repasse en silence en Orchestrator, et les sous-agents « inherit » tournent alors tous sur Hydrogen xhigh.",
           "workaround": "Vérifier le modèle sélectionné après un fork et le choisir de nouveau.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-27"
         },
         {
           "id": "antigravity-cli-1641",
@@ -2890,7 +2890,7 @@
           "status": "fixed",
           "symptom": "Journal d’une tâche en arrière-plan réécrit en entier chaque seconde (287 Go en ~3 h 30, signalé avec Orchestrator Carbon).",
           "workaround": "Mettre à jour vers agy ≥ 1.5.31 ou App ≥ 2.40.1 et redémarrer les processus déjà lancés.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-27"
         },
         {
           "id": "traycer-5466",
@@ -2901,7 +2901,7 @@
           "status": "open",
           "symptom": "Traycer 1.5.5 : des messages A2A simultanés vers une conversation Antigravity (observé avec Carbon) peuvent être perdus côté modèle tout en restant visibles dans Traycer.",
           "workaround": "Aucun contournement documenté ; l’issue propose un correctif côté hôte.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-27"
         },
         {
           "id": "traycer-5174",
@@ -2912,7 +2912,29 @@
           "status": "open",
           "symptom": "Traycer 1.5.5 avec agy_acp_server 1.4.3 (Windows, Neon) : erreurs 502 après 64–66 s, 8 reprises sur ~17 min, session souvent bloquée ensuite.",
           "workaround": "Ouvrir une nouvelle session, qui répond immédiatement.",
-          "lastCheckedAt": "2026-12-25"
+          "lastCheckedAt": "2026-12-27"
+        },
+        {
+          "id": "antigravity-cli-1533",
+          "ref": "google-antigravity/antigravity-cli#1533",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/1533",
+          "harness": "antigravity",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Cache qui retombe à 0 entre deux tours identiques, isolé sur Hydrogen medium (agy 1.5.7) avec un préfixe inchangé ; amélioré vers le 21 novembre, puis revenu sur Neon, Carbon et Helium.",
+          "workaround": "Aucun contournement documenté.",
+          "lastCheckedAt": "2026-12-27"
+        },
+        {
+          "id": "antigravity-cli-1609",
+          "ref": "google-antigravity/antigravity-cli#1609",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/1609",
+          "harness": "antigravity",
+          "severity": "medium",
+          "status": "open",
+          "symptom": "Erreur 400 « Thinking level is unsupported: THINKING_LEVEL_XHIGH » avec Hydrogen Extra (xhigh) et Orchestrator, à partir du 17 novembre.",
+          "workaround": "Passer à agy 1.5.17 ou plus récent : un collaborateur y annonce le correctif, mais le ticket reste ouvert.",
+          "lastCheckedAt": "2026-12-27"
         }
       ]
     },
