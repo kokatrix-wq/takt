@@ -112,7 +112,7 @@ Chaque rôle a une **mesure commune**, la même pour tous les modèles : un test
 
 ### Ce qu’il faut savoir avant de s’y fier
 
-- **La revue croisée des notes est en cours.** Les notes des modèles pas encore revus sont plus anciennes et peuvent s’écarter des grilles.
+- **La revue croisée des notes est en cours.** Les modèles revus portent le badge « Revue croisée » dans la liste. Les autres sont « En observation » : leurs notes sont provisoires et peuvent s’écarter des grilles.
 - **Quelques notes sont fixées à la main** par le propriétaire. Elles sont signalées avec leur raison.
 - **Aucun contre-audit indépendant n’a encore eu lieu.**
 - **Des mesures manquent** pour une partie des modèles, et aucun test commun ne mesure directement la capacité à diriger d’autres agents.

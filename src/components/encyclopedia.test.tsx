@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App, readInitialHashState } from '../App';
 import { CARD_TABS, cardHref, parseCardTab } from '../cardLink';
-import { BACKLOG_MODELS, TOP_MODELS, getCardMeta, loadCard } from '../data/cards';
+import { BACKLOG_MODELS, TOP_MODELS, getCardMeta, loadCard, type CardMeta } from '../data/cards';
 import { ORCHESTRATORS } from '../data/ssot';
 import { DEFAULT_CONFIG } from '../engine/presets';
 import { encodeConfigToHash } from '../engine/urlState';
@@ -17,6 +17,7 @@ import { BacklogSection } from './catalog/BacklogSection';
 import { CatalogFilterBar } from './catalog/CatalogFilterBar';
 import { NO_FILTERS, countPanelFilters, filterModels, sortModels } from './catalog/filters';
 import { UNDOCUMENTED, formatDate, formatUsd } from './catalog/format';
+import { StatusBadge } from './catalog/ModelBadges';
 import { ModelCardsView } from './catalog/ModelCardsView';
 import { CAPABILITY_BADGES } from './catalog/roles';
 import { HARNESS_STYLES } from './harnessStyles';
@@ -94,7 +95,7 @@ describe('filtres du catalogue', () => {
       ...NO_FILTERS,
       provider: 'Anthropic',
       harness: 'copilot',
-      status: 'watch_j7',
+      status: 'watch',
       role: 'builders',
       openBugs: 'with',
     });
@@ -102,12 +103,28 @@ describe('filtres du catalogue', () => {
     for (const m of matches) {
       expect(m.provider).toBe('Anthropic');
       expect(m.compatibleHarnesses).toContain('copilot');
-      expect(m.cardStatus).toBe('watch_j7');
+      expect(getCardMeta(m.id)!.reviewedAt).toBeNull();
       expect(m.scores.builders).toBeGreaterThanOrEqual(4);
       expect(getCardMeta(m.id)!.openBugs).toBeGreaterThan(0);
     }
     const without = filterModels(TOP_MODELS, { ...NO_FILTERS, openBugs: 'without' });
     expect(without.every((m) => getCardMeta(m.id)!.openBugs === 0)).toBe(true);
+  });
+
+  it('sépare les modèles revus des modèles en observation, avec un badge chacun', () => {
+    const reviewed = filterModels(TOP_MODELS, { ...NO_FILTERS, status: 'reviewed' });
+    const watch = filterModels(TOP_MODELS, { ...NO_FILTERS, status: 'watch' });
+    expect(ids([...reviewed, ...watch]).sort()).toEqual(ids([...TOP_MODELS]).sort());
+
+    const meta = getCardMeta(TOP_MODELS[0]!.id)!;
+    const badge = (over: Partial<CardMeta>) =>
+      renderToStaticMarkup(<StatusBadge meta={{ ...meta, status: 'active', ...over }} />);
+    expect(badge({ reviewedAt: '2026-12-26' })).toContain('Revue croisée');
+    expect(badge({ reviewedAt: '2026-12-26' })).not.toContain('En observation');
+    expect(badge({ reviewedAt: null })).toContain('En observation');
+    // Le suivi J+7 du radar ne masque pas une revue déjà faite.
+    expect(badge({ reviewedAt: '2026-12-26', status: 'watch_j7' })).toContain('Revue croisée');
+    expect(badge({ reviewedAt: null, status: 'legacy' })).toContain('Ancienne génération');
   });
 
   it('compte les filtres que le panneau replié cache, sans la recherche', () => {

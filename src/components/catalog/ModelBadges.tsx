@@ -1,16 +1,16 @@
-import { AlertTriangle, Archive, CalendarCheck, CalendarX, Check, Eye, GitCompareArrows, Plus } from 'lucide-react';
-import { getCardMeta } from '../../data/cards';
+import { AlertTriangle, Archive, BadgeCheck, CalendarCheck, CalendarX, Check, Eye, GitCompareArrows, Plus } from 'lucide-react';
+import { getCardMeta, type CardMeta } from '../../data/cards';
 import type { HarnessId, ModelSpec } from '../../types/schema';
 import { HARNESS_STYLES } from '../harnessStyles';
-import type { CardStatus } from './filters';
+import type { StatusFilter } from './filters';
 import { formatDate, plural } from './format';
 import { HARNESS_META, MAX_COMPARE } from './roles';
 
 const BADGE = 'inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium';
 
-export const STATUS_LABELS: Record<CardStatus, string> = {
-  active: 'Actif',
-  watch_j7: 'En observation (J+7)',
+export const STATUS_LABELS: Record<StatusFilter, string> = {
+  reviewed: 'Revue croisée',
+  watch: 'En observation',
   legacy: 'Ancienne génération',
 };
 
@@ -35,7 +35,7 @@ export function VerifiedBadge({ date }: { date: string | null }) {
   return date ? (
     <span className={`${BADGE} border-border-strong bg-surface-active text-ink-strong`}>
       <CalendarCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
-      Vérifié le {formatDate(date, 'short')}
+      Fiche vérifiée le {formatDate(date, 'short')}
     </span>
   ) : (
     <span className={`${BADGE} border-dashed border-border-strong text-ink-muted`}>
@@ -45,25 +45,36 @@ export function VerifiedBadge({ date }: { date: string | null }) {
   );
 }
 
-/** Rien pour `active`, le cas courant. */
-export function StatusBadge({ status }: { status: CardStatus | undefined }) {
-  if (status === 'watch_j7') {
-    return (
-      <span className={`${BADGE} border-info/35 bg-info/15 text-info-text`}>
-        <Eye className="h-3 w-3 shrink-0" aria-hidden="true" />
-        {STATUS_LABELS.watch_j7}
-      </span>
-    );
-  }
-  if (status === 'legacy') {
-    return (
-      <span className={`${BADGE} border-border-strong bg-surface-active text-ink-muted`}>
-        <Archive className="h-3 w-3 shrink-0" aria-hidden="true" />
-        {STATUS_LABELS.legacy}
-      </span>
-    );
-  }
-  return null;
+/** État de la revue croisée des notes, puis « Ancienne génération » s'il y a lieu. */
+export function StatusBadge({ meta }: { meta: CardMeta | undefined }) {
+  if (!meta) return null;
+  return (
+    <>
+      {meta.reviewedAt ? (
+        <span
+          title={`Notes revues à partir d’une recherche dédiée du ${formatDate(meta.reviewedAt, 'short')}`}
+          className={`${BADGE} border-action/40 bg-action-surface text-action-text-strong`}
+        >
+          <BadgeCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
+          {STATUS_LABELS.reviewed}
+        </span>
+      ) : (
+        <span
+          title="Notes provisoires : pas encore de recherche dédiée ni de revue croisée"
+          className={`${BADGE} border-info/35 bg-info/15 text-info-text`}
+        >
+          <Eye className="h-3 w-3 shrink-0" aria-hidden="true" />
+          {STATUS_LABELS.watch}
+        </span>
+      )}
+      {meta.status === 'legacy' && (
+        <span className={`${BADGE} border-border-strong bg-surface-active text-ink-muted`}>
+          <Archive className="h-3 w-3 shrink-0" aria-hidden="true" />
+          {STATUS_LABELS.legacy}
+        </span>
+      )}
+    </>
+  );
 }
 
 export function OpenBugsBadge({ count }: { count: number }) {

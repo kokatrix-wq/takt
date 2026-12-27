@@ -116,7 +116,7 @@ export function ModelsCatalogTab({
     <div className={compareIds.length > 0 ? 'pb-28' : ''}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink-secondary">
-          {plural(CATALOG_COUNTS.cards, 'fiche')}, dont {CATALOG_COUNTS.verified} vérifiées sur sources.
+          {plural(CATALOG_COUNTS.cards, 'fiche')}, dont {CATALOG_COUNTS.reviewed} avec revue croisée.
           <span className="max-md:hidden">
             {' '}
             Ouvrez une fiche pour les preuves, les prix et les bugs suivis.

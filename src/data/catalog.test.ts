@@ -247,6 +247,19 @@ describe('catalogue réel', () => {
     expect(meta.counts.issuesTracked).toBeGreaterThanOrEqual(0);
   });
 
+  it('marque comme revues exactement les fiches qui ont un dossier de fond', () => {
+    const { counts, cards } = JSON.parse(outputs!['src/data/catalog-meta.json']!) as {
+      counts: { reviewed: number };
+      cards: { id: string; reviewedAt: string | null }[];
+    };
+    const { dossiers } = JSON.parse(readFileSync(join(ROOT, 'src/data/model-reports/manifest.json'), 'utf8')) as {
+      dossiers: { id: string; researchedAt: string }[];
+    };
+    const expected = new Map(dossiers.map((d) => [d.id, d.researchedAt]));
+    for (const card of cards) expect(card.reviewedAt, card.id).toBe(expected.get(card.id) ?? null);
+    expect(counts.reviewed).toBe(cards.filter((c) => c.reviewedAt !== null).length);
+  });
+
   it('projette statut et bugs des fiches dans l’Onglet 1', () => {
     const { models } = ModelsDataSchema.parse(JSON.parse(outputs!['src/data/models.json']!));
     const luna = models.find((m) => m.id === 'gpt-6-luna')!;

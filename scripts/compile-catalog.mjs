@@ -18,8 +18,18 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const V1_DATA_DATE = '2026-12-20';
 const SOURCE_REPORT_ID = '02-modeles-capacites';
 
+/** Dossiers de fond (recherche dédiée) : leur présence vaut « revue croisée ». */
+const DOSSIERS_MANIFEST = 'src/data/model-reports/manifest.json';
+
 const posix = (p) => p.replace(/\\/g, '/');
 const stringify = (value) => `${JSON.stringify(value, null, 2)}\n`;
+
+/** Id de modèle -> date de sa recherche dédiée. Vide sans manifeste. */
+function readReviewDates(root) {
+  const file = join(root, DOSSIERS_MANIFEST);
+  if (!existsSync(file)) return new Map();
+  return new Map(JSON.parse(readFileSync(file, 'utf8')).dossiers.map((d) => [d.id, d.researchedAt]));
+}
 
 function listJson(dir) {
   if (!existsSync(dir)) return [];
@@ -189,6 +199,7 @@ export function compileCatalog(root = ROOT) {
     return { errors: modelsResult.error.issues.map((i) => `src/data/models.json : ${i.path.join('.')} — ${i.message}`), outputs: null };
   }
 
+  const reviewDates = readReviewDates(root);
   const issues = new Map();
   for (const card of orderedCards) for (const bug of card.harnessBugs) issues.set(bug.url, bug.status);
   const count = (predicate) => orderedCards.filter(predicate).length;
@@ -199,6 +210,7 @@ export function compileCatalog(root = ROOT) {
       cards: orderedCards.length,
       verified: count((c) => c.enrichment !== 'skeleton'),
       audited: count((c) => c.enrichment === 'audited'),
+      reviewed: count((c) => reviewDates.has(c.id)),
       watch: count((c) => c.status === 'watch_j7'),
       backlog: backlog.length,
       issuesTracked: issues.size,
@@ -210,6 +222,7 @@ export function compileCatalog(root = ROOT) {
       status: c.status,
       enrichment: c.enrichment,
       lastVerifiedAt: c.lastVerifiedAt,
+      reviewedAt: reviewDates.get(c.id) ?? null,
       openBugs: c.harnessBugs.filter((b) => b.status === 'open').length,
     })),
   };

@@ -140,7 +140,7 @@ export function ModelTableView({
                 </td>
                 <td className={`px-3 ${cell}`}>
                   <div className="flex flex-col items-start gap-1">
-                    <StatusBadge status={m.cardStatus} />
+                    <StatusBadge meta={meta} />
                     <OpenBugsBadge count={meta?.openBugs ?? 0} />
                     <VerifiedBadge date={meta?.lastVerifiedAt ?? null} />
                   </div>

@@ -232,7 +232,7 @@ export function ModelCompareModal({
                       <td key={m.id} className="px-3 py-3 align-top">
                         {meta ? (
                           <div className="flex flex-col items-start gap-1.5">
-                            <StatusBadge status={meta.status} />
+                            <StatusBadge meta={meta} />
                             <VerifiedBadge date={meta.lastVerifiedAt} />
                             <OpenBugsBadge count={meta.openBugs} />
                           </div>

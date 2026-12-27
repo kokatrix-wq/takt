@@ -120,7 +120,7 @@ export function ModelCardPage({ meta, enabled, onToggleModelInConfig, onClose }:
         </div>
         <div className="col-span-full flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-1.5">
-            <StatusBadge status={meta.status} />
+            <StatusBadge meta={meta} />
             <VerifiedBadge date={meta.lastVerifiedAt} />
             <OpenBugsBadge count={meta.openBugs} />
           </div>

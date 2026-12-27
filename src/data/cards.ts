@@ -10,6 +10,8 @@ export interface CardMeta {
   status: ModelCard['status'];
   enrichment: ModelCard['enrichment'];
   lastVerifiedAt: string | null;
+  /** Date de la recherche dédiée (dossier de fond) ; `null` : notes sans revue croisée, « En observation ». */
+  reviewedAt: string | null;
   openBugs: number;
 }
 

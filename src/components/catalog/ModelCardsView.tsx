@@ -52,7 +52,7 @@ function ModelCardTile({
       </div>
       <div className="flex flex-wrap gap-1.5">
         <HarnessTag harness={m.harness} />
-        <StatusBadge status={m.cardStatus} />
+        <StatusBadge meta={meta} />
         <OpenBugsBadge count={meta?.openBugs ?? 0} />
         <VerifiedBadge date={meta?.lastVerifiedAt ?? null} />
       </div>

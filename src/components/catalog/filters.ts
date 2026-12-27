@@ -1,11 +1,12 @@
-import { getCardMeta } from '../../data/cards';
+import { getCardMeta, type CardMeta } from '../../data/cards';
 import { rankModelsForRole } from '../../engine/ranking';
 import type { EffortLevel, HarnessId, ModelSpec, RoleId } from '../../types/schema';
 import { HARNESS_META, type CapabilityKey } from './roles';
 
 export type SortKey = 'default' | 'reliableContext' | RoleId;
 export type SortDir = 'desc' | 'asc';
-export type CardStatus = NonNullable<ModelSpec['cardStatus']>;
+/** `reviewed` et `watch` se déduisent du dossier de fond, pas du statut `watch_j7`, réservé au radar. */
+export type StatusFilter = 'reviewed' | 'watch' | 'legacy';
 export type ContextFilter = 'all' | 'reliable-documented' | 'no-pricing-cliff' | 'announced-1m-plus';
 
 export interface CatalogFilters {
@@ -15,7 +16,7 @@ export interface CatalogFilters {
   harness: HarnessId | 'all';
   /** Note d'au moins 4 dans ce rôle. */
   role: RoleId | 'all';
-  status: CardStatus | 'all';
+  status: StatusFilter | 'all';
   context: ContextFilter;
   openBugs: 'all' | 'with' | 'without';
   effort: EffortLevel | 'all';
@@ -40,6 +41,12 @@ export function countPanelFilters(filters: CatalogFilters): number {
     (key) => key !== 'search' && key !== 'capabilities' && filters[key] !== NO_FILTERS[key],
   );
   return active.length + filters.capabilities.length;
+}
+
+export function matchesStatus(meta: CardMeta | undefined, status: StatusFilter): boolean {
+  if (!meta) return false;
+  if (status === 'legacy') return meta.status === 'legacy';
+  return (meta.reviewedAt !== null) === (status === 'reviewed');
 }
 
 const normalize = (text: string) =>
@@ -78,7 +85,7 @@ export function filterModels(models: readonly ModelSpec[], filters: CatalogFilte
     if (filters.provider !== 'all' && m.provider !== filters.provider) continue;
     if (filters.harness !== 'all' && !m.compatibleHarnesses.includes(filters.harness)) continue;
     if (filters.role !== 'all' && m.scores[filters.role] < 4) continue;
-    if (filters.status !== 'all' && m.cardStatus !== filters.status) continue;
+    if (filters.status !== 'all' && !matchesStatus(getCardMeta(m.id), filters.status)) continue;
     if (filters.context === 'reliable-documented' && m.reliableContextK === null) continue;
     if (filters.context === 'no-pricing-cliff' && m.pricingCliffK !== null) continue;
     if (filters.context === 'announced-1m-plus' && m.announcedContextK < 1000) continue;
