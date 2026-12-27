@@ -86,6 +86,34 @@
       ]
     },
     {
+      "id": "claude-sonnet-5-5",
+      "title": "Claude Sonnet 5.5 : dossier de fond",
+      "sourceFile": "claude-sonnet-5-5.zip",
+      "researchedAt": "2026-12-27",
+      "releaseDate": "2026-09-28",
+      "lineCount": 769,
+      "wordCount": 16451,
+      "tableCount": 14,
+      "imageCount": 3,
+      "images": [
+        {
+          "fileName": "image2.png",
+          "publicPath": "/reports/modeles/claude-sonnet-5-5/image2.png",
+          "bytes": 267886
+        },
+        {
+          "fileName": "image3.png",
+          "publicPath": "/reports/modeles/claude-sonnet-5-5/image3.png",
+          "bytes": 244145
+        },
+        {
+          "fileName": "image4.png",
+          "publicPath": "/reports/modeles/claude-sonnet-5-5/image4.png",
+          "bytes": 231196
+        }
+      ]
+    },
+    {
       "id": "gemini-4-carbon",
       "title": "Gemini 4 Carbon : dossier de fond",
       "sourceFile": "gemini-4-carbon.zip",
