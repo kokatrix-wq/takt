@@ -540,6 +540,22 @@ describe('effort recommendations (m-08)', () => {
     expect(opus.avoidEfforts.map((a) => a.effort)).toEqual(['max']);
     expect(opus.capabilities.lowHallucination).toBe(false);
   });
+
+  it('Muse Wonder Full 1.0 : notes de la revue (décision utilisateur du 2026-12-27)', () => {
+    const muse = rawModels.find((m) => m.id === 'muse-wonder-full-1.0')!;
+    // UI : malus Vibe Code Bench. Data : pas d'API publique. Auditeurs : aucune mesure, note en place conservée.
+    expect(muse.scores).toEqual({
+      lead: 3,
+      builders: 4,
+      ui_systems: 2,
+      surgeons: 3,
+      data_scouts: 2,
+      joker: 2,
+      auditor: 3,
+    });
+    expect(muse.defaultEffort).toBe('high');
+    expect(muse.capabilities.lowHallucination).toBe(true);
+  });
 });
 
 describe('role preferences (m-17)', () => {

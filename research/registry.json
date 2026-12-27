@@ -192,7 +192,7 @@
       "path": "data/models/meta/muse-wonder-full-1.0.json",
       "status": "active",
       "enrichment": "enriched",
-      "lastVerifiedAt": "2026-12-25",
+      "lastVerifiedAt": "2026-12-27",
       "lastCheckedAt": "2026-12-25T17:46:12.315Z",
       "openrouterId": "meta/muse-wonder",
       "note": null

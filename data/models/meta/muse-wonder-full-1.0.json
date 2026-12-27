@@ -9,7 +9,7 @@
   ],
   "status": "active",
   "releaseDate": "2026-10-12",
-  "lastVerifiedAt": "2026-12-25",
+  "lastVerifiedAt": "2026-12-27",
   "verifiedBy": {
     "workerModel": "gemini-neon",
     "auditorModel": null
@@ -32,32 +32,32 @@
   },
   "roleScores": {
     "lead": {
-      "score": 4,
-      "justification": "Solide en planification et compréhension de dépôt dans Muse Code : 54 à l'AA Coding Agent Index v2.1 (dont 68,8 % sur SWE-Atlas-QnA), 79,0 % sur DeepSWE 1.1 et 57,5 % sur SWE-Marathon (vendeur), 94,00 % sur ProofBench v1.1 (#10/55) et 83,7 % sur AA-LCR v1.1 (≤100K) ; en retrait sur l'AA Intelligence Index v5.1.1 (46, médiane 38) et sans courbe publique >100K."
+      "score": 3,
+      "justification": "Artificial Analysis Intelligence Index v5.1.1 : 46,5 à max, seul effort publié, départ à 3 (seuil du 4 : 54), sans ajustement. En appui : 83,7 % sur AA-LCR v1.1, qui s'arrête à 100K tokens."
     },
     "builders": {
       "score": 4,
-      "justification": "54 à l'AA Coding Agent Index v2.1 sous Muse Code (35,0 % FrontierCode 2.0, 59,6 % Terminal-Bench v4, 68,8 % SWE-Atlas-QnA), 56,57 % sur Terminal-Bench 4.1 (#12/50) et 62,79 % sur Code Migration v1.1 (#11/36) sur Vals AI, et 79,0 % sur DeepSWE 1.1 (vendeur) ; pénalisé par sa latence (33,7 min/tâche en moyenne sur AA Coding Agent), 0,50 % sur Vals ProgramBench et le verrouillage Muse Code Power/Maximum (50–200 $/mois)."
+      "justification": "Artificial Analysis Coding Agent Index v2.1 dans Muse Code : 54,5 à max, seul effort publié, départ à 4, sans ajustement : pas de coût par tâche, faute d'API publique. En appui : 62,79 % sur Code Migration v1.1 (11e, Vals AI). Lent : 33,7 min par tâche."
     },
     "ui_systems": {
-      "score": 3,
-      "justification": "Note abaissée par rapport à la V1 (4 -> 3) : #1/26 sur Vibe Code Bench 1-100 (33,98 %) mais #18 seulement sur WebDev Arena (1722 Elo, 2 021 votes), #32/64 sur Vibe Code Bench v1.1.1 (68,64 %) et #9/27 sur SWE-bench Multimodal (47,29 %, loin derrière Opus 5.5 à 70,21 %), avec une faiblesse en raisonnement visuel/spatial et 3D explicitement documentée dans la Model Card p. 11."
+      "score": 2,
+      "justification": "Code Arena WebDev : 1722 Elo à max, 18e au 23/12/2026, départ à 3, à 2 points du seuil (1720). −1 : 68,64 % sur Vibe Code Bench v1.1.1 à max (Vals AI), sous le seuil de 70 %. Meta reconnaît aussi une faiblesse visuelle, spatiale et 3D."
     },
     "surgeons": {
       "score": 3,
-      "justification": "Correct en terminal et sécurité (59,6 % Terminal-Bench v4 sous Muse Code, 56,57 % TB 4.1 sur Vals, 73,63 % CyberBench v1.1 #13/50, 88,4 % CyberGym vendeur), mais faible sur SRE Bench (11,83 %, #14/40 Vals), lent (33,7 min/tâche sur AA Coding Agent) et dépassé par sa propre variante API muse-wonder-1.0 sur CyberBench v1.1 (80,36 %, #1/50) et Code Migration v1.1 (72,36 %, #7/36)."
+      "justification": "FrontierCode-AA 2.0 : 37,8 % à max, seul effort publié, départ à 3, sans ajustement. Pas de malus : 47,29 % sur SWE-bench Multimodal à max (Vals AI), au-dessus du seuil de 45 %. Le score de CWE-bench v2 porte sur Muse Wonder 1.0, pas sur Full."
     },
     "data_scouts": {
       "score": 2,
-      "justification": "Inadapté à l'exploration rapide ou haut volume : pas d'API publique pour Full (verrouillé aux abonnements Muse Code 50–200 $/mois à quotas partagés 5 h/hebdo), verbosité élevée (101k tokens de sortie/tâche sur AA Intelligence Index v5.1.1) et contexte long non validé au-delà de 100K (MLCR-AA à 22,2 %). Même la variante API muse-wonder-1.0 coûte 4 $/20 $ par MTok (7,59–8,32 $/tâche)."
+      "justification": "Pas d'API publique, donc pas de prix : 2 au maximum, note en place conservée. Réservé aux abonnements Muse Code à 50 et 200 $ par mois. Point fort : 17,6 % d'hallucination seulement sur AA-Omniscience v1.1 à max."
     },
     "joker": {
-      "score": 3,
-      "justification": "Bon second avis sur des raisonnements mathématiques, algorithmiques ou juridiques/financiers : 94,00 % sur ProofBench v1.1 (#10/55), 79,83 % sur IOI (#15/52), 87,42 % sur LegalBench (#5/154), 67,58 % sur Finance Agent v2.1 (#6/60) et 33,98 % sur Vibe Code Bench 1-100 (#1/26), mais limité par son score global AA v5.1.1 (46) et son accès restreint à Muse Code."
+      "score": 2,
+      "justification": "Terminal-Bench-Science 0.1 (Artificial Analysis) : 37,1 % à max, départ à 2 (seuil du 3 : 50 %), sans ajustement. En appui : 38,57 % chez Vals AI. Bon en preuves mathématiques (94,00 % sur ProofBench v1.1), mais loin de la tête sur HLE-Diamond (48,5 %)."
     },
     "auditor": {
       "score": 3,
-      "justification": "Taux de non-hallucination correct sur AA-Omniscience v1.1 (82,44 %, soit 17,56 % d'hallucination, précision 40,97 %), 68,8 % sur SWE-Atlas-QnA, 73,63 % sur CyberBench v1.1 et 87,3 % sur MASK (vendeur), mais aucun benchmark public de revue de code brownfield, pas de preuve de tenue au-delà de 100K tokens et déploiement contraint à Muse Code."
+      "justification": "Absent de Kodus, la mesure commune, et d'aucun autre test de relecture connu : 3 au maximum, note en place conservée. Le résultat n'est donc pas mesuré : à confirmer par un second relecteur."
     }
   },
   "variants": [
@@ -117,7 +117,7 @@
     },
     {
       "taskFamily": "ui_systems",
-      "claim": "#1/26 sur Vibe Code Bench 1-100 (33,98 % ± 5,32) sur Vals AI à effort max pour la génération de prototypes web 2D greenfield.",
+      "claim": "33,98 % ± 5,32 sur l'ancienne version de Vibe Code Bench 1-100 (Vals AI, max), où il est 1er sur 26. Il est absent de la version 1.1, menée par GPT-6.2 Astra (55,16 %).",
       "sourceUrl": "https://www.vals.ai/models/meta_muse-wonder-full"
     },
     {
@@ -150,7 +150,7 @@
         "score": "46 (46,49 ; médiane 38) · FrontierCode-AA 2.0 : 37,8 % · FrontierCode 1.1 : 44,9 %",
         "context": "Effort max ; 101k tokens de sortie/tâche (médiane 84,3k) et 16,2M tokens en entrée/tâche ; prix, coût/tâche et débit N/A (sans API publique)",
         "sourceUrl": "https://artificialanalysis.ai/models/muse-wonder-full",
-        "date": null
+        "date": "2026-12-27"
       },
       {
         "metric": "AA-LCR v1.1 & MLCR-AA (Long Context Reasoning)",
@@ -164,7 +164,7 @@
         "score": "Précision 40,97 % · Non-hallucination 82,44 % (17,56 % d'hallucination)",
         "context": "Artificial Analysis, effort max",
         "sourceUrl": "https://artificialanalysis.ai/models/muse-wonder-full",
-        "date": null
+        "date": "2026-12-27"
       },
       {
         "metric": "WebDev Arena",
@@ -182,8 +182,8 @@
       },
       {
         "metric": "Vals AI — Terminal-Bench 4.1, Code Migration v1.1 & Vibe Code Bench",
-        "score": "56,57 % TB 4.1 (#12/50) · 62,79 % Code Migration v1.1 (#11/36) · 33,98 % Vibe 1-100 (#1/26) · 68,64 % Vibe v1.1.1 (#32/64)",
-        "context": "Vals AI, effort max ; Vals Index annoncé à 64,57 % (#5/47 au lancement le 2026-10-12) ; précision agrégée affichée à 57,18 %",
+        "score": "56,57 % TB 4.1 (#12/50) · 62,79 % Code Migration v1.1 (#11/36) · 33,98 % Vibe 1-100 (ancienne version, #1/26) · 68,64 % Vibe v1.1.1 (#32/64)",
+        "context": "Vals AI, effort max ; Vals Index annoncé à 64,57 % (#5/47 au lancement le 2026-10-12) ; précision agrégée affichée à 57,18 % ; Full est absent de la version 1.1 de Vibe Code Bench 1-100",
         "sourceUrl": "https://www.vals.ai/models/meta_muse-wonder-full",
         "date": "2026-10-12"
       },
@@ -207,6 +207,20 @@
         "context": "Arena AI — mesuré sur Muse Wonder (Max) (Full non listé séparément sur Vision Arena) ; coût médian 0,14 $/tâche",
         "sourceUrl": "https://arena.ai/leaderboard/chat/vision",
         "date": "2026-12-23"
+      },
+      {
+        "metric": "Terminal-Bench-Science 0.1",
+        "score": "37,1 %",
+        "context": "Artificial Analysis, effort max ; HLE-Diamond à 48,5 %",
+        "sourceUrl": "https://artificialanalysis.ai/models/muse-wonder-full",
+        "date": "2026-12-27"
+      },
+      {
+        "metric": "VulcanBench Frontier v4",
+        "score": "86,95 (low) · 88,27 (medium) · 88,19 (high) · 87,36 (xhigh) · 88,36 (max)",
+        "context": "Muse Code 1.4.6 et 1.4.9, 23 tâches ; tâches réussies : 18, 21, 19, 20 et 22 ; écarts dans la marge d'erreur ; 27,3 min à medium, 40,9 min à max",
+        "sourceUrl": "https://vulcanbench.com/benchmarks/swe-v4-musewonder-full-v326.html",
+        "date": null
       }
     ],
     "vendor": [
@@ -293,6 +307,12 @@
       "kind": "cost",
       "claim": "À effort max sous Muse Code, les runs longs consomment en moyenne 33,7 min/tâche (202 étapes, 88,0k tokens de sortie, 15,6M tokens en entrée) sur l'AA Coding Agent Index v2.1, entamant vite les plafonds 5 h et hebdomadaires.",
       "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "effort": "max",
+      "kind": "other",
+      "claim": "Monter l'effort rapporte peu sur VulcanBench Frontier v4 : 88,27 à medium contre 88,36 à max, pour 50 % de temps en plus (27,3 à 40,9 min). À high, une tâche a dépassé la limite de 3 heures.",
+      "sourceUrl": "https://vulcanbench.com/benchmarks/swe-v4-musewonder-full-v326.html"
     }
   ],
   "intrinsicLimits": [
@@ -356,7 +376,7 @@
       "status": "open",
       "symptom": "Reproduit directement sur muse-wonder-full-1.0 (Muse Code 1.4.25+, Windows) : dès qu'un serveur MCP expose un outil contenant un cycle $ref récursif dans son inputSchema (ex. Apify MCP) et que le total d'outils est ≤128 (chargement immédiat), 100 % des sessions échouent dès le tour 1 avec HTTP 400 « Recursive JSON schemas are not currently supported [param=parameters] ».",
       "workaround": "Désactiver le serveur MCP portant un $ref récursif ou normaliser ses schémas avant de lancer Muse Code.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-27"
     },
     {
       "id": "muse-code-sdk-146",
@@ -368,7 +388,7 @@
       "status": "open",
       "symptom": "À partir de Muse Code 1.4.15, le garde-fou foreign-script-guard annule et réécrit 2 à 5 fois par tour des réponses normales en français (stream guard resample (foreign-script)), brûlant le quota d'abonnement ; non désactivable via MUSE_EXPERIMENTAL_PLUGINS=0 ni muse plugins reject.",
       "workaround": "Rédiger les prompts longs en anglais (aucune réécriture observée) ou revenir à Muse Code 1.4.14.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-27"
     },
     {
       "id": "muse-code-sdk-149",
@@ -380,7 +400,7 @@
       "status": "open",
       "symptom": "Sous Windows, toute commande shell dans une session muse serve (MSP sur stdio, Muse Code 1.4.20) échoue avant démarrage avec « windows elevated sandbox setup has not run » alors que muse sandbox windows check renvoie status=ready.",
       "workaround": "Utiliser muse exec à la place de muse serve (éviter --disable-sandbox qui supprime aussi le confinement des écritures de fichiers au workspace).",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-27"
     },
     {
       "id": "muse-code-sdk-162",
@@ -392,7 +412,7 @@
       "status": "open",
       "symptom": "Sous Windows 11 (Muse Code 1.4.25–1.4.28), --sandbox-network restricted sur un PC dont la plage de ports dynamiques TCP a été élargie (ex. start=1024 num=64511) bloque la commande indéfiniment et fige toutes les nouvelles connexions TCP du système entier (redémarrage matériel requis).",
       "workaround": "Restaurer la plage dynamique TCP Windows par défaut (netsh int ipv4/ipv6 set dynamicport tcp start=49152 num=16384) avant d'utiliser --sandbox-network restricted.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-27"
     }
   ],
   "injectableRule": "muse-wonder-full : effort high (≥minimal, ≠none 400), hors 3D/spatial, couper Contributor mode, MCP sans $ref récursif (#157)",
@@ -414,7 +434,7 @@
       "title": "Meta Developer Docs — Muse Wonder (disponibilité & restrictions)",
       "url": "https://dev.meta.ai/docs/muse-wonder",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "Meta Developer Docs — Pricing and Rate Limits",
@@ -438,25 +458,25 @@
       "title": "Meta Developer Docs — Muse Code Subscriptions & Contributor Mode",
       "url": "https://dev.meta.ai/docs/muse-code/subscriptions",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "Meta Developer Docs — Muse Code Configuration (effort CLI par défaut)",
       "url": "https://dev.meta.ai/docs/muse-code/configuration",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "Artificial Analysis — Muse Wonder Full (Intelligence Index v5.1.1)",
       "url": "https://artificialanalysis.ai/models/muse-wonder-full",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "Artificial Analysis — Coding Agent Benchmarks & Leaderboard (v2.1)",
       "url": "https://artificialanalysis.ai/agents/coding-agents",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "Artificial Analysis — Muse Wonder (variante API muse-wonder-1.0)",
@@ -468,7 +488,7 @@
       "title": "Vals AI — Meta Muse Wonder Full Model Profile",
       "url": "https://www.vals.ai/models/meta_muse-wonder-full",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "Vals AI — Meta Muse Wonder (variante API muse-wonder-1.0)",
@@ -480,7 +500,7 @@
       "title": "Vals AI — SWE-bench Multimodal Leaderboard",
       "url": "https://www.vals.ai/benchmarks/swebench-multimodal",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "Arena AI — WebDev Arena Leaderboard",
@@ -510,25 +530,49 @@
       "title": "meta-models/muse-code-sdk#157",
       "url": "https://github.com/meta-models/muse-code-sdk/issues/157",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "meta-models/muse-code-sdk#146",
       "url": "https://github.com/meta-models/muse-code-sdk/issues/146",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "meta-models/muse-code-sdk#149",
       "url": "https://github.com/meta-models/muse-code-sdk/issues/149",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
     },
     {
       "title": "meta-models/muse-code-sdk#162",
       "url": "https://github.com/meta-models/muse-code-sdk/issues/162",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Arena — leaderboard-dataset (Code Arena WebDev)",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Vals AI — Vibe Code Bench 1-100 v1.1 (Muse Wonder Full absent)",
+      "url": "https://www.vals.ai/benchmarks/vcb-1-100-v1-1",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "VulcanBench — Muse Wonder Full across every effort level",
+      "url": "https://vulcanbench.com/benchmarks/swe-v4-musewonder-full-v326.html",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Kodus — Code Review Bench (Muse Wonder Full absent)",
+      "url": "https://codereviewbench.com/api/leaderboard.json",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
     }
   ],
   "engine": {
@@ -551,9 +595,9 @@
       "uiGreenfield": true,
       "massiveContext250kPlus": false,
       "cveSecurity": false,
-      "lowHallucination": false
+      "lowHallucination": true
     },
-    "rationale": "54 AA Coding Agent Index v2.1 (68,8 % SWE-Atlas-QnA, 59,6 % TB v4) & 79,0 % DeepSWE 1.1 (vendeur), mais 46 AA v5.1.1, #18 WebDev Arena (1722 Elo) et 47,29 % SWE-bench Multimodal ; verrouillé Muse Code 50–200 $/m (Contributor mode ON), faible 3D/spatial, >100K non prouvé ; variante API 1.0 à −10 pts en coding agent.",
+    "rationale": "54 AA Coding Agent Index v2.1 (68,8 % SWE-Atlas-QnA, 59,6 % TB v4) & 79,0 % DeepSWE 1.1 (vendeur), 17,6 % d'hallucination seulement, mais 46 AA v5.1.1, 37,1 % Terminal-Bench-Science, #18 WebDev Arena (1722 Elo) et 47,29 % SWE-bench Multimodal ; verrouillé Muse Code 50–200 $/m (Contributor mode ON), faible 3D/spatial, >100K non prouvé ; variante API 1.0 à −10 pts en coding agent.",
     "pitfalls": [
       {
         "id": "muse-wonder-none-3d",
