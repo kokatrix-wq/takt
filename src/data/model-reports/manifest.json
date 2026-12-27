@@ -142,6 +142,34 @@
       ]
     },
     {
+      "id": "gemini-4-hydrogen",
+      "title": "Gemini 4 Hydrogen : dossier de fond",
+      "sourceFile": "gemini-4-hydrogen.zip",
+      "researchedAt": "2026-12-27",
+      "releaseDate": "2026-11-12",
+      "lineCount": 609,
+      "wordCount": 14803,
+      "tableCount": 9,
+      "imageCount": 3,
+      "images": [
+        {
+          "fileName": "image1.png",
+          "publicPath": "/reports/modeles/gemini-4-hydrogen/image1.png",
+          "bytes": 319333
+        },
+        {
+          "fileName": "image2.png",
+          "publicPath": "/reports/modeles/gemini-4-hydrogen/image2.png",
+          "bytes": 454720
+        },
+        {
+          "fileName": "image3.png",
+          "publicPath": "/reports/modeles/gemini-4-hydrogen/image3.png",
+          "bytes": 291091
+        }
+      ]
+    },
+    {
       "id": "gemini-4-neon",
       "title": "Gemini 4 Neon : dossier de fond",
       "sourceFile": "gemini-4-neon.zip",
