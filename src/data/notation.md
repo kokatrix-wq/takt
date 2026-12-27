@@ -196,6 +196,7 @@ Pour les Bâtisseurs, l'ordre de préférence passe en premier. Le contexte fiab
 | Situation | Effet |
 | --- | --- |
 | Lead noté 2/5 ou moins | Alerte « Modèle Lead sous-dimensionné ». Parmi les replis, il passe après les Leads mieux notés |
+| Lead noté exactement 3/5 | Information « Plan à vérifier » : relisez le plan avant de lancer les workers. Rien n'est bloqué |
 | Auditeur noté moins de 3/5 | Écarté de la revue croisée |
 | Modèle principal noté 3/5 ou moins, hors Lead et Auditeurs | Mention « Dégradé » : c'est le meilleur de votre sélection, mais il reste limité pour ce rôle |
 | Modèle principal en Architectes UI & Systèmes sans capacité de création d'interfaces | Mention « Dégradé », même avec une bonne note |

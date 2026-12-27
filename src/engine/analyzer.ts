@@ -15,8 +15,11 @@ import {
   getEffectiveHarness,
   getRecommendedEffort,
   handlesMassiveContext,
+  isUnmeasured,
   isWeakLead,
+  needsPlanCheck,
   rankLeadCandidates,
+  CHECK_PLAN_LEAD_SCORE,
 } from './ranking';
 
 export type HealthLevel = 'green' | 'amber' | 'red';
@@ -590,6 +593,17 @@ export function analyzeBlindSpots(
         title: `Modèle Lead sous-dimensionné (${leadModel.id} : ${formatScore(leadModel, 'lead')} en Lead)`,
         detail: `${leadModel.id} est spécialisé sur d'autres rôles et risque une érosion rapide des Non-Goals en orchestration.`,
         remediation: buildWeakLeadRemediation(orchestrator, routableModels, leadModel),
+      });
+    } else if (needsPlanCheck(leadModel)) {
+      alerts.push({
+        id: 'lead-check-plan',
+        severity: 'info',
+        code: 'LEAD_CHECK_PLAN',
+        title: `Plan à vérifier (${leadModel.id} : ${formatScore(leadModel, 'lead')} en Lead)`,
+        detail: isUnmeasured(leadModel, 'lead')
+          ? `Aucun test ne mesure ${leadModel.id} en Lead.`
+          : `Une note de ${CHECK_PLAN_LEAD_SCORE}/5 veut dire : utilisable sur une tâche bornée et vérifiée.`,
+        remediation: 'Relisez le plan avant de lancer les workers.',
       });
     }
   }

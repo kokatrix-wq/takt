@@ -945,6 +945,29 @@ describe('C3 — harnais déconseillés en Lead : rétrogradés, pas exclus', ()
     expect(source).not.toMatch(/scores\.lead\s*<=/);
   });
 
+  it('LEAD_CHECK_PLAN : une information pour un Lead noté exactement 3, sans toucher au guide', () => {
+    const lead = DEFAULT_CONFIG.leadModelId;
+    const at = (score: number) =>
+      withPatchedModels(
+        (m) => (m.id === lead ? { scores: { ...m.scores, lead: score } } : {}),
+        () => compileGuide(DEFAULT_CONFIG),
+      );
+    for (const score of [1, 2, 3, 4, 5]) {
+      const codes = at(score).alerts.map((a) => a.code);
+      expect(codes.includes('LEAD_CHECK_PLAN'), `Lead ${score}`).toBe(score === 3);
+      expect(codes.includes('LEAD_WEAK_ROLE'), `Lead ${score}`).toBe(score <= 2);
+    }
+    const checked = at(3);
+    expect(checked.alerts.find((a) => a.code === 'LEAD_CHECK_PLAN')).toMatchObject({
+      severity: 'info',
+      title: `Plan à vérifier (${lead} : 3/5 en Lead)`,
+      remediation: 'Relisez le plan avant de lancer les workers.',
+    });
+    expect(checked.alerts.filter((a) => a.severity !== 'info')).toEqual(at(4).alerts.filter((a) => a.severity !== 'info'));
+    expect(checked.markdown).not.toMatch(/Plan à vérifier|Relisez le plan/);
+    expect(checked.metrics).toEqual(at(4).metrics);
+  });
+
   it('normalizeConfig sur Paseo avec haiku + astra et Lead inconnu -> gpt-6.3-astra', () => {
     const { config } = normalizeConfig({
       ...DEFAULT_CONFIG,

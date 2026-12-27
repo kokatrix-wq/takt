@@ -154,6 +154,16 @@ describe('textes du moteur', () => {
     expect(formatScore(model, 'lead')).toBe('3/5');
   });
 
+  it('plan à vérifier : aucun chiffre pour un Lead non mesuré', () => {
+    const scores = invented('x', 3).scores;
+    const { alerts } = withPatchedModels({ scores, scoreFlags: everyRole({ unmeasured: true }) }, () =>
+      compileGuide(DEFAULT_CONFIG),
+    );
+    const check = alerts.find((a) => a.code === 'LEAD_CHECK_PLAN')!;
+    expect(check.title).toContain('n.m. en Lead');
+    expect(`${check.title} ${check.detail} ${check.remediation}`).not.toMatch(/[1-5]\/5/);
+  });
+
   it('mention « Dégradé » : « non mesuré », sans chiffre, dans le routage et le guide', () => {
     const scores = invented('x', 3).scores;
     const { routing, markdown } = withPatchedModels({ scores, scoreFlags: everyRole({ unmeasured: true }) }, () =>

@@ -234,6 +234,13 @@ export function isWeakLead(model: ModelSpec): boolean {
   return model.scores.lead <= WEAK_LEAD_MAX_SCORE;
 }
 
+/** Score Lead qui reste utilisable, mais dont le plan se relit (information LEAD_CHECK_PLAN). */
+export const CHECK_PLAN_LEAD_SCORE = 3;
+
+export function needsPlanCheck(model: ModelSpec): boolean {
+  return model.scores.lead === CHECK_PLAN_LEAD_SCORE;
+}
+
 /**
  * Candidats Lead sur l'orchestrateur : modèles routables hors harnais effectif bloqué, en 4 groupes :
  * (a) non faibles sur harnais autorisé, (b) non faibles sur harnais déconseillé,

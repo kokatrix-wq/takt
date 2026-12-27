@@ -6,7 +6,13 @@ import notationRaw from '../data/notation.md?raw';
 import { MODELS, governanceData } from '../data/ssot';
 import { compileGuide, computeCrossReviewMatrix, selectModelsForFamily } from '../engine/compiler';
 import { DEFAULT_CONFIG } from '../engine/presets';
-import { WEAK_LEAD_MAX_SCORE, handlesMassiveContext, isWeakLead } from '../engine/ranking';
+import {
+  CHECK_PLAN_LEAD_SCORE,
+  WEAK_LEAD_MAX_SCORE,
+  handlesMassiveContext,
+  isWeakLead,
+  needsPlanCheck,
+} from '../engine/ranking';
 import type { ModelSpec, RoleId, TaskFamilyId } from '../types/schema';
 import { KnowledgeBaseTab, type KnowledgeSubView } from './KnowledgeBaseTab';
 
@@ -59,6 +65,15 @@ describe('Notation — la page dit la même chose que le code', () => {
     const lead = model('claude-opus-5-6');
     expect(isWeakLead(withScore(lead, 'lead', max))).toBe(true);
     expect(isWeakLead(withScore(lead, 'lead', max + 1))).toBe(false);
+  });
+
+  it('plan à vérifier', () => {
+    const score = cited(/Lead noté exactement (\d)\/5/);
+    expect(score).toBe(CHECK_PLAN_LEAD_SCORE);
+    const lead = model('claude-opus-5-6');
+    expect(needsPlanCheck(withScore(lead, 'lead', score))).toBe(true);
+    expect(needsPlanCheck(withScore(lead, 'lead', score - 1))).toBe(false);
+    expect(needsPlanCheck(withScore(lead, 'lead', score + 1))).toBe(false);
   });
 
   it('auditeur minimum', () => {
