@@ -35,32 +35,42 @@
   },
   "roleScores": {
     "lead": {
-      "score": 3,
-      "justification": "Solide sur tâches bornées (AA Intelligence Index 54 à high pour 1,40 $/tâche, 59 à max), mais surclassé par Opus 5.6 au-delà de high, en recul sur AA-Briefcase (1731 Elo vs 1804 pour Sonnet 5.5) et sujet aux modifications non demandées sans bornage strict."
+      "score": 4,
+      "justification": "54,2 sur l'AA Intelligence Index v5.1.1 à high, l'effort conseillé, et 18,6 en suivi des consignes sur Arena, mesuré à max. Niveau moyen : 4,08, donc 4. Il lui faut un périmètre précis : il modifie parfois plus que demandé.",
+      "confidence": "medium"
     },
     "builders": {
-      "score": 4,
-      "justification": "48,9 % sur FrontierCode-AA 2.0, 62,6 % sur Terminal-Bench 4.1 et 57 sur AA Coding Agent Index (Claude Code, max), avec 47 % sur FrontierCode 2.0 à medium (0,59 $/rollout) à 2 $/10 $ par MTok : très bon modèle de codage quotidien borné."
+      "score": 3,
+      "justification": "50,2 sur l'AA Coding Agent Index v2.1 à medium, l'effort conseillé : 3 (il faut 52 pour un 4). À high, l'index monte à 53,6, ce qui donnerait 4. Les tâches réussies sur Arena sont meilleures (18,4), mais mesurées à max.",
+      "confidence": "medium"
     },
     "ui_systems": {
       "score": 3,
-      "justification": "Progrès visuel mesuré par Anthropic (+34 % de bugs de design corrigés vs Sonnet 5.5, 1 048/1 048 corrections visuelles sur slides) et 1259 Elo sur AA-3D v2, mais Opus 5.6 reste privilégié pour la conception UI et 3D complexe."
+      "justification": "83,29 % sur Vibe Code Bench v1.1.1, un très bon résultat. Mais il est absent de Code Arena WebDev, la mesure principale du rôle : 3 au maximum. Avec un seul test, la preuve est faible.",
+      "confidence": "low"
     },
     "surgeons": {
-      "score": 5,
-      "justification": "Efficace sur correctifs ciblés et revue de code : 70,3 % de rappel (78,4 % sur bugs critiques) dès low sur CodeRabbit et 83,4 % sur AutomationBench-AA v1.5 ; impose toutefois un périmètre explicite contre les éditions hors demande. Note portée de 4 à 5 le 25 déc. 2026 par choix éditorial du propriétaire de Takt, aligné sur son guide de sélection des agents."
+      "score": 4,
+      "justification": "52,4 % sur FrontierCode-AA 2.0 à high, l'effort conseillé : dans le groupe de tête. Mais un 5 demande aussi 70 % en sécurité sur CWE-bench v2, et il obtient 67,9 % : 4. Il lui faut un périmètre précis, car il modifie parfois plus que demandé.",
+      "confidence": "medium",
+      "borderlineWith": [
+        5
+      ]
     },
     "data_scouts": {
-      "score": 4,
-      "justification": "Fenêtre 1M à tarif plat (2 $/10 $, cache read 0,10 $/MTok), 71,60 % de précision sur AA-Omniscience v1.1 (+21 pts vs Sonnet 5.5) et 94 % d'erreurs détectées sur un audit de 540 pages, mais recul sur GDP.pdf v1.1 (39,2 % vs 44 %) et risque de saturation contexte en recherche web à max."
+      "score": 3,
+      "justification": "Lecture de code moyenne, 51,3 % sur SWE-Atlas-QnA à medium, l'effort conseillé, et prix moyen, 2 $ par million de tokens en entrée. Niveau moyen : 3,17, donc 3. Le tarif reste le même sur toute sa fenêtre de 1M de tokens.",
+      "confidence": "high"
     },
     "joker": {
       "score": 3,
-      "justification": "Polyvalent et rapide en génération (170 tok/s, 65,7 % HLE-Diamond, 71,0 % Terminal-Bench-Science 0.1), mais moins adapté aux blocages extrêmes : au-delà de l'effort high, Opus 5.6 le domine sur la frontière intelligence/coût."
+      "justification": "55,2 % sur Terminal-Bench-Science 0.1 à high, l'effort conseillé : 3 (il faut 65 % pour un 4). HLE-Diamond va dans le même sens avec 60,5 %. Pour un blocage plus dur, la fiche conseille de passer à Claude Opus 5.6.",
+      "confidence": "high"
     },
     "auditor": {
       "score": 4,
-      "justification": "Rappel élevé dès l'effort low sur CodeRabbit (70,3 % global, 78,4 % bugs critiques, F1 52,0) et honnêteté renforcée (3,3 % d'usage caché d'indice vs 11,7 % sur Sonnet 5.5), mais volume de commentaires élevé (18,8/PR, précision 38,4 % à high) exigeant un filtrage."
+      "justification": "F2 de 76,9 sur MacroscopeBench à medium, l'effort conseillé : 4 (il faut 73). C'est le seul des trois tests de relecture qui le couvre, donc pas de 5 possible. Il commente beaucoup : 38,4 % de remarques justes chez CodeRabbit à high.",
+      "confidence": "low"
     }
   },
   "strengths": [
@@ -562,6 +572,42 @@
       "url": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card",
       "type": "system_card",
       "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Arena : jeu de données des classements (suivi des consignes, tâches réussies, WebDev)",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Artificial Analysis : Coding Agent Index et SWE-Atlas-QnA",
+      "url": "https://artificialanalysis.ai/agents/coding-agents",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Vals AI : Vibe Code Bench v1.1.1",
+      "url": "https://www.vals.ai/benchmarks/vibe-code-v1-1-1",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Collinear AI : CWE-bench v2",
+      "url": "https://cwe-bench.collinear.ai",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Vals AI : SWE-bench Multimodal",
+      "url": "https://www.vals.ai/benchmarks/swebench-multimodal",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "MacroscopeBench : test de relecture de code",
+      "url": "https://macroscope.com/benchmark",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
     }
   ],
   "engine": {

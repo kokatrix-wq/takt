@@ -30,32 +30,48 @@
   },
   "roleScores": {
     "lead": {
-      "score": 3,
-      "justification": "Artificial Analysis Intelligence Index 55 à high, mais environ 7,50 $ par tâche à medium et 28 à 29 min à high. Google le recommande comme coordinateur ; en Orchestrator (Carbon), des actions ont été annoncées sans appel d'outil (#1613)."
+      "score": 4,
+      "justification": "53,5 sur l'AA Intelligence Index v5.1.1 à medium, l'effort conseillé, et 14,8 en suivi des consignes sur Arena à high. Niveau moyen : 3,74, donc 4. À surveiller : il annonce parfois une action sans la lancer (#1613).",
+      "confidence": "medium"
     },
     "builders": {
-      "score": 3,
-      "justification": "Coding Agent Index 55 dans Antigravity CLI (Neon 59) et CursorBench 4.1 61,5 % à high, mais 8,75 $ par tâche de l'indice Artificial Analysis ; Google conseille des modèles plus légers pour les éditions parallèles et l'implémentation courante."
+      "score": 4,
+      "justification": "55,5 sur l'AA Coding Agent Index v2.1 dans Antigravity CLI : 4 (seuil à 52). Les tâches réussies sur Arena vont dans le même sens (18,5). Ces deux mesures n'existent qu'à high, alors que la fiche conseille medium : la preuve est faible.",
+      "confidence": "low"
     },
     "ui_systems": {
       "score": 3,
-      "justification": "10e de WebDev Arena (1758 Elo au 23/12/2026), après une 4e place annoncée par Google au lancement (1768) ; 81,5 % sur OSWorld-2.1 (sous-ensemble hors ligne, mesure Google)."
+      "justification": "1758 Elo sur Code Arena WebDev à high : 3 (il faut 1800 pour un 4). 75,77 % sur Vibe Code Bench v1.1.1, entre 70 et 80 % : ni bonus ni malus. La fiche conseille medium, un effort que Code Arena n'a pas mesuré.",
+      "confidence": "medium"
     },
     "surgeons": {
       "score": 3,
-      "justification": "FrontierCode-AA 2.0 40,6 % à high (Fable 5.2 48,8 %, Astra 48,4 %) ; 1er de CWE-bench v1 mais 8e en v2 (67,3 %) ; 46 tâches résolues sur 100 à ReviewBench-M (6e) ; lent à chaque tour."
+      "justification": "39,5 % sur FrontierCode-AA 2.0 à medium, l'effort conseillé : 3 (il faut 44 % pour un 4). 67,3 % sur CWE-bench v2 à high : il manque 2,7 points pour le bonus de sécurité, qui donnerait 4.",
+      "confidence": "medium",
+      "borderlineWith": [
+        4
+      ]
     },
     "data_scouts": {
-      "score": 2,
-      "justification": "Dépannage seulement : 4 $ par million de tokens en entrée et 70 s avant le premier token à high (7,68 s à low). Peu d'hallucinations (11,4 % à high), mais Google oriente les tâches rapides vers Helium ou Hydrogen."
+      "score": 3,
+      "justification": "Il lit très bien le code : 63,7 % sur SWE-Atlas-QnA, mais seulement mesuré à high. Son prix pèse : 4 $ par million de tokens en entrée. Niveau moyen : 3,44, donc 3, tout près des 3,5 du 4. À high, il attend aussi 70 s avant de répondre.",
+      "confidence": "medium",
+      "borderlineWith": [
+        4
+      ]
     },
     "joker": {
       "score": 4,
-      "justification": "Terminal-Bench-Science 0.1 65,7 % à high (62,9 % à medium) et HLE-Diamond 69,1 % (Artificial Analysis), derrière Fable 5.2 (74,8 % et 80,2 %). Reste apte au-delà de 250K : GraphWalks 96,2 %, mesure Google sans confirmation indépendante. Blocages signalés sur longues sessions (#1546, #1625)."
+      "justification": "65,7 % sur Terminal-Bench-Science 0.1 à high, l'effort conseillé en cas d'impasse : 4, de justesse (seuil à 65 %). HLE-Diamond va dans le même sens avec 69,1 %. À medium, 62,9 % ne donnerait que 3.",
+      "confidence": "medium",
+      "borderlineWith": [
+        3
+      ]
     },
     "auditor": {
-      "score": 4,
-      "justification": "92 % sur le benchmark d'honnêteté agentique de Google (Argon 70 %), 1er de CWE-bench v1 (71 %) et rôle de vérificateur adversarial recommandé par Antigravity ; toujours contrôler les sorties d'outil (#1613)."
+      "score": 2,
+      "justification": "Aucun test de relecture de code retenu par Takt ne le couvre : ni Kodus, ni MacroscopeBench, ni Ironbee. Takt ne le propose donc pas comme relecteur. Ses bons résultats en sécurité, 67,3 % sur CWE-bench v2, ne mesurent pas ce travail.",
+      "unmeasured": true
     }
   },
   "variants": [
@@ -794,6 +810,24 @@
       "url": "https://discuss.ai.google.dev/t/antigravity-2-34-0-agy-1-5-13-orchestrator-modes-downgrade-verification-subagents-to-hydrogen-and-exclude-gemini-4-neon-from-executor-model/203336",
       "type": "field_report",
       "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Arena : jeu de données des classements (suivi des consignes, tâches réussies, WebDev)",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Artificial Analysis : Coding Agent Index et SWE-Atlas-QnA",
+      "url": "https://artificialanalysis.ai/agents/coding-agents",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Vals AI : Vibe Code Bench v1.1.1",
+      "url": "https://www.vals.ai/benchmarks/vibe-code-v1-1-1",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
     }
   ],
   "engine": {

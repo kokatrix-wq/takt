@@ -30,31 +30,41 @@
   "roleScores": {
     "lead": {
       "score": 1,
-      "justification": "Artificial Analysis Intelligence Index v5.1.1 : 34,2 à max, 26,3 à high, 22,1 à medium, départ à 1 à tous les efforts (seuil du 2 : 35), sans ajustement. Anthropic le destine à l'exécution bornée et aux sous-agents."
+      "justification": "22,1 sur l'AA Intelligence Index v5.1.1 à medium et 0,4 en suivi des consignes sur Arena à high. Niveau moyen : 1,29, donc 1 (il faut 1,5 pour un 2). Même à max, l'index ne monte qu'à 34,2. Anthropic le destine à des tâches bornées.",
+      "confidence": "medium"
     },
     "builders": {
       "score": 1,
-      "justification": "Artificial Analysis Coding Agent Index v2.1 dans Claude Code : 29,6 à max, seul effort publié et déconseillé, départ à 1 (seuil du 2 : 38). Pas de bonus : 2,25 $ par tâche à cet effort, au-dessus du seuil de 1,50 $. À low et medium, il déclare parfois un travail terminé sans lancer les vérifications (Anthropic). Une petite tâche bien décrite reste possible, avec des tests."
+      "justification": "29,6 sur l'AA Coding Agent Index v2.1, mesuré seulement à max : 1 (il faut 38 pour un 2). La fiche conseille medium et déconseille max, donc la preuve est faible, mais plus d'effort n'a pas suffi. Une petite tâche bien décrite reste possible, avec des tests.",
+      "confidence": "low"
     },
     "ui_systems": {
       "score": 1,
-      "justification": "Code Arena WebDev : 1595 Elo à high, 56e au 23/12/2026, départ à 1 (seuil du 2 : 1650), sans ajustement. 76,59 % sur Vibe Code Bench v1.1.1 à max (Vals AI) : entre 70 et 80 %, ni bonus ni malus."
+      "justification": "1595 Elo sur Code Arena WebDev à high : 1 (il faut 1650 pour un 2). 76,59 % sur Vibe Code Bench v1.1.1, entre 70 et 80 % : ni bonus ni malus. Les deux tests ne sont pas d'accord, et c'est le premier qui fixe la note.",
+      "confidence": "medium"
     },
     "surgeons": {
       "score": 1,
-      "justification": "FrontierCode-AA 2.0 : 16,1 % à medium et 23,2 % à high, départ à 1. À xhigh (29,9 %) et à max (34,9 %), le départ serait de 2, ramené à 1 par le −1 : 43,96 % sur SWE-bench Multimodal à max (Vals AI), sous le seuil de 45 %. La note est donc 1 à tous les efforts. En appui : 5,72 % sur SRE Bench."
+      "justification": "16,1 % sur FrontierCode-AA 2.0 à medium, l'effort conseillé : 1 (il faut 25 % pour un 2). 43,96 % sur SWE-bench Multimodal, sous 45 % : ce malus d'un point ne change rien, la note est déjà au minimum.",
+      "confidence": "high"
     },
     "data_scouts": {
-      "score": 5,
-      "justification": "0,10 $ par million de tokens en entrée, départ à 5, note maximale. Pas de malus : 40,4 % d'hallucination à medium sur AA-Omniscience v1.1, sous le seuil de 50 % à tous les efforts. Rapide : 223 tokens par seconde à medium selon Artificial Analysis. Second appui indépendant : 77,3 % à medium sur AA-LCR v1.1. Ne vaut que sous 100K tokens : au-delà, le prix passe à 0,50 $, soit un départ à 4."
+      "score": 3,
+      "justification": "Le prix le plus bas des 20 modèles, à égalité avec GPT-6 Luna : 0,10 $ par million de tokens en entrée. Mais il comprend mal un dépôt : 33,9 % sur SWE-Atlas-QnA, même à max. Niveau moyen : 3,11, donc 3. Pour du tri simple, sous 100K tokens : au-delà, le prix passe à 0,50 $.",
+      "confidence": "medium"
     },
     "joker": {
       "score": 1,
-      "justification": "Terminal-Bench-Science 0.1 (Artificial Analysis) : 20,0 % à max, 10,0 % à high, départ à 1 (seuil du 2 : 30 %), sans ajustement. En appui : 11,43 % chez Vals AI et 29,6 % à max sur HLE-Diamond."
+      "justification": "7,1 % sur Terminal-Bench-Science 0.1 à medium, l'effort conseillé : 1 (il faut 30 % pour un 2). Même à max, il reste à 20,0 %. HLE-Diamond va dans le même sens : 16,8 % à medium.",
+      "confidence": "high"
     },
     "auditor": {
       "score": 2,
-      "justification": "Absent de Kodus, la mesure commune : l'échelle conserve la note en place, confirmée par le propriétaire de Takt (26 décembre 2026). Signal favorable mais isolé : à high, 74 de ses 80 constats confirmés et aucun faux dans l'audit d'un seul dépôt, jugé par Claude Opus 5.5 et sans vraies pull requests (S. Neethling). Refus possibles sans modèle de repli (claude-code#115585, #112162)."
+      "justification": "Un seul test de relecture le couvre, Ironbee : F2 de 46,7 à low et de 50,2 à xhigh, soit environ 47,9 à medium, l'effort conseillé. Cela donne 2. La marge d'erreur de ce test, 6 points, pourrait donner 1.",
+      "confidence": "low",
+      "borderlineWith": [
+        1
+      ]
     }
   },
   "strengths": [
@@ -758,6 +768,12 @@
       "url": "https://codereviewbench.com/api/leaderboard.json",
       "type": "benchmark",
       "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Ironbee : test de relecture de code",
+      "url": "https://ironbee.ai/blog/the-honest-raw-llm-code-review-benchmark",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
     }
   ],
   "engine": {

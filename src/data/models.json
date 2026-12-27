@@ -47,13 +47,20 @@
       "status": "recommended",
       "inReferencePreset": true,
       "scores": {
-        "lead": 5,
+        "lead": 4,
         "builders": 5,
         "ui_systems": 4,
         "surgeons": 5,
         "data_scouts": 3,
-        "joker": 5,
+        "joker": 4,
         "auditor": 4
+      },
+      "scoreFlags": {
+        "joker": {
+          "borderlineWith": [
+            5
+          ]
+        }
       },
       "capabilities": {
         "visualUiDebug": false,
@@ -197,13 +204,35 @@
       "status": "recommended",
       "inReferencePreset": false,
       "scores": {
-        "lead": 4,
+        "lead": 3,
         "builders": 3,
         "ui_systems": 4,
         "surgeons": 3,
-        "data_scouts": 2,
+        "data_scouts": 3,
         "joker": 3,
-        "auditor": 4
+        "auditor": 3
+      },
+      "scoreFlags": {
+        "lead": {
+          "borderlineWith": [
+            4
+          ]
+        },
+        "builders": {
+          "borderlineWith": [
+            4
+          ]
+        },
+        "surgeons": {
+          "borderlineWith": [
+            4
+          ]
+        },
+        "joker": {
+          "borderlineWith": [
+            4
+          ]
+        }
       },
       "capabilities": {
         "visualUiDebug": true,
@@ -212,7 +241,7 @@
         "cveSecurity": true,
         "lowHallucination": false
       },
-      "rationale": "Lead solide à high (47,6 AA v5.1.1, consigne de départ tenue jusqu'à 930K selon Codi-E) ; 1er en debug UI sur captures (70,21 % Vals) et sur Qodo Review (56,8 % F1), 87,13 % BIRD SQL ; hallucine beaucoup sans source (50,3 % à max, 66,9 % à medium), accepte 41 à 45 % des correctifs faux en relecture, recule >250K (66,8 % GraphWalks).",
+      "rationale": "Lead correct à high (47,6 AA v5.1.1, consigne de départ tenue jusqu'à 930K selon Codi-E) ; 1er en debug UI sur captures (70,21 % Vals) et sur Qodo Review (56,8 % F1), 87,13 % BIRD SQL ; hallucine beaucoup sans source (50,3 % à max, 66,9 % à medium), accepte 41 à 45 % des correctifs faux en relecture, recule >250K (66,8 % GraphWalks).",
       "compactLimit": "opus-5-5 : figer effort (med déf., high en Lead, éviter max), handoff <250K, ≠édition historique/tool_choice forcé, périmètre strict (#97117)",
       "pitfalls": [
         {
@@ -376,13 +405,20 @@
       "status": "recommended",
       "inReferencePreset": true,
       "scores": {
-        "lead": 3,
-        "builders": 4,
+        "lead": 4,
+        "builders": 3,
         "ui_systems": 3,
-        "surgeons": 5,
-        "data_scouts": 4,
+        "surgeons": 4,
+        "data_scouts": 3,
         "joker": 3,
         "auditor": 4
+      },
+      "scoreFlags": {
+        "surgeons": {
+          "borderlineWith": [
+            5
+          ]
+        }
       },
       "capabilities": {
         "visualUiDebug": true,
@@ -532,12 +568,35 @@
       "inReferencePreset": false,
       "scores": {
         "lead": 3,
-        "builders": 4,
+        "builders": 2,
         "ui_systems": 3,
-        "surgeons": 5,
+        "surgeons": 2,
         "data_scouts": 3,
         "joker": 2,
         "auditor": 3
+      },
+      "scoreFlags": {
+        "builders": {
+          "borderlineWith": [
+            1
+          ]
+        },
+        "ui_systems": {
+          "borderlineWith": [
+            2,
+            4
+          ]
+        },
+        "surgeons": {
+          "borderlineWith": [
+            1
+          ]
+        },
+        "auditor": {
+          "borderlineWith": [
+            2
+          ]
+        }
       },
       "capabilities": {
         "visualUiDebug": true,
@@ -546,7 +605,7 @@
         "cveSecurity": false,
         "lowHallucination": false
       },
-      "rationale": "Chirurgien brownfield borné (2 $/10 $/M, tarif plat sur 1M ; classé « Active (legacy) » par Anthropic depuis Sonnet 5.6) : 86,88 % Vals Code Migration v1.1, 84,20 % BIRD SQL, 83,5 % précision Kodus Balanced, 1804 Elo AA-Briefcase, 98–113 tok/s ; utile surtout pour ZDR, revue PR à faible bruit et repli filtres bio/crypto de Sonnet 5.6 ; rester à medium/high.",
+      "rationale": "Repli pour tâches bornées en brownfield (2 $/10 $/M, tarif plat sur 1M ; classé « Active (legacy) » par Anthropic depuis Sonnet 5.6) : 86,88 % Vals Code Migration v1.1, 84,20 % BIRD SQL, 83,5 % précision Kodus Balanced, 1804 Elo AA-Briefcase, 98–113 tok/s ; utile surtout pour ZDR, revue PR à faible bruit et repli filtres bio/crypto de Sonnet 5.6 ; rester à medium/high.",
       "compactLimit": "sonnet-5-5 : effort medium/high (xhigh et max exclus), max_tokens 128K, nommer l'outil Bash avec sa casse exacte (#118550)",
       "pitfalls": [
         {
@@ -696,9 +755,16 @@
         "builders": 1,
         "ui_systems": 1,
         "surgeons": 1,
-        "data_scouts": 5,
+        "data_scouts": 3,
         "joker": 1,
         "auditor": 2
+      },
+      "scoreFlags": {
+        "auditor": {
+          "borderlineWith": [
+            1
+          ]
+        }
       },
       "capabilities": {
         "visualUiDebug": false,
@@ -846,7 +912,7 @@
           "fallbackEffort": "high",
           "fallbackCost": "11,00 $",
           "costUnit": "par tâche de l'indice général d'Artificial Analysis v5.1.1",
-          "consequence": "À high, la note Lead passe de 4/5 à 3/5."
+          "consequence": "À high, la note Lead calculée reste à 5/5."
         }
       ],
       "announcedContextK": 1000,
@@ -857,13 +923,30 @@
       "status": "specialized",
       "inReferencePreset": false,
       "scores": {
-        "lead": 4,
-        "builders": 4,
-        "ui_systems": 5,
-        "surgeons": 5,
-        "data_scouts": 1,
-        "joker": 5,
-        "auditor": 4
+        "lead": 5,
+        "builders": 5,
+        "ui_systems": 4,
+        "surgeons": 4,
+        "data_scouts": 3,
+        "joker": 4,
+        "auditor": 3
+      },
+      "scoreFlags": {
+        "builders": {
+          "borderlineWith": [
+            4
+          ]
+        },
+        "joker": {
+          "borderlineWith": [
+            5
+          ]
+        },
+        "auditor": {
+          "borderlineWith": [
+            4
+          ]
+        }
       },
       "capabilities": {
         "visualUiDebug": true,
@@ -1014,12 +1097,19 @@
       "inReferencePreset": true,
       "scores": {
         "lead": 4,
-        "builders": 5,
+        "builders": 4,
         "ui_systems": 5,
-        "surgeons": 3,
+        "surgeons": 4,
         "data_scouts": 2,
-        "joker": 4,
+        "joker": 5,
         "auditor": 5
+      },
+      "scoreFlags": {
+        "surgeons": {
+          "borderlineWith": [
+            3
+          ]
+        }
       },
       "capabilities": {
         "visualUiDebug": false,
@@ -1235,13 +1325,35 @@
       "status": "recommended",
       "inReferencePreset": true,
       "scores": {
-        "lead": 2,
+        "lead": 3,
         "builders": 3,
         "ui_systems": 3,
-        "surgeons": 4,
-        "data_scouts": 2,
+        "surgeons": 3,
+        "data_scouts": 3,
         "joker": 4,
-        "auditor": 2
+        "auditor": 3
+      },
+      "scoreFlags": {
+        "ui_systems": {
+          "borderlineWith": [
+            4
+          ]
+        },
+        "surgeons": {
+          "borderlineWith": [
+            4
+          ]
+        },
+        "joker": {
+          "borderlineWith": [
+            3
+          ]
+        },
+        "auditor": {
+          "borderlineWith": [
+            2
+          ]
+        }
       },
       "capabilities": {
         "visualUiDebug": false,
@@ -1490,12 +1602,24 @@
       "inReferencePreset": true,
       "scores": {
         "lead": 2,
-        "builders": 2,
+        "builders": 3,
         "ui_systems": 2,
         "surgeons": 3,
         "data_scouts": 4,
         "joker": 3,
-        "auditor": 3
+        "auditor": 4
+      },
+      "scoreFlags": {
+        "surgeons": {
+          "borderlineWith": [
+            2
+          ]
+        },
+        "data_scouts": {
+          "borderlineWith": [
+            3
+          ]
+        }
       },
       "capabilities": {
         "visualUiDebug": true,
@@ -1667,9 +1791,16 @@
         "builders": 1,
         "ui_systems": 1,
         "surgeons": 1,
-        "data_scouts": 4,
+        "data_scouts": 3,
         "joker": 1,
-        "auditor": 1
+        "auditor": 2
+      },
+      "scoreFlags": {
+        "auditor": {
+          "borderlineWith": [
+            1
+          ]
+        }
       },
       "capabilities": {
         "visualUiDebug": false,
@@ -1913,12 +2044,34 @@
       "inReferencePreset": true,
       "scores": {
         "lead": 4,
-        "builders": 5,
+        "builders": 4,
         "ui_systems": 4,
         "surgeons": 4,
-        "data_scouts": 2,
+        "data_scouts": 3,
         "joker": 4,
         "auditor": 4
+      },
+      "scoreFlags": {
+        "ui_systems": {
+          "borderlineWith": [
+            3
+          ]
+        },
+        "surgeons": {
+          "borderlineWith": [
+            3
+          ]
+        },
+        "data_scouts": {
+          "borderlineWith": [
+            4
+          ]
+        },
+        "joker": {
+          "borderlineWith": [
+            5
+          ]
+        }
       },
       "capabilities": {
         "visualUiDebug": true,
@@ -2106,13 +2259,33 @@
       "status": "specialized",
       "inReferencePreset": true,
       "scores": {
-        "lead": 3,
-        "builders": 3,
+        "lead": 4,
+        "builders": 4,
         "ui_systems": 3,
         "surgeons": 3,
-        "data_scouts": 2,
+        "data_scouts": 3,
         "joker": 4,
-        "auditor": 4
+        "auditor": 2
+      },
+      "scoreFlags": {
+        "surgeons": {
+          "borderlineWith": [
+            4
+          ]
+        },
+        "data_scouts": {
+          "borderlineWith": [
+            4
+          ]
+        },
+        "joker": {
+          "borderlineWith": [
+            3
+          ]
+        },
+        "auditor": {
+          "unmeasured": true
+        }
       },
       "capabilities": {
         "visualUiDebug": false,
@@ -2326,13 +2499,23 @@
       "status": "recommended",
       "inReferencePreset": true,
       "scores": {
-        "lead": 2,
-        "builders": 4,
+        "lead": 3,
+        "builders": 3,
         "ui_systems": 3,
         "surgeons": 3,
-        "data_scouts": 5,
+        "data_scouts": 3,
         "joker": 3,
-        "auditor": 3
+        "auditor": 2
+      },
+      "scoreFlags": {
+        "joker": {
+          "borderlineWith": [
+            2
+          ]
+        },
+        "auditor": {
+          "unmeasured": true
+        }
       },
       "capabilities": {
         "visualUiDebug": false,
@@ -2510,13 +2693,36 @@
       "status": "recommended",
       "inReferencePreset": true,
       "scores": {
-        "lead": 2,
+        "lead": 3,
         "builders": 3,
-        "ui_systems": 3,
+        "ui_systems": 2,
         "surgeons": 3,
         "data_scouts": 3,
         "joker": 1,
-        "auditor": 2
+        "auditor": 3
+      },
+      "scoreFlags": {
+        "lead": {
+          "borderlineWith": [
+            2
+          ]
+        },
+        "surgeons": {
+          "borderlineWith": [
+            2,
+            4
+          ]
+        },
+        "data_scouts": {
+          "borderlineWith": [
+            4
+          ]
+        },
+        "auditor": {
+          "borderlineWith": [
+            4
+          ]
+        }
       },
       "capabilities": {
         "visualUiDebug": false,
@@ -2699,9 +2905,25 @@
         "builders": 4,
         "ui_systems": 2,
         "surgeons": 3,
-        "data_scouts": 2,
+        "data_scouts": 3,
         "joker": 2,
-        "auditor": 3
+        "auditor": 2
+      },
+      "scoreFlags": {
+        "ui_systems": {
+          "borderlineWith": [
+            1,
+            3
+          ]
+        },
+        "surgeons": {
+          "borderlineWith": [
+            2
+          ]
+        },
+        "auditor": {
+          "unmeasured": true
+        }
       },
       "capabilities": {
         "visualUiDebug": false,
@@ -2896,13 +3118,35 @@
       "status": "recommended",
       "inReferencePreset": false,
       "scores": {
-        "lead": 3,
+        "lead": 2,
         "builders": 3,
         "ui_systems": 2,
         "surgeons": 2,
-        "data_scouts": 2,
+        "data_scouts": 3,
         "joker": 2,
         "auditor": 4
+      },
+      "scoreFlags": {
+        "lead": {
+          "borderlineWith": [
+            3
+          ]
+        },
+        "ui_systems": {
+          "borderlineWith": [
+            1
+          ]
+        },
+        "surgeons": {
+          "borderlineWith": [
+            1
+          ]
+        },
+        "data_scouts": {
+          "borderlineWith": [
+            4
+          ]
+        }
       },
       "capabilities": {
         "visualUiDebug": false,
@@ -3127,12 +3371,29 @@
       "inReferencePreset": false,
       "scores": {
         "lead": 2,
-        "builders": 4,
-        "ui_systems": 3,
-        "surgeons": 3,
-        "data_scouts": 4,
-        "joker": 3,
-        "auditor": 4
+        "builders": 3,
+        "ui_systems": 2,
+        "surgeons": 2,
+        "data_scouts": 5,
+        "joker": 2,
+        "auditor": 3
+      },
+      "scoreFlags": {
+        "surgeons": {
+          "borderlineWith": [
+            1
+          ]
+        },
+        "data_scouts": {
+          "borderlineWith": [
+            4
+          ]
+        },
+        "auditor": {
+          "borderlineWith": [
+            4
+          ]
+        }
       },
       "capabilities": {
         "visualUiDebug": false,
@@ -3290,13 +3551,30 @@
       "status": "specialized",
       "inReferencePreset": false,
       "scores": {
-        "lead": 1,
-        "builders": 1,
+        "lead": 2,
+        "builders": 2,
         "ui_systems": 1,
         "surgeons": 1,
-        "data_scouts": 3,
+        "data_scouts": 4,
         "joker": 1,
         "auditor": 3
+      },
+      "scoreFlags": {
+        "lead": {
+          "borderlineWith": [
+            1
+          ]
+        },
+        "surgeons": {
+          "borderlineWith": [
+            2
+          ]
+        },
+        "auditor": {
+          "borderlineWith": [
+            2
+          ]
+        }
       },
       "capabilities": {
         "visualUiDebug": false,
@@ -3305,7 +3583,7 @@
         "cveSecurity": false,
         "lowHallucination": false
       },
-      "rationale": "Relecteur d'appoint à low, en lecture seule et sans droit d'approbation (F2 61,9 sur Ironbee), et exploration à 2 $ par million de tokens en entrée, sous 200K. À éviter ailleurs : 33,7 à l'Intelligence Index AA v5.1.1 à high (médiane 47), 41,6 au Coding Agent Index v2.1, 1641 Elo WebDev, et 13,13 $ par tâche à high.",
+      "rationale": "Relecteur d'appoint à low, en lecture seule et sans droit d'approbation (F2 61,9 sur Ironbee), et exploration à 2 $ par million de tokens en entrée, sous 200K. Faible ailleurs : 33,7 à l'Intelligence Index AA v5.1.1 à high (médiane 47), 41,6 au Coding Agent Index v2.1, 1641 Elo WebDev, et 13,13 $ par tâche à high.",
       "compactLimit": "grok-4.7 : effort high (relecture : low, en lecture seule), jamais de droit d'approbation ni de fusion, <200K en API (×2 au-delà), vérifier le diff réel",
       "pitfalls": [
         {
@@ -3390,11 +3668,33 @@
       "scores": {
         "lead": 2,
         "builders": 3,
-        "ui_systems": 3,
-        "surgeons": 3,
-        "data_scouts": 4,
-        "joker": 2,
-        "auditor": 3
+        "ui_systems": 2,
+        "surgeons": 1,
+        "data_scouts": 5,
+        "joker": 1,
+        "auditor": 4
+      },
+      "scoreFlags": {
+        "lead": {
+          "borderlineWith": [
+            3
+          ]
+        },
+        "ui_systems": {
+          "borderlineWith": [
+            1
+          ]
+        },
+        "surgeons": {
+          "borderlineWith": [
+            2
+          ]
+        },
+        "auditor": {
+          "borderlineWith": [
+            3
+          ]
+        }
       },
       "capabilities": {
         "visualUiDebug": false,
@@ -3557,12 +3857,37 @@
       "inReferencePreset": false,
       "scores": {
         "lead": 2,
-        "builders": 4,
+        "builders": 3,
         "ui_systems": 3,
         "surgeons": 2,
-        "data_scouts": 4,
+        "data_scouts": 3,
         "joker": 1,
         "auditor": 3
+      },
+      "scoreFlags": {
+        "builders": {
+          "borderlineWith": [
+            2
+          ]
+        },
+        "ui_systems": {
+          "borderlineWith": [
+            2
+          ]
+        },
+        "surgeons": {
+          "borderlineWith": [
+            1
+          ]
+        },
+        "data_scouts": {
+          "unmeasured": true
+        },
+        "auditor": {
+          "borderlineWith": [
+            4
+          ]
+        }
       },
       "capabilities": {
         "visualUiDebug": false,

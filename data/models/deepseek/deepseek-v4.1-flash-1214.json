@@ -32,31 +32,47 @@
   "roleScores": {
     "lead": {
       "score": 2,
-      "justification": "Score d'intelligence intermédiaire (40 à max sur AA Intelligence Index v5.1.1, 61,46 % #17/41 sur Vals Index), fort taux d'hallucination factuelle (64,18 % sur AA-Omniscience v1.1) et durée par tâche élevée (23,3 min sur AA)."
+      "justification": "37,4 sur l'AA Intelligence Index v5.1.1 à high et 3,5 en suivi des consignes sur Arena, mesuré à max. Niveau moyen : 2,17, donc 2 (il faut 2,5 pour un 3). Il invente aussi souvent : 64,18 % d'hallucination sur AA-Omniscience v1.1.",
+      "confidence": "medium"
     },
     "builders": {
-      "score": 4,
-      "justification": "Très bon rapport performance/coût agentique : 49,0 sur AA Coding Agent Index (DSH, max) à 0,43 $/tâche, 57,0 % ± 3,6 % (#17) sur Terminal-Bench 4.1 (Claude Code, max) et 72,93 % sur Vibe Code Bench v1.1.1, mais 28,4 % sur FrontierCode-AA 2.0 et verbosité forte (292k tokens/tâche)."
+      "score": 3,
+      "justification": "49,0 sur l'AA Coding Agent Index v2.1 à max, l'effort conseillé : 3 (il faut 52 pour un 4). Les tâches réussies sur Arena vont dans le même sens (8,9 à max). Le coût est affiché à part : 0,43 $ par tâche de code.",
+      "confidence": "high"
     },
     "ui_systems": {
-      "score": 3,
-      "justification": "Multimodal natif (texte + image) avec Computer Use entraîné sur 1214 (83,3 % éditeur sur OSWorld V2.1 82 tâches) et 72,93 % sur Vibe Code Bench v1.1.1, mais sans benchmark indépendant dédié au design/debug UI et bug ouvert Codex sur la 4e image view_image."
+      "score": 2,
+      "justification": "1701 Elo sur Code Arena WebDev : 2 (il faut 1720 pour un 3). 72,93 % sur Vibe Code Bench v1.1.1, entre 70 et 80 % : ni bonus ni malus. Le premier test est mesuré à max, un effort plus élevé que celui retenu ici (high).",
+      "confidence": "medium"
     },
     "surgeons": {
-      "score": 3,
-      "justification": "Solide en exécution terminal (57,0 % TB 4.1, 55,6 % sur AA) et tâches autonomes (75,8 % AutomationBench-AA v1.5), mais limité sur les tâches de code complexes (28,4 % FrontierCode-AA 2.0, 13,1 % SWE-sweep éditeur) et faible non-hallucination (35,82 % AA-Omniscience v1.1)."
+      "score": 2,
+      "justification": "26,9 % sur FrontierCode-AA 2.0 à high : 2 (il faut 35 % pour un 3). Le seuil du 1 est à 25 %, donc dans la marge d'erreur. Aucun autre test du rôle ne le couvre : ni CWE-bench v2, ni SWE-bench Multimodal.",
+      "confidence": "low",
+      "borderlineWith": [
+        1
+      ]
     },
     "data_scouts": {
-      "score": 4,
-      "justification": "Très économique à grand volume (0,30/1,20 $/M pointe, 0,15/0,60 $/M hors pointe, -98 % cache hit), fenêtre 1M / 384K sortie et outils parallèles, mais aucun seuil de contexte fiable mesuré publié, 64,18 % d'hallucinations (AA-Omniscience) et plafond 200K sur OpenCode Free."
+      "score": 5,
+      "justification": "Il lit bien le code, 59,4 % sur SWE-Atlas-QnA à high, pour 0,30 $ par million de tokens en entrée. Niveau moyen : 4,22, dans le groupe de tête : 5. Mistral 5 Flash est devant à 4,45 et il faut être à 0,25 : il y est de peu.",
+      "confidence": "medium",
+      "borderlineWith": [
+        4
+      ]
     },
     "joker": {
-      "score": 3,
-      "justification": "Polyvalent et très peu cher avec outils parallèles, Computer Use et 384K de sortie max, mais TTFA élevé (32,63 s à max sur AA) et taux d'hallucination de 64,18 % qui limitent son usage en dernier recours sur tâches critiques."
+      "score": 2,
+      "justification": "34,3 % sur Terminal-Bench-Science 0.1 à high : 2 (il faut 50 % pour un 3). HLE-Diamond va dans le même sens avec 28,6 %. Même à max, il reste à 41,4 %, toujours 2.",
+      "confidence": "high"
     },
     "auditor": {
-      "score": 4,
-      "justification": "Très rentable en revue de code sur Kodus (22 modèles, 250 bugs) : #7 F2 en mode balanced (92/250 bugs, 36,8 % rappel, 66,2 % précision, 0,136 $/PR) et 124/250 bugs en heavy (49,6 % rappel, 59,6 % précision, 0,078 $/bug) ; précision en retrait des leaders, idéal en pré-filtre."
+      "score": 3,
+      "justification": "F2 de 40,4 sur Kodus en mode Balanced, effort non précisé : 3 (il faut 44 pour un 4). C'est le seul des trois tests de relecture qui le couvre, et l'écart tient dans sa marge d'erreur. Très bon marché : 0,136 $ par PR.",
+      "confidence": "low",
+      "borderlineWith": [
+        4
+      ]
     }
   },
   "variants": [
@@ -593,6 +609,12 @@
       "url": "https://github.com/anthropics/claude-code/issues/95087",
       "type": "github_issue",
       "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Arena : jeu de données des classements (suivi des consignes, tâches réussies, WebDev)",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
     }
   ],
   "engine": {

@@ -1,6 +1,6 @@
 # Takt : quelle IA pour quelle tâche ?
 
-![Takt : « Quelle IA pour quelle tâche ? Des notes, avec leurs raisons. » Pour débutants et utilisateurs exigeants. Extrait de la fiche Claude Fable 5.2, notes sur 5 : Lead 4, UI & Systèmes 5, Chirurgiens 5, Data & Éclaireurs 1, Auditeurs 4.](./public/og-image.png)
+![Takt : « Quelle IA pour quelle tâche ? Des notes, avec leurs raisons. » Pour débutants et utilisateurs exigeants. Extrait de la fiche Claude Fable 5.2, notes sur 5 : Lead 5, UI & Systèmes 4, Chirurgiens 4, Data & Éclaireurs 3, Auditeurs 3.](./public/og-image.png)
 
 **Takt est un catalogue gratuit, en français, des modèles d’IA qui écrivent du code** (Claude, GPT, Gemini, Kimi, Grok…). Chaque modèle y est noté de 1 à 5 sur 7 rôles, comme diriger un chantier, corriger un bug ou relire du code. La fiche du modèle explique chacune de ses notes.
 
@@ -40,10 +40,10 @@ Les packs prêts couvrent les abonnements Claude, ChatGPT (Codex) et Google (Ant
 ## Ce qui rend Takt différent
 
 - **Une note par rôle, pas de note globale.** Un modèle peut être bon pour corriger un bug et mauvais pour diriger un chantier.
-- **Un calcul public.** Les mesures, les seuils, les bonus et les malus de chaque rôle sont écrits sur la page Notation, avec un exemple complet et les limites de la méthode.
-- **Une revue croisée des notes.** Pour chaque modèle revu, la fiche est confrontée à un dossier de recherche approfondi et aux grilles publiées. Les écarts sont relevés, puis le propriétaire de Takt arbitre. Ce travail avance modèle par modèle : tous ne sont pas encore passés par là.
-- **Les chiffres de l’éditeur à part.** Les mesures faites par des tiers et celles publiées par le fabricant du modèle sont dans deux blocs séparés. Dans la méthode, un chiffre d’éditeur ne peut jamais faire monter une note.
-- **Les trous restent visibles.** Quand une donnée manque, la fiche affiche « Non documenté ».
+- **Un calcul public.** Les mesures, les seuils, les bonus et les malus de chaque rôle sont écrits sur la page Notation, avec un exemple complet et les limites de la méthode. Toutes les notes sortent de ce calcul : aucune n’est fixée à la main.
+- **Une revue croisée des notes.** Pour chaque modèle revu, la fiche est confrontée à un dossier de recherche approfondi et aux grilles publiées. Les écarts sont relevés, puis le propriétaire de Takt tranche ce qui entre dans la fiche. Ce travail avance modèle par modèle : tous ne sont pas encore passés par là.
+- **Les chiffres de l’éditeur à part.** Les mesures faites par des tiers et celles publiées par le fabricant du modèle sont dans deux blocs séparés. Dans la méthode, un chiffre d’éditeur n’entre jamais dans une note.
+- **Les trous restent visibles.** Quand une donnée manque, la fiche affiche « Non documenté ». Quand aucun test ne couvre un rôle, la note est remplacée par « n.m. » (non mesuré).
 - **Les bugs connus sont suivis.** Chaque bug a son état, son contournement quand il existe, sa date de vérification et un lien vers son signalement sur GitHub.
 - **Le code est relu par une autre IA.** Les guides pour orchestrateur confient la relecture à un modèle d’un autre outil et d’un autre fournisseur que l’auteur. Si vos abonnements ne le permettent pas, Takt le signale et demande une relecture humaine.
 
@@ -100,7 +100,15 @@ Et aussi :
 
 ## Comment les notes sont calculées
 
-Chaque rôle a une **mesure commune**, la même pour tous les modèles : un test indépendant ou, pour l’exploration de données, le prix. Une grille la transforme en note de départ. D’autres preuves peuvent ajouter ou retirer un point au maximum. Sans assez de mesures indépendantes, la note est plafonnée.
+Chaque rôle a ses propres tests indépendants, les mêmes pour tous les modèles. Une grille aux seuils publics les transforme en note, à l’effort conseillé par la fiche. Selon le rôle, la note vient d’un test principal ou d’une moyenne. Le 5 est réservé au groupe de tête et doit être confirmé par une seconde mesure.
+
+Le prix compte pour moitié en Data & Éclaireurs, et nulle part ailleurs.
+
+À côté de la note, la fiche indique :
+
+- **la confiance** : forte, moyenne ou faible, selon la solidité des preuves ;
+- **« Limite avec 4 »**, par exemple, quand la marge d’erreur d’un test pourrait changer la note ;
+- **« n.m. »** quand aucun test ne couvre le rôle. Un modèle jamais testé en relecture n’est pas proposé comme relecteur.
 
 | Note | Sens |
 |---|---|
@@ -112,13 +120,14 @@ Chaque rôle a une **mesure commune**, la même pour tous les modèles : un test
 
 ### Ce qu’il faut savoir avant de s’y fier
 
-- **La revue croisée des notes est en cours.** Les modèles revus portent le badge « Revue croisée » dans la liste. Les autres sont « En observation » : leurs notes sont provisoires et peuvent s’écarter des grilles.
-- **Quelques notes sont fixées à la main** par le propriétaire. Elles sont signalées avec leur raison.
+- **La revue croisée des notes est en cours.** Les modèles revus portent le badge « Revue croisée » dans la liste. Les autres sont « En observation » : leurs notes suivent le même calcul, mais restent provisoires.
 - **Aucun contre-audit indépendant n’a encore eu lieu.**
 - **Des mesures manquent** pour une partie des modèles, et aucun test commun ne mesure directement la capacité à diriger d’autres agents.
 - **Les seuils ont été réglés en regardant les modèles qu’ils notent.** Un bon accord entre les deux ne prouve donc pas que l’échelle est juste.
 
-La liste à jour des modèles revus et des exceptions est sur la page [Notation](https://takt-rose.vercel.app/#section=notation), section « Limites et état d’application » (source : [`src/data/notation.md`](./src/data/notation.md)).
+La liste à jour des modèles revus et les limites de la méthode sont sur la page [Notation](https://takt-rose.vercel.app/#section=notation), section « Limites et état d’application » (source : [`src/data/notation.md`](./src/data/notation.md)).
+
+Les mesures sont dans [`research/notation/mesures.json`](./research/notation/mesures.json). `npm run notation` refait le calcul et `npm run notation -- --check` le compare aux fiches.
 
 ---
 

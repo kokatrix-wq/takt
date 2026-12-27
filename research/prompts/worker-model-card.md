@@ -146,8 +146,20 @@ Format :
 
 **`roleScores`** : les 7 rôles, note entière de 1 (à éviter) à 5 (premier choix), avec `justification`.
 
-- Chaque justification s'appuie sur un fait présent dans la fiche (benchmark, point fort, limite, prix).
-- Une note V1 sans preuve se baisse, ou se justifie par un fait ; dans les deux cas **signale l'écart** dans ta réponse.
+La note vient du calcul (`scripts/notation.mjs`), à partir des mesures de `research/notation/mesures.json`. **Ne change jamais une note à la main**, même si elle te paraît fausse.
+
+| Champ | Règle |
+| --- | --- |
+| `score` | La note calculée. Pour un rôle non mesuré, une valeur qui ne sert qu'au moteur : 3, ou 2 en `auditor`. |
+| `confidence` | `high`, `medium` ou `low`, donné par le calcul. Absent si le rôle n'est pas mesuré. |
+| `borderlineWith` | Les autres notes possibles si une mesure bouge de sa marge d'erreur, par exemple `[4]`. Absent s'il n'y en a pas. |
+| `unmeasured` | `true` si aucun test ne couvre ce rôle. Absent sinon. |
+
+- `npm run notation` affiche le calcul ; `npm run notation -- --check` le compare aux fiches.
+- Une mesure a changé, manque ou contredit la fiche ? Ne touche ni à la note ni à `mesures.json` : **signale l'écart** dans ta réponse, avec la valeur, l'effort et l'URL.
+- Chaque justification cite les mesures lues, avec leur valeur et leur effort, puis ce qu'elles donnent. Elle dit ce qui explique un cas limite ou une confiance faible. Vise 150 à 350 caractères, en français simple.
+- Un chiffre d'éditeur n'est jamais la raison d'une note. Un incident isolé n'est pas un malus.
+- Le prix ne compte qu'en `data_scouts`, pour moitié.
 - Aucune justification ne doit commencer par « Note migrée de la V1 » (le validateur la refuse).
 
 **`injectableRule`** : une seule ligne, impérative, au plus 220 caractères, vise 130 ou moins, au format `<nom court> : consigne, consigne`. Exemple de forme : `opus-5-5 : fige l'effort, handoff avant 250K, périmètre strict`. Uniquement des consignes tirées de faits de la fiche.
@@ -190,5 +202,5 @@ Termine en renvoyant à celui qui t'a confié la tâche :
 1. le SHA du commit ;
 2. la sortie brute de `npm run build:catalog` ;
 3. les champs laissés vides et pourquoi ;
-4. les écarts avec la V1 (notes, contexte, efforts, prix, bugs retirés ou ajoutés) et, en revue J+7, le statut proposé ;
+4. les écarts avec la V1 (contexte, efforts, prix, bugs retirés ou ajoutés) et, en revue J+7, le statut proposé ;
 5. les URL que tu n'as pas pu ouvrir et ce que l'auto-vérification a corrigé.

@@ -393,15 +393,14 @@ describe('effort recommendations (m-08)', () => {
     expect(fable.compactLimit).toContain('max seulement en Lead/Joker (32,67 $/tâche)');
   });
 
-  it('Kimi K3.1 Pro : notes de la revue et effort max là où elles ne valent qu’à max (décision utilisateur du 2026-12-26)', () => {
+  it('Kimi K3.1 Pro : notes validées, effort max conseillé hors Data (décision utilisateur du 2026-12-27)', () => {
     const kimi = rawModels.find((m) => m.id === 'kimi-k3.1-pro')!;
-    // Lead 3 fixé à la main (grille : 2) ; Auditeurs 4 selon la grille, malus écarté.
     expect(kimi.scores).toEqual({
-      lead: 3,
+      lead: 2,
       builders: 3,
       ui_systems: 2,
       surgeons: 2,
-      data_scouts: 2,
+      data_scouts: 3,
       joker: 2,
       auditor: 4,
     });
@@ -414,25 +413,31 @@ describe('effort recommendations (m-08)', () => {
     expect(kimi.compactLimit).toContain('effort max (code : repli high');
   });
 
-  it('GPT-6.1 Terra : UI à 2, Joker à 3 réservé à l’effort max (décision utilisateur du 2026-12-25)', () => {
+  it('GPT-6.1 Terra : notes validées, Joker réservé à l’effort max (décision utilisateur du 2026-12-27)', () => {
     const terra = rawModels.find((m) => m.id === 'gpt-6.1-terra')!;
-    expect(terra.scores).toMatchObject({ ui_systems: 2, joker: 3 });
+    expect(terra.scores).toEqual({
+      lead: 2,
+      builders: 3,
+      ui_systems: 2,
+      surgeons: 3,
+      data_scouts: 4,
+      joker: 3,
+      auditor: 4,
+    });
     expect(terra.recommendedEfforts.joker).toBe('max (uniquement)');
   });
 
-  it('Grok 4.7 : notes de la revue, relecture à low sans droit d’approbation (décision utilisateur du 2026-12-26)', () => {
+  it('Grok 4.7 : notes validées, relecture à low sans droit d’approbation (décision utilisateur du 2026-12-27)', () => {
     const grok = rawModels.find((m) => m.id === 'grok-4.7')!;
-    // Auditeurs 3 fixé à la main (échelle : 2) ; les autres notes suivent l'échelle.
     expect(grok.scores).toEqual({
-      lead: 1,
-      builders: 1,
+      lead: 2,
+      builders: 2,
       ui_systems: 1,
       surgeons: 1,
-      data_scouts: 3,
+      data_scouts: 4,
       joker: 1,
       auditor: 3,
     });
-    // Le 3 en Auditeurs ne vaut qu'à low.
     expect(grok.recommendedEfforts.auditor).toBe('low');
     expect(grok.defaultEffort).toBe('high');
     expect(grok.avoidEfforts.map((a) => a.effort)).toEqual(['xhigh']);
@@ -440,15 +445,14 @@ describe('effort recommendations (m-08)', () => {
     expect(grok.compactLimit).toContain('jamais de droit d\'approbation');
   });
 
-  it('Qwen4 Max : notes de la revue (décision utilisateur du 2026-12-26)', () => {
+  it('Qwen4 Max : notes validées (décision utilisateur du 2026-12-27)', () => {
     const qwen = rawModels.find((m) => m.id === 'qwen4-max')!;
-    // Lead et Auditeurs : malus écarté. Bâtisseurs : mesure commune absente, note en place conservée.
     expect(qwen.scores).toEqual({
       lead: 2,
-      builders: 4,
+      builders: 3,
       ui_systems: 3,
       surgeons: 2,
-      data_scouts: 4,
+      data_scouts: 3,
       joker: 1,
       auditor: 3,
     });
@@ -457,64 +461,59 @@ describe('effort recommendations (m-08)', () => {
     expect(qwen.compactLimit).toContain('exige la sortie brute');
   });
 
-  it('Gemini 4 Neon : notes de la revue (décision utilisateur du 2026-12-26)', () => {
+  it('Gemini 4 Neon : notes validées (décision utilisateur du 2026-12-27)', () => {
     const neon = rawModels.find((m) => m.id === 'gemini-4-neon')!;
-    // Lead : bonus écarté. UI : malus écarté. Chirurgiens : mesure à high. Auditeurs : plafond sans mesure commune.
     expect(neon.scores).toEqual({
       lead: 4,
-      builders: 5,
+      builders: 4,
       ui_systems: 4,
       surgeons: 4,
-      data_scouts: 2,
+      data_scouts: 3,
       joker: 4,
       auditor: 4,
     });
     expect(neon.defaultEffort).toBe('high');
   });
 
-  it('GPT-6.2 Sol : notes de la revue, Chirurgiens à high (décision utilisateur du 2026-12-26)', () => {
+  it('GPT-6.2 Sol : notes validées, Chirurgiens à high (décision utilisateur du 2026-12-27)', () => {
     const sol = rawModels.find((m) => m.id === 'gpt-6.2-sol')!;
-    // Lead et Bâtisseurs : malus d'arrêts prématurés retenu. Chirurgiens 4 fixé à la main (grille : 3 à high).
-    // Auditeurs : mesure commune absente, note en place conservée.
     expect(sol.scores).toEqual({
-      lead: 2,
+      lead: 3,
       builders: 3,
       ui_systems: 3,
-      surgeons: 4,
-      data_scouts: 2,
+      surgeons: 3,
+      data_scouts: 3,
       joker: 4,
-      auditor: 2,
+      auditor: 3,
     });
     expect(sol.recommendedEfforts.surgeons).toMatch(/^high/);
     expect(sol.recommendedEfforts.surgeons).not.toContain('xhigh');
     expect(sol.avoidEfforts.map((a) => a.effort)).toContain('max');
   });
 
-  it('GPT-6 Luna : notes de la revue, medium déconseillé (décision utilisateur du 2026-12-26)', () => {
+  it('GPT-6 Luna : notes validées, medium déconseillé (décision utilisateur du 2026-12-27)', () => {
     const luna = rawModels.find((m) => m.id === 'gpt-6-luna')!;
-    // Bâtisseurs : malus d'arrêts prématurés retenu (2 sans lui). Data : malus d'hallucination.
     expect(luna.scores).toEqual({
       lead: 1,
       builders: 1,
       ui_systems: 1,
       surgeons: 1,
-      data_scouts: 4,
+      data_scouts: 3,
       joker: 1,
-      auditor: 1,
+      auditor: 2,
     });
     expect(luna.avoidEfforts.map((a) => a.effort)).toEqual(expect.arrayContaining(['none', 'low', 'medium']));
     expect(luna.defaultEffort).toBe('high');
   });
 
-  it('Claude Haiku 5.5 : notes de la revue, xhigh et max déconseillés (décision utilisateur du 2026-12-26)', () => {
+  it('Claude Haiku 5.5 : notes validées, xhigh et max déconseillés (décision utilisateur du 2026-12-27)', () => {
     const haiku = rawModels.find((m) => m.id === 'claude-haiku-5-5')!;
-    // Auditeurs : mesure commune absente, note en place conservée.
     expect(haiku.scores).toEqual({
       lead: 1,
       builders: 1,
       ui_systems: 1,
       surgeons: 1,
-      data_scouts: 5,
+      data_scouts: 3,
       joker: 1,
       auditor: 2,
     });
@@ -522,17 +521,16 @@ describe('effort recommendations (m-08)', () => {
     expect(haiku.defaultEffort).toBe('medium');
   });
 
-  it('Claude Opus 5.5 : notes de la revue, Lead à high (décision utilisateur du 2026-12-27)', () => {
+  it('Claude Opus 5.5 : notes validées, Lead à high (décision utilisateur du 2026-12-27)', () => {
     const opus = rawModels.find((m) => m.id === 'claude-opus-5-5')!;
-    // Lead et Auditeurs : malus écartés. Bâtisseurs et Chirurgiens : mesure à medium.
     expect(opus.scores).toEqual({
-      lead: 4,
+      lead: 3,
       builders: 3,
       ui_systems: 4,
       surgeons: 3,
-      data_scouts: 2,
+      data_scouts: 3,
       joker: 3,
-      auditor: 4,
+      auditor: 3,
     });
     expect(opus.recommendedEfforts.lead).toBe('high');
     expect(opus.recommendedEfforts.surgeons).toMatch(/^medium/);
@@ -541,17 +539,16 @@ describe('effort recommendations (m-08)', () => {
     expect(opus.capabilities.lowHallucination).toBe(false);
   });
 
-  it('Muse Wonder Full 1.0 : notes de la revue (décision utilisateur du 2026-12-27)', () => {
+  it('Muse Wonder Full 1.0 : notes validées (décision utilisateur du 2026-12-27)', () => {
     const muse = rawModels.find((m) => m.id === 'muse-wonder-full-1.0')!;
-    // UI : malus Vibe Code Bench. Data : pas d'API publique. Auditeurs : aucune mesure, note en place conservée.
     expect(muse.scores).toEqual({
       lead: 3,
       builders: 4,
       ui_systems: 2,
       surgeons: 3,
-      data_scouts: 2,
+      data_scouts: 3,
       joker: 2,
-      auditor: 3,
+      auditor: 2,
     });
     expect(muse.defaultEffort).toBe('high');
     expect(muse.capabilities.lowHallucination).toBe(true);

@@ -35,32 +35,51 @@
   },
   "roleScores": {
     "lead": {
-      "score": 2,
-      "justification": "Artificial Analysis Intelligence Index v5.1.1 : 51,1 à high, 51,8 à xhigh, 53,8 à max, départ à 3 à ces trois efforts. −1 : arrêts avant la fin d'un plan approuvé et avancement mal rapporté dans Codex (codex#63434, #62195, #65102), malus retenu par le propriétaire de Takt (26 décembre 2026). Sans ce malus, la note serait 3. Coût : 0,65 $ par tâche à high, sous le seuil de 7 $."
+      "score": 3,
+      "justification": "51,1 sur l'AA Intelligence Index v5.1.1 à high, l'effort conseillé, et 8,0 en suivi des consignes sur Arena à max. Niveau moyen : 3,10, donc 3. À surveiller : il s'arrête parfois avant la fin d'un plan approuvé (codex#63434).",
+      "confidence": "medium"
     },
     "builders": {
       "score": 3,
-      "justification": "Artificial Analysis Coding Agent Index v2.1 dans Codex : 49,8 à xhigh, 47,5 à high, départ à 3. +1 : 0,90 $ par tâche à xhigh, sous le seuil de 1,50 $. −1 : arrêts prématurés signalés dans plusieurs tickets distincts (codex#63434, #62195, #65102, #66083), malus retenu par le propriétaire de Takt (26 décembre 2026). Total nul ; sans ce malus, la note serait 4. À medium, l'indice tombe à 45,4, ce qui donnerait un départ à 2."
+      "justification": "47,5 sur l'AA Coding Agent Index v2.1 à high dans Codex : 3 (il faut 52 pour un 4). Ses arrêts avant la fin sont déjà comptés, car ce test tourne dans Codex. À medium, l'index tombe à 45,4, ce qui donnerait 2.",
+      "confidence": "medium"
     },
     "ui_systems": {
       "score": 3,
-      "justification": "Code Arena WebDev : 1756 Elo à max, 12e au 23/12/2026, départ à 3, sans ajustement ; aucun autre effort relevé. 79,48 % sur Vibe Code Bench v1.1.1 à max (Vals AI) : entre 70 et 80 %, ni bonus ni malus, à un demi-point du bonus. OpenAI place GPT-6.3 Astra devant Sol pour la conception d'interfaces et la 3D."
+      "justification": "1756 Elo sur Code Arena WebDev à max : 3 (il faut 1800 pour un 4). 79,48 % sur Vibe Code Bench v1.1.1 : il manque un demi-point pour le bonus, qui donnerait 4. Le premier test n'existe qu'à max, un effort que la fiche déconseille.",
+      "confidence": "medium",
+      "borderlineWith": [
+        4
+      ]
     },
     "surgeons": {
-      "score": 4,
-      "justification": "Note fixée à la main par le propriétaire de Takt (26 décembre 2026) : solide pour ce rôle, à utiliser à high. La grille donne 3 : FrontierCode-AA 2.0 à 40,2 % à high et 42,8 % à xhigh ; seul max, déconseillé, atteint le seuil de 4 (44,4 %). Pas de bonus : 66,0 % au premier essai sur CWE-bench v2 (12e), sous le seuil de 70 %. En appui : 1er de l'étude Semgrep Colosseum (Macro F1 0,620). Attention aux refus sécurité sur du code ordinaire (codex#63939, #70603)."
+      "score": 3,
+      "justification": "40,2 % sur FrontierCode-AA 2.0 à high, l'effort conseillé : 3 (il faut 44 % pour un 4). 66,0 % sur CWE-bench v2 à high : il manque 4 points pour le bonus de sécurité, qui donnerait 4. Il refuse parfois du code ordinaire (codex#63939).",
+      "confidence": "medium",
+      "borderlineWith": [
+        4
+      ]
     },
     "data_scouts": {
-      "score": 2,
-      "justification": "2 $ par million de tokens en entrée, départ à 3. −1 : 60,0 % d'hallucination à high et 61,1 % à medium sur AA-Omniscience v1.1, au-dessus du seuil de 50 % à tous les efforts. Pas de bonus : 67 tokens par seconde à high, sous le seuil de 150, et absent de BIRD Mini-Dev. Tarif doublé en entrée au-delà de 272K tokens."
+      "score": 3,
+      "justification": "Lecture de code moyenne, 50,3 % sur SWE-Atlas-QnA à medium, et prix moyen, 2 $ par million de tokens en entrée. Niveau moyen : 3,12, donc 3. Le prix en entrée double au-delà de 272K tokens.",
+      "confidence": "high"
     },
     "joker": {
       "score": 4,
-      "justification": "Terminal-Bench-Science 0.1 (Artificial Analysis) : 66,7 % à xhigh, 67,6 % à high et à max, départ à 4, sans ajustement. Second appui indépendant : 67,1 % à max chez Vals AI. Pas de bonus : 8e sur HLE-Diamond (64,0 % à max) et 6e sur DeepRSI. À medium, 60,5 % donnerait 3."
+      "justification": "66,7 % sur Terminal-Bench-Science 0.1 à xhigh, l'effort conseillé : 4, mais à 1,7 point du seuil (65 %). HLE-Diamond va dans le même sens avec 61,8 %. À medium, 60,5 % donnerait 3.",
+      "confidence": "medium",
+      "borderlineWith": [
+        3
+      ]
     },
     "auditor": {
-      "score": 2,
-      "justification": "Absent de Kodus, la mesure commune : l'échelle conserve la note en place, confirmée par le propriétaire de Takt (26 décembre 2026). Beaucoup de bruit sur de vraies PR : 27,5 % de précision à high chez CodeRabbit (21/12/2026) et 12,7 % à medium chez Qodex. Il trouve pourtant 75,5 % des bugs connus chez CodeRabbit, autant que Claude Opus 5.6, et atteint 91,6 % de précision à high sur MacroscopeBench. À réserver à un second avis filtré."
+      "score": 3,
+      "justification": "F2 de 74,1 sur MacroscopeBench à medium, soit 4. Il perd un point car il fait trop de fausses alertes sur de vraies PR : 27,5 % de remarques justes chez CodeRabbit et 12,7 % chez Qodex. Un seul test de relecture : la preuve est faible.",
+      "confidence": "low",
+      "borderlineWith": [
+        2
+      ]
     }
   },
   "variants": [

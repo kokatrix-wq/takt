@@ -34,32 +34,48 @@
   },
   "roleScores": {
     "lead": {
-      "score": 4,
-      "justification": "Artificial Analysis Intelligence Index v5.1.1 : 61,9 à max, départ à 5. −1 : une seule demande a lancé 47 sous-agents et vidé le quota de la semaine (claude-code#119320) ; le prix, 32,67 $ par tâche de l'index à max, dépasse aussi le seuil de 7 $. Cette note vaut à max seulement : à high (58,1 et 11,00 $ par tâche), elle serait de 3."
+      "score": 5,
+      "justification": "À max, l'effort conseillé : 61,9 sur l'AA Intelligence Index v5.1.1 et 19,2 en suivi des consignes sur Arena. Niveau moyen : 4,45, le meilleur des 20 modèles. Le coût est affiché à part : 32,67 $ par tâche de l'index.",
+      "confidence": "high"
     },
     "builders": {
-      "score": 4,
-      "justification": "Artificial Analysis Coding Agent Index v2.1 dans Claude Code : 58,2 à high, départ à 5. −1 : 11,00 $ par tâche de l'Intelligence Index à high, au-dessus du seuil de 7 $. Pas de bonus : 3e sur 36 sur Vals Code Migration v1.1 (83,27 %), 12e sur CursorBench 4.1 (61,3 à max) et 7,51 $ par tâche de code à high."
+      "score": 5,
+      "justification": "58,2 sur l'AA Coding Agent Index v2.1 à high, à 0,5 point du premier. Les tâches réussies sur Arena confirment (22,4 à max ; il faut 13) : 5. Le 5 demande d'être à 1,5 point du premier : un petit écart de mesure suffirait à donner 4.",
+      "confidence": "medium",
+      "borderlineWith": [
+        4
+      ]
     },
     "ui_systems": {
-      "score": 5,
-      "justification": "Code Arena WebDev : 1815 Elo à xhigh, 4e sur 178 au 23/12/2026, départ à 4. +1 : 83,52 % sur Vibe Code Bench v1.1.1 à high (Vals AI), au-dessus du seuil de 80 %."
+      "score": 4,
+      "justification": "1815 Elo sur Code Arena WebDev à xhigh : 4 (seuil à 1800). 83,52 % sur Vibe Code Bench v1.1.1, au-dessus de 80 %, mais ce bonus ne peut pas donner un 5 : il faudrait être à 18 points de GPT-6.3 Astra (1938 Elo).",
+      "confidence": "high"
     },
     "surgeons": {
-      "score": 5,
-      "justification": "FrontierCode-AA 2.0 : 49,1 % à high, départ à 5. +1 sans effet, la note étant déjà au maximum : 75,0 % au premier essai sur CWE-bench v2 à high (250 tâches). Pas de malus : 62,29 % sur SWE-bench Multimodal à high (Vals AI)."
+      "score": 4,
+      "justification": "47,6 % sur FrontierCode-AA 2.0 à xhigh : 4 (seuil à 44 %). Très bon en sécurité, avec 75,0 % sur CWE-bench v2 à high, mais trop loin du premier pour un 5 : Claude Opus 5.6 obtient 53,2 %.",
+      "confidence": "medium"
     },
     "data_scouts": {
-      "score": 1,
-      "justification": "8 $ par million de tokens en entrée, départ à 1. −1 sans effet, la note étant déjà au minimum : 58,0 % d'hallucination à high sur AA-Omniscience v1.1. Pas de bonus : 105 à 109 tokens par seconde selon Artificial Analysis, sous le seuil de 150."
+      "score": 3,
+      "justification": "Il lit très bien le code : 63,7 % sur SWE-Atlas-QnA à medium. Mais lire beaucoup coûte cher avec lui : 8 $ par million de tokens en entrée. Niveau moyen : 2,94, donc 3. Les deux mesures se contredisent, d'où une confiance limitée.",
+      "confidence": "medium"
     },
     "joker": {
-      "score": 5,
-      "justification": "Terminal-Bench-Science 0.1 (Artificial Analysis) : 74,8 % à max, départ à 5. +1 sans effet, la note étant déjà au maximum : 1er sur HLE-Diamond à max (80,2 %). Pas de malus : les bascules de sécurité touchent 4,1 % des essais (System Card). Cette note vaut à max seulement : à xhigh (67,6 %), elle serait de 4."
+      "score": 4,
+      "justification": "74,8 % sur Terminal-Bench-Science 0.1 à max : 4 (seuil à 65 %). Premier sur HLE-Diamond (80,2 %). Pour un 5, il faut être à 4 points du premier : il est à 4,2 points de GPT-6.3 Astra (79,0 % à xhigh). L'écart est minime.",
+      "confidence": "medium",
+      "borderlineWith": [
+        5
+      ]
     },
     "auditor": {
-      "score": 4,
-      "justification": "Kodus Code Review Bench, mode Balanced : F2 de 49,7, 3e sur 22 au 21/12/2026, effort non précisé, départ à 4. +1 : 102 bugs trouvés sur 102 chez Qodex à medium, à égalité en tête. −1 : vérifications déclarées sans avoir été faites pendant une revue de PR (claude-code#108816, un seul utilisateur). Les deux s'annulent."
+      "score": 3,
+      "justification": "F2 de 49,7 sur Kodus (effort non précisé), qui irait vers 4, et de 70,3 sur MacroscopeBench à high, qui irait vers 3. Niveau moyen : 3,47, juste sous les 3,5 demandés pour un 4. Un peu mieux sur un seul des deux tests, et il aurait 4.",
+      "confidence": "medium",
+      "borderlineWith": [
+        4
+      ]
     }
   },
   "variants": [
@@ -797,6 +813,18 @@
       "url": "https://github.com/anthropics/claude-code/issues/112006",
       "type": "github_issue",
       "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "Artificial Analysis : Coding Agent Index et SWE-Atlas-QnA",
+      "url": "https://artificialanalysis.ai/agents/coding-agents",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "MacroscopeBench : test de relecture de code",
+      "url": "https://macroscope.com/benchmark",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
     }
   ],
   "engine": {
@@ -820,7 +848,7 @@
         "fallbackEffort": "high",
         "fallbackCost": "11,00 $",
         "costUnit": "par tâche de l'indice général d'Artificial Analysis v5.1.1",
-        "consequence": "À high, la note Lead passe de 4/5 à 3/5."
+        "consequence": "À high, la note Lead calculée reste à 5/5."
       }
     ],
     "pricingCliffK": null,

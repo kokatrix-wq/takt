@@ -33,32 +33,51 @@
   },
   "roleScores": {
     "lead": {
-      "score": 4,
-      "justification": "Artificial Analysis Intelligence Index v5.1.1 : 47,6 à high, départ à 3. +1 : la consigne donnée au début est respectée dans 43 essais sur 43, jusqu'à 930K tokens (Codi-E, medium et high ; une seule consigne simple, session simulée). Le −1 pour dérive de périmètre et sous-agents en excès (claude-code#97117) n'est pas retenu par le propriétaire de Takt (27 décembre 2026) : incident isolé. À medium (44,7), la note serait de 3. À max (55,1), effort déconseillé, l'index coûte 12,22 $ par tâche."
+      "score": 3,
+      "justification": "À high, l'effort conseillé : 47,6 sur l'AA Intelligence Index v5.1.1 et 14,1 en suivi des consignes sur Arena. Niveau moyen : 3,44, donc 3 (il faut 3,5 pour un 4). Il suit bien les consignes : un peu mieux encore, et il aurait 4.",
+      "confidence": "medium",
+      "borderlineWith": [
+        4
+      ]
     },
     "builders": {
       "score": 3,
-      "justification": "Artificial Analysis Coding Agent Index v2.1 dans Claude Code : 46,8 à medium, départ à 3, sans ajustement : 1,88 $ par tâche, au-dessus du seuil de 1,50 $ du bonus. À max (58,2), le départ serait de 5, mais cet effort est déconseillé et coûte 12,61 $ par tâche. En appui : 81,01 % sur Code Migration v1.1 (4e, Vals AI, max)."
+      "justification": "46,8 sur l'AA Coding Agent Index v2.1 à medium et 58,2 à max, soit environ 50,6 à high, l'effort conseillé : 3 (il faut 52 pour un 4). Ce 50,6 est une estimation entre deux mesures, et l'écart avec le 4 est mince.",
+      "confidence": "medium",
+      "borderlineWith": [
+        4
+      ]
     },
     "ui_systems": {
       "score": 4,
-      "justification": "Code Arena WebDev : 1820 Elo à max, seul effort publié et déconseillé, 3e au 23/12/2026, départ à 4, sans ajustement. 78,49 % sur Vibe Code Bench v1.1.1 à max (Vals AI) : entre 70 et 80 %, ni bonus ni malus."
+      "justification": "1820 Elo sur Code Arena WebDev : 4 (seuil à 1800). 78,49 % sur Vibe Code Bench v1.1.1, entre 70 et 80 % : ni bonus ni malus. Le premier test n'existe qu'à max, un effort que la fiche déconseille.",
+      "confidence": "medium"
     },
     "surgeons": {
       "score": 3,
-      "justification": "FrontierCode-AA 2.0 : 33,1 % à medium, départ à 2. +1 : 1er sur SWE-bench Multimodal (70,21 %, Vals AI, à max). À high (35,9 %), la grille donnerait 4, mais un test sur un dépôt réel y relève 1 régression sur 20 essais, contre 0 à medium (Paddo) : note fixée à medium par le propriétaire de Takt (27 décembre 2026)."
+      "justification": "33,1 % sur FrontierCode-AA 2.0 à medium donne 2. Il gagne un point car il est premier en correction de bugs sur captures : 70,21 % sur SWE-bench Multimodal. À high, 35,9 % donnerait 4, mais un test sur un vrai dépôt y montre une régression sur 20 essais.",
+      "confidence": "medium",
+      "borderlineWith": [
+        4
+      ]
     },
     "data_scouts": {
-      "score": 2,
-      "justification": "4 $ par million de tokens en entrée, départ à 2. +1 pour 87,13 % sur BIRD Mini-Dev, annulé par le −1 : 66,9 % d'hallucination à medium et 50,3 % à max sur AA-Omniscience v1.1, au-dessus du seuil de 50 % à tous les efforts."
+      "score": 3,
+      "justification": "Il lit bien le code : 60,5 % sur SWE-Atlas-QnA à medium. Son prix pèse : 4 $ par million de tokens en entrée. Niveau moyen : 3,28, donc 3. Sans documents fournis, il invente souvent : 66,9 % d'hallucination à medium sur AA-Omniscience v1.1.",
+      "confidence": "medium"
     },
     "joker": {
       "score": 3,
-      "justification": "Terminal-Bench-Science 0.1 (Artificial Analysis) : 61,9 % à xhigh, départ à 3, sans ajustement. À max il fait moins bien (59,0 %) ; à high (49,0 %), la note serait de 2. Les bascules de sécurité massives sont mesurées en SRE et en cybersécurité, pas sur ce test."
+      "justification": "61,9 % sur Terminal-Bench-Science 0.1 à xhigh, l'effort conseillé : 3 (il faut 65 % pour un 4). L'écart de 3,1 points est plus petit que la marge d'erreur du test. À max, il fait moins bien : 59,0 %.",
+      "confidence": "medium",
+      "borderlineWith": [
+        4
+      ]
     },
     "auditor": {
-      "score": 4,
-      "justification": "Kodus Code Review Bench, mode Balanced : F2 de 33,3, précision de 75,3 %, rappel de 29,2 %, effort non précisé, départ à 3. +1 : 1er sur le test de revue de Qodo (56,8 % de F1 à high). Le −1 pour affirmations non vérifiées (claude-code#105477, #118898) n'est pas retenu par le propriétaire de Takt (27 décembre 2026) : elles sont survenues hors relecture. Ne pas l'utiliser seul : il accepte 45 % des correctifs faux à medium et 41 % à high (arXiv 2611.33639)."
+      "score": 3,
+      "justification": "Trois tests de relecture donnent un niveau proche de 3 : F2 de 33,3 sur Kodus, 65,9 sur MacroscopeBench et 61,9 sur Ironbee, les deux derniers à medium. Ne pas l'utiliser seul : il accepte 45 % des correctifs faux à medium (arXiv 2611.33639).",
+      "confidence": "high"
     }
   },
   "variants": [
@@ -822,6 +841,24 @@
       "url": "https://github.com/anthropics/claude-code/issues/118898",
       "type": "github_issue",
       "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Collinear AI : CWE-bench v2",
+      "url": "https://cwe-bench.collinear.ai",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "MacroscopeBench : test de relecture de code",
+      "url": "https://macroscope.com/benchmark",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Ironbee : test de relecture de code",
+      "url": "https://ironbee.ai/blog/the-honest-raw-llm-code-review-benchmark",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
     }
   ],
   "engine": {
@@ -851,7 +888,7 @@
       "cveSecurity": true,
       "lowHallucination": false
     },
-    "rationale": "Lead solide à high (47,6 AA v5.1.1, consigne de départ tenue jusqu'à 930K selon Codi-E) ; 1er en debug UI sur captures (70,21 % Vals) et sur Qodo Review (56,8 % F1), 87,13 % BIRD SQL ; hallucine beaucoup sans source (50,3 % à max, 66,9 % à medium), accepte 41 à 45 % des correctifs faux en relecture, recule >250K (66,8 % GraphWalks).",
+    "rationale": "Lead correct à high (47,6 AA v5.1.1, consigne de départ tenue jusqu'à 930K selon Codi-E) ; 1er en debug UI sur captures (70,21 % Vals) et sur Qodo Review (56,8 % F1), 87,13 % BIRD SQL ; hallucine beaucoup sans source (50,3 % à max, 66,9 % à medium), accepte 41 à 45 % des correctifs faux en relecture, recule >250K (66,8 % GraphWalks).",
     "pitfalls": [
       {
         "id": "opus-5-5-thinking-api",

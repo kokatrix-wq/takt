@@ -206,6 +206,18 @@ export function calculerNotation({ modeles }) {
   return resultats;
 }
 
+const CONFIANCES = { forte: 'high', moyenne: 'medium', faible: 'low' };
+
+// Une valeur absente vaut `undefined` des deux côtés.
+function champsAttendus({ note, non_mesure, limite_avec, confiance: niveauConfiance }) {
+  return {
+    score: note,
+    confidence: CONFIANCES[niveauConfiance],
+    borderlineWith: !non_mesure && limite_avec.length ? limite_avec : undefined,
+    unmeasured: non_mesure || undefined,
+  };
+}
+
 function verifierFiches(resultats) {
   const dossier = fileURLToPath(new URL('../data/models/', import.meta.url));
   const fichiers = readdirSync(dossier, { recursive: true }).filter((fichier) => fichier.endsWith('.json')).sort();
@@ -220,9 +232,12 @@ function verifierFiches(resultats) {
       ecarts.push(`${fiche.id} : modèle absent des mesures`);
       continue;
     }
-    for (const [role, { note }] of Object.entries(roles)) {
-      const score = fiche.roleScores?.[role]?.score;
-      if (score !== note) ecarts.push(`${fiche.id} / ${role} : fiche ${score ?? 'sans note'}, calcul ${note}`);
+    for (const [role, cellule] of Object.entries(roles)) {
+      for (const [champ, attendu] of Object.entries(champsAttendus(cellule))) {
+        const lu = JSON.stringify(fiche.roleScores?.[role]?.[champ]) ?? 'absent';
+        const calcule = JSON.stringify(attendu) ?? 'absent';
+        if (lu !== calcule) ecarts.push(`${fiche.id} / ${role} / ${champ} : fiche ${lu}, calcul ${calcule}`);
+      }
     }
   }
   for (const id of Object.keys(resultats)) {

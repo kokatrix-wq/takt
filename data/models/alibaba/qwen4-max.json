@@ -33,31 +33,50 @@
   "roleScores": {
     "lead": {
       "score": 2,
-      "justification": "Artificial Analysis Intelligence Index v5.1.1 : 39, départ à 2, sans ajustement. Le −1 n'est pas retenu par le propriétaire de Takt (26 décembre 2026) : Arena relève 20,25 % de sessions où le modèle déclare terminé un travail qui ne l'est pas, mais cet indice est encore préliminaire. Avec ce malus, la note serait 1. Pas de bonus : aucune mesure du respect des consignes en session longue n'a été retenue. Coût : 3,65 $ par tâche, sous le seuil de 7 $."
+      "justification": "39,4 sur l'AA Intelligence Index v5.1.1 et 3,8 en suivi des consignes sur Arena. Niveau moyen : 2,27, donc 2 (il faut 2,5 pour un 3). Les deux mesures sont à xhigh, alors que la fiche conseille high : la preuve est faible.",
+      "confidence": "low"
     },
     "builders": {
-      "score": 4,
-      "justification": "Absent du Coding Agent Index v2.1, la mesure commune : l'échelle conserve la note en place, avec un plafond de 4. Décision du propriétaire de Takt le 26 décembre 2026. À surveiller : 74,05 % sur Vibe Code Bench v1.1.1 à xhigh, mais 49,5 % sur Terminal-Bench 4.1 et 26,5 % sur FrontierCode-AA 2.0, deux des trois tests qui composent l'indice manquant."
+      "score": 3,
+      "justification": "Absent de l'AA Coding Agent Index v2.1, la mesure principale : 3 au maximum. La seule mesure du rôle est le score de tâches réussies sur Arena, 6,7 à xhigh, qui donne 3. Avec 3 points de moins, ce serait 2. À surveiller : 49,5 % sur Terminal-Bench 4.1.",
+      "confidence": "low",
+      "borderlineWith": [
+        2
+      ]
     },
     "ui_systems": {
       "score": 3,
-      "justification": "Code Arena WebDev : 1736 Elo à xhigh, 16e au 23/12/2026, départ à 3, sans ajustement. 74,05 % sur Vibe Code Bench v1.1.1 à xhigh (Vals AI) : entre 70 et 80 %, ni bonus ni malus."
+      "justification": "1736 Elo sur Code Arena WebDev à xhigh : 3 (il faut 1800 pour un 4). 74,05 % sur Vibe Code Bench v1.1.1, entre 70 et 80 % : ni bonus ni malus. Il n'a que 16 points d'avance sur le seuil du 3 (1720), moins que la marge d'erreur.",
+      "confidence": "medium",
+      "borderlineWith": [
+        2
+      ]
     },
     "surgeons": {
       "score": 2,
-      "justification": "FrontierCode-AA 2.0 (Artificial Analysis) : 26,5 %, départ à 2, sans ajustement. Absent de SWE-bench Multimodal et de CWE-bench v2 : aucun bonus ni malus ne peut en venir."
+      "justification": "26,5 % sur FrontierCode-AA 2.0 à xhigh, l'effort conseillé : 2 (il faut 35 % pour un 3). Le seuil du 1 est tout proche, à 25 %. Aucun autre test du rôle ne le couvre : ni CWE-bench v2, ni SWE-bench Multimodal.",
+      "confidence": "low",
+      "borderlineWith": [
+        1
+      ]
     },
     "data_scouts": {
-      "score": 4,
-      "justification": "1,50 $ par million de tokens en entrée, départ à 4, juste à la limite, sans ajustement. Débit de 81 tokens par seconde, au-dessus du seuil de 60 ; hallucination de 28,4 % sur AA-Omniscience v1.1, sous le seuil de 50 %. Pas de bonus : débit sous 150 tokens par seconde et absent de BIRD Mini-Dev. Attention à l'attente : 68 s avant le premier token de réponse."
+      "score": 3,
+      "justification": "Aucun test de lecture de code (SWE-Atlas-QnA) ne le couvre. Son prix est connu, 1,50 $ par million de tokens en entrée, mais un prix ne dit pas si le modèle comprend ce qu'il lit. À savoir : environ 68 s d'attente avant le début de la réponse.",
+      "unmeasured": true
     },
     "joker": {
       "score": 1,
-      "justification": "Terminal-Bench-Science 0.1 (Artificial Analysis) : 23,3 %, sous le seuil de 30 %, départ à 1, sans ajustement. Pas de bonus : 44,9 % sur HLE-Diamond, sans première place."
+      "justification": "23,3 % sur Terminal-Bench-Science 0.1 à xhigh, l'effort conseillé : 1 (il faut 30 % pour un 2). Il fait mieux sur HLE-Diamond, avec 44,9 %, mais ce second test ne sert qu'à confirmer un 5.",
+      "confidence": "high"
     },
     "auditor": {
       "score": 3,
-      "justification": "Kodus Code Review Bench, mode Balanced : F2 de 43,0, précision de 70 %, rappel de 39,2 %, effort non précisé, départ à 3, sans ajustement. Le −1 pour vérifications déclarées sans avoir été faites n'est pas retenu par le propriétaire de Takt : le défaut relevé par Arena l'a été hors relecture."
+      "justification": "F2 de 43,0 sur Kodus en mode Balanced, effort non précisé : 3. Le seuil du 4 est à 44 et ce test est le seul à le couvrir. Ses remarques sont justes dans 70 % des cas, mais il ne trouve que 39,2 % des bugs.",
+      "confidence": "low",
+      "borderlineWith": [
+        4
+      ]
     }
   },
   "strengths": [

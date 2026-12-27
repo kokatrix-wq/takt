@@ -207,6 +207,7 @@ export function ModelsCatalogTab({
             <span className="inline-flex items-center gap-1.5">
               <ScoreCell value={1} /> À éviter
             </span>
+            <span>n.m. : non mesuré</span>
           </div>
           <div className="flex flex-wrap items-center gap-2 max-md:w-full">
             {QUICK_COMPARE_PRESETS.map((preset) => (

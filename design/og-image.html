@@ -51,6 +51,9 @@
         --takt-score-4-bg: rgba(0, 188, 254, 0.14);
         --takt-score-4-text: #7dd3fc;
         --takt-score-4-border: rgba(0, 188, 254, 0.35);
+        --takt-score-3-bg: rgba(255, 255, 255, 0.06);
+        --takt-score-3-text: #d6dbd7;
+        --takt-score-3-border: rgba(255, 255, 255, 0.12);
         --takt-score-low-bg: rgba(255, 101, 104, 0.12);
         --takt-score-low-text: #ff8f91;
         --takt-score-low-border: rgba(255, 101, 104, 0.42);
@@ -327,6 +330,12 @@
         border-color: var(--takt-score-4-border);
       }
 
+      .score-3 {
+        background: var(--takt-score-3-bg);
+        color: var(--takt-score-3-text);
+        border-color: var(--takt-score-3-border);
+      }
+
       .score-low {
         background: var(--takt-score-low-bg);
         color: var(--takt-score-low-text);
@@ -405,23 +414,23 @@
         <ul class="scores">
           <li class="score-row">
             <span class="role-label">Lead</span>
-            <span class="score-cell score-4">4</span>
+            <span class="score-cell score-5">5</span>
           </li>
           <li class="score-row">
             <span class="role-label">UI &amp; Systèmes</span>
-            <span class="score-cell score-5">5</span>
+            <span class="score-cell score-4">4</span>
           </li>
           <li class="score-row">
             <span class="role-label">Chirurgiens</span>
-            <span class="score-cell score-5">5</span>
+            <span class="score-cell score-4">4</span>
           </li>
-          <li class="score-row is-low">
+          <li class="score-row">
             <span class="role-label">Data &amp; Éclaireurs</span>
-            <span class="score-cell score-low">1</span>
+            <span class="score-cell score-3">3</span>
           </li>
           <li class="score-row">
             <span class="role-label">Auditeurs</span>
-            <span class="score-cell score-4">4</span>
+            <span class="score-cell score-3">3</span>
           </li>
         </ul>
       </aside>

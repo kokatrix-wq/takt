@@ -35,32 +35,42 @@
   },
   "roleScores": {
     "lead": {
-      "score": 5,
-      "justification": "#1 AA Intelligence Index v5.1.1 (65 max, 61 high, 59 medium) et #1 AA Coding Agent Index dans Claude Code (60 max) ; taux de non-hallucination AA-Omniscience v1.1 porté à 69,05 % (hallucinations en baisse de 19 pts vs Opus 5.5). Encadrer le périmètre (#119548) et l'usage d'AskUserQuestion (#119860)."
+      "score": 4,
+      "justification": "58,9 sur l'AA Intelligence Index v5.1.1 à medium, l'effort conseillé, et 15,9 en suivi des consignes sur Arena à high. Niveau moyen : 4,06, donc 4. Pour un 5, il faut être à 0,25 du premier : Claude Fable 5.2, à max, est à 4,45.",
+      "confidence": "medium"
     },
     "builders": {
       "score": 5,
-      "justification": "#1 Terminal-Bench 4.1 (73,7 %), #1 FrontierCode-AA 2.0 (50,9 % ; 56 % éditeur à medium) et #1 AutomationBench-AA v1.5 (91,8 %) au tarif plat 4 $/20 $/M ; dès l'effort low (59 AA Index, 1,42 $/tâche), il dépasse Opus 5.5 max (55)."
+      "justification": "58,7 sur l'AA Coding Agent Index v2.1 à high : le meilleur des 20 modèles, chacun à son effort conseillé. Les tâches réussies sur Arena confirment (20,9 à high ; il faut 13) : 5.",
+      "confidence": "high"
     },
     "ui_systems": {
       "score": 4,
-      "justification": "Entrée multimodale texte et image, nouvelles capacités code 3D/simulations/interfaces et #1 AA Coding Agent Index (60), mais aucun benchmark indépendant dédié au debug sur captures UI ou à la fidélité frontend n'est publié à J+4."
+      "justification": "1853 Elo sur Code Arena WebDev à high : 4 (seuil à 1800). 80,47 % sur Vibe Code Bench v1.1.1, au-dessus de 80 %, mais ce bonus ne peut pas donner un 5 : GPT-6.3 Astra est loin devant (1938 Elo).",
+      "confidence": "high"
     },
     "surgeons": {
       "score": 5,
-      "justification": "85,1 % de rappel sur bugs critiques en revue CodeRabbit à high (82,5 % dès low) et #1 Terminal-Bench 4.1 (73,7 %) ; surveiller les faux positifs sécurité sur les revues défensives (#119720) et le volume de commentaires en PR (précision 38,5 %)."
+      "justification": "53,2 % sur FrontierCode-AA 2.0 à high : le meilleur des 20 modèles, chacun à son effort conseillé. CWE-bench v2 confirme en sécurité, avec 75,7 % à high (il faut 70 %) : 5.",
+      "confidence": "high"
     },
     "data_scouts": {
       "score": 3,
-      "justification": "#1 MLCR-AA (58,9 %) sur dossiers longs (25K–64K) et fenêtre 1M à tarif plat, mais tarif API de 4 $/20 $/M et débit de 90 tok/s (OpenRouter) peu compétitifs pour l'exploration massive ; auto-compaction par défaut près de 400K dans Claude Code."
+      "justification": "Il lit bien le code : 57,3 % sur SWE-Atlas-QnA à medium, l'effort conseillé. Son prix pèse : 4 $ par million de tokens en entrée. Niveau moyen : 3,12, donc 3. Le tarif reste le même sur toute sa fenêtre de 1M de tokens.",
+      "confidence": "high"
     },
     "joker": {
-      "score": 5,
-      "justification": "#1 DeepRSI v1.1 (1987 Elo sur horizon 48 h, meilleur score sur 7/13 tâches à 150 $/tâche vs 790 $ pour GPT-6.3 Astra) et 80,0 % sur Terminal-Bench-Science 0.1 ; adapté aux problèmes ouverts longs à effort high–xhigh ou max."
+      "score": 4,
+      "justification": "73,3 % sur Terminal-Bench-Science 0.1 à xhigh, l'effort conseillé : 4 (seuil à 65 %). HLE-Diamond confirme avec 74,8 %. Pour un 5, il faut être à 4 points du premier, GPT-6.3 Astra (79,0 %) : la marge d'erreur du test pourrait suffire.",
+      "confidence": "medium",
+      "borderlineWith": [
+        5
+      ]
     },
     "auditor": {
       "score": 4,
-      "justification": "Rappel CodeRabbit de 75,5 % (85,1 % bugs critiques) à high et baisse des hallucinations (31 % vs 50 % pour Opus 5.5 sur AA-Omniscience), mais précision PR en recul à 38,5 % (20,3 commentaires/PR), recul sur AA-Briefcase v1.1 (1757 Elo vs 1789 pour Opus 5.5) et blocages sécurité en audit défensif (#119720)."
+      "justification": "F2 de 77,4 sur MacroscopeBench à high, l'effort conseillé : 4 (il faut 73). C'est le seul des trois tests de relecture qui le couvre, donc pas de 5 possible. Il commente beaucoup : 38,5 % de remarques justes chez CodeRabbit.",
+      "confidence": "low"
     }
   },
   "variants": [
@@ -699,6 +709,42 @@
       "url": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card",
       "type": "system_card",
       "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Arena : jeu de données des classements (suivi des consignes, tâches réussies, WebDev)",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Artificial Analysis : Coding Agent Index et SWE-Atlas-QnA",
+      "url": "https://artificialanalysis.ai/agents/coding-agents",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Vals AI : Vibe Code Bench v1.1.1",
+      "url": "https://www.vals.ai/benchmarks/vibe-code-v1-1-1",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Collinear AI : CWE-bench v2",
+      "url": "https://cwe-bench.collinear.ai",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Vals AI : SWE-bench Multimodal",
+      "url": "https://www.vals.ai/benchmarks/swebench-multimodal",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "MacroscopeBench : test de relecture de code",
+      "url": "https://macroscope.com/benchmark",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
     }
   ],
   "engine": {

@@ -35,31 +35,44 @@
   "roleScores": {
     "lead": {
       "score": 2,
-      "justification": "47 sur Artificial Analysis Intelligence Index v5.1.1 à max, mais arrêts prématurés de tour dans Codex, y compris juste après l'approbation d'un plan (codex#58694, #60133, #57693) ; OpenAI recommande Sol ou Astra pour le code complexe, et 29,6 % de contournement de restrictions sans garde-fous (System Card)."
+      "justification": "À medium : 33,7 sur l'AA Intelligence Index v5.1.1 et 7,8 en suivi des consignes sur Arena. Niveau moyen : 2,36, donc 2 (il faut 2,5 pour un 3). À surveiller : il s'arrête parfois juste après l'approbation d'un plan (codex#58694).",
+      "confidence": "high"
     },
     "builders": {
-      "score": 2,
-      "justification": "48,6 sur Artificial Analysis Coding Agent Index v2.1 à max dans Codex (1,53 $ et 28,1 min par tâche), mais arrêts prématurés sur tâches multi-étapes signalés dans plusieurs tickets distincts (codex#60133, #57693, #61538, #63325) ; OpenAI recommande Sol ou Astra pour le code complexe."
+      "score": 3,
+      "justification": "48,6 sur l'AA Coding Agent Index v2.1 à max dans Codex : 3 (il faut 52 pour un 4). Ses arrêts avant la fin sont déjà comptés, car ce test tourne dans Codex. La fiche conseille medium, où l'index n'est pas publié.",
+      "confidence": "medium"
     },
     "ui_systems": {
       "score": 2,
-      "justification": "22e sur 178 de Code Arena WebDev (1694 Elo à max au 23/12/2026) et 75,52 % sur Vibe Code Bench v1.1.1 (Vals AI). La note porte sur la création d'interfaces : Terra est meilleur pour lire des captures (85 % sur MMMU-Pro, AA) ; #4/39 en créativité sur Kombai (62,0)."
+      "justification": "1694 Elo sur Code Arena WebDev à max, l'effort conseillé : 2 (il faut 1720 pour un 3). 75,52 % sur Vibe Code Bench v1.1.1, entre 70 et 80 % : ni bonus ni malus. Il est meilleur pour lire des captures que pour créer des interfaces.",
+      "confidence": "high"
     },
     "surgeons": {
       "score": 3,
-      "justification": "FrontierCode-AA 2.0 : 42,1 % à max, 37,5 % à high et 36,9 % à xhigh ; #3/11 sur Semgrep Colosseum sécurité (Macro F1 0,360 à ~0,30 $/scan). À réserver aux bugs déjà localisés : sur Bug Hunt Bench, 40,7 bugs corrigés sur 105 à max, mais 11,3 à xhigh et 9,7 à high ; exposé au rejeu base64 dans Codex (codex#28316)."
+      "justification": "36,9 % sur FrontierCode-AA 2.0 à xhigh, l'effort conseillé : 3, mais à 1,9 point du seuil (35 %). 60,0 % sur CWE-bench v2 à high, sous les 70 % du bonus. À réserver aux bugs déjà localisés.",
+      "confidence": "medium",
+      "borderlineWith": [
+        2
+      ]
     },
     "data_scouts": {
       "score": 4,
-      "justification": "Tarif API bas (1 $/5 $ par MTok, lecture cache 0,05 $, Batch/Flex −50 %), débit de 63 tok/s à medium sur Artificial Analysis (53 tok/s standard et 115 tok/s Fast sur OpenRouter), 82,7 % sur AA-LCR v1.1, 76,0 % sur GraphWalks 256K–1M, 65,0 % sur Agents' Last Exam v1.1 à xhigh et 35–285 messages/5 h sur Codex Plus/Business ; surveiller la falaise API >272K et l'écriture cache automatique dès 1 024 tokens."
+      "justification": "Bon équilibre : 54,0 % sur SWE-Atlas-QnA et 1 $ par million de tokens en entrée. Niveau moyen : 3,58, donc 4 (il faut 3,5). La lecture de code n'est mesurée qu'à max, alors que la fiche conseille medium : un peu moins bien, et il aurait 3.",
+      "confidence": "medium",
+      "borderlineWith": [
+        3
+      ]
     },
     "joker": {
       "score": 3,
-      "justification": "À effort max uniquement : 58,1 % sur Terminal-Bench-Science 0.1 (Artificial Analysis), contre 41,9 % à xhigh et 33,3 % à high. 47,3 % sur HLE-Diamond, loin de GPT-6.2 Sol max (64,0 %, et 67,6 % sur Terminal-Bench-Science) pour un coût par tâche voisin."
+      "justification": "58,1 % sur Terminal-Bench-Science 0.1 à max, l'effort conseillé : 3 (il faut 65 % pour un 4). HLE-Diamond va dans le même sens avec 47,3 %. Cette note ne vaut qu'à max : à xhigh, 41,9 % donnerait 2.",
+      "confidence": "high"
     },
     "auditor": {
-      "score": 3,
-      "justification": "Relecteur précis et peu bavard sur de vraies PR (CodeRabbit, 21/12/2026) : à high, 45,0 % de précision contre 38,4 % pour Claude Sonnet 5.6, mais 67,1 % des bugs connus trouvés contre 70,3 % ; à medium, Sonnet en trouve 11,7 points de plus. #3/11 sur Semgrep Colosseum (Macro F1 0,360). Absent de Kodus."
+      "score": 4,
+      "justification": "F2 de 77,8 sur MacroscopeBench à high : 4 (il faut 73). C'est le seul des trois tests de relecture qui le couvre, à un effort plus bas que celui conseillé (max) : la preuve est faible. Chez CodeRabbit, 45,0 % de ses remarques sont justes à high.",
+      "confidence": "low"
     }
   },
   "variants": [
@@ -805,6 +818,30 @@
       "url": "https://github.com/openai/codex/issues/58694",
       "type": "github_issue",
       "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Arena : jeu de données des classements (suivi des consignes, tâches réussies, WebDev)",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Artificial Analysis : Coding Agent Index et SWE-Atlas-QnA",
+      "url": "https://artificialanalysis.ai/agents/coding-agents",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Collinear AI : CWE-bench v2",
+      "url": "https://cwe-bench.collinear.ai",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "MacroscopeBench : test de relecture de code",
+      "url": "https://macroscope.com/benchmark",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
     }
   ],
   "engine": {

@@ -31,32 +31,42 @@
   },
   "roleScores": {
     "lead": {
-      "score": 2,
-      "justification": "Google le positionne en exécuteur sous un planificateur Neon ou Carbon ; il ne figure pas parmi les planificateurs de l'Orchestrator d'Antigravity."
+      "score": 3,
+      "justification": "50,1 sur l'AA Intelligence Index v5.1.1 à high et 9,7 en suivi des consignes sur Arena, mesuré à xhigh. Niveau moyen : 3,19, donc 3. Google le conçoit plutôt comme exécutant, sous un modèle qui planifie.",
+      "confidence": "medium"
     },
     "builders": {
-      "score": 4,
-      "justification": "Coding Agent Index 50,1 en xhigh sous Antigravity CLI (Artificial Analysis) ; 76,1 % sur sessions longues en xhigh contre 61,6 % par défaut (Bito)."
+      "score": 3,
+      "justification": "50,1 sur l'AA Coding Agent Index v2.1 à xhigh, l'effort conseillé pour le code à livrer : 3 (il faut 52 pour un 4). Les tâches réussies sur Arena vont plutôt vers 4 (15,9 à xhigh), mais c'est l'index qui fixe la note.",
+      "confidence": "high"
     },
     "ui_systems": {
       "score": 3,
-      "justification": "Code Arena WebDev 1755 (+56 sur Hydrogen, chiffre Google) ; un test tiers image-vers-HTML le juge trop fautif pour cet usage (14 relances sur 3 tests)."
+      "justification": "1756 Elo sur Code Arena WebDev à xhigh : 3 (il faut 1800 pour un 4). 74,88 % sur Vibe Code Bench v1.1.1, entre 70 et 80 % : ni bonus ni malus. Dans un test tiers, il a fallu 14 relances sur 3 essais pour copier une image en HTML.",
+      "confidence": "medium"
     },
     "surgeons": {
       "score": 3,
-      "justification": "Implémentation à 66,0 % en xhigh contre 83,5 % pour Opus 5.5 (Bito) ; une panne Redis manquée aux deux efforts testés."
+      "justification": "40,2 % sur FrontierCode-AA 2.0 à xhigh, l'effort conseillé : 3 (il faut 44 % pour un 4). Aucun autre test du rôle ne le couvre, ni CWE-bench v2, ni SWE-bench Multimodal : la preuve est faible.",
+      "confidence": "low"
     },
     "data_scouts": {
-      "score": 5,
-      "justification": "Traçage de code à 94,5 % à l’effort par défaut (Bito), 233 tok/s en xhigh et 1M de contexte en API. Résultats à vérifier : 1,70 affirmation trompeuse par réponse sur les sessions longues à l’effort par défaut (Bito)."
+      "score": 3,
+      "justification": "Lecture de code moyenne : 46,0 % sur SWE-Atlas-QnA à high, l'effort conseillé. Le prix est assez bas : 1,50 $ par million de tokens en entrée. Niveau moyen : 3,05, donc 3. Très rapide : 233 tokens par seconde à xhigh.",
+      "confidence": "high"
     },
     "joker": {
       "score": 3,
-      "justification": "AA Intelligence Index 55 en xhigh et entrées texte, image, audio, vidéo et documents ; la note tombe à 40 en medium."
+      "justification": "51,4 % sur Terminal-Bench-Science 0.1 à high : 3, mais à 1,4 point du seuil (50 %). HLE-Diamond va dans le même sens avec 57,1 %. À medium, 31,4 % donnerait 2.",
+      "confidence": "medium",
+      "borderlineWith": [
+        2
+      ]
     },
     "auditor": {
-      "score": 3,
-      "justification": "Étape d'audit à 73,5 % en xhigh contre 81,2 % pour Opus 5.5 (Bito) ; hallucination AA-Omniscience de 18,1 % en xhigh."
+      "score": 2,
+      "justification": "Aucun test de relecture de code retenu par Takt ne le couvre : ni Kodus, ni MacroscopeBench, ni Ironbee. Takt ne le propose donc pas comme relecteur.",
+      "unmeasured": true
     }
   },
   "strengths": [
@@ -832,6 +842,18 @@
       "url": "https://github.com/traycerai/traycer/issues/5174",
       "type": "github_issue",
       "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Arena : jeu de données des classements (suivi des consignes, tâches réussies, WebDev)",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Vals AI : Vibe Code Bench v1.1.1",
+      "url": "https://www.vals.ai/benchmarks/vibe-code-v1-1-1",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
     }
   ],
   "engine": {

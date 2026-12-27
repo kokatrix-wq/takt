@@ -286,6 +286,8 @@ describe('analyzeBlindSpots — effort Lead coûteux (EFFORT_COSTLY)', () => {
   const costly = (c: GeneratorConfig) => compileGuide(c).alerts.filter((a) => a.code === 'EFFORT_COSTLY');
 
   it('avertit pour Fable Lead à max, avec les deux coûts, l’unité et le repli', () => {
+    // La conséquence cite des notes réelles : elle se lit dans la fiche, elle n'est pas figée ici.
+    const { consequence } = MODELS.find((m) => m.id === fable)!.costlyEfforts![0]!;
     const [alert, ...rest] = costly(config({}));
     expect(rest).toEqual([]);
     expect(alert).toMatchObject({
@@ -293,7 +295,7 @@ describe('analyzeBlindSpots — effort Lead coûteux (EFFORT_COSTLY)', () => {
       severity: 'warning',
       title: 'Effort "max" coûteux sur claude-fable-5-2',
       detail:
-        "32,67 $ à max contre 11,00 $ à high, par tâche de l'indice général d'Artificial Analysis v5.1.1. À high, la note Lead passe de 4/5 à 3/5.",
+        `32,67 $ à max contre 11,00 $ à high, par tâche de l'indice général d'Artificial Analysis v5.1.1. ${consequence}`,
       remediation: '"max" reste un choix valable et recommandé ; pour payer moins, repliez le Lead sur "high".',
       fallbackEffort: 'high',
     });

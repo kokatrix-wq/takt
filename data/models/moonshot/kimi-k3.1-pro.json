@@ -33,32 +33,51 @@
   },
   "roleScores": {
     "lead": {
-      "score": 3,
-      "justification": "Note fixée par le propriétaire de Takt le 26 décembre 2026. La grille donne moins : Artificial Analysis Intelligence Index v5.1.1, 43,2 à max, départ à 2 ; ce serait 1 en comptant un −1 pour l'incident publié par Vals AI (travail déclaré fait et vérifié sans l'être), un cas isolé. Pas de bonus : aucune mesure du respect des consignes en session longue. À high, l'indice n'est pas publié."
+      "score": 2,
+      "justification": "À max, l'effort conseillé : 43,2 sur l'AA Intelligence Index v5.1.1 et 3,7 en suivi des consignes sur Arena. Niveau moyen : 2,43, donc 2 (il faut 2,5 pour un 3). Un peu mieux en suivi des consignes, et il aurait 3.",
+      "confidence": "medium",
+      "borderlineWith": [
+        3
+      ]
     },
     "builders": {
       "score": 3,
-      "justification": "Artificial Analysis Coding Agent Index v2.1 dans Kimi Code CLI : 48,6 à max, départ à 3, sans ajustement. Pas de bonus : 2,94 $ par tâche de code, au-dessus du seuil de 1,50 $, et absent de Vals Code Migration v1.1 et de CursorBench 4.1. Cette note vaut à max seulement : à high (39,1 et 2,50 $ par tâche), elle serait de 2."
+      "justification": "48,6 sur l'AA Coding Agent Index v2.1 dans Kimi Code CLI à max, l'effort conseillé : 3 (il faut 52 pour un 4). À high, son effort de repli, il tombe à 39,1, ce qui donnerait 2.",
+      "confidence": "high"
     },
     "ui_systems": {
       "score": 2,
-      "justification": "Code Arena WebDev : 1682 Elo à max, 26e au 23/12/2026, départ à 2, sans ajustement. Vibe Code Bench v1.1.1 à 71,46 % à max (Vals AI) ne donne ni bonus ni malus. Note mesurée à max seulement."
+      "justification": "1682 Elo sur Code Arena WebDev à max : 2 (il faut 1720 pour un 3). 71,46 % sur Vibe Code Bench v1.1.1, juste au-dessus des 70 % sous lesquels il perdrait un point et tomberait à 1.",
+      "confidence": "medium",
+      "borderlineWith": [
+        1
+      ]
     },
     "surgeons": {
       "score": 2,
-      "justification": "FrontierCode-AA 2.0 (Artificial Analysis) : 25,5 % à max, départ à 2, sans ajustement. Pas de bonus : 45,3 % au premier essai sur CWE-bench v2 à high, sous le seuil de 70 %. Note mesurée à max seulement, et juste au-dessus du seuil de 25 %."
+      "justification": "25,5 % sur FrontierCode-AA 2.0 à max, l'effort conseillé : 2, à un demi-point du seuil (25 %). Faible en sécurité : 45,3 % sur CWE-bench v2 à high, loin des 70 % du bonus.",
+      "confidence": "medium",
+      "borderlineWith": [
+        1
+      ]
     },
     "data_scouts": {
-      "score": 2,
-      "justification": "2 $ par million de tokens en entrée, départ à 3. −1 : 33 tokens par seconde sur l'API de Moonshot selon Artificial Analysis, à high comme à max, sous le seuil de 60. L'hallucination (37,3 % sur AA-Omniscience v1.1 à max) reste sous le seuil de 50 %. Un hébergeur plus rapide au même prix changerait la note."
+      "score": 3,
+      "justification": "Il lit bien le code : 57,3 % sur SWE-Atlas-QnA à high. Son prix est moyen : 2 $ par million de tokens en entrée. Niveau moyen : 3,47, donc 3, tout près des 3,5 du 4. Lent : 33 tokens par seconde sur l'API de Moonshot.",
+      "confidence": "medium",
+      "borderlineWith": [
+        4
+      ]
     },
     "joker": {
       "score": 2,
-      "justification": "Terminal-Bench-Science 0.1 : 34,3 % à max, chez Artificial Analysis comme chez Vals AI, départ à 2, sans ajustement. Pas de bonus : 37,3 % sur HLE-Diamond. Pas de malus : aucun refus sur les 966 essais du Coding Agent Index v2.1. Note mesurée à max seulement. Au-delà de 256K, sous Kimi Code, la passerelle bloque les requêtes de plus de 2 Mio (kimi-code#4984)."
+      "justification": "34,3 % sur Terminal-Bench-Science 0.1 à max, l'effort conseillé : 2 (il faut 50 % pour un 3). HLE-Diamond va dans le même sens avec 37,3 %.",
+      "confidence": "high"
     },
     "auditor": {
       "score": 4,
-      "justification": "Kodus Code Review Bench, mode Balanced : F2 de 54,3, 2e sur 22 au 21/12/2026, effort non précisé, départ à 4, sans ajustement. Le −1 pour vérification déclarée sans avoir été faite n'est pas retenu par le propriétaire de Takt : l'incident publié par Vals AI est isolé et survenu hors relecture, pendant une tâche de code. Pas de bonus : 28e sur 29 sur CWE-bench v2 (45,3 % à high)."
+      "justification": "F2 de 54,3 sur Kodus en mode Balanced, 2e sur 22 : 4 (seuil à 44). C'est le seul des trois tests de relecture qui le couvre, et son effort n'est pas précisé : la preuve est faible et un 5 n'est pas possible.",
+      "confidence": "low"
     }
   },
   "variants": [

@@ -30,31 +30,50 @@
   "roleScores": {
     "lead": {
       "score": 2,
-      "justification": "Public Preview, et AA-Omniscience à max mesure 45,1 % de taux d'hallucination : à ne pas laisser seul arbitre. AA Intelligence Index v5.1.1 : 37."
+      "justification": "36,7 sur l'AA Intelligence Index v5.1.1 et 7,8 en suivi des consignes sur Arena. Niveau moyen : 2,48, donc 2, juste sous les 2,5 du 3. Tout est mesuré à max, un effort plus élevé que celui retenu ici (high) : la preuve est faible.",
+      "confidence": "low",
+      "borderlineWith": [
+        3
+      ]
     },
     "builders": {
       "score": 3,
-      "justification": "Coding Agent Index 47,5 dans Mistral Vibe à max pour 0,63 $/tâche (43 au lancement), derrière DeepSeek V4.1 Flash 1214 (49) ; Terminal-Bench 4.1 mesuré par Vals à 46,97 % (#20/50)."
+      "justification": "47,5 sur l'AA Coding Agent Index v2.1 dans Mistral Vibe : 3 (il faut 52 pour un 4). Mesuré seulement à max, alors que la fiche conseille high : la preuve est faible. Le coût est affiché à part : 0,63 $ par tâche.",
+      "confidence": "low"
     },
     "ui_systems": {
-      "score": 3,
-      "justification": "Vibe Code Bench v1.1.1 à 72,30 % (#25/64, Vals, max) : milieu de tableau ; l'avance en front-end ne repose que sur un benchmark interne de Mistral."
+      "score": 2,
+      "justification": "1657 Elo sur Code Arena WebDev à max : 2, à 7 points du seuil (1650), moins que la marge d'erreur. 72,30 % sur Vibe Code Bench v1.1.1, entre 70 et 80 % : ni bonus ni malus.",
+      "confidence": "medium",
+      "borderlineWith": [
+        1
+      ]
     },
     "surgeons": {
-      "score": 3,
-      "justification": "Code Migration v1.1 à 66,63 % (#10/36, Vals, max), mais Terminal-Bench 4.1 à 46,97 % (#20/50)."
+      "score": 1,
+      "justification": "24,9 % sur FrontierCode-AA 2.0 à max : 1, à 0,1 point du seuil du 2 (25 %). Aucun autre test du rôle ne le couvre. Il est meilleur pour migrer du code : 66,63 % sur Code Migration v1.1.",
+      "confidence": "low",
+      "borderlineWith": [
+        2
+      ]
     },
     "data_scouts": {
-      "score": 4,
-      "justification": "Tarif bas (0,21 $/0,60 $ par MTok, cache 0,025 $), 151 tok/s mesurés à max et fenêtre de 1M ; aucun benchmark dédié à l'exploration de dépôt."
+      "score": 5,
+      "justification": "Il lit très bien le code, 62,9 % sur SWE-Atlas-QnA à max, pour 0,21 $ par million de tokens en entrée. Niveau moyen : 4,45, le meilleur des 20 modèles : 5. La lecture n'est mesurée qu'à max, plus haut que l'effort conseillé (high).",
+      "confidence": "medium"
     },
     "joker": {
-      "score": 2,
-      "justification": "CritPt v2 Hard à 53,5 % (meilleur modèle ouvert selon Mistral), mais HLE-Diamond à 32,7 % et Coding Agent Index (47,5) un peu derrière DeepSeek V4.1 Flash 1214 (49)."
+      "score": 1,
+      "justification": "23,3 % sur Terminal-Bench-Science 0.1 : 1 (il faut 30 % pour un 2). HLE-Diamond donne 32,7 %. Les deux tests sont mesurés à max, un effort plus élevé que celui retenu ici (high) : la preuve est faible.",
+      "confidence": "low"
     },
     "auditor": {
-      "score": 3,
-      "justification": "AA Cyber Index 65, en tête des poids ouverts (DeepsecBench-AA F2 45 %) ; aucun benchmark de revue de code publié et hallucinations élevées."
+      "score": 4,
+      "justification": "F2 de 46,8 sur Kodus en mode Balanced, effort non précisé : 4 (il faut 44). C'est le seul des trois tests de relecture qui le couvre, et la marge d'erreur pourrait donner 3 : la preuve est faible.",
+      "confidence": "low",
+      "borderlineWith": [
+        3
+      ]
     }
   },
   "strengths": [
@@ -622,6 +641,18 @@
       "url": "https://artificialanalysis.ai/agents/coding-agents",
       "type": "benchmark",
       "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Arena : jeu de données des classements (suivi des consignes, tâches réussies, WebDev)",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Kodus : Code Review Bench",
+      "url": "https://codereviewbench.com",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
     }
   ],
   "engine": {

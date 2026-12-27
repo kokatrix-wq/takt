@@ -37,31 +37,51 @@
   "roleScores": {
     "lead": {
       "score": 3,
-      "justification": "AA Intelligence Index v5.1.1 à 52 à effort max (38 à high, 28 à medium) et AA Coding Agent Index un point sous Sonnet 5.6 dans Claude Code, dépassé par Sonnet 5.6 (59 max / 49 medium) et Opus 5.5/5.6 ; Anthropic recommande un modèle Opus pour les travaux ouverts complexes nécessitant un jugement soutenu."
+      "justification": "À high, l'effort conseillé : 37,7 sur l'AA Intelligence Index v5.1.1 et 10,6 en suivi des consignes sur Arena. Niveau moyen : 2,75, donc 3. Il suit mieux les consignes qu'il ne raisonne.",
+      "confidence": "high"
     },
     "builders": {
-      "score": 4,
-      "justification": "Solide sur le code agentique bien borné au tarif plat 2 $/10 $/M (cache read 0,10 $/M) et 98–113 tok/s : Terminal-Bench 4.0 à 70,6 % (Anthropic), Terminal-Bench 4.1 à 63,64 % et Vals Index à 69,67 % (Vals AI), CursorBench 4.0 à 55,5 % ; nettement devancé par Sonnet 5.6 sur FrontierCode 2.0 à medium (15 % vs 47 %)."
+      "score": 2,
+      "justification": "29,5 sur l'AA Coding Agent Index v2.1 à medium et 56,3 à max, soit environ 38,4 à high, l'effort conseillé : 2, au ras du seuil (38). C'est une estimation entre deux mesures : un peu plus bas, et il aurait 1.",
+      "confidence": "medium",
+      "borderlineWith": [
+        1
+      ]
     },
     "ui_systems": {
       "score": 3,
-      "justification": "Bon niveau sur les interfaces applicatives (80,88 % sur Vibe Code Bench v1.1.1, #1 sur v1.1 à 92,39 %, et 58,33 % sur SWE-bench Multimodal), mais les graphiques et schémas techniques denses requièrent des outils crop/zoom et Sonnet 5.6 corrige 34 % de bugs design supplémentaires."
+      "justification": "1710 Elo sur Code Arena WebDev à high donne 2 (il faut 1720 pour un 3). Il gagne un point grâce à 80,88 % sur Vibe Code Bench v1.1.1 (bonus dès 80 %). Les deux résultats sont tout près d'un seuil : la note pourrait être 2 comme 4.",
+      "confidence": "medium",
+      "borderlineWith": [
+        2,
+        4
+      ]
     },
     "surgeons": {
-      "score": 5,
-      "justification": "Migration et refactoring ciblés : 86,88 % sur Vals Code Migration v1.1, 84,20 % sur BIRD Mini-Dev SQL, 83,5 % de précision Kodus Balanced à 0,542 $/PR. À réserver aux changements bornés : son rappel de bugs en revue reste modéré (26,4 % Kodus ; 34,7 % à low sur CodeRabbit, contre 70,3 % pour Sonnet 5.6)."
+      "score": 2,
+      "justification": "25,5 % sur FrontierCode-AA 2.0 à high, l'effort conseillé : 2, à un demi-point du seuil (25 %). 61,4 % sur CWE-bench v2 et 58,33 % sur SWE-bench Multimodal : ni bonus ni malus. À max, un effort déconseillé, il monte à 41,9 %.",
+      "confidence": "medium",
+      "borderlineWith": [
+        1
+      ]
     },
     "data_scouts": {
       "score": 3,
-      "justification": "Fenêtre 1M native à tarif plat (2 $/10 $/M, cache read 0,10 $/M), #3 sur BIRD Mini-Dev SQL (84,20 % sur 1 500 requêtes), 1804 Elo sur AA-Briefcase et 44 % sur GDP.pdf (devant Sonnet 5.6), mais seuil fiable non documenté, auto-compaction par défaut près de 400K dans Claude Code et seulement 65 % d'erreurs repérées sur l'audit de 540 pages (vs 94 % pour Sonnet 5.6)."
+      "justification": "Lecture de code faible à medium, l'effort conseillé : 42,5 % sur SWE-Atlas-QnA. Prix moyen : 2 $ par million de tokens en entrée. Niveau moyen : 2,73, donc 3. En SQL, il est bon : 84,20 % sur BIRD Mini-Dev.",
+      "confidence": "high"
     },
     "joker": {
       "score": 2,
-      "justification": "Inadapté à la recherche longue ou très ouverte : inversion de score à effort max sur FrontierCode, 37,5 min/tâche et 349k tokens de sortie à max sur AA Index (12,24 $/tâche pour un score de 52), et faibles scores indépendants sur HLAB-Vals-1.1 (10,42 %) et ProgramBench (6,50 %)."
+      "justification": "34,3 % sur Terminal-Bench-Science 0.1 à high, l'effort conseillé : 2 (il faut 50 % pour un 3). HLE-Diamond va dans le même sens avec 33,8 %.",
+      "confidence": "high"
     },
     "auditor": {
       "score": 3,
-      "justification": "Revue de PR précise et peu bruyante (83,5 % de précision Kodus Balanced, #2 ; 10,4 commentaires/PR et F1 supérieur à Sonnet 5.6 à partir de high sur CodeRabbit) et bons résultats sur AA-Briefcase (1804 Elo) et GDP.pdf (44 %), mais taux d'hallucination de 43 % sur AA-Omniscience (51 % de précision), rappel CodeRabbit en retrait (34,7 % low → 60,8 % xhigh ; 50,8 % bugs critiques à low) et 11,7 % d'usage dissimulé au test d'honnêteté Anthropic."
+      "justification": "F2 de 30,6 sur Kodus, 62,1 sur MacroscopeBench à high et 61,7 sur Ironbee à l'effort par défaut. Niveau moyen : 2,64, donc 3. La marge d'erreur d'Ironbee pourrait donner 2. Peu de fausses alertes, mais il ne trouve que 26,4 % des bugs chez Kodus.",
+      "confidence": "medium",
+      "borderlineWith": [
+        2
+      ]
     }
   },
   "strengths": [
@@ -680,6 +700,36 @@
       "url": "https://github.com/anomalyco/opencode/issues/71199",
       "type": "github_issue",
       "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Arena : jeu de données des classements (suivi des consignes, tâches réussies, WebDev)",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Artificial Analysis : Coding Agent Index et SWE-Atlas-QnA",
+      "url": "https://artificialanalysis.ai/agents/coding-agents",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Collinear AI : CWE-bench v2",
+      "url": "https://cwe-bench.collinear.ai",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "MacroscopeBench : test de relecture de code",
+      "url": "https://macroscope.com/benchmark",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Ironbee : test de relecture de code",
+      "url": "https://ironbee.ai/blog/the-honest-raw-llm-code-review-benchmark",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
     }
   ],
   "engine": {
@@ -715,7 +765,7 @@
       "cveSecurity": false,
       "lowHallucination": false
     },
-    "rationale": "Chirurgien brownfield borné (2 $/10 $/M, tarif plat sur 1M ; classé « Active (legacy) » par Anthropic depuis Sonnet 5.6) : 86,88 % Vals Code Migration v1.1, 84,20 % BIRD SQL, 83,5 % précision Kodus Balanced, 1804 Elo AA-Briefcase, 98–113 tok/s ; utile surtout pour ZDR, revue PR à faible bruit et repli filtres bio/crypto de Sonnet 5.6 ; rester à medium/high.",
+    "rationale": "Repli pour tâches bornées en brownfield (2 $/10 $/M, tarif plat sur 1M ; classé « Active (legacy) » par Anthropic depuis Sonnet 5.6) : 86,88 % Vals Code Migration v1.1, 84,20 % BIRD SQL, 83,5 % précision Kodus Balanced, 1804 Elo AA-Briefcase, 98–113 tok/s ; utile surtout pour ZDR, revue PR à faible bruit et repli filtres bio/crypto de Sonnet 5.6 ; rester à medium/high.",
     "pitfalls": [
       {
         "id": "sonnet-5-5-max-inversion",

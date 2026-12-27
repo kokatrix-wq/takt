@@ -31,32 +31,52 @@
   },
   "roleScores": {
     "lead": {
-      "score": 2,
-      "justification": "Antigravity ne le propose pas comme planificateur d’Orchestrator, seulement comme exécuteur de repli après Helium ; au défaut medium, 36 à l’AA Intelligence Index v5.1.1 contre 47 en high."
+      "score": 3,
+      "justification": "36,4 sur l'AA Intelligence Index v5.1.1 à medium et 9,4 en suivi des consignes sur Arena, mesuré à xhigh. Niveau moyen : 2,60, donc 3 de peu (il faut 2,5). Un peu moins bien en suivi des consignes, et il aurait 2.",
+      "confidence": "medium",
+      "borderlineWith": [
+        2
+      ]
     },
     "builders": {
       "score": 3,
-      "justification": "56,1 % à Terminal-Bench 4.1 en high (Artificial Analysis) et 76,16 % à Vibe Code Bench v1.1.1 (14e sur 64, Vals, xhigh) à 1,50 $/7,50 $ ; Helium, son successeur au même prix, fait mieux sur SWE-sweep (18,9 % contre 13,5 %, Antigravity CLI)."
+      "justification": "50,4 sur l'AA Coding Agent Index v2.1 à high, l'effort conseillé : 3 (il faut 52 pour un 4). Les tâches réussies sur Arena sont bonnes (15,4), mais mesurées à xhigh, un effort que la fiche déconseille.",
+      "confidence": "medium"
     },
     "ui_systems": {
-      "score": 3,
-      "justification": "76,16 % à Vibe Code Bench v1.1.1 (14e sur 64, Vals) et Google le destine au prototypage web ; sur Code Arena WebDev, Helium le devance (1755 contre 1699, chiffres Google)."
+      "score": 2,
+      "justification": "1697 Elo sur Code Arena WebDev : 2 (il faut 1720 pour un 3). 76,16 % sur Vibe Code Bench v1.1.1, entre 70 et 80 % : ni bonus ni malus. Le premier test n'existe qu'à xhigh, un effort que la fiche déconseille.",
+      "confidence": "medium"
     },
     "surgeons": {
       "score": 3,
-      "justification": "68,1 % à CWE-bench v2 (Antigravity, mesuré par Collinear, repris par Google) ; Google recommande Carbon pour le débogage difficile et la vérification de sécurité."
+      "justification": "36,3 % sur FrontierCode-AA 2.0 à high, l'effort conseillé : 3, à 1,3 point du seuil (35 %). 68,1 % sur CWE-bench v2 à high : il manque 1,9 point pour le bonus de sécurité. La note pourrait donc être 2 comme 4.",
+      "confidence": "medium",
+      "borderlineWith": [
+        2,
+        4
+      ]
     },
     "data_scouts": {
       "score": 3,
-      "justification": "Peu cher et rapide (1,50 $/7,50 $, 183 à 206 tok/s selon l’effort), mais Google désigne Helium comme son successeur pour le volume et les sous-agents au même prix, avec 86,8 % contre 58,5 % sur GraphWalks 256K–1M."
+      "justification": "54,6 % sur SWE-Atlas-QnA, mesuré à high, et 1,50 $ par million de tokens en entrée. Niveau moyen : 3,48, donc 3, à un cheveu des 3,5 du 4. Rapide : 183 à 206 tokens par seconde selon l'effort.",
+      "confidence": "medium",
+      "borderlineWith": [
+        4
+      ]
     },
     "joker": {
       "score": 1,
-      "justification": "Pas un recours : à Terminal-Bench 4.1, xhigh ne dépasse pas high (56,1 % dans les deux cas, Artificial Analysis) et Google oriente les problèmes durs vers Carbon ou Neon."
+      "justification": "17,6 % sur Terminal-Bench-Science 0.1 à medium, l'effort retenu : 1 (il faut 30 % pour un 2). Il fait mieux sur HLE-Diamond, avec 47,7 %, mais ce second test ne sert qu'à confirmer un 5. À high, 44,8 % donnerait 2.",
+      "confidence": "high"
     },
     "auditor": {
-      "score": 2,
-      "justification": "Peu d’hallucinations en connaissance fermée (8,5 % en xhigh à AA-Omniscience contre 18,1 % pour Helium), mais Google recommande Carbon pour la vérification de sécurité et un retour terrain signale des « terminé » non tenus."
+      "score": 3,
+      "justification": "F2 de 72,7 sur MacroscopeBench à high, l'effort conseillé : 3, juste sous les 73 du 4. C'est le seul des trois tests de relecture qui le couvre : la preuve est faible. Un retour de terrain signale des « terminé » non tenus.",
+      "confidence": "low",
+      "borderlineWith": [
+        4
+      ]
     }
   },
   "strengths": [
@@ -729,6 +749,30 @@
       "url": "https://github.com/traycerai/traycer/issues/5174",
       "type": "github_issue",
       "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Arena : jeu de données des classements (suivi des consignes, tâches réussies, WebDev)",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Artificial Analysis : Coding Agent Index et SWE-Atlas-QnA",
+      "url": "https://artificialanalysis.ai/agents/coding-agents",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Collinear AI : CWE-bench v2",
+      "url": "https://cwe-bench.collinear.ai",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "MacroscopeBench : test de relecture de code",
+      "url": "https://macroscope.com/benchmark",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
     }
   ],
   "engine": {

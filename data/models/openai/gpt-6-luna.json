@@ -30,31 +30,41 @@
   "roleScores": {
     "lead": {
       "score": 1,
-      "justification": "Artificial Analysis Intelligence Index v5.1.1 : 24,4 à max, 20,6 à xhigh, 18,8 à high, départ à 1 à tous les efforts (seuil du 2 : 35). Aucun ajustement ne peut baisser la note davantage. À signaler : une session parente sous Luna a lancé seule trois sous-agents GPT-6.2 Astra (codex#65766)."
+      "justification": "18,8 sur l'AA Intelligence Index v5.1.1 à high, l'effort conseillé. En suivi des consignes sur Arena, environ −0,4, estimé entre medium et max. Niveau moyen : 1,08, donc 1. Même à max, l'index ne monte qu'à 24,4.",
+      "confidence": "high"
     },
     "builders": {
       "score": 1,
-      "justification": "Artificial Analysis Coding Agent Index v2.1 dans Codex : 25,9 à max, seul effort publié, départ à 1 (seuil du 2 : 38). +1 : 0,19 $ par tâche, sous le seuil de 1,50 $. −1 : arrêts prématurés signalés dans plusieurs tickets distincts à low et medium (codex#61367, #66698, #68586, #68783) et sur VulcanBench, malus retenu par le propriétaire de Takt (26 décembre 2026). Total nul ; sans ce malus, la note serait 2. Une petite tâche bien décrite reste possible à high, avec des tests."
+      "justification": "25,9 sur l'AA Coding Agent Index v2.1 dans Codex à max : 1 (il faut 38 pour un 2). Ses arrêts avant la fin sont déjà comptés, car ce test tourne dans Codex. La fiche conseille high, un effort que ce test n'a pas mesuré.",
+      "confidence": "medium"
     },
     "ui_systems": {
       "score": 1,
-      "justification": "Code Arena WebDev : 1581 Elo à max, 65e au 23/12/2026, départ à 1 (seuil du 2 : 1650). −1 sans effet, la note étant déjà au minimum : 65,31 % sur Vibe Code Bench v1.1.1 (Vals AI), sous le seuil de 70 %. Dans Codex, les images renvoyées à chaque tour alourdissent aussi les sessions (codex#28316)."
+      "justification": "1581 Elo sur Code Arena WebDev à max : 1 (il faut 1650 pour un 2). 65,31 % sur Vibe Code Bench v1.1.1, sous 70 % : ce malus d'un point ne change rien, la note est déjà au minimum.",
+      "confidence": "medium"
     },
     "surgeons": {
       "score": 1,
-      "justification": "FrontierCode-AA 2.0 : 18,6 % à high, l'effort conseillé, départ à 1. À max, 25,2 % donnerait un départ à 2, ramené à 1 par le −1 : 37,50 % sur SWE-bench Multimodal (Vals AI), sous le seuil de 45 %. La note est donc 1 dans les deux cas. En appui : 12,6 % à max sur Terminal-Bench 4.1 selon Artificial Analysis."
+      "justification": "18,6 % sur FrontierCode-AA 2.0 à high, l'effort conseillé : 1 (il faut 25 % pour un 2). 37,50 % sur SWE-bench Multimodal, sous 45 % : ce malus d'un point ne change rien, la note est déjà au minimum.",
+      "confidence": "high"
     },
     "data_scouts": {
-      "score": 4,
-      "justification": "0,10 $ par million de tokens en entrée, départ à 5. −1 : 84,9 % d'hallucination à high et 79,3 % à max sur AA-Omniscience v1.1, au-dessus du seuil de 50 % à tous les efforts. Pas de bonus : 126 tokens par seconde à high selon Artificial Analysis, sous le seuil de 150, et 52,27 % sur BIRD Mini-Dev, sous le seuil de 80 %. Point fort : extraction, classification et triage à gros volume, y compris par l'API Decisions. À éviter pour des faits non fournis dans le contexte."
+      "score": 3,
+      "justification": "Presque gratuit : 0,10 $ par million de tokens en entrée. Mais il comprend mal un dépôt : 38,4 % sur SWE-Atlas-QnA, même à max. Niveau moyen : 3,33, donc 3. Utile pour trier ou extraire en masse, pas pour des faits absents du texte fourni.",
+      "confidence": "medium"
     },
     "joker": {
       "score": 1,
-      "justification": "Terminal-Bench-Science 0.1 (Artificial Analysis) : 8,6 % à max, 2,9 % à high, départ à 1 (seuil du 2 : 30 %), sans ajustement. En appui : 4,29 % chez Vals AI et 22,2 % à max sur HLE-Diamond."
+      "justification": "2,9 % sur Terminal-Bench-Science 0.1 à high, l'effort conseillé : 1 (il faut 30 % pour un 2). Même à max, il reste à 8,6 %. HLE-Diamond va dans le même sens : 15,6 % à high.",
+      "confidence": "high"
     },
     "auditor": {
-      "score": 1,
-      "justification": "Kodus Code Review Bench, mode Balanced : F2 de 5,4, dernier sur 22, avec 11 bugs trouvés sur 250, départ à 1 (seuil du 2 : 15), sans ajustement. La mesure date du 7 novembre 2026, à l'effort par défaut de l'API, où Luna raisonne très peu (environ 25 tokens par PR) ; aucun résultat Kodus à high."
+      "score": 2,
+      "justification": "Trois tests, tous faibles : F2 de 5,4 sur Kodus, 57,4 sur MacroscopeBench à high et 44,2 sur Ironbee à xhigh. Niveau moyen : 1,53, donc 2 de justesse (il faut 1,5). Kodus l'a testé à son effort par défaut, presque sans raisonnement.",
+      "confidence": "medium",
+      "borderlineWith": [
+        1
+      ]
     }
   },
   "variants": [
@@ -905,6 +915,18 @@
       "url": "https://github.com/openai/codex/issues/66698",
       "type": "github_issue",
       "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "MacroscopeBench : test de relecture de code",
+      "url": "https://macroscope.com/benchmark",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Ironbee : test de relecture de code",
+      "url": "https://ironbee.ai/blog/the-honest-raw-llm-code-review-benchmark",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
     }
   ],
   "engine": {

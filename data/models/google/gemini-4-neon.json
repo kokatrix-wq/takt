@@ -34,31 +34,50 @@
   "roleScores": {
     "lead": {
       "score": 4,
-      "justification": "Artificial Analysis Intelligence Index v5.1.1 : 59,4 à xhigh, 56,8 à high, départ à 4 aux deux efforts, sans ajustement. Bonus écarté par le propriétaire de Takt (26 décembre 2026) : dans Devin, les consignes sont répétées 25,1 % moins souvent qu'avec Opus 5.5, mais la mesure ne compare que deux modèles, sans préciser l'effort. Avec ce bonus, la note serait 5. Coût : 4,36 $ par tâche à high, sous le seuil de 7 $."
+      "justification": "56,8 sur l'AA Intelligence Index v5.1.1 à high, l'effort conseillé, et 15,6 en suivi des consignes sur Arena à xhigh. Niveau moyen : 3,94, donc 4. Il reste sous le groupe de tête : Claude Fable 5.2 atteint 4,45.",
+      "confidence": "medium"
     },
     "builders": {
-      "score": 5,
-      "justification": "Artificial Analysis Coding Agent Index v2.1 dans Antigravity CLI : 58,8 à xhigh, seul effort publié, départ à 5, sans ajustement. Second appui indépendant : 2e sur CursorBench 4.1 (65,4 % à xhigh, 63,7 % à high). Pas de malus : 4,36 $ par tâche de l'Intelligence Index à high, l'effort conseillé ; à xhigh, ce serait 7,54 $, au-dessus du seuil de 7 $."
+      "score": 4,
+      "justification": "55,2 sur l'AA Coding Agent Index v2.1 à high, l'effort conseillé : 4 (seuil à 52). Les tâches réussies sur Arena vont dans le même sens (19,4 à xhigh). À xhigh, l'index monte à 58,8, assez pour un 5, mais Takt note à l'effort conseillé.",
+      "confidence": "medium"
     },
     "ui_systems": {
       "score": 4,
-      "justification": "Code Arena WebDev : 1762 Elo à xhigh, 9e au 23/12/2026, départ à 3. +1 : 80,23 % sur Vibe Code Bench v1.1.1 à xhigh (Vals AI), juste au-dessus du seuil de 80 %. Le −1 pour défaut visuel n'est pas retenu par le propriétaire de Takt (26 décembre 2026) : un seul test vérifié montre un affichage cassé, en 3D. Avec ce malus, la note serait 3."
+      "justification": "1762 Elo sur Code Arena WebDev à xhigh donne 3 (il faut 1800 pour un 4). Il gagne un point grâce à 80,23 % sur Vibe Code Bench v1.1.1. Ce bonus commence à 80 % : il tient donc à très peu.",
+      "confidence": "medium",
+      "borderlineWith": [
+        3
+      ]
     },
     "surgeons": {
       "score": 4,
-      "justification": "FrontierCode-AA 2.0 (Artificial Analysis) : 43,3 % à high, départ à 3. +1 : 70,7 % au premier essai sur CWE-bench v2 à high (250 tâches, 5e). Note retenue à high, l'effort conseillé pour ce rôle ; à xhigh (44,4 %), elle serait de 5. Absent de SWE-bench Multimodal."
+      "justification": "43,3 % sur FrontierCode-AA 2.0 à high, l'effort conseillé, donne 3 (il faut 44 % pour un 4). Il gagne un point en sécurité : 70,7 % sur CWE-bench v2 à high. Ce bonus commence à 70 % : il tient à peu.",
+      "confidence": "medium",
+      "borderlineWith": [
+        3
+      ]
     },
     "data_scouts": {
-      "score": 2,
-      "justification": "3 $ par million de tokens en entrée, départ à 2, sans ajustement. Pas de bonus : 127 tokens par seconde à xhigh, sous le seuil de 150, et absent de BIRD Mini-Dev. Pas de malus : 14,4 % d'hallucination à xhigh sur AA-Omniscience v1.1, sous le seuil de 50 %."
+      "score": 3,
+      "justification": "Il lit bien le code : 59,7 % sur SWE-Atlas-QnA à high, l'effort mesuré le plus proche de celui conseillé. Son prix pèse : 3 $ par million de tokens en entrée. Niveau moyen : 3,38, donc 3. Quelques points de plus en lecture donneraient 4.",
+      "confidence": "medium",
+      "borderlineWith": [
+        4
+      ]
     },
     "joker": {
       "score": 4,
-      "justification": "Terminal-Bench-Science 0.1 (Artificial Analysis) : 71,9 % à xhigh, 65,7 % à high, départ à 4 aux deux efforts, sans ajustement. Pas de bonus : 4e sur HLE-Diamond (71,3 %) et 6e sur DeepRSI. Pas de malus : aucun refus sur les 966 essais du Coding Agent Index v2.1."
+      "justification": "71,9 % sur Terminal-Bench-Science 0.1 à xhigh, l'effort conseillé : 4 (seuil à 65 %). HLE-Diamond confirme avec 71,3 %. Pour un 5, il faut être à 4 points du premier, GPT-6.3 Astra (79,0 %) : la marge d'erreur du test pourrait suffire.",
+      "confidence": "medium",
+      "borderlineWith": [
+        5
+      ]
     },
     "auditor": {
       "score": 4,
-      "justification": "Absent de Kodus, la mesure commune : la note est plafonnée à 4. En tête chez Qodex à medium : 102 bugs plantés trouvés sur 102 et 17,3 % des commentaires humains retrouvés, devant Claude Opus 5.5 (101 ; 12,6 %). À surveiller : sur 43 revues à xhigh (Huuhka), GPT-6.2 Sol a trouvé 34 bugs graves manqués par Neon, contre 17 dans l'autre sens."
+      "justification": "F2 de 77,1 sur MacroscopeBench à high, l'effort conseillé : 4 (il faut 73). C'est le seul des trois tests de relecture qui le couvre, donc pas de 5 possible. En appui : 102 bugs plantés trouvés sur 102 chez Qodex à medium.",
+      "confidence": "low"
     }
   },
   "strengths": [
@@ -779,6 +798,12 @@
       "url": "https://www.huuhka.net/testing-gemini-4-neon-as-a-code-reviewer/",
       "type": "field_report",
       "accessedAt": "2026-12-26"
+    },
+    {
+      "title": "MacroscopeBench : test de relecture de code",
+      "url": "https://macroscope.com/benchmark",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
     }
   ],
   "engine": {

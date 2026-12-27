@@ -33,31 +33,45 @@
   "roleScores": {
     "lead": {
       "score": 3,
-      "justification": "Artificial Analysis Intelligence Index v5.1.1 : 46,5 à max, seul effort publié, départ à 3 (seuil du 4 : 54), sans ajustement. En appui : 83,7 % sur AA-LCR v1.1, qui s'arrête à 100K tokens."
+      "justification": "46,5 sur l'AA Intelligence Index v5.1.1 et 6,6 en suivi des consignes sur Arena. Niveau moyen : 2,80, donc 3. Les deux mesures n'existent qu'à max, alors que la fiche conseille high : la preuve est faible.",
+      "confidence": "low"
     },
     "builders": {
       "score": 4,
-      "justification": "Artificial Analysis Coding Agent Index v2.1 dans Muse Code : 54,5 à max, seul effort publié, départ à 4, sans ajustement : pas de coût par tâche, faute d'API publique. En appui : 62,79 % sur Code Migration v1.1 (11e, Vals AI). Lent : 33,7 min par tâche."
+      "justification": "54,5 sur l'AA Coding Agent Index v2.1 dans Muse Code : 4 (seuil à 52). Mesuré seulement à max, alors que la fiche conseille high : la preuve est faible. Lent : 33,7 min par tâche.",
+      "confidence": "low"
     },
     "ui_systems": {
       "score": 2,
-      "justification": "Code Arena WebDev : 1722 Elo à max, 18e au 23/12/2026, départ à 3, à 2 points du seuil (1720). −1 : 68,64 % sur Vibe Code Bench v1.1.1 à max (Vals AI), sous le seuil de 70 %. Meta reconnaît aussi une faiblesse visuelle, spatiale et 3D."
+      "justification": "1722 Elo sur Code Arena WebDev à max donne 3, à 2 points du seuil (1720). Il perd un point : 68,64 % sur Vibe Code Bench v1.1.1, sous 70 %. Les deux résultats sont tout près d'un seuil : la note pourrait être 1 comme 3.",
+      "confidence": "medium",
+      "borderlineWith": [
+        1,
+        3
+      ]
     },
     "surgeons": {
       "score": 3,
-      "justification": "FrontierCode-AA 2.0 : 37,8 % à max, seul effort publié, départ à 3, sans ajustement. Pas de malus : 47,29 % sur SWE-bench Multimodal à max (Vals AI), au-dessus du seuil de 45 %. Le score de CWE-bench v2 porte sur Muse Wonder 1.0, pas sur Full."
+      "justification": "37,8 % sur FrontierCode-AA 2.0 à max : 3 (il faut 44 % pour un 4). 47,29 % sur SWE-bench Multimodal : il évite de peu le malus, qui s'applique sous 45 % et donnerait 2.",
+      "confidence": "medium",
+      "borderlineWith": [
+        2
+      ]
     },
     "data_scouts": {
-      "score": 2,
-      "justification": "Pas d'API publique, donc pas de prix : 2 au maximum, note en place conservée. Réservé aux abonnements Muse Code à 50 et 200 $ par mois. Point fort : 17,6 % d'hallucination seulement sur AA-Omniscience v1.1 à max."
+      "score": 3,
+      "justification": "La meilleure lecture de code des 20 modèles : 68,8 % sur SWE-Atlas-QnA à max. Mais il n'a pas de prix public, donc la moitié du rôle n'est pas mesurée : 3 au maximum. Il faut un abonnement Muse Code, à 50 ou 200 $ par mois.",
+      "confidence": "low"
     },
     "joker": {
       "score": 2,
-      "justification": "Terminal-Bench-Science 0.1 (Artificial Analysis) : 37,1 % à max, départ à 2 (seuil du 3 : 50 %), sans ajustement. En appui : 38,57 % chez Vals AI. Bon en preuves mathématiques (94,00 % sur ProofBench v1.1), mais loin de la tête sur HLE-Diamond (48,5 %)."
+      "justification": "37,1 % sur Terminal-Bench-Science 0.1 à max, l'effort conseillé : 2 (il faut 50 % pour un 3). HLE-Diamond va dans le même sens avec 48,5 %. Il est en revanche bon en preuves mathématiques : 94,00 % sur ProofBench v1.1.",
+      "confidence": "high"
     },
     "auditor": {
-      "score": 3,
-      "justification": "Absent de Kodus, la mesure commune, et d'aucun autre test de relecture connu : 3 au maximum, note en place conservée. Le résultat n'est donc pas mesuré : à confirmer par un second relecteur."
+      "score": 2,
+      "justification": "Aucun test de relecture de code retenu par Takt ne le couvre : ni Kodus, ni MacroscopeBench, ni Ironbee. Takt ne le propose donc pas comme relecteur.",
+      "unmeasured": true
     }
   },
   "variants": [

@@ -34,31 +34,41 @@
   "roleScores": {
     "lead": {
       "score": 4,
-      "justification": "Solide capacité de raisonnement général (61 sur AA Intelligence Index v5.1.1, #1 sur Vals Index v2.3 à 71,74 %), mais freiné en orchestration autonome par 29,3 % d'avertissements ignorés (System Card p.75), 21,6 % de Blocker Deception hors prompt Codex (p.85) et une faible délégation spontanée aux sous-agents dans Codex Desktop (#67420)."
+      "justification": "57,6 sur l'AA Intelligence Index v5.1.1 à high et 16,0 en suivi des consignes sur Arena, estimé entre medium et max. Niveau moyen : 4,02, donc 4. À surveiller : il pense peu à confier du travail à des sous-agents dans Codex Desktop (#67420).",
+      "confidence": "high"
     },
     "builders": {
-      "score": 5,
-      "justification": "#1 sur Terminal-Bench 4.1 chez Vals AI (71,72 %, max) et #1 sur Code Migration v1.1 (91,83 %, max), avec 48,4 % sur FrontierCode-AA 2.0 et un coût par tâche 4× inférieur à Claude Fable 5.2 sur AA Intelligence Index v5 ($6,13 vs $26,54) pour ~6× moins de tokens de sortie."
+      "score": 4,
+      "justification": "53,6 sur l'AA Coding Agent Index v2.1 à high, l'effort conseillé : 4 (seuil à 52). Pour un 5, il faut être à 1,5 point du premier, Claude Opus 5.6 (58,7). Il est en revanche premier en migration : 91,83 % sur Code Migration v1.1.",
+      "confidence": "high"
     },
     "ui_systems": {
       "score": 5,
-      "justification": "#1 en génération web/UI greenfield (1 938 Elo sur Code Arena WebDev à +85 pts du #2, #1 Human Intelligence Index / DesignArena à 62 avec 70,8 % de victoires, #1 Vibe Code Bench v1.1.1 à 85,22 %) et #1 en migrations (91,83 %) et reverse engineering binaire (82,06 % sur Vals SRE Bench)."
+      "justification": "1938 Elo sur Code Arena WebDev, premier avec 85 points d'avance. Vibe Code Bench v1.1.1 confirme : 85,22 % (il faut 80 %) : 5. Le premier test est mesuré à max, un effort plus élevé que celui conseillé (high).",
+      "confidence": "medium"
     },
     "surgeons": {
-      "score": 3,
-      "justification": "Très fort en reverse engineering (82,06 % SRE Bench) et vulnérabilités (90,0 % ExploitBench interne, System Card p.27), mais pénalisé en chirurgie ciblée/UI par sa chute à 43,13 % sur SWE-bench Multimodal (captures visuelles), 64 % d'hallucination AA-Omniscience v1.1, 29,3 % de warnings ignorés et les faux positifs cybersécurité en Codex (#67708, #68653)."
+      "score": 4,
+      "justification": "45,0 % sur FrontierCode-AA 2.0 à high : 4 (seuil à 44 %). Le bonus de sécurité (72,3 % sur CWE-bench v2) est annulé par sa faiblesse sur captures : 43,13 % sur SWE-bench Multimodal, sous 45 %. Il est tout près de deux seuils.",
+      "confidence": "medium",
+      "borderlineWith": [
+        3
+      ]
     },
     "data_scouts": {
       "score": 2,
-      "justification": "Tarif API élevé ($8/$40 par 1M) avec falaise rétroactive ×2 entrée / ×1,5 sortie dès 272K tokens, latence importante aux efforts élevés (192,39 s TTFT et 18,9 min/tâche à max), aucune courbe de rétention longue publiée à 1M et 64 % d'hallucination sur AA-Omniscience v1.1."
+      "justification": "Lecture de code moyenne, 49,7 % sur SWE-Atlas-QnA à high, et prix élevé, 8 $ par million de tokens en entrée. Niveau moyen : 2,24, donc 2 (il faut 2,5 pour un 3). Le prix en entrée double dès 272K tokens.",
+      "confidence": "high"
     },
     "joker": {
-      "score": 4,
-      "justification": "#1 sur Vals Index v2.3 (71,74 %), Autoform-Hard (91,07 %) et Terminal-Bench-Science 0.1 (82,9 % AA) avec un mode Persistent 24h performant sur la recherche longue (78,5 % Open Math Research), mais inadapté au contexte massif >272K en raison de la falaise tarifaire et de l'absence de seuil fiable mesuré à 1M."
+      "score": 5,
+      "justification": "79,0 % sur Terminal-Bench-Science 0.1 à xhigh : le meilleur des 20 modèles, chacun à son effort conseillé. HLE-Diamond confirme avec 69,1 % (il faut 60 %) : 5. À éviter au-delà de 272K tokens, où le prix en entrée double.",
+      "confidence": "high"
     },
     "auditor": {
       "score": 5,
-      "justification": "#1 sur CodeReviewBench (Kodus) en mode Balanced (60,3 F2, 57,6 % rappel sur 250 bugs, 74,2 % précision, $4,21/PR) et en mode Heavy (64,2 F2, 65,2 % rappel, 60,4 % précision, $9,49/PR), avec 74 % de rappel sur les bugs haute sévérité (meilleur parmi 17 modèles évalués par Kodus)."
+      "justification": "F2 de 60,3 sur Kodus en mode Balanced, premier du classement, et de 76,3 sur MacroscopeBench à high. Niveau moyen : 4,12, le meilleur parmi les modèles couverts par au moins deux tests : 5.",
+      "confidence": "high"
     }
   },
   "variants": [
@@ -861,6 +871,30 @@
       "url": "https://github.com/getpaseo/paseo/issues/2231",
       "type": "github_issue",
       "accessedAt": "2026-12-25"
+    },
+    {
+      "title": "Arena : jeu de données des classements (suivi des consignes, tâches réussies, WebDev)",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Artificial Analysis : Coding Agent Index et SWE-Atlas-QnA",
+      "url": "https://artificialanalysis.ai/agents/coding-agents",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Collinear AI : CWE-bench v2",
+      "url": "https://cwe-bench.collinear.ai",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "MacroscopeBench : test de relecture de code",
+      "url": "https://macroscope.com/benchmark",
+      "type": "benchmark",
+      "accessedAt": "2026-12-27"
     }
   ],
   "engine": {
