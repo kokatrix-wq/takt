@@ -175,7 +175,7 @@
     "claude-fable-5-2": {
       "sourceAA": "https://artificialanalysis.ai/models/claude-fable-5-2",
       "effortsConseilles": {
-        "lead": "max",
+        "lead": "high",
         "builders": "high",
         "ui_systems": "xhigh",
         "surgeons": "xhigh",

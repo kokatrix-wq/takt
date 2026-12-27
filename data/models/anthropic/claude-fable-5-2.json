@@ -25,7 +25,7 @@
     "max"
   ],
   "recommendedEffortByRole": {
-    "lead": "max (repli high)",
+    "lead": "high (max sur plan difficile)",
     "builders": "high",
     "ui_systems": "high–xhigh",
     "surgeons": "high–xhigh",
@@ -35,8 +35,8 @@
   "roleScores": {
     "lead": {
       "score": 5,
-      "justification": "À max, l'effort conseillé : 61,9 sur l'AA Intelligence Index v5.1.1 et 19,2 en suivi des consignes sur Arena. Niveau moyen : 4,45, le meilleur des 20 modèles. Le coût est affiché à part : 32,67 $ par tâche de l'index.",
-      "confidence": "high"
+      "justification": "58,1 sur l'AA Intelligence Index v5.1.1 à high, l'effort conseillé, et 19,2 en suivi des consignes sur Arena, mesuré à max. Niveau moyen : 4,29, le meilleur des 20 modèles : 5. À max, l'index monte à 61,9, mais la tâche coûte 32,67 $ au lieu de 11,00 $ : à garder pour les plans difficiles.",
+      "confidence": "medium"
     },
     "builders": {
       "score": 5,
@@ -385,7 +385,7 @@
     {
       "effort": "max",
       "kind": "cost",
-      "claim": "À réserver au Lead et au Joker, où max donne le meilleur score (61,9 sur l'Intelligence Index, 74,8 % sur Terminal-Bench-Science), pour 32,67 $ et 51,6 min par tâche de l'index, contre 11,00 $ et 18,8 min à high. Déconseillé pour le code, l'UI et l'audit.",
+      "claim": "À réserver au Joker et aux plans difficiles en Lead, où max donne le meilleur score (61,9 sur l'Intelligence Index, 74,8 % sur Terminal-Bench-Science), pour 32,67 $ et 51,6 min par tâche de l'index, contre 11,00 $ et 18,8 min à high. Déconseillé pour le code, l'UI et l'audit.",
       "sourceUrl": "https://artificialanalysis.ai/models/claude-fable-5-2"
     },
     {
@@ -589,7 +589,7 @@
       "lastCheckedAt": "2026-12-26"
     }
   ],
-  "injectableRule": "fable-5-2 : max seulement en Lead/Joker (32,67 $/tâche), sinon ≤xhigh ; borner sous-agents (#119320), cap 50 % hebdo, cyber->Opus 4.8",
+  "injectableRule": "fable-5-2 : max seulement en Joker et Lead difficile (32,67 $/tâche), sinon ≤xhigh ; borner sous-agents (#119320), cap 50 % hebdo, cyber->Opus 4.8",
   "fieldNotes": [],
   "sources": [
     {
@@ -848,7 +848,7 @@
         "fallbackEffort": "high",
         "fallbackCost": "11,00 $",
         "costUnit": "par tâche de l'indice général d'Artificial Analysis v5.1.1",
-        "consequence": "À high, la note Lead calculée reste à 5/5."
+        "consequence": "À high, l'effort conseillé en Lead, la note est de 5/5."
       }
     ],
     "pricingCliffK": null,
@@ -861,7 +861,7 @@
       "cveSecurity": true,
       "lowHallucination": false
     },
-    "rationale": "61,9 AA Index v5.1.1 et 74,8 % TB-Science à max, 58,2 AA Coding Agent Index v2.1 et 49,1 % FrontierCode-AA 2.0 à high, 1815 Elo WebDev (4e), 75,0 % CWE-bench v2 (3e), #2 Vals Index (70,35 %) ; max réservé au Lead et au Joker ; freiné par coût (11,00 $/tâche à high, 32,67 $ à max sur l'index), cap 50 % pool hebdo, dérive sous-agents et classifieurs cyber/cryptanalyse.",
+    "rationale": "61,9 AA Index v5.1.1 et 74,8 % TB-Science à max, 58,2 AA Coding Agent Index v2.1 et 49,1 % FrontierCode-AA 2.0 à high, 1815 Elo WebDev (4e), 75,0 % CWE-bench v2 (3e), #2 Vals Index (70,35 %) ; max réservé au Joker et aux plans difficiles en Lead ; freiné par coût (11,00 $/tâche à high, 32,67 $ à max sur l'index), cap 50 % pool hebdo, dérive sous-agents et classifieurs cyber/cryptanalyse.",
     "pitfalls": [
       {
         "id": "fable-5-2-overthinking-cap",
@@ -869,7 +869,7 @@
         "category": "model",
         "summary": "Régression en code à max, cap 50 % pool hebdo et dérive autonome de sous-agents",
         "impact": "À max, 32,67 $/tâche sur l'index AA ; en code, 44,22 $/tâche pour un score plus bas qu'à high (55,7 contre 58,2) et des timeouts (22/660 sur FrontierCode 2.0) ; fan-out jusqu'à 47 sous-agents / 2 571 appels épuisant 98–99 % du quota hebdo.",
-        "rule": "Réserver max au Lead et au Joker ; plafonner à xhigh pour le code, l'UI et l'audit ; borner explicitement les sous-agents dans le prompt.",
+        "rule": "Réserver max au Joker et aux plans difficiles en Lead ; plafonner à xhigh pour le code, l'UI et l'audit ; borner explicitement les sous-agents dans le prompt.",
         "issueRef": "claude-code#119320 / #117597"
       },
       {

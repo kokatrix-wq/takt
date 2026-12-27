@@ -381,16 +381,16 @@ describe('effort recommendations (m-08)', () => {
     expect(neon.avoidEfforts.map((a) => a.effort)).not.toContain('xhigh');
   });
 
-  it('réserve max au Lead et au Joker pour claude-fable-5-2 (décision utilisateur du 2026-12-26)', () => {
+  it('claude-fable-5-2 : high en Lead, max pour le Joker et les plans difficiles (décision utilisateur du 2026-12-27)', () => {
     const fable = rawModels.find((m) => m.id === 'claude-fable-5-2')!;
     const citesMax = Object.entries(fable.recommendedEfforts)
       .filter(([, text]) => text && extractEffortMentions(text, fable.supportedEfforts).positive.has('max'))
       .map(([role]) => role);
     expect(citesMax.sort()).toEqual(['joker', 'lead']);
     // Le repli reste affiché, et la règle injectée dans les guides garde la limite et le coût.
-    expect(fable.recommendedEfforts.lead).toContain('repli high');
+    expect(fable.recommendedEfforts.lead).toBe('high (max sur plan difficile)');
     expect(fable.recommendedEfforts.joker).toContain('repli xhigh');
-    expect(fable.compactLimit).toContain('max seulement en Lead/Joker (32,67 $/tâche)');
+    expect(fable.compactLimit).toContain('max seulement en Joker et Lead difficile (32,67 $/tâche)');
   });
 
   it('Kimi K3.1 Pro : notes validées, effort max conseillé hors Data (décision utilisateur du 2026-12-27)', () => {

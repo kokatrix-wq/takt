@@ -47,7 +47,7 @@
       "status": "recommended",
       "inReferencePreset": true,
       "scores": {
-        "lead": 4,
+        "lead": 5,
         "builders": 5,
         "ui_systems": 4,
         "surgeons": 5,
@@ -56,6 +56,11 @@
         "auditor": 4
       },
       "scoreFlags": {
+        "lead": {
+          "borderlineWith": [
+            4
+          ]
+        },
         "joker": {
           "borderlineWith": [
             5
@@ -405,7 +410,7 @@
       "status": "recommended",
       "inReferencePreset": true,
       "scores": {
-        "lead": 4,
+        "lead": 5,
         "builders": 3,
         "ui_systems": 3,
         "surgeons": 4,
@@ -414,6 +419,11 @@
         "auditor": 4
       },
       "scoreFlags": {
+        "lead": {
+          "borderlineWith": [
+            4
+          ]
+        },
         "surgeons": {
           "borderlineWith": [
             5
@@ -897,7 +907,7 @@
       ],
       "defaultEffort": "medium",
       "recommendedEfforts": {
-        "lead": "max (repli high)",
+        "lead": "high (max sur plan difficile)",
         "builders": "high",
         "ui_systems": "high–xhigh",
         "surgeons": "high–xhigh",
@@ -912,7 +922,7 @@
           "fallbackEffort": "high",
           "fallbackCost": "11,00 $",
           "costUnit": "par tâche de l'indice général d'Artificial Analysis v5.1.1",
-          "consequence": "À high, la note Lead calculée reste à 5/5."
+          "consequence": "À high, l'effort conseillé en Lead, la note est de 5/5."
         }
       ],
       "announcedContextK": 1000,
@@ -955,8 +965,8 @@
         "cveSecurity": true,
         "lowHallucination": false
       },
-      "rationale": "61,9 AA Index v5.1.1 et 74,8 % TB-Science à max, 58,2 AA Coding Agent Index v2.1 et 49,1 % FrontierCode-AA 2.0 à high, 1815 Elo WebDev (4e), 75,0 % CWE-bench v2 (3e), #2 Vals Index (70,35 %) ; max réservé au Lead et au Joker ; freiné par coût (11,00 $/tâche à high, 32,67 $ à max sur l'index), cap 50 % pool hebdo, dérive sous-agents et classifieurs cyber/cryptanalyse.",
-      "compactLimit": "fable-5-2 : max seulement en Lead/Joker (32,67 $/tâche), sinon ≤xhigh ; borner sous-agents (#119320), cap 50 % hebdo, cyber->Opus 4.8",
+      "rationale": "61,9 AA Index v5.1.1 et 74,8 % TB-Science à max, 58,2 AA Coding Agent Index v2.1 et 49,1 % FrontierCode-AA 2.0 à high, 1815 Elo WebDev (4e), 75,0 % CWE-bench v2 (3e), #2 Vals Index (70,35 %) ; max réservé au Joker et aux plans difficiles en Lead ; freiné par coût (11,00 $/tâche à high, 32,67 $ à max sur l'index), cap 50 % pool hebdo, dérive sous-agents et classifieurs cyber/cryptanalyse.",
+      "compactLimit": "fable-5-2 : max seulement en Joker et Lead difficile (32,67 $/tâche), sinon ≤xhigh ; borner sous-agents (#119320), cap 50 % hebdo, cyber->Opus 4.8",
       "pitfalls": [
         {
           "id": "fable-5-2-overthinking-cap",
@@ -964,7 +974,7 @@
           "category": "model",
           "summary": "Régression en code à max, cap 50 % pool hebdo et dérive autonome de sous-agents",
           "impact": "À max, 32,67 $/tâche sur l'index AA ; en code, 44,22 $/tâche pour un score plus bas qu'à high (55,7 contre 58,2) et des timeouts (22/660 sur FrontierCode 2.0) ; fan-out jusqu'à 47 sous-agents / 2 571 appels épuisant 98–99 % du quota hebdo.",
-          "rule": "Réserver max au Lead et au Joker ; plafonner à xhigh pour le code, l'UI et l'audit ; borner explicitement les sous-agents dans le prompt.",
+          "rule": "Réserver max au Joker et aux plans difficiles en Lead ; plafonner à xhigh pour le code, l'UI et l'audit ; borner explicitement les sous-agents dans le prompt.",
           "issueRef": "claude-code#119320 / #117597"
         },
         {
@@ -1105,6 +1115,11 @@
         "auditor": 5
       },
       "scoreFlags": {
+        "lead": {
+          "borderlineWith": [
+            5
+          ]
+        },
         "surgeons": {
           "borderlineWith": [
             3
@@ -2052,6 +2067,11 @@
         "auditor": 4
       },
       "scoreFlags": {
+        "lead": {
+          "borderlineWith": [
+            5
+          ]
+        },
         "ui_systems": {
           "borderlineWith": [
             3

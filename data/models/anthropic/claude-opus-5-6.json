@@ -35,9 +35,12 @@
   },
   "roleScores": {
     "lead": {
-      "score": 4,
-      "justification": "58,9 sur l'AA Intelligence Index v5.1.1 à medium, l'effort conseillé, et 15,9 en suivi des consignes sur Arena à high. Niveau moyen : 4,06, donc 4. Pour un 5, il faut être à 0,25 du premier : Claude Fable 5.2, à max, est à 4,45.",
-      "confidence": "medium"
+      "score": 5,
+      "justification": "58,9 sur l'AA Intelligence Index v5.1.1 à medium, l'effort conseillé, et 15,9 en suivi des consignes sur Arena à high. Niveau moyen : 4,06. Il est à 0,23 du premier, Claude Fable 5.2 (4,29), et il faut être à 0,25 au plus : 5, de justesse.",
+      "confidence": "medium",
+      "borderlineWith": [
+        4
+      ]
     },
     "builders": {
       "score": 5,

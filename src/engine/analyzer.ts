@@ -578,7 +578,7 @@ export function analyzeBlindSpots(
           code: 'EFFORT_COSTLY',
           title: `Effort "${costly.effort}" coûteux sur ${leadModel.id}`,
           detail: `${costly.cost} à ${costly.effort} contre ${costly.fallbackCost} à ${costly.fallbackEffort}, ${costly.costUnit}. ${costly.consequence}`,
-          remediation: `"${costly.effort}" reste un choix valable et recommandé ; pour payer moins, repliez le Lead sur "${costly.fallbackEffort}".`,
+          remediation: `"${costly.effort}" reste un choix valable pour un plan difficile ; sinon, réglez le Lead sur "${costly.fallbackEffort}".`,
           fallbackEffort: costly.fallbackEffort,
         });
       }

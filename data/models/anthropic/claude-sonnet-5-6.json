@@ -35,9 +35,12 @@
   },
   "roleScores": {
     "lead": {
-      "score": 4,
-      "justification": "54,2 sur l'AA Intelligence Index v5.1.1 à high, l'effort conseillé, et 18,6 en suivi des consignes sur Arena, mesuré à max. Niveau moyen : 4,08, donc 4. Il lui faut un périmètre précis : il modifie parfois plus que demandé.",
-      "confidence": "medium"
+      "score": 5,
+      "justification": "54,2 sur l'AA Intelligence Index v5.1.1 à high, l'effort conseillé, et 18,6 en suivi des consignes sur Arena, mesuré à max. Niveau moyen : 4,08, à 0,21 du premier (il faut 0,25 au plus) : 5, de justesse. Il lui faut un périmètre précis : il modifie parfois plus que demandé.",
+      "confidence": "medium",
+      "borderlineWith": [
+        4
+      ]
     },
     "builders": {
       "score": 3,

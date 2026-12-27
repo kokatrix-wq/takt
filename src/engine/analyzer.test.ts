@@ -296,7 +296,7 @@ describe('analyzeBlindSpots — effort Lead coûteux (EFFORT_COSTLY)', () => {
       title: 'Effort "max" coûteux sur claude-fable-5-2',
       detail:
         `32,67 $ à max contre 11,00 $ à high, par tâche de l'indice général d'Artificial Analysis v5.1.1. ${consequence}`,
-      remediation: '"max" reste un choix valable et recommandé ; pour payer moins, repliez le Lead sur "high".',
+      remediation: '"max" reste un choix valable pour un plan difficile ; sinon, réglez le Lead sur "high".',
       fallbackEffort: 'high',
     });
     expect(compileGuide(config({})).alerts.map((a) => a.code)).not.toContain('EFFORT_OVERTHINKING');

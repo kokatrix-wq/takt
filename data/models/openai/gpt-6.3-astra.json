@@ -34,8 +34,11 @@
   "roleScores": {
     "lead": {
       "score": 4,
-      "justification": "57,6 sur l'AA Intelligence Index v5.1.1 à high et 16,0 en suivi des consignes sur Arena, estimé entre medium et max. Niveau moyen : 4,02, donc 4. À surveiller : il pense peu à confier du travail à des sous-agents dans Codex Desktop (#67420).",
-      "confidence": "high"
+      "justification": "57,6 sur l'AA Intelligence Index v5.1.1 à high et 16,0 en suivi des consignes sur Arena, estimé entre medium et max. Niveau moyen : 4,02, à 0,27 du premier (il faut 0,25 au plus) : 4, tout près du 5. À surveiller : il pense peu à confier du travail à des sous-agents dans Codex Desktop (#67420).",
+      "confidence": "medium",
+      "borderlineWith": [
+        5
+      ]
     },
     "builders": {
       "score": 4,
