@@ -1363,7 +1363,7 @@
         "lowHallucination": false
       },
       "rationale": "Sorti le 17 nov. 2026 (2 $/10 $/M ≤272K, 500K déf. Codex) : excellent Q/P sur Terminal-Bench 4.1 (61,5 % ± 2,8 % à 0,3k $) et #1 Semgrep Colosseum sécu (0,620 F1, 93,4 % P) ; mais falaise API >272K (×2/×1,5), Cyber Utility en chute (69,5 %, #63939/#70603), non-monotonie à max (48,62 vs 49,79 xhigh), arrêts prématurés (#63434) et revue PR bruyante (12,7 % P Qodex).",
-      "compactLimit": "gpt-6.2-sol : ≤272K API (falaise ×2), med–xhigh (≠none/max), lister obstacles, tâches cadrées (#63434), éviter revue PR",
+      "compactLimit": "gpt-6.2-sol : ≤272K API (falaise ×2), med–xhigh (≠none/max), lister obstacles, tâches cadrées (#63434), relecture : second avis seulement",
       "pitfalls": [
         {
           "id": "sol-272k-cliff",

@@ -697,7 +697,7 @@
       "lastCheckedAt": "2026-12-26"
     }
   ],
-  "injectableRule": "gpt-6.2-sol : ≤272K API (falaise ×2), med–xhigh (≠none/max), lister obstacles, tâches cadrées (#63434), éviter revue PR",
+  "injectableRule": "gpt-6.2-sol : ≤272K API (falaise ×2), med–xhigh (≠none/max), lister obstacles, tâches cadrées (#63434), relecture : second avis seulement",
   "fieldNotes": [
     {
       "origin": "community",
