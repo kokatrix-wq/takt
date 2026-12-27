@@ -18,7 +18,8 @@
     "test": "vitest run",
     "ingest": "node scripts/ingest-gdocs-zip.mjs",
     "ingest:model": "node scripts/ingest-model-zip.mjs",
-    "radar": "node scripts/radar.mjs"
+    "radar": "node scripts/radar.mjs",
+    "notation": "node scripts/notation.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.2",

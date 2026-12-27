@@ -1,0 +1,701 @@
+{
+  "dateReleve": "2026-12-27",
+  "porteeRecontrole": "Le statut porte sur les valeurs lues par le calcul à l’effort conseillé, à l’effort disponible ou aux deux bornes de l’interpolation. Les autres efforts sont conservés dans le relevé.",
+  "tests": {
+    "ii": {
+      "nom": "AA Intelligence Index v5.1.1",
+      "unite": "points",
+      "source": "https://artificialanalysis.ai/models",
+      "dateLecture": "2026-12-27",
+      "recontrole": true
+    },
+    "steer": {
+      "nom": "Arena, suivi des consignes",
+      "unite": "score Arena × 100",
+      "source": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+      "dateLecture": "2026-12-27",
+      "recontrole": true,
+      "detail": "Relevé Arena du 23 décembre 2026, contrôle de l’étude."
+    },
+    "cai": {
+      "nom": "AA Coding Agent Index v2.1",
+      "unite": "points",
+      "source": "https://artificialanalysis.ai/agents/coding-agents",
+      "dateLecture": "2026-12-27",
+      "recontrole": true,
+      "detail": "Contrôle de l’étude."
+    },
+    "outcome": {
+      "nom": "Arena, tâche réussie",
+      "unite": "score Arena × 100",
+      "source": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+      "dateLecture": "2026-12-27",
+      "recontrole": true,
+      "detail": "Relevé Arena du 23 décembre 2026, table agent_task_outcome_explicit, contrôlé valeur par valeur."
+    },
+    "elo": {
+      "nom": "Code Arena WebDev",
+      "unite": "Elo",
+      "source": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+      "dateLecture": "2026-12-27",
+      "recontrole": true,
+      "detail": "Relevé Arena du 23 décembre 2026, contrôlé valeur par valeur."
+    },
+    "vibe": {
+      "nom": "Vals Vibe Code Bench v1.1.1",
+      "unite": "%",
+      "source": "https://www.vals.ai/benchmarks/vibe-code-v1-1-1",
+      "dateLecture": "2026-12-27",
+      "recontrole": true
+    },
+    "fc": {
+      "nom": "AA FrontierCode-AA 2.0",
+      "unite": "%",
+      "source": "https://artificialanalysis.ai/models",
+      "dateLecture": "2026-12-27",
+      "recontrole": true,
+      "detail": "Mesure par modèle sur le classement AA Models."
+    },
+    "cwe": {
+      "nom": "CWE-bench v2",
+      "unite": "% de réussite au premier essai (pass@1)",
+      "source": "https://cwe-bench.collinear.ai",
+      "dateLecture": "2026-12-27",
+      "recontrole": true
+    },
+    "mm": {
+      "nom": "Vals SWE-bench Multimodal",
+      "unite": "%",
+      "source": "https://www.vals.ai/benchmarks/swebench-multimodal",
+      "dateLecture": "2026-12-27",
+      "recontrole": true
+    },
+    "tbs": {
+      "nom": "AA Terminal-Bench-Science 0.1",
+      "unite": "%",
+      "source": "https://artificialanalysis.ai/models",
+      "dateLecture": "2026-12-27",
+      "recontrole": true
+    },
+    "hle": {
+      "nom": "AA HLE-Diamond",
+      "unite": "%",
+      "source": "https://artificialanalysis.ai/models",
+      "dateLecture": "2026-12-27",
+      "recontrole": true
+    },
+    "atlas": {
+      "nom": "AA SWE-Atlas-QnA",
+      "unite": "%",
+      "source": "https://artificialanalysis.ai/agents/coding-agents",
+      "dateLecture": "2026-12-27",
+      "recontrole": true,
+      "detail": "Contrôle de l’étude."
+    },
+    "prix": {
+      "nom": "Prix d’entrée",
+      "unite": "USD / million de tokens",
+      "source": "https://artificialanalysis.ai/models",
+      "dateLecture": "2026-12-27",
+      "recontrole": true
+    },
+    "kodus": {
+      "nom": "Kodus Code Review Bench, Balanced",
+      "unite": "F2 sur 100",
+      "source": "https://codereviewbench.com",
+      "dateLecture": "2026-12-27",
+      "recontrole": true,
+      "detail": "Contrôle de l’étude."
+    },
+    "macro": {
+      "nom": "MacroscopeBench",
+      "unite": "F2 sur 100, calculé",
+      "source": "https://macroscope.com/benchmark",
+      "dateLecture": "2026-12-27",
+      "recontrole": true,
+      "detail": "Contrôle de l’étude."
+    },
+    "ironbee": {
+      "nom": "Ironbee, revue de code",
+      "unite": "F2 sur 100",
+      "source": "https://ironbee.ai/blog/the-honest-raw-llm-code-review-benchmark",
+      "dateLecture": "2026-12-27",
+      "recontrole": false,
+      "detail": "5 valeurs concordantes, dont les deux bornes de Haiku 5.5. Le F2 de Sonnet 5.5 concorde à l’effort default. Sa valeur à high est non recontrôlée.",
+      "ecartEffort": {
+        "modele": "claude-sonnet-5-5",
+        "effortValide": "high",
+        "valeurValidee": 61.7,
+        "effortPublie": "default",
+        "valeurPubliee": 61.7
+      }
+    },
+    "coderabbit": {
+      "nom": "CodeRabbit, précision sur PR réelles",
+      "unite": "%",
+      "source": "https://www.coderabbit.ai/blog/claude-opus-sonnet-5-6-code-review",
+      "dateLecture": "2026-12-27",
+      "recontrole": false,
+      "detail": "Non recontrôlé. Relevé des fiches, comparatif du 21 décembre 2026."
+    },
+    "qodex": {
+      "nom": "Qodex AACR-Bench, précision sur PR réelles",
+      "unite": "%",
+      "source": "https://qodex.ai/blog/gemini-4-neon-vs-claude-opus-5-5-vs-gpt-6-2-sol",
+      "dateLecture": "2026-12-27",
+      "recontrole": false,
+      "detail": "Non recontrôlé. Relevé de la fiche."
+    }
+  },
+  "modeles": {
+    "qwen4-max": {
+      "sourceAA": "https://artificialanalysis.ai/models/qwen4-max",
+      "effortsConseilles": {
+        "lead": "high",
+        "builders": "high",
+        "ui_systems": "high",
+        "surgeons": "xhigh",
+        "data_scouts": "low",
+        "joker": "xhigh",
+        "auditor": "high"
+      },
+      "valeurs": {
+        "ii": { "xhigh": 39.4 },
+        "steer": { "xhigh": 3.769794242513274 },
+        "outcome": { "xhigh": 6.735863527321875 },
+        "elo": { "xhigh": 1735.8542705067057 },
+        "vibe": { "nc": 74.05 },
+        "fc": { "xhigh": 26.5 },
+        "tbs": { "xhigh": 23.3 },
+        "hle": { "xhigh": 44.9 },
+        "prix": { "nc": 1.5 },
+        "kodus": { "nc": 43 }
+      }
+    },
+    "claude-fable-5-2": {
+      "sourceAA": "https://artificialanalysis.ai/models/claude-fable-5-2",
+      "effortsConseilles": {
+        "lead": "max",
+        "builders": "high",
+        "ui_systems": "xhigh",
+        "surgeons": "xhigh",
+        "data_scouts": "medium",
+        "joker": "max",
+        "auditor": "high"
+      },
+      "valeurs": {
+        "ii": { "high": 58.1, "low": 50.6, "max": 61.9, "medium": 53.6, "xhigh": 59 },
+        "steer": { "max": 19.22995238198052 },
+        "cai": { "xhigh": 58.5, "high": 58.2, "max": 55.7, "medium": 53, "low": 48 },
+        "outcome": { "max": 22.406208133363787 },
+        "elo": { "xhigh": 1815.0885113887398 },
+        "vibe": { "nc": 83.52 },
+        "fc": { "high": 49.1, "low": 38.4, "max": 48.8, "medium": 41.3, "xhigh": 47.6 },
+        "cwe": { "high": 75 },
+        "mm": { "nc": 62.29 },
+        "tbs": { "high": 70, "low": 53.8, "max": 74.8, "medium": 60.5, "xhigh": 67.6 },
+        "hle": { "high": 73.8, "low": 60.8, "max": 80.2, "medium": 66.3, "xhigh": 75.8 },
+        "atlas": { "xhigh": 62.1, "high": 61.8, "max": 60.5, "medium": 63.7, "low": 59.9 },
+        "prix": { "nc": 8 },
+        "kodus": { "nc": 49.7 },
+        "macro": { "xhigh": 73.44360902255639, "high": 70.25698924731184, "medium": 68.33605928954766, "low": 67.49801219188974 }
+      }
+    },
+    "claude-haiku-5-5": {
+      "sourceAA": "https://artificialanalysis.ai/models/claude-haiku-5-5",
+      "effortsConseilles": {
+        "lead": "medium",
+        "builders": "medium",
+        "ui_systems": "medium",
+        "surgeons": "medium",
+        "data_scouts": "medium",
+        "joker": "medium",
+        "auditor": "medium"
+      },
+      "valeurs": {
+        "ii": { "high": 26.3, "low": 17.2, "max": 34.2, "medium": 22.1, "xhigh": 31.2 },
+        "steer": { "high": 0.4368693996788022 },
+        "cai": { "max": 29.6 },
+        "outcome": { "high": 1.1676566582561076 },
+        "elo": { "high": 1594.8427034348688 },
+        "vibe": { "nc": 76.59 },
+        "fc": { "high": 23.2, "low": 8, "max": 34.9, "medium": 16.1, "xhigh": 29.9 },
+        "mm": { "nc": 43.96 },
+        "tbs": { "high": 10, "low": 1.9, "max": 20, "medium": 7.1, "xhigh": 18.1 },
+        "hle": { "high": 23.7, "low": 14.1, "max": 29.6, "medium": 16.8, "xhigh": 28.8 },
+        "atlas": { "max": 33.9 },
+        "prix": { "nc": 0.1 },
+        "ironbee": { "low": 46.7, "xhigh": 50.2 }
+      }
+    },
+    "claude-opus-5-5": {
+      "sourceAA": "https://artificialanalysis.ai/models/claude-opus-5-5",
+      "effortsConseilles": {
+        "lead": "high",
+        "builders": "high",
+        "ui_systems": "high",
+        "surgeons": "medium",
+        "data_scouts": "medium",
+        "joker": "xhigh",
+        "auditor": "medium"
+      },
+      "valeurs": {
+        "ii": { "high": 47.6, "low": 31.8, "max": 55.1, "medium": 44.7, "xhigh": 53.6 },
+        "steer": { "max": 18.6927692462326, "high": 14.087401466500857 },
+        "cai": { "max": 58.2, "medium": 46.8 },
+        "outcome": { "max": 20.355347348415933, "high": 11.783019630277224 },
+        "elo": { "max": 1819.5076558514338 },
+        "vibe": { "nc": 78.49 },
+        "fc": { "high": 35.9, "low": 15.8, "max": 46.9, "medium": 33.1, "xhigh": 44.2 },
+        "cwe": { "high": 67.1 },
+        "mm": { "nc": 70.21 },
+        "tbs": { "high": 49, "low": 24.3, "max": 59, "medium": 43.3, "xhigh": 61.9 },
+        "hle": { "high": 55.6, "low": 41.7, "max": 67.9, "medium": 51.4, "xhigh": 64 },
+        "atlas": { "max": 65.9, "medium": 60.5 },
+        "prix": { "nc": 4 },
+        "kodus": { "nc": 33.3 },
+        "macro": { "max": 83.83992377322534, "xhigh": 76.50809220205983, "high": 70.01681000781859, "medium": 65.90839086563994, "low": 55.59213161659514 },
+        "ironbee": { "low": 62.1, "medium": 61.9, "xhigh": 60.4 }
+      }
+    },
+    "gemini-4-carbon": {
+      "sourceAA": "https://artificialanalysis.ai/models/gemini-4-carbon",
+      "effortsConseilles": {
+        "lead": "medium",
+        "builders": "medium",
+        "ui_systems": "medium",
+        "surgeons": "medium",
+        "data_scouts": "medium",
+        "joker": "high",
+        "auditor": "medium"
+      },
+      "valeurs": {
+        "ii": { "high": 55.3, "low": 50.3, "medium": 53.5 },
+        "steer": { "high": 14.78805704606781 },
+        "cai": { "high": 55.5 },
+        "outcome": { "high": 18.499828865790434 },
+        "elo": { "high": 1758.405655629294 },
+        "vibe": { "nc": 75.77 },
+        "fc": { "high": 40.6, "low": 29.6, "medium": 39.5 },
+        "cwe": { "high": 67.3 },
+        "tbs": { "high": 65.7, "low": 62.4, "medium": 62.9 },
+        "hle": { "high": 69.1, "low": 61.9, "medium": 67.4 },
+        "atlas": { "high": 63.7 },
+        "prix": { "nc": 4 }
+      }
+    },
+    "gemini-4-neon": {
+      "sourceAA": "https://artificialanalysis.ai/models/gemini-4-neon",
+      "effortsConseilles": {
+        "lead": "high",
+        "builders": "high",
+        "ui_systems": "high",
+        "surgeons": "high",
+        "data_scouts": "medium",
+        "joker": "xhigh",
+        "auditor": "high"
+      },
+      "valeurs": {
+        "ii": { "high": 56.8, "low": 38.8, "medium": 50.5, "xhigh": 59.4 },
+        "steer": { "xhigh": 15.582048283946612 },
+        "cai": { "xhigh": 58.8, "high": 55.2 },
+        "outcome": { "xhigh": 19.432425489687965 },
+        "elo": { "xhigh": 1761.6882551848307 },
+        "vibe": { "nc": 80.23 },
+        "fc": { "high": 43.3, "low": 26.9, "medium": 36.9, "xhigh": 44.4 },
+        "cwe": { "high": 70.7 },
+        "tbs": { "high": 65.7, "low": 27.1, "medium": 54.8, "xhigh": 71.9 },
+        "hle": { "high": 68.4, "low": 54.2, "medium": 63.6, "xhigh": 71.3 },
+        "atlas": { "xhigh": 67.7, "high": 59.7 },
+        "prix": { "nc": 3 },
+        "macro": { "high": 77.13740458015268, "medium": 74.71340009537435, "low": 64.98984394352242 }
+      }
+    },
+    "muse-wonder-full-1.0": {
+      "sourceAA": "https://artificialanalysis.ai/models/muse-wonder-full",
+      "effortsConseilles": {
+        "lead": "high",
+        "builders": "high",
+        "ui_systems": "high",
+        "surgeons": "max",
+        "data_scouts": "high",
+        "joker": "max",
+        "auditor": "high"
+      },
+      "valeurs": {
+        "ii": { "max": 46.5 },
+        "steer": { "max": 6.622979926002126 },
+        "cai": { "max": 54.5 },
+        "outcome": { "max": 10.734696676993432 },
+        "elo": { "max": 1722.2422175457837 },
+        "vibe": { "nc": 68.64 },
+        "fc": { "max": 37.8 },
+        "mm": { "nc": 47.29 },
+        "tbs": { "max": 37.1 },
+        "hle": { "max": 48.5 },
+        "atlas": { "max": 68.8 }
+      }
+    },
+    "kimi-k3.1-pro": {
+      "sourceAA": "https://artificialanalysis.ai/models/kimi-k3-1-pro",
+      "effortsConseilles": {
+        "lead": "max",
+        "builders": "max",
+        "ui_systems": "max",
+        "surgeons": "max",
+        "data_scouts": "high",
+        "joker": "max",
+        "auditor": "max"
+      },
+      "valeurs": {
+        "ii": { "max": 43.2 },
+        "steer": { "max": 3.7317903210044863 },
+        "cai": { "max": 48.6, "high": 39.1 },
+        "outcome": { "max": 5.485292328560414 },
+        "elo": { "max": 1681.5639331654734 },
+        "vibe": { "nc": 71.46 },
+        "fc": { "max": 25.5 },
+        "cwe": { "high": 45.3 },
+        "tbs": { "max": 34.3 },
+        "hle": { "max": 37.3 },
+        "atlas": { "max": 56.7, "high": 57.3 },
+        "prix": { "nc": 2 },
+        "kodus": { "nc": 54.3 }
+      }
+    },
+    "gpt-6-luna": {
+      "sourceAA": "https://artificialanalysis.ai/models/gpt-6-luna",
+      "effortsConseilles": {
+        "lead": "high",
+        "builders": "high",
+        "ui_systems": "high",
+        "surgeons": "high",
+        "data_scouts": "high",
+        "joker": "high",
+        "auditor": "high"
+      },
+      "valeurs": {
+        "ii": { "high": 18.8, "low": 8.9, "max": 24.4, "medium": 16.3, "non": 9, "xhigh": 20.6 },
+        "steer": { "max": 1.2521402408004756, "medium": -1.2575490902542124, "low": -3.915454311239624 },
+        "cai": { "max": 25.9 },
+        "outcome": { "max": -0.5808809864878225, "medium": -7.605567956304473, "low": -14.512659804856698 },
+        "elo": { "max": 1580.6903583814847 },
+        "vibe": { "nc": 65.31 },
+        "fc": { "high": 18.6, "low": 2.2, "max": 25.2, "medium": 12.8, "non": 1.6, "xhigh": 18.4 },
+        "mm": { "nc": 37.5 },
+        "tbs": { "high": 2.9, "low": 1, "max": 8.6, "medium": 1.4, "non": 1, "xhigh": 5.2 },
+        "hle": { "high": 15.6, "low": 10.2, "max": 22.2, "medium": 15.1, "non": 6.3, "xhigh": 18.9 },
+        "atlas": { "max": 38.4 },
+        "prix": { "nc": 0.1 },
+        "kodus": { "nc": 5.4 },
+        "macro": { "max": 65.1977245508982, "xhigh": 60.53613111497392, "high": 57.405541561712845, "medium": 54.94033252882811, "low": 40.44921875 },
+        "ironbee": { "xhigh": 44.2 }
+      }
+    },
+    "gpt-6.1-terra": {
+      "sourceAA": "https://artificialanalysis.ai/models/gpt-6-1-terra",
+      "effortsConseilles": {
+        "lead": "medium",
+        "builders": "medium",
+        "ui_systems": "max",
+        "surgeons": "xhigh",
+        "data_scouts": "medium",
+        "joker": "max",
+        "auditor": "max"
+      },
+      "valeurs": {
+        "ii": { "high": 37.9, "low": 25, "max": 47.1, "medium": 33.7, "non": 28.3, "xhigh": 41.1 },
+        "steer": { "max": 9.901880608928296, "medium": 7.7937030662418385 },
+        "cai": { "max": 48.6 },
+        "outcome": { "max": 11.149642234706922, "medium": 1.8601588812113496 },
+        "elo": { "max": 1693.8869793336944 },
+        "vibe": { "nc": 75.52 },
+        "fc": { "high": 37.5, "low": 24.5, "max": 42.1, "medium": 34.5, "non": 33.4, "xhigh": 36.9 },
+        "cwe": { "high": 60 },
+        "tbs": { "high": 33.3, "low": 7.6, "max": 58.1, "medium": 24.8, "non": 24.3, "xhigh": 41.9 },
+        "hle": { "high": 35.4, "low": 24.9, "max": 47.3, "medium": 31.3, "non": 14.5, "xhigh": 42.3 },
+        "atlas": { "max": 54 },
+        "prix": { "nc": 1 },
+        "macro": { "high": 77.76261937244202, "medium": 76.46972477064219, "low": 70.75553416746871 },
+        "coderabbit": { "high": 45 }
+      }
+    },
+    "gpt-6.2-sol": {
+      "sourceAA": "https://artificialanalysis.ai/models/gpt-6-2-sol",
+      "effortsConseilles": {
+        "lead": "high",
+        "builders": "high",
+        "ui_systems": "high",
+        "surgeons": "high",
+        "data_scouts": "medium",
+        "joker": "xhigh",
+        "auditor": "medium"
+      },
+      "valeurs": {
+        "ii": { "high": 51.1, "low": 35.9, "max": 53.8, "medium": 47.9, "xhigh": 51.8 },
+        "steer": { "max": 7.962370054853056 },
+        "cai": { "xhigh": 49.8, "max": 48.6, "high": 47.5, "medium": 45.4, "low": 37.2 },
+        "outcome": { "max": 7.5702067371846145 },
+        "elo": { "max": 1755.6335826872755 },
+        "vibe": { "nc": 79.48 },
+        "fc": { "high": 40.2, "low": 31.4, "max": 44.4, "medium": 41.4, "xhigh": 42.8 },
+        "cwe": { "high": 66 },
+        "tbs": { "high": 67.6, "low": 37.1, "max": 67.6, "medium": 60.5, "xhigh": 66.7 },
+        "hle": { "high": 58.3, "low": 34.5, "max": 64, "medium": 50.7, "xhigh": 61.8 },
+        "atlas": { "xhigh": 51.3, "max": 46.2, "high": 50.5, "medium": 50.3, "low": 42.5 },
+        "prix": { "nc": 2 },
+        "macro": { "high": 76.78418900499773, "medium": 74.08344702137336, "low": 66.29934608864131 },
+        "coderabbit": { "high": 27.5 },
+        "qodex": { "medium": 12.7 }
+      }
+    },
+    "grok-4.7": {
+      "sourceAA": "https://artificialanalysis.ai/models/grok-4-7",
+      "effortsConseilles": {
+        "lead": "high",
+        "builders": "high",
+        "ui_systems": "high",
+        "surgeons": "high",
+        "data_scouts": "high",
+        "joker": "high",
+        "auditor": "low"
+      },
+      "valeurs": {
+        "ii": { "high": 33.7, "low": 27.9, "xhigh": 34.4 },
+        "steer": { "xhigh": -2.8182698916076654 },
+        "cai": { "xhigh": 41.6 },
+        "outcome": { "xhigh": 5.338474726343227 },
+        "elo": { "xhigh": 1640.7429089914972 },
+        "vibe": { "nc": 69.07 },
+        "fc": { "high": 27.5, "low": 21.8, "xhigh": 28.9 },
+        "cwe": { "high": 54.7 },
+        "mm": { "nc": 42.92 },
+        "tbs": { "high": 11.4, "low": 5.2, "xhigh": 13.3 },
+        "hle": { "high": 23.6, "low": 18.5, "xhigh": 23.2 },
+        "atlas": { "xhigh": 62.9 },
+        "prix": { "nc": 2 },
+        "ironbee": { "low": 61.9, "medium": 60.7, "xhigh": 58.5 }
+      }
+    },
+    "claude-opus-5-6": {
+      "sourceAA": "https://artificialanalysis.ai/models/claude-opus-5-6",
+      "effortsConseilles": {
+        "lead": "medium",
+        "builders": "high",
+        "ui_systems": "high",
+        "surgeons": "high",
+        "data_scouts": "medium",
+        "joker": "xhigh",
+        "auditor": "high"
+      },
+      "valeurs": {
+        "ii": { "high": 61.2, "low": 58.7, "max": 65.2, "medium": 58.9, "xhigh": 62.1 },
+        "steer": { "high": 15.880794214141464 },
+        "cai": { "max": 59.8, "xhigh": 59.7, "high": 58.7, "medium": 57.6, "low": 57.5 },
+        "outcome": { "high": 20.921597434246546 },
+        "elo": { "high": 1852.9085448678647 },
+        "vibe": { "nc": 80.47 },
+        "fc": { "high": 53.2, "low": 54.3, "max": 50.9, "medium": 52.9, "xhigh": 53.2 },
+        "cwe": { "high": 75.7 },
+        "mm": { "nc": 61.67 },
+        "tbs": { "high": 71.9, "low": 65.7, "max": 80, "medium": 62.4, "xhigh": 73.3 },
+        "hle": { "high": 73.4, "low": 68.6, "max": 75.9, "medium": 70.9, "xhigh": 74.8 },
+        "atlas": { "max": 57.5, "xhigh": 58.1, "high": 57.8, "medium": 57.3, "low": 59.9 },
+        "prix": { "nc": 4 },
+        "macro": { "xhigh": 79.54484711211776, "high": 77.41793072220965, "medium": 75.35276634659351, "low": 73.81684981684984 },
+        "coderabbit": { "high": 38.5 }
+      }
+    },
+    "claude-sonnet-5-5": {
+      "sourceAA": "https://artificialanalysis.ai/models/claude-sonnet-5-5",
+      "effortsConseilles": {
+        "lead": "high",
+        "builders": "high",
+        "ui_systems": "high",
+        "surgeons": "high",
+        "data_scouts": "medium",
+        "joker": "high",
+        "auditor": "high"
+      },
+      "valeurs": {
+        "ii": { "high": 37.7, "low": 23.1, "max": 52.2, "medium": 27.9, "xhigh": 46.4 },
+        "steer": { "max": 13.674181090724563, "high": 10.554524647128678 },
+        "cai": { "max": 56.3, "medium": 29.5 },
+        "outcome": { "max": 13.154160222077454, "high": 6.854802919590496 },
+        "elo": { "xhigh": 1770.910618718725, "high": 1709.952889688585 },
+        "vibe": { "nc": 80.88 },
+        "fc": { "high": 25.5, "low": 7.1, "max": 41.9, "medium": 11, "xhigh": 35.6 },
+        "cwe": { "high": 61.4 },
+        "mm": { "nc": 58.33 },
+        "tbs": { "high": 34.3, "low": 10.5, "max": 54.3, "medium": 16.2, "xhigh": 52.4 },
+        "hle": { "high": 33.8, "low": 20.6, "max": 53.3, "medium": 23.8, "xhigh": 44.1 },
+        "atlas": { "max": 64.2, "medium": 42.5 },
+        "prix": { "nc": 2 },
+        "kodus": { "nc": 30.6 },
+        "macro": { "high": 62.14666666666667, "medium": 55.81997136721546, "low": 53.71997024916327 },
+        "ironbee": { "low": 64.4, "high": 61.7, "xhigh": 61.1 }
+      }
+    },
+    "claude-sonnet-5-6": {
+      "sourceAA": "https://artificialanalysis.ai/models/claude-sonnet-5-6",
+      "effortsConseilles": {
+        "lead": "high",
+        "builders": "medium",
+        "ui_systems": "medium",
+        "surgeons": "high",
+        "data_scouts": "medium",
+        "joker": "high",
+        "auditor": "medium"
+      },
+      "valeurs": {
+        "ii": { "high": 54.2, "low": 45.9, "max": 59.3, "medium": 49.1, "xhigh": 57.4 },
+        "steer": { "max": 18.577610837352367 },
+        "cai": { "max": 57.3, "xhigh": 57.2, "high": 53.6, "medium": 50.2, "low": 48.5 },
+        "outcome": { "max": 18.393708569967792 },
+        "vibe": { "nc": 83.29 },
+        "fc": { "high": 52.4, "low": 44.6, "max": 48.9, "medium": 48.2, "xhigh": 51.1 },
+        "cwe": { "high": 67.9 },
+        "mm": { "nc": 50 },
+        "tbs": { "high": 55.2, "low": 38.1, "max": 71, "medium": 43.3, "xhigh": 65.2 },
+        "hle": { "high": 60.5, "low": 51, "max": 65.7, "medium": 53.8, "xhigh": 63.9 },
+        "atlas": { "max": 54.3, "xhigh": 55.6, "high": 51.6, "medium": 51.3, "low": 48.4 },
+        "prix": { "nc": 2 },
+        "macro": { "xhigh": 80.51051909444317, "high": 80.13698630136986, "medium": 76.88285052143684, "low": 74.17620376831822 },
+        "coderabbit": { "high": 38.4 }
+      }
+    },
+    "deepseek-v4.1-flash-1214": {
+      "sourceAA": "https://artificialanalysis.ai/models/deepseek-v4-1-flash",
+      "effortsConseilles": {
+        "lead": "high",
+        "builders": "max",
+        "ui_systems": "high",
+        "surgeons": "high",
+        "data_scouts": "high",
+        "joker": "high",
+        "auditor": "max"
+      },
+      "valeurs": {
+        "ii": { "high": 37.4, "max": 39.6 },
+        "steer": { "max": 3.460981832873916 },
+        "cai": { "max": 49, "high": 46.5 },
+        "outcome": { "max": 8.87953228321085 },
+        "elo": { "max": 1700.8496532547606 },
+        "vibe": { "nc": 72.93 },
+        "fc": { "high": 26.9, "max": 28.4 },
+        "tbs": { "high": 34.3, "max": 41.4 },
+        "hle": { "high": 28.6, "max": 33.1 },
+        "atlas": { "max": 63.4, "high": 59.4 },
+        "prix": { "nc": 0.3 },
+        "kodus": { "nc": 40.4 }
+      }
+    },
+    "gemini-4-hydrogen": {
+      "sourceAA": "https://artificialanalysis.ai/models/gemini-4-hydrogen",
+      "effortsConseilles": {
+        "lead": "medium",
+        "builders": "high",
+        "ui_systems": "high",
+        "surgeons": "high",
+        "data_scouts": "medium",
+        "joker": "medium",
+        "auditor": "high"
+      },
+      "valeurs": {
+        "ii": { "high": 47.3, "low": 22, "medium": 36.4, "xhigh": 50.9 },
+        "steer": { "xhigh": 9.443090247047042 },
+        "cai": { "xhigh": 52.3, "high": 50.4 },
+        "outcome": { "xhigh": 15.434793932402222 },
+        "elo": { "xhigh": 1696.668113918533 },
+        "vibe": { "nc": 76.16 },
+        "fc": { "high": 36.3, "low": 9.3, "medium": 31.5, "xhigh": 39 },
+        "cwe": { "high": 68.1 },
+        "tbs": { "high": 44.8, "low": 2.4, "medium": 17.6, "xhigh": 55.2 },
+        "hle": { "high": 54.9, "low": 32.2, "medium": 47.7, "xhigh": 58.8 },
+        "atlas": { "xhigh": 60.2, "high": 54.6 },
+        "prix": { "nc": 1.5 },
+        "macro": { "high": 72.7181425485961, "medium": 67.81849315068494, "low": 51.902896995708154 }
+      }
+    },
+    "gemini-helium": {
+      "sourceAA": "https://artificialanalysis.ai/models/gemini-helium",
+      "effortsConseilles": {
+        "lead": "high",
+        "builders": "xhigh",
+        "ui_systems": "high",
+        "surgeons": "xhigh",
+        "data_scouts": "high",
+        "joker": "high",
+        "auditor": "xhigh"
+      },
+      "valeurs": {
+        "ii": { "high": 50.1, "low": 25.1, "medium": 39.9, "minimal": 20.9, "xhigh": 55.3 },
+        "steer": { "xhigh": 9.652060406339272 },
+        "cai": { "xhigh": 50.1, "high": 46.9, "medium": 33.8, "low": 13.8 },
+        "outcome": { "xhigh": 15.887344433033501 },
+        "elo": { "xhigh": 1755.9255360968668 },
+        "vibe": { "nc": 74.88 },
+        "fc": { "high": 37.1, "low": 9.6, "medium": 23.8, "minimal": 6.1, "xhigh": 40.2 },
+        "tbs": { "high": 51.4, "low": 2.4, "medium": 31.4, "minimal": 1.9, "xhigh": 62.4 },
+        "hle": { "high": 57.1, "low": 33.7, "medium": 45, "minimal": 27.1, "xhigh": 64.7 },
+        "atlas": { "xhigh": 51.1, "high": 46, "medium": 30.6, "low": 19.1 },
+        "prix": { "nc": 1.5 }
+      }
+    },
+    "mistral-5-flash": {
+      "sourceAA": "https://artificialanalysis.ai/models/mistral-5-0-flash",
+      "effortsConseilles": {
+        "lead": "high",
+        "builders": "high",
+        "ui_systems": "high",
+        "surgeons": "max",
+        "data_scouts": "high",
+        "joker": "high",
+        "auditor": "max"
+      },
+      "valeurs": {
+        "ii": { "max": 36.7 },
+        "steer": { "max": 7.774807648789979 },
+        "cai": { "max": 47.5 },
+        "outcome": { "max": 2.6058070268869304 },
+        "elo": { "max": 1656.6894222302462 },
+        "vibe": { "nc": 72.3 },
+        "fc": { "max": 24.9 },
+        "tbs": { "max": 23.3 },
+        "hle": { "max": 32.7 },
+        "atlas": { "max": 62.9 },
+        "prix": { "nc": 0.21 },
+        "kodus": { "nc": 46.8 }
+      }
+    },
+    "gpt-6.3-astra": {
+      "sourceAA": "https://artificialanalysis.ai/models/gpt-6-3-astra",
+      "effortsConseilles": {
+        "lead": "high",
+        "builders": "high",
+        "ui_systems": "high",
+        "surgeons": "high",
+        "data_scouts": "high",
+        "joker": "xhigh",
+        "auditor": "high"
+      },
+      "valeurs": {
+        "ii": { "high": 57.6, "low": 38.6, "max": 61.5, "medium": 53.7, "xhigh": 58.9 },
+        "steer": { "max": 16.217637943160632, "medium": 15.955478088986972 },
+        "cai": { "max": 55.3, "xhigh": 53.6, "high": 53.6, "medium": 50, "low": 34.4 },
+        "outcome": { "max": 23.844428537452295, "medium": 13.84124941196449 },
+        "elo": { "max": 1938.3975060274092 },
+        "vibe": { "nc": 85.22 },
+        "fc": { "high": 45, "low": 23.3, "max": 48.4, "medium": 44.8, "xhigh": 44.6 },
+        "cwe": { "high": 72.3 },
+        "mm": { "nc": 43.13 },
+        "tbs": { "high": 78.1, "low": 41.9, "max": 82.9, "medium": 73.3, "xhigh": 79 },
+        "hle": { "high": 66, "low": 45.9, "max": 73.9, "medium": 56.2, "xhigh": 69.1 },
+        "atlas": { "max": 55.1, "xhigh": 52.4, "high": 49.7, "medium": 46.8, "low": 32.8 },
+        "prix": { "nc": 8 },
+        "kodus": { "nc": 60.3 },
+        "macro": { "high": 76.28687598825388, "medium": 71.48222424794895, "low": 66.6549213060841 }
+      }
+    }
+  }
+}
