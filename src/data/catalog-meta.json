@@ -5,11 +5,11 @@
     "cards": 20,
     "verified": 20,
     "audited": 0,
-    "reviewed": 12,
+    "reviewed": 13,
     "watch": 2,
     "backlog": 3,
-    "issuesTracked": 135,
-    "issuesOpen": 126
+    "issuesTracked": 138,
+    "issuesOpen": 129
   },
   "cards": [
     {
@@ -44,9 +44,9 @@
       "name": "Claude Sonnet 5.5",
       "status": "active",
       "enrichment": "enriched",
-      "lastVerifiedAt": "2026-12-25",
-      "reviewedAt": null,
-      "openBugs": 6
+      "lastVerifiedAt": "2026-12-27",
+      "reviewedAt": "2026-12-27",
+      "openBugs": 9
     },
     {
       "id": "claude-haiku-5-5",

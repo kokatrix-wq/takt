@@ -539,6 +539,21 @@ describe('effort recommendations (m-08)', () => {
     expect(opus.capabilities.lowHallucination).toBe(false);
   });
 
+  it('Claude Sonnet 5.5 : notes validées, xhigh et max déconseillés (décision utilisateur du 2026-12-27)', () => {
+    const sonnet = rawModels.find((m) => m.id === 'claude-sonnet-5-5')!;
+    expect(sonnet.scores).toEqual({
+      lead: 3,
+      builders: 2,
+      ui_systems: 3,
+      surgeons: 2,
+      data_scouts: 3,
+      joker: 2,
+      auditor: 3,
+    });
+    expect(sonnet.avoidEfforts.map((a) => a.effort)).toEqual(expect.arrayContaining(['xhigh', 'max']));
+    expect(sonnet.capabilities.lowHallucination).toBe(false);
+  });
+
   it('Muse Wonder Full 1.0 : notes validées (décision utilisateur du 2026-12-27)', () => {
     const muse = rawModels.find((m) => m.id === 'muse-wonder-full-1.0')!;
     expect(muse.scores).toEqual({
