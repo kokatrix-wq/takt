@@ -23,20 +23,19 @@
     "xhigh"
   ],
   "recommendedEffortByRole": {
+    "lead": "high",
     "builders": "high (défaut API ; medium, défaut Antigravity, décroche nettement en terminal)",
     "ui_systems": "medium en prototypage interactif, high pour l’implémentation",
     "surgeons": "high",
     "data_scouts": "medium ; high si l’exactitude compte",
+    "joker": "high",
     "auditor": "high"
   },
   "roleScores": {
     "lead": {
       "score": 3,
-      "justification": "36,4 sur l'AA Intelligence Index v5.1.1 à medium et 9,4 en suivi des consignes sur Arena, mesuré à xhigh. Niveau moyen : 2,60, donc 3 de peu (il faut 2,5). Un peu moins bien en suivi des consignes, et il aurait 2.",
-      "confidence": "medium",
-      "borderlineWith": [
-        2
-      ]
+      "justification": "47,3 sur l'AA Intelligence Index v5.1.1 à high, l'effort conseillé, et 9,4 en suivi des consignes sur Arena, mesuré à xhigh. Niveau moyen : 3,06, donc 3 (il faut 3,5 pour un 4). À medium, l'index tombe à 36,4 et le 3 ne tient plus que de peu.",
+      "confidence": "medium"
     },
     "builders": {
       "score": 3,
@@ -66,8 +65,8 @@
       ]
     },
     "joker": {
-      "score": 1,
-      "justification": "17,6 % sur Terminal-Bench-Science 0.1 à medium, l'effort retenu : 1 (il faut 30 % pour un 2). Il fait mieux sur HLE-Diamond, avec 47,7 %, mais ce second test ne sert qu'à confirmer un 5. À high, 44,8 % donnerait 2.",
+      "score": 2,
+      "justification": "44,8 % sur Terminal-Bench-Science 0.1 à high, l'effort conseillé : 2 (il faut 50 % pour un 3). 54,9 % sur HLE-Diamond, un second test qui ne sert qu'à confirmer un 5. À medium, le premier test tombe à 17,6 %, ce qui donnerait 1.",
       "confidence": "high"
     },
     "auditor": {

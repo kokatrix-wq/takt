@@ -593,12 +593,12 @@
     "gemini-4-hydrogen": {
       "sourceAA": "https://artificialanalysis.ai/models/gemini-4-hydrogen",
       "effortsConseilles": {
-        "lead": "medium",
+        "lead": "high",
         "builders": "high",
         "ui_systems": "high",
         "surgeons": "high",
         "data_scouts": "medium",
-        "joker": "medium",
+        "joker": "high",
         "auditor": "high"
       },
       "valeurs": {

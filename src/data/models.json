@@ -2726,10 +2726,12 @@
       ],
       "defaultEffort": "medium",
       "recommendedEfforts": {
+        "lead": "high",
         "builders": "high (défaut API ; medium, défaut Antigravity, décroche nettement en terminal)",
         "ui_systems": "medium en prototypage interactif, high pour l’implémentation",
         "surgeons": "high",
         "data_scouts": "medium ; high si l’exactitude compte",
+        "joker": "high",
         "auditor": "high"
       },
       "avoidEfforts": [
@@ -2751,15 +2753,10 @@
         "ui_systems": 2,
         "surgeons": 3,
         "data_scouts": 3,
-        "joker": 1,
+        "joker": 2,
         "auditor": 3
       },
       "scoreFlags": {
-        "lead": {
-          "borderlineWith": [
-            2
-          ]
-        },
         "surgeons": {
           "borderlineWith": [
             2,

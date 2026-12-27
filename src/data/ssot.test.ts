@@ -554,7 +554,7 @@ describe('effort recommendations (m-08)', () => {
     expect(sonnet.capabilities.lowHallucination).toBe(false);
   });
 
-  it('Gemini 4 Hydrogen : notes calculées inchangées après la revue, xhigh déconseillé (2026-12-27)', () => {
+  it('Gemini 4 Hydrogen : notes à high en Lead et Joker, xhigh déconseillé (décision utilisateur du 2026-12-27)', () => {
     const hydrogen = rawModels.find((m) => m.id === 'gemini-4-hydrogen')!;
     expect(hydrogen.scores).toEqual({
       lead: 3,
@@ -562,7 +562,7 @@ describe('effort recommendations (m-08)', () => {
       ui_systems: 2,
       surgeons: 3,
       data_scouts: 3,
-      joker: 1,
+      joker: 2,
       auditor: 3,
     });
     expect(hydrogen.avoidEfforts.map((a) => a.effort)).toContain('xhigh');
