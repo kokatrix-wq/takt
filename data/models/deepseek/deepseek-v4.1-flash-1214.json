@@ -376,7 +376,7 @@
       "status": "open",
       "symptom": "Sur l'endpoint Anthropic Messages d'OpenCode Go, output_config.effort est ignoré pour deepseek-v4.1-flash : effort=max est silencieusement ramené au défaut et effort=none renvoie quand même des blocs thinking.",
       "workaround": "Pointer Claude Code directement sur https://api.deepseek.com/anthropic ou utiliser l'endpoint OpenAI/Responses au lieu de la passerelle Anthropic OpenCode Go.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "opencode-dsh-setup-missing-efforts",
@@ -388,7 +388,7 @@
       "status": "open",
       "symptom": "npx @opencode/console setup deepseek-harness omet reasoningEfforts dans ~/.dsh/cordis.patch.yml pour opencode-go/deepseek-v4.1-flash, masquant le sélecteur d'effort dans DeepSeek Harness (reproduit jusqu'à @opencode/console 0.1.16 et DSH 0.2.2-rc.5).",
       "workaround": "Ajouter manuellement reasoningEfforts dans ~/.dsh/cordis.patch.yml ou connecter DeepSeek Harness directement à l'API DeepSeek.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "opencode-go-anthropic-default-thinking",
@@ -400,7 +400,7 @@
       "status": "open",
       "symptom": "Sur l'endpoint Anthropic d'OpenCode Go, omettre le champ thinking sur deepseek-v4.1-flash active le raisonnement dynamique par défaut, dégradant fortement la latence des tâches courtes (classifieur en arrière-plan Claude Code).",
       "workaround": "Spécifier explicitement thinking.type: disabled sur les requêtes courtes ou assigner un autre modèle à CLAUDE_CODE_BG_CLASSIFIER_MODEL.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "codex-deepseek-responses-no-tool-output",
@@ -412,7 +412,7 @@
       "status": "open",
       "symptom": "Sous Codex CLI (wire_api=responses, deepseek-flash), 29 sessions confirmées (sur 259 exécutions sans tête, ~8,9 %) meurent avec invalid_request_error 'No tool output found for tool call', dont 3 cas reproductibles à la 4e invocation de view_image.",
       "workaround": "Limiter les appels view_image (<4 par session) sous Codex avec deepseek-flash ou découper en sessions courtes.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "codex-deepseek-responses-reasoning-text-400",
@@ -424,7 +424,7 @@
       "status": "open",
       "symptom": "Sous Codex (automations Desktop et CLI 0.161.0) en mode Responses sur deepseek-flash, les continuations d'appels d'outils échouent par intermittence en HTTP 400 ('The reasoning_text in the thinking mode must be passed back to the API').",
       "workaround": "Privilégier DeepSeek Harness ou Claude Code pour les boucles d'outils automatisées longues sur deepseek-flash.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-deepseek-tool-addition-400",
@@ -436,7 +436,7 @@
       "status": "open",
       "symptom": "Sur Claude Code (confirmé en 2.1.311) pointant vers api.deepseek.com/anthropic avec deepseek-flash[1M], les blocs tool_addition sont rejetés en HTTP 400 et peuvent bloquer définitivement la session si le fallback échoue.",
       "workaround": "Désactiver ENABLE_TOOL_SEARCH ou ouvrir une nouvelle session / basculer sur DeepSeek Harness en cas de 400 persistant.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     }
   ],
   "injectableRule": "deepseek-flash : effort high/max (xhigh=high), 200K sur OpenCode Free, viser heures creuses (-50 %), vérifier faits (64 % hallu.)",

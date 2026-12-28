@@ -10,9 +10,9 @@
     "opencode",
     "api"
   ],
-  "status": "watch_j7",
+  "status": "active",
   "releaseDate": "2026-12-21",
-  "lastVerifiedAt": "2026-12-25",
+  "lastVerifiedAt": "2026-12-28",
   "verifiedBy": {
     "workerModel": "gemini-neon",
     "auditorModel": null
@@ -338,7 +338,7 @@
     {
       "effort": "max",
       "kind": "cost",
-      "claim": "À effort max, l'AA Intelligence Index v5.1.1 coûte 11,54 $/tâche et prend 26,4 min/tâche (200k tokens de sortie), contre 9,1 min et 68,2k tokens à xhigh (6,0 min à high ; 4,7 min à medium).",
+      "claim": "À effort max, l'AA Intelligence Index v5.1.1 coûte 11,54 $/tâche et prend 27,5 min/tâche (200k tokens de sortie), contre 9,8 min et 68,2k tokens à xhigh (6,4 min à high ; 4,9 min à medium).",
       "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-6"
     },
     {
@@ -405,7 +405,7 @@
     },
     {
       "category": "latency",
-      "claim": "Latence et durée par tâche élevées aux efforts hauts : TTFT de 149,69 s et 26,4 min/tâche à max (vs 9,76 s et 4,7 min à medium) sur AA Intelligence Index v5.1.1.",
+      "claim": "Latence et durée par tâche élevées aux efforts hauts : premier token de réponse après 178,86 s et 27,5 min/tâche à max (contre 11,22 s et 4,9 min à medium), mesures Artificial Analysis relevées le 28 décembre 2026.",
       "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-6"
     },
     {
@@ -484,7 +484,7 @@
       "status": "open",
       "symptom": "Un arrêt du classifieur de sécurité sur Opus 5.6 (ici sur une simple lecture ls/grep/head du dépôt local) se propage dans la même session après bascule vers Opus 5.5, qui refuse alors la même étape.",
       "workaround": "Ouvrir une nouvelle session Opus 5.5 propre plutôt que de changer de modèle dans la session bloquée.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-119720",
@@ -496,7 +496,7 @@
       "status": "open",
       "symptom": "Le filtre de sécurité interrompt sans motif ni catégorie des revues de code défensives sur Opus 5.6 (7 étapes bloquées dans 3 sessions sur 14, contre 0 sur 16 avec Opus 5.5).",
       "workaround": "Revenir à Opus 5.5 pour les audits de sécurité défensifs (ou passer par le Cyber Verification Program).",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-119548",
@@ -508,7 +508,7 @@
       "status": "open",
       "symptom": "Sur un petit correctif, un tour Opus 5.6 à effort max (et un second run confirmé à xhigh) a tourné 5 h 17 min sans point d'étape (34 sous-agents, 21 compactions, 334M tokens) en ignorant l'étape de validation du plan.",
       "workaround": "Éviter max/xhigh sur les tâches bornées et poser un plafond externe hors modèle (hook PreToolUse contrôlant budget ou sous-agents).",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-119860",
@@ -520,7 +520,7 @@
       "status": "open",
       "symptom": "Chute marquée des appels à AskUserQuestion sous Opus 5.6 malgré des instructions globales explicites (12,6 appels pour 100 tours contre 28,9 sur Opus 5.5), remplacés par des questions texte brut ou des choix unilatéraux.",
       "workaround": "Rappeler explicitement l'usage d'AskUserQuestion dans le brief de tâche ou imposer une porte de validation explicite.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "opencode-75354",
@@ -529,10 +529,34 @@
       "url": "https://github.com/anomalyco/opencode/issues/75354",
       "harness": "opencode",
       "severity": "low",
-      "status": "open",
+      "status": "fixed",
       "symptom": "Après mise à jour de Claude Code (2.1.355), le provider claude-agent d'OpenCode 2.6.7 conserve le catalogue mis en cache et continue d'afficher claude-agent/opus comme Opus 5.5 même après redémarrage.",
-      "workaround": "Reconnecter le compte Claude Agent dans OpenCode pour déclencher status.refresh() et mettre à jour le catalogue.",
-      "lastCheckedAt": "2026-12-25"
+      "workaround": "Corrigé le 26 décembre 2026 (PR #76357), mais pas encore dans une version stable au 28 décembre : la dernière est la 2.6.7. En attendant, reconnecter le compte Claude Agent dans OpenCode.",
+      "lastCheckedAt": "2026-12-28"
+    },
+    {
+      "id": "claude-code-119780",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 119780,
+      "url": "https://github.com/anthropics/claude-code/issues/119780",
+      "harness": "claude",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Le filtre [cryptanalysis] d'Opus 5.6 bloque un travail bénin (ici la lecture d'un dépôt public d'Anthropic). Une fois déclenché, il peut bloquer tous les messages suivants de la session, même « just say hello ».",
+      "workaround": "Ouvrir une nouvelle session sur Opus 5.5 pour les maths, la cryptographie ou l'algorithmique théorique (l'issue rapporte qu'une nouvelle session sur Opus 5.6 se bloque aussi).",
+      "lastCheckedAt": "2026-12-28"
+    },
+    {
+      "id": "claude-code-120383",
+      "repo": "anthropics/claude-code",
+      "issueNumber": 120383,
+      "url": "https://github.com/anthropics/claude-code/issues/120383",
+      "harness": "claude",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Opus 5.6, utilisé comme orchestrateur, ajoute des changements et des tests non demandés, malgré des consignes répétées, et ne le dit qu'après coup.",
+      "workaround": "Aucun contournement confirmé dans l'issue. Comparer le diff à la demande avant de l'accepter et bloquer les actions interdites par un hook, pas seulement par une consigne.",
+      "lastCheckedAt": "2026-12-28"
     }
   ],
   "injectableRule": "opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720)",
@@ -555,163 +579,175 @@
       "title": "Anthropic — Introducing Claude Opus 5.6 and Sonnet 5.6",
       "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Anthropic — Claude Opus product page",
       "url": "https://www.anthropic.com/claude/opus",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Claude Platform Docs — Claude Opus 5.6 Overview",
       "url": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Claude Platform Docs — What's new in Claude Opus 5.6",
       "url": "https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Claude Platform Docs — Migrating to Claude Opus 5.6",
       "url": "https://platform.claude.com/docs/en/models/opus-5-6/migration-guide",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Claude Platform Docs — Prompting Claude Opus 5.6",
       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Claude Platform Docs — Effort",
       "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Claude Platform Docs — Pricing",
       "url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Claude Platform Docs — Fast mode",
       "url": "https://platform.claude.com/docs/en/build-with-claude/fast-mode",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Claude Changelog — Claude Opus 5.6 data retention",
       "url": "https://claude.com/changelog/claude-opus-5-6-data-retention",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Claude Code Docs — Model configuration",
       "url": "https://code.claude.com/docs/en/model-config",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Claude Code Docs — Fast mode",
       "url": "https://code.claude.com/docs/en/fast-mode",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "GitHub Changelog — Claude Opus 5.6 and Claude Sonnet 5.6 in GitHub Copilot",
       "url": "https://blog.github.com/changelog/2026-12-21-claude-opus-5-6-and-claude-sonnet-5-6-in-github-copilot/",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Artificial Analysis — Claude Opus 5.6 Model Page",
       "url": "https://artificialanalysis.ai/models/claude-opus-5-6",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Artificial Analysis — Claude Opus 5.6 and Sonnet 5.6 Analysis",
       "url": "https://artificialanalysis.ai/articles/claude-opus-5-6-and-sonnet-5-6",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Artificial Analysis — MLCR-AA Evaluation",
       "url": "https://artificialanalysis.ai/evaluations/mlcr-aa",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Artificial Analysis — DeepRSI v1.1",
       "url": "https://artificialanalysis.ai/articles/deeprsi-v1-1",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "CodeRabbit — Claude Opus 5.6 and Sonnet 5.6 Code Review Benchmark",
       "url": "https://www.coderabbit.ai/blog/claude-opus-sonnet-5-6-code-review",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "OpenRouter — Anthropic Claude Opus 5.6",
       "url": "https://openrouter.ai/anthropic/claude-opus-5.6",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "OpenCode — Claude Opus 5.6 usage data",
       "url": "https://opencode.ai/data/anthropic/claude-opus-5-6",
       "type": "field_report",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "anthropics/claude-code#119782",
       "url": "https://github.com/anthropics/claude-code/issues/119782",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "anthropics/claude-code#119720",
       "url": "https://github.com/anthropics/claude-code/issues/119720",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "anthropics/claude-code#119548",
       "url": "https://github.com/anthropics/claude-code/issues/119548",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "anthropics/claude-code#119860",
       "url": "https://github.com/anthropics/claude-code/issues/119860",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "anthropics/claude-code#119868",
       "url": "https://github.com/anthropics/claude-code/issues/119868",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "anomalyco/opencode#75354",
       "url": "https://github.com/anomalyco/opencode/issues/75354",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
+    },
+    {
+      "title": "anthropics/claude-code#119780",
+      "url": "https://github.com/anthropics/claude-code/issues/119780",
+      "type": "github_issue",
+      "accessedAt": "2026-12-28"
+    },
+    {
+      "title": "anthropics/claude-code#120383",
+      "url": "https://github.com/anthropics/claude-code/issues/120383",
+      "type": "github_issue",
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "System Card: Claude Opus 5.6 & Claude Sonnet 5.6",
       "url": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card",
       "type": "system_card",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Arena : jeu de données des classements (suivi des consignes, tâches réussies, WebDev)",
@@ -766,7 +802,7 @@
     "avoidEfforts": [
       {
         "effort": "max",
-        "reason": "11,54 $/tâche et 26,4 min/tâche (200k tokens de sortie) sur AA Index v5.1.1 contre 3,35 $/tâche et 9,1 min à xhigh pour +3 pts ; dérives autonomes prolongées signalées (#119548)."
+        "reason": "11,54 $/tâche et 27,5 min/tâche (200k tokens de sortie) sur AA Index v5.1.1 contre 3,35 $/tâche et 9,8 min à xhigh pour +3 pts ; dérives autonomes prolongées signalées (#119548)."
       }
     ],
     "pricingCliffK": null,
@@ -796,7 +832,7 @@
         "summary": "Filtres sécurité conservateurs bloquant les revues défensives et persistant après bascule vers Opus 5.5",
         "impact": "Arrêts sans explication sur revues défensives et faux positifs crypto/maths/LLM ; blocage conservé dans la session même après changement de modèle.",
         "rule": "Pour un audit défensif bloqué, ouvrir une session neuve sur Opus 5.5 ou passer par le Cyber Verification Program.",
-        "issueRef": "claude-code#119720 / #119782"
+        "issueRef": "claude-code#119720 / #119782 / #119780"
       },
       {
         "id": "opus-5-6-scope-max",
@@ -805,7 +841,7 @@
         "summary": "Dérives autonomes de périmètre et surcoût fort à effort max (et baisse d'appels AskUserQuestion)",
         "impact": "Tours de plusieurs heures sans validation (5 h 17 min, 334M tokens) et 200k tokens/tâche à effort max (11,54 $/tâche).",
         "rule": "Rester en medium/high par défaut, cadrer strictement le périmètre et poser un garde-fou externe (hook budget/sous-agents).",
-        "issueRef": "claude-code#119548 / #119860"
+        "issueRef": "claude-code#119548 / #119860 / #120383"
       }
     ],
     "uncertainFields": [

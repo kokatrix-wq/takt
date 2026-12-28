@@ -403,7 +403,7 @@
       "status": "fixed",
       "symptom": "Qwen Code 0.30.5 : au-delà de l'effort low, l'auto-compaction envoyait le thinking_budget avec une sortie limitée à 20 000 tokens (HTTP 400 sans repli) ; son seuil, 850 000 tokens sur 1M, laissait l'historique grossir et consommer le quota.",
       "workaround": "Corrigé par la PR #21131 (fusionnée le 2026-12-18). Sur une version antérieure : context.autoCompactThreshold à 0.2, /compress-fast ou /effort low.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "qwen-code-22078",
@@ -415,7 +415,7 @@
       "status": "fixed",
       "symptom": "Qwen Code : l'erreur amont « Malformed Qwen4 tool call: text outside a parameter » interrompait sans reprise les exécutions non interactives (code de sortie 1).",
       "workaround": "Corrigé par la PR #22135 (fusionnée le 2026-12-23), qui retente ces erreurs ; mettre Qwen Code à jour.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "qwen-code-17402",
@@ -427,7 +427,7 @@
       "status": "open",
       "symptom": "Qwen Code 1.0.0-preview.1 : read_file sur un PNG ne transmet qu'un texte de substitution, le modèle ne voit pas l'image et peut en inventer le contenu.",
       "workaround": "Joindre l'image au prompt (--attachment), chemin qui fonctionne d'après l'issue.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "qwen-code-21290",
@@ -439,7 +439,7 @@
       "status": "open",
       "symptom": "Qwen Code 0.29.10 avec qwen4-max : HTTP 400 data_inspection_failed (modération côté serveur) répété, qui empêche de reprendre un Goal existant.",
       "workaround": "D'après le tri de l'issue : passer en 0.30.6 ou plus, puis /rewind avant le tour rejeté ou nouvelle session Goal.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     }
   ],
   "injectableRule": "qwen4-max : xhigh pour le code en terminal, relève le plafond de sortie du harnais (32K par défaut), interdis de modifier les tests, exige la sortie brute avant d'accepter « terminé »",

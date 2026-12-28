@@ -518,7 +518,7 @@
       "status": "open",
       "symptom": "gpt-6.1-terra interrompt prématurément les tâches multi-étapes sans erreur ni blocage lorsqu'un item configuration_update est injecté (effort du tour différent de l'effort initial du thread via app-server, /model ou codex exec depuis CLI 0.178.0 : 0/11 en un tour vs 9/9 sans configuration_update).",
       "workaround": "Figer model_reasoning_effort au démarrage du thread sans changer d'effort en cours de fil ; en CLI ≥0.178.0, passer `codex --disable reasoning_effort_override exec` (contournement confirmé dans le fil le 18 déc. 2026).",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "codex-59690",
@@ -530,7 +530,7 @@
       "status": "open",
       "symptom": "Pics sévères de consommation du quota Codex sur gpt-6.1-terra : régression serveur du 5 nov. (~15× plus de quota 5 h par token, cache semblant facturé plein tarif ; corrigée pour l'auteur le 6 nov.), suivie de multiples signalements Plus jusqu'au 4 déc. 2026 épuisant 66–100 % du quota 5 h en 1 à 10 min sur un seul prompt.",
       "workaround": "Surveiller le compteur 5 h / les événements rate_limits dès les premiers tours, éviter Ultra + Fast sur Plus et basculer temporairement sur un autre modèle ou clé API si le drainage devient anormal.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "codex-57693",
@@ -542,7 +542,7 @@
       "status": "open",
       "symptom": "À effort low ou medium dans Codex CLI (0.165.0–0.167.1+), gpt-6.1-terra inspecte le dépôt puis termine son tour sans exécuter les modifications demandées (15/67 sessions executor terminées sans changement de code sur terra low, une tâche échouant 7 fois de suite).",
       "workaround": "Éviter l'effort low (pourtant défaut Codex), relever à high ou xhigh sur les tâches multi-étapes ou basculer sur gpt-6.2-sol.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "codex-32486",
@@ -554,7 +554,7 @@
       "status": "open",
       "symptom": "La fenêtre de contexte par défaut de Codex peut franchir silencieusement la falaise tarifaire des 272K tokens (×2 entrée / ×1,5 sortie sur toute la requête) sans compaction préalable (ouvert sur GPT-5.6 à 372K ; toujours applicable à gpt-6.1-terra qui expose context_window=500000 sans auto_compact_token_limit dans models.json).",
       "workaround": "Fixer `model_auto_compact_token_limit = 270000` dans config.toml et déclencher un handoff avant 272K tokens.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "codex-28316",
@@ -566,7 +566,7 @@
       "status": "open",
       "symptom": "Codex persiste et renvoie les charges utiles d'images base64 (view_image, captures d'écran) dans l'historique des requêtes /v1/responses suivantes, provoquant explosion du contexte (context_length_exceeded, erreurs HTTP 403/502/524, jusqu'à ~55 Go de trafic amont/jour rapportés) — critique sur les workflows visuels de Terra.",
       "workaround": "Isoler les analyses de captures d'écran dans un thread court/jetable et repartir d'une nouvelle session après extraction du diagnostic.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "codex-13491",
@@ -578,7 +578,7 @@
       "status": "open",
       "symptom": "Dans Codex, un sous-agent lancé avec `fork_context: true` hérite du dernier message utilisateur du parent (destiné à l'orchestrateur) et tente de déléguer récursivement ou d'agir comme orchestrateur au lieu d'exécuter sa tâche assignée, gaspillant le quota.",
       "workaround": "Toujours lancer les sous-agents Codex avec `fork_context: false`.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "codex-62279",
@@ -590,7 +590,7 @@
       "status": "open",
       "symptom": "Le sélecteur de modèles de l'extension Codex VS Code omet gpt-6.1-terra (ainsi que gpt-6.1-sol, gpt-6.2-sol et gpt-6.2-astra) bien que ces modèles soient renvoyés par `model/list` de l'app-server.",
       "workaround": "Utiliser Codex CLI (`codex -m gpt-6.1-terra`, v0.159.0+) ou l'application desktop Codex plutôt que le sélecteur de l'extension VS Code.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     }
   ],
   "injectableRule": "terra : captures/scan sécu/extraction bornée (≠code complexe 50,3 % TB 4.0), figer effort ≥medium (≠low/#60133), <272K",

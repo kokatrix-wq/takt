@@ -488,7 +488,7 @@
       "status": "open",
       "symptom": "Le cache implicite de Helium tombe à 0 % après environ 5 min d'inactivité (agy 1.6.1) ; le doublon #2737 situe la chute vers 2 min sur Desktop 2.40.0.",
       "workaround": "Aucun correctif. Un commentaire rapporte 94,8 % de cache après retour de l'exécuteur de l'Orchestrator à gemini-4-hydrogen-high.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "antigravity-cli-2813",
@@ -500,7 +500,7 @@
       "status": "open",
       "symptom": "Orchestrator : l'exécuteur gemini-helium-high n'émet pas de fin de tour en attendant une commande de fond, invente des blocs SYSTEM_MESSAGE (3 fois sur 3 dans une session) puis boucle sur un mot.",
       "workaround": "Aucun documenté ; l'auteur a dû annuler le tour à la main.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "antigravity-cli-2708",
@@ -512,7 +512,7 @@
       "status": "open",
       "symptom": "En mode clé API (agy 1.6.1, Desktop 2.42.0, ACP), gemini-helium est absent de la liste des modèles.",
       "workaround": "CLI seulement : déclarer le modèle dans customModelsConfig avec apiProvider API_PROVIDER_GOOGLE_GEMINI (commentaire de l'issue).",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "antigravity-cli-2730",
@@ -524,7 +524,7 @@
       "status": "open",
       "symptom": "agy 1.6.1 : orchestrator.executor réglé sur l'ID gemini-helium-medium retombe silencieusement sur high.",
       "workaround": "Utiliser le libellé exact « Gemini Helium (Medium) ».",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "antigravity-cli-2721",
@@ -536,7 +536,7 @@
       "status": "open",
       "symptom": "agy 1.6.1, Helium High : quatre tours consécutifs à 0 % de cache avec un préfixe identique et 100 à 325 ms d'écart.",
       "workaround": "Aucun documenté.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "antigravity-cli-1533",
@@ -548,7 +548,7 @@
       "status": "open",
       "symptom": "Issue sur les chutes de cache des Gemini 4 ; un commentaire mesure sur gemini-helium-xhigh 13 chutes à zéro sur 166 appels le 19/12, contre 0 sur 44 en helium-high.",
       "workaround": "Aucun documenté ; l'écart high/xhigh repose sur un petit échantillon.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "antigravity-cli-2798",
@@ -560,7 +560,7 @@
       "status": "open",
       "symptom": "agy 1.6.2 : la réponse n'arrive parfois jamais avant le timeout d'inactivité de 5 min (vu avec Helium et d'autres modèles ; des commentaires le reproduisent en 1.6.3 et sur Desktop 2.43.0).",
       "workaround": "Attendre la relance automatique, qui réussit en quelques secondes.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "traycer-5466",
@@ -572,7 +572,7 @@
       "status": "open",
       "symptom": "Traycer avec Antigravity : un message A2A concurrent peut interrompre le tour avant que le précédent soit écrit dans le transcript du fournisseur ; affiché dans l'UI, jamais reçu par le modèle (observé avec gemini-4-carbon).",
       "workaround": "Aucun contournement documenté dans l'issue.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "traycer-5174",
@@ -584,7 +584,7 @@
       "status": "open",
       "symptom": "Traycer avec agy_acp_server 1.4.3 sous Windows : boucles 502 Bad Gateway à 64–66 s et sessions bloquées (observé avec gemini-4-neon, pas avec Helium).",
       "workaround": "Démarrer une session neuve : l'issue indique que les sessions neuves réussissent.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "antigravity-cli-1641",
@@ -596,7 +596,7 @@
       "status": "fixed",
       "symptom": "agy 1.5.11 sous Linux : le log d'une tâche de fond est réécrit en entier chaque seconde (287 Go écrits en environ 3 h 30 pour un log de 25 Mo).",
       "workaround": "Mettre à jour vers agy 1.5.31 ou Desktop 2.40.1 au moins, puis redémarrer les processus longs ; un utilisateur signale encore des réécritures sur Desktop 2.42.0 Windows.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     }
   ],
   "injectableRule": "helium : xhigh pour écrire du code, high pour lire, évite low/minimal, vérifie les « fait », cache perdu après ~5 min (#2712)",

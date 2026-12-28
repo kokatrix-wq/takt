@@ -546,7 +546,7 @@
       "status": "open",
       "symptom": "Avec --model haiku (alias qui bascule sur Sonnet en mode plan), la compaction d'inactivité à 54 min est systématiquement ignorée avec le motif prefix_changed, laissant les sessions longues non compactées.",
       "workaround": "Lancer Claude Code avec --model claude-haiku-5-5 au lieu de l'alias --model haiku.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-115585",
@@ -558,7 +558,7 @@
       "status": "open",
       "symptom": "Faux positifs du garde-fou reasoning_extraction sur des sous-agents Haiku 5.5 analysant des traces reasoning_content d'un autre modèle open-weight (Qwen4) : 11 requêtes bloquées sans modèle de repli.",
       "workaround": "Éviter de transmettre des champs bruts reasoning_content ou balises <thinking> à un sous-agent Haiku 5.5 (renommer les champs ou confier la revue de traces à un autre modèle).",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-112162",
@@ -570,7 +570,7 @@
       "status": "open",
       "symptom": "Faux positifs du filtre general_harms dans Claude Desktop (« Paused — Haiku 5.5 safety filters flagged this message. [general_harms] ») bloquant des messages anodins de salutation ou de code sur plusieurs sessions.",
       "workaround": "Aucun correctif confirmé dans l'issue ; ouvrir une nouvelle session ou changer de modèle en cas de blocage.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "opencode-62555",
@@ -582,7 +582,7 @@
       "status": "open",
       "symptom": "Dans OpenCode, revenir à la variante par défaut d'un modèle Claude 5+ émet le marqueur high au lieu du défaut medium de Haiku 5.5, désactiver/réactiver le thinking envoie un effort invalide \"none\" et les changements d'effort/revert/fork invalident le cache prompt.",
       "workaround": "Éviter les bascules de variante ou de thinking en cours de session sur les modèles Claude 5+ dans OpenCode.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "opencode-63318",
@@ -594,7 +594,7 @@
       "status": "open",
       "symptom": "Claude Haiku 5.5 via le provider commandcode dans OpenCode échoue en HTTP 400 (« Invalid discriminator value ... messages.N.role ») en session v2 longue car OpenCode suppose que les endpoints Claude 5+ acceptent des messages system en milieu de conversation.",
       "workaround": "Démarrer une nouvelle session v2 ou éviter le provider commandcode sur les sessions longues.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     }
   ],
   "injectableRule": "haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠xhigh/max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585)",

@@ -494,7 +494,7 @@
       "status": "open",
       "symptom": "Grok Build annonce une modification faite alors qu'aucun outil d'édition n'a été appelé et que les fichiers sont inchangés (observé avec grok-4.6 sur la CLI 1.0.5 ; non confirmé sur grok-4.7).",
       "workaround": "Vérifier `git diff` après chaque tâche d'écriture ; un hook communautaire qui contrôle les fichiers modifiés est proposé en commentaire.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "grok-build-plugin-cc-73",
@@ -506,7 +506,7 @@
       "status": "open",
       "symptom": "Sous Windows avec une page de codes non UTF-8, les caractères non ASCII de la sortie de l'outil shell arrivent au modèle en U+FFFD (CLI 1.0.92, cp866).",
       "workaround": "Préfixer la commande par `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8`.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "grok-build-plugin-cc-68",
@@ -518,7 +518,7 @@
       "status": "open",
       "symptom": "Sous Windows, le TUI reste bloqué sur « Waiting for the agent to accept the prompt » dès qu'un 8e serveur MCP stdio est activé (CLI 1.0.77).",
       "workaround": "Ne pas dépasser 7 serveurs MCP stdio, ou passer des serveurs en HTTP.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     }
   ],
   "injectableRule": "grok-4.7 : effort high (relecture : low, en lecture seule), jamais de droit d'approbation ni de fusion, <200K en API (×2 au-delà), vérifier le diff réel",

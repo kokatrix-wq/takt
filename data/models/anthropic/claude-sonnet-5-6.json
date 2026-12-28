@@ -10,9 +10,9 @@
     "opencode",
     "api"
   ],
-  "status": "watch_j7",
+  "status": "active",
   "releaseDate": "2026-12-21",
-  "lastVerifiedAt": "2026-12-25",
+  "lastVerifiedAt": "2026-12-28",
   "verifiedBy": {
     "workerModel": "gemini-neon",
     "auditorModel": null
@@ -266,7 +266,7 @@
     },
     "speedTokPerSec": {
       "value": 170,
-      "context": "Débit de sortie mesuré sur API Anthropic (Claude Sonnet 5.6 Max, Default Fallback) ; temps par tâche Intelligence Index : 21,9 min (max), 10,3 min (xhigh), 5,9 min (high), 3,4 min (medium), 2,7 min (low).",
+      "context": "Débit de sortie mesuré sur API Anthropic (Claude Sonnet 5.6 Max, Default Fallback) ; temps par tâche Intelligence Index : 21,9 min (max), 10,5 min (xhigh), 6,0 min (high), 3,4 min (medium), 2,6 min (low).",
       "sourceUrl": "https://artificialanalysis.ai/models/claude-sonnet-5-6"
     },
     "verbosityNote": {
@@ -294,7 +294,7 @@
     {
       "effort": "max",
       "kind": "cost",
-      "claim": "Coût et durée disproportionnés sur l'Intelligence Index : 7,96 $/tâche, 223k tokens de sortie/tâche et 21,9 min/tâche à max contre 56,7k tokens et 5,9 min à high pour seulement +5 pts (54 → 59).",
+      "claim": "Coût et durée disproportionnés sur l'Intelligence Index : 7,96 $/tâche, 223k tokens de sortie/tâche et 21,9 min/tâche à max contre 56,7k tokens et 6,0 min à high pour seulement +5 pts (54 → 59).",
       "sourceUrl": "https://artificialanalysis.ai/models/claude-sonnet-5-6"
     },
     {
@@ -340,7 +340,7 @@
     },
     {
       "category": "latency",
-      "claim": "Latence initiale importante due à la réflexion adaptative obligatoire : TTFT mesuré à 6,67 s (low), 8,76 s (medium), 17,26 s (high), 41,04 s (xhigh) et 129,59 s (max) sur l'API Anthropic.",
+      "claim": "Latence initiale importante due à la réflexion adaptative obligatoire : premier token de réponse après 6,53 s (low), 7,82 s (medium), 17,72 s (high), 40,21 s (xhigh) et 124,69 s (max) sur l'API Anthropic, mesures Artificial Analysis relevées le 28 décembre 2026.",
       "sourceUrl": "https://artificialanalysis.ai/models/claude-sonnet-5-6"
     },
     {
@@ -408,7 +408,7 @@
       "status": "open",
       "symptom": "Dans l'onglet Code de l'application Desktop Claude (v2.1.354 / Desktop 19.46022.0.0), demander d'utiliser Sonnet 5.6 laisse les sous-agents sur claude-sonnet-5-5 car l'outil Agent n'accepte que l'alias sonnet et sa liste interne s'arrête à 5.5.",
       "workaround": "Aucun contournement confirmé dans l'issue ; vérifier le modèle effectif dans les logs de tâche en arrière-plan (ou forcer CLAUDE_CODE_SUBAGENT_MODEL=claude-sonnet-5-6 en CLI).",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-120258",
@@ -420,7 +420,7 @@
       "status": "open",
       "symptom": "Sous Claude Code v2.1.358, /autocompact en mode auto affiche « 1m tokens (default for this model) » pour claude-sonnet-5-6 (ainsi qu'Opus/Sonnet 5.5 et Opus 5.6) au lieu des 400K documentés (~367K effectifs).",
       "workaround": "Définir explicitement la fenêtre via /autocompact 400k ou CLAUDE_CODE_AUTO_COMPACT_WINDOW=400000.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-120001",
@@ -432,7 +432,7 @@
       "status": "open",
       "symptom": "Sous Claude Code v2.1.357, après un appel d'outil sur claude-sonnet-5-6 (et claude-opus-5-6), le texte de réponse est retenu en bloc sur ~2 000 caractères (2 028 caractères retenus 6,4 s sur un test de 1 000 mots) avant que le streaming ne démarre.",
       "workaround": "Aucun contournement connu (tester low/medium/high et les variables de désactivation thinking/betas reste sans effet dans l'issue).",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-119707",
@@ -444,7 +444,7 @@
       "status": "open",
       "symptom": "Faux positifs du classifieur bio sur claude-sonnet-5-6 (Claude Code v2.1.355) interrompant deux sous-agents de généalogie lisant des registres paroissiaux scannés avec stop_reason='refusal' sans explication.",
       "workaround": "Activer le basculement automatique sur modèle de repli ou passer manuellement sur Sonnet 5.5 pour ces tâches.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-119566",
@@ -456,7 +456,7 @@
       "status": "open",
       "symptom": "Arrêts répétés du garde-fou bio sur du code Python bénin d'analyse de fermentation (Claude Code v2.1.354, claude-sonnet-5-6 ainsi qu'Opus 5.5 et Fable 5.2), coupant réponses et sous-agents sans exposer la catégorie en mode headless.",
       "workaround": "Aucun contournement fiable sur plans individuels (le Life Sciences Verification Program exclut Free/Pro/Max/Ultra selon l'issue) ; basculer sur un modèle sans classifieur bio.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     }
   ],
   "injectableRule": "sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR",
@@ -466,115 +466,115 @@
       "title": "Introducing Claude Opus 5.6 and Claude Sonnet 5.6 — Anthropic",
       "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Claude Sonnet 5.6 Overview — Claude Platform Docs",
       "url": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "What's new in Claude Sonnet 5.6 — Claude Platform Docs",
       "url": "https://platform.claude.com/docs/en/models/sonnet-5-6/whats-new-sonnet-5-6",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Prompting Claude Sonnet 5.6 — Claude Platform Docs",
       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Pricing — Claude Platform Docs",
       "url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Effort — Claude Platform Docs",
       "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Context windows — Claude Platform Docs",
       "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Model configuration — Claude Code Docs",
       "url": "https://code.claude.com/docs/en/model-config",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Claude Opus 5.6 and Claude Sonnet 5.6 in GitHub Copilot — GitHub Changelog",
       "url": "https://blog.github.com/changelog/2026-12-21-claude-opus-5-6-and-claude-sonnet-5-6-in-github-copilot/",
       "type": "official_doc",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Claude Sonnet 5.6 usage stats — OpenCode",
       "url": "https://opencode.ai/data/anthropic/claude-sonnet-5-6",
       "type": "field_report",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Claude Sonnet 5.6 Models — Artificial Analysis",
       "url": "https://artificialanalysis.ai/models/claude-sonnet-5-6",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Claude Opus 5.6 and Sonnet 5.6 Analysis — Artificial Analysis",
       "url": "https://artificialanalysis.ai/articles/claude-opus-5-6-and-sonnet-5-6",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Claude Opus 5.6 & Sonnet 5.6 Code Review Benchmarks — CodeRabbit",
       "url": "https://www.coderabbit.ai/blog/claude-opus-sonnet-5-6-code-review",
       "type": "benchmark",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "anthropics/claude-code#119462",
       "url": "https://github.com/anthropics/claude-code/issues/119462",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "anthropics/claude-code#120258",
       "url": "https://github.com/anthropics/claude-code/issues/120258",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "anthropics/claude-code#120001",
       "url": "https://github.com/anthropics/claude-code/issues/120001",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "anthropics/claude-code#119707",
       "url": "https://github.com/anthropics/claude-code/issues/119707",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "anthropics/claude-code#119566",
       "url": "https://github.com/anthropics/claude-code/issues/119566",
       "type": "github_issue",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "System Card: Claude Opus 5.6 & Claude Sonnet 5.6",
       "url": "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card",
       "type": "system_card",
-      "accessedAt": "2026-12-25"
+      "accessedAt": "2026-12-28"
     },
     {
       "title": "Arena : jeu de données des classements (suivi des consignes, tâches réussies, WebDev)",
@@ -653,7 +653,7 @@
         "severity": "high",
         "category": "model",
         "summary": "Explosion coût/latence à l'effort max et domination par Opus 5.6 au-delà de high",
-        "impact": "223k tokens de sortie/tâche (7,96 $, 21,9 min) à max sur AA contre 56,7k tokens (1,40 $, 5,9 min) à high ; risque d'épuisement max_tokens et d'overflow contexte en recherche web.",
+        "impact": "223k tokens de sortie/tâche (7,96 $, 21,9 min) à max sur AA contre 56,7k tokens (1,40 $, 6,0 min) à high ; risque d'épuisement max_tokens et d'overflow contexte en recherche web.",
         "rule": "Plafonner Sonnet 5.6 à low–high (medium par défaut) ; basculer sur Opus 5.6 plutôt que monter en xhigh/max."
       },
       {

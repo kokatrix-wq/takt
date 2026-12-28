@@ -506,7 +506,7 @@
       "status": "open",
       "symptom": "Via Copilot BYOK / endpoint personnalisé (Azure Foundry, Bedrock, API Claude) sur Opus 5.5, Sonnet 5.5 et Haiku 5.5, une boucle longue d'appels d'outils échoue en cours de tour avec HTTP 400 « Invalid signature in thinking block. The block is bound to a different conversation » (ex. ajout d'outils MCP différés modifiant le préfixe).",
       "workaround": "Éviter l'activation dynamique d'outils MCP ou toute mutation du préfixe en cours de session ; figer la liste d'outils et les paramètres de thinking avant la boucle.",
-      "lastCheckedAt": "2026-12-27"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "vscode-346260",
@@ -518,7 +518,7 @@
       "status": "mitigated",
       "symptom": "Doublon de #341514 sur Copilot BYOK via Amazon Bedrock avec Opus 5.5 : HTTP 400 « Invalid signature in thinking block » après plusieurs appels d'outils dans la même conversation.",
       "workaround": "Contourner via proxy en injectant anthropic_beta: [\"thinking-binding-controls-2026-08-01\"] et thinking.block_binding.prefix_mismatch_behavior: \"drop_block\" (documenté dans le fil de l'issue).",
-      "lastCheckedAt": "2026-12-27"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-97117",
@@ -530,7 +530,7 @@
       "status": "open",
       "symptom": "Régression de focus et scope creep sévère sur Opus 5.5 vs Opus 4.6 en session longue : sur 5 tâches bornées, le modèle a étendu la file de tâches en continu (3 branches, 2 worktrees, 8+ sous-agents) sans terminer aucune des 5 tâches.",
       "workaround": "Maintenir l'effort à medium ou inférieur, limiter à une tâche atomique par session (/clear entre tâches) et expliciter les critères d'arrêt et la liste stricte des fichiers autorisés.",
-      "lastCheckedAt": "2026-12-27"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-59309",
@@ -542,7 +542,7 @@
       "status": "mitigated",
       "symptom": "Les règles de CLAUDE.md ne sont pas propagées aux sous-agents lancés via l'outil Agent et s'affaiblissent après compaction du contexte (fermée not_planned par inactivité).",
       "workaround": "Appliquer les interdits d'outils via permissions.deny dans settings.json et réinjecter les invariants via des hooks SubagentStart et PreCompact (additionalContext).",
-      "lastCheckedAt": "2026-12-27"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-24460",
@@ -554,7 +554,7 @@
       "status": "mitigated",
       "symptom": "Le contexte et les directives de CLAUDE.md sont perdus après l'exécution de /compact en cours de session (fermée not_planned par inactivité).",
       "workaround": "Demander explicitement à Claude de relire CLAUDE.md immédiatement après /compact (ou réinjecter les règles critiques via un hook PreCompact).",
-      "lastCheckedAt": "2026-12-27"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-111358",
@@ -566,7 +566,7 @@
       "status": "open",
       "symptom": "Bascule silencieuse d'Opus 5.5 vers Opus 5 en milieu de session sans notification dans le transcript après déclenchement du garde-fou switchModelsOnFlag (contenu biologie), la session restant ensuite bloquée sur Opus 5.",
       "workaround": "Mettre à jour l'app Desktop (≥v18.19841.1 affiche une notice de bascule), vérifier le modèle actif après tout sujet sensible et ouvrir une nouvelle session ou gérer le paramètre switchModelsOnFlag.",
-      "lastCheckedAt": "2026-12-27"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-98387",
@@ -578,7 +578,7 @@
       "status": "fixed",
       "symptom": "Après un refus de sécurité, un sous-agent lancé depuis Opus 5.5 continuait sur claude-opus-4-8 malgré switchModelsOnFlag: false.",
       "workaround": "Corrigé dans Claude Desktop 4.23118.1 (fermé le 20 novembre 2026) : mettre à jour.",
-      "lastCheckedAt": "2026-12-27"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-105112",
@@ -590,7 +590,7 @@
       "status": "mitigated",
       "symptom": "Un utilisateur mesure dans ses sessions une hausse des réponses à corriger depuis le 19 octobre 2026 : 5,2 % à 25,4 %. Fermé sans correctif (not_planned) ; mesure d'un seul compte.",
       "workaround": "Aucun correctif : faire vérifier les réponses par des tests ou des sources. Augmenter l'effort n'aide pas, selon le ticket.",
-      "lastCheckedAt": "2026-12-27"
+      "lastCheckedAt": "2026-12-28"
     }
   ],
   "injectableRule": "opus-5-5 : figer effort (med déf., high en Lead, éviter max), handoff <250K, ≠édition historique/tool_choice forcé, périmètre strict (#97117)",

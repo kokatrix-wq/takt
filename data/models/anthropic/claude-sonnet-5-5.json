@@ -576,7 +576,7 @@
       "status": "open",
       "symptom": "Les sous-agents Claude Sonnet 5.5 invoquent fréquemment les outils en minuscules (« bash » 102 fois, « bash_placeholder » 23 fois sur 18+ sessions), déclenchant des erreurs d'outil sensible à la casse et des réessais coûteux.",
       "workaround": "Rappeler explicitement la casse exacte des outils (Bash) dans les instructions des sous-agents ou tolérer la casse côté harnais.",
-      "lastCheckedAt": "2026-12-27"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-111336",
@@ -588,7 +588,7 @@
       "status": "open",
       "symptom": "Faux positifs récurrents du classifieur [reasoning_extraction] sur du développement logiciel courant (78 requêtes bloquées sur Fable 5.2, Opus 5.5 et Sonnet 5.5, dont 28 sur Sonnet 5.5).",
       "workaround": "Éviter les formulations demandant d'exposer le raisonnement interne étape par étape ; relancer dans une nouvelle session si le blocage persiste.",
-      "lastCheckedAt": "2026-12-27"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-100065",
@@ -600,7 +600,7 @@
       "status": "open",
       "symptom": "En mode non interactif (claude -p), le cache de prompt échoue pour les messages du tour précédent dès qu'un tour n'a produit aucun bloc thinking (affecte Opus 5.5, Fable 5.1 et Sonnet 5.5), provoquant une réécriture cache à la reprise ou au fork.",
       "workaround": "Limiter les reprises/forks multi-tours via claude -p après des tours sans réflexion ou privilégier une session continue.",
-      "lastCheckedAt": "2026-12-27"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-120258",
@@ -612,7 +612,7 @@
       "status": "open",
       "symptom": "Sur Claude Code 2.1.358, la fenêtre d'auto-compaction en mode auto s'affiche à 1M au lieu des 400K documentés (constaté sur Opus/Sonnet 5.5 et 5.6).",
       "workaround": "Définir explicitement le seuil avec /autocompact 400k ou autoCompactWindow dans settings.json.",
-      "lastCheckedAt": "2026-12-27"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "antigravity-cli-2134",
@@ -624,7 +624,7 @@
       "status": "open",
       "symptom": "swarm(action=\"models\") rapporte quota_remaining: \"100%\" pour les modèles tiers Claude 5.5 (claude-sonnet-5-5-*, claude-opus-5-5-*) même lorsque le quota hebdomadaire tiers est épuisé, entraînant un 429 RESOURCE_EXHAUSTED immédiat à swarm(action=\"add\").",
       "workaround": "Ne pas se fier au champ quota_remaining pour les modèles Claude 5.5 dans Antigravity et prévoir un repli sur un modèle Gemini first-party en cas de 429.",
-      "lastCheckedAt": "2026-12-27"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "opencode-71199",
@@ -636,7 +636,7 @@
       "status": "open",
       "symptom": "Changer la variante d'effort en cours de session sur les modèles Claude derrière une passerelle rejetant output_config par message corrompt définitivement la session (Extra inputs are not permitted).",
       "workaround": "Fixer l'effort avant le début de session ou configurer compatibility.supportsEffortUpdates: false dans OpenCode.",
-      "lastCheckedAt": "2026-12-27"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-99624",
@@ -648,7 +648,7 @@
       "status": "open",
       "symptom": "Sur Opus 5.5 et Sonnet 5.5, /compact rate le cache encore chaud et renvoie toute la conversation au tarif d'écriture (Opus 5 n'est pas touché).",
       "workaround": "Définir CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1 : le ticket mesure alors un cache relu en entier (testé sur Opus 5.5).",
-      "lastCheckedAt": "2026-12-27"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-108990",
@@ -660,7 +660,7 @@
       "status": "open",
       "symptom": "Au premier tour d'une session neuve, Sonnet 5.5 ignore parfois la tâche et produit un texte sans rapport (6 sessions sur 6 dans l'app Desktop en 2.1.321, puis reproduit en CLI 2.1.331 et 2.1.332).",
       "workaround": "Aucun correctif : vérifier la première réponse d'une session lancée automatiquement, éviter le mode auto sans surveillance et repartir d'une session neuve si elle déraille.",
-      "lastCheckedAt": "2026-12-27"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-117395",
@@ -672,7 +672,7 @@
       "status": "open",
       "symptom": "Après un arrêt par un filtre de sécurité, un sous-agent Sonnet 5.5 a continué sur Sonnet 5 pendant 83 réponses, sans avertissement (2.1.347, Linux ; cause non vérifiée).",
       "workaround": "Vérifier dans la transcription le modèle réellement utilisé par les sous-agents après un arrêt de sécurité.",
-      "lastCheckedAt": "2026-12-27"
+      "lastCheckedAt": "2026-12-28"
     }
   ],
   "injectableRule": "sonnet-5-5 : effort medium/high (xhigh et max exclus), max_tokens 128K, nommer l'outil Bash avec sa casse exacte (#118550)",

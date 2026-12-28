@@ -423,7 +423,7 @@
       "status": "open",
       "symptom": "Sur agy 1.5.11–1.5.12 (18–19 nov.), cache perdu après ~25–30 s entre tours : 33,6 % de hits à 30–60 s, 9,0 % à 1–2 min, environ 2,5 fois plus de quota. Un commentaire du 27/11 (agy 1.5.18) mesure 96–98 % sous 60 s, avec des ratés restants au-delà de 1 min.",
       "workaround": "Aucun contournement documenté. Utiliser une version récente d’agy et surveiller les tokens non cachés.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "antigravity-cli-2713",
@@ -435,7 +435,7 @@
       "status": "open",
       "symptom": "agy acp 1.6.1 : changer thought_level (high ↔ xhigh) change le model_id interne ; la première bascule donne 0 % de cache et rejoue tout le préfixe (283 916 tokens dans la trace).",
       "workaround": "Garder un seul niveau d’effort par session (conseil aussi donné par la documentation de cache de l’API).",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "antigravity-cli-2709",
@@ -447,7 +447,7 @@
       "status": "open",
       "symptom": "Orchestrator (Neon) via agy acp 1.5.32 : plusieurs minutes sans message avant exit_plan_mode, puis réponses intermédiaires sans frontière de phase, repliées par les clients ACP.",
       "workaround": "Aucun contournement documenté dans l’issue.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "antigravity-cli-2798",
@@ -459,7 +459,7 @@
       "status": "open",
       "symptom": "agy 1.6.2 (Neon Medium et Helium) : un appel de modèle reste parfois sans premier fragment jusqu’au délai d’inactivité de 5 min ; des commentaires le reproduisent en 1.6.3 et dans l’App 2.43.0.",
       "workaround": "La relance automatique aboutit en quelques secondes ; aucun moyen d’éviter l’attente n’est documenté.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "antigravity-cli-1540",
@@ -471,7 +471,7 @@
       "status": "open",
       "symptom": "Mode ACP : AGENTS.md, GEMINI.md et rules/*.md ne sont pas chargés au démarrage d’une session.",
       "workaround": "Injecter les règles côté client (_meta.antigravity.systemPrompt.append) ou les coller dans le premier message.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "traycer-5261",
@@ -483,7 +483,7 @@
       "status": "open",
       "symptom": "Traycer 1.5.4 sous Windows : une conversation Antigravity ACP neuve ne voyait pas les consignes globales GEMINI.md au premier tour.",
       "workaround": "Inclure le texte complet des règles dans le premier prompt ou message A2A ; demander un rechargement sur une conversation existante.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "traycer-5466",
@@ -495,7 +495,7 @@
       "status": "open",
       "symptom": "Traycer 1.5.5 : des messages A2A simultanés vers une conversation Antigravity (observé avec Carbon) peuvent être perdus côté modèle tout en restant visibles dans Traycer.",
       "workaround": "Aucun contournement documenté ; l’issue propose un correctif côté hôte.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "traycer-5174",
@@ -507,7 +507,7 @@
       "status": "open",
       "symptom": "Traycer 1.5.5 avec agy_acp_server 1.4.3 (Windows, Neon) : erreurs 502 après 64–66 s, 8 reprises sur ~17 min, session souvent bloquée ensuite.",
       "workaround": "Ouvrir une nouvelle session, qui répond immédiatement.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "antigravity-cli-1641",
@@ -519,7 +519,7 @@
       "status": "fixed",
       "symptom": "Journal d’une tâche en arrière-plan réécrit en entier chaque seconde (287 Go en ~3 h 30, signalé avec Orchestrator Carbon). Corrigé ; un commentaire du 21/12 le reproduit encore sur l’App 2.42.0.",
       "workaround": "Mettre à jour vers agy ≥ 1.5.31 ou App ≥ 2.40.1 et redémarrer les processus déjà lancés.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     }
   ],
   "injectableRule": "neon : high par défaut, effort fixe par session, règles complètes dans le 1er brief, exige un diff concis, 512K max sur agy",

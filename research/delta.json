@@ -1,79 +1,80 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-25T17:46:12.315Z",
+  "generatedAt": "2026-12-28T17:54:24.853Z",
   "offline": false,
-  "new_models": [
+  "new_models": [],
+  "model_changes": [
     {
-      "id": "moonshotai/kimi-k3.2-flash",
-      "contextLength": 1048576,
-      "inputPerM": 0.3,
-      "outputPerM": 1.2
+      "modelId": "deepseek-v4.1-flash-1214",
+      "openrouterId": "deepseek/deepseek-v4.1-flash-1214",
+      "field": "inputPerM",
+      "before": 0.013,
+      "after": 0.02
+    },
+    {
+      "modelId": "deepseek-v4.1-flash-1214",
+      "openrouterId": "deepseek/deepseek-v4.1-flash-1214",
+      "field": "outputPerM",
+      "before": 0.21,
+      "after": 0.1
     }
   ],
-  "model_changes": [],
   "closed_issues": [
     {
-      "key": "getpaseo/paseo#4000",
-      "url": "https://github.com/getpaseo/paseo/issues/4000",
+      "key": "anomalyco/opencode#75354",
+      "url": "https://github.com/anomalyco/opencode/issues/75354",
       "stateReason": "COMPLETED",
-      "closedAt": "2026-09-29T13:12:56.000Z",
-      "modelIds": [],
-      "ruleRefs": [
-        "orchestrator:paseo"
-      ]
-    },
-    {
-      "key": "getpaseo/paseo#4112",
-      "url": "https://github.com/getpaseo/paseo/issues/4112",
-      "stateReason": "COMPLETED",
-      "closedAt": "2026-09-30T18:37:16.000Z",
-      "modelIds": [],
-      "ruleRefs": [
-        "orchestrator:paseo"
-      ]
-    },
-    {
-      "key": "getpaseo/paseo#9604",
-      "url": "https://github.com/getpaseo/paseo/issues/9604",
-      "stateReason": "NOT_PLANNED",
-      "closedAt": "2026-11-29T01:23:00.000Z",
-      "modelIds": [],
-      "ruleRefs": [
-        "governance:reg-paseo-codex-plan",
-        "orchestrator:paseo"
-      ]
-    },
-    {
-      "key": "stablyai/orca#12728",
-      "url": "https://github.com/stablyai/orca/issues/12728",
-      "stateReason": "COMPLETED",
-      "closedAt": "2026-11-18T00:10:39.000Z",
-      "modelIds": [],
-      "ruleRefs": [
-        "orchestrator:orca"
-      ]
-    },
-    {
-      "key": "stablyai/orca#53209",
-      "url": "https://github.com/stablyai/orca/issues/53209",
-      "stateReason": "COMPLETED",
-      "closedAt": "2026-12-06T03:11:16.000Z",
-      "modelIds": [],
-      "ruleRefs": [
-        "orchestrator:orca"
-      ]
+      "closedAt": "2026-12-26T10:57:10.000Z",
+      "modelIds": [
+        "claude-opus-5-6"
+      ],
+      "ruleRefs": []
     }
   ],
   "stale_cards": [],
-  "reviews_due": [],
+  "reviews_due": [
+    {
+      "modelId": "claude-opus-5-6",
+      "releaseDate": "2026-12-21",
+      "dueAt": "2026-12-28",
+      "reason": "due"
+    },
+    {
+      "modelId": "claude-sonnet-5-6",
+      "releaseDate": "2026-12-21",
+      "dueAt": "2026-12-28",
+      "reason": "due"
+    }
+  ],
   "stale_rules": [],
   "harness_releases": [
     {
+      "repo": "getpaseo/paseo",
+      "previousTag": "v0.22.4",
+      "tag": "v0.23.0",
+      "publishedAt": "2026-12-28T15:05:12.000Z",
+      "url": "https://github.com/getpaseo/paseo/releases/tag/v0.23.0"
+    },
+    {
+      "repo": "pingdotgg/t3code",
+      "previousTag": "v0.1.17",
+      "tag": "v0.1.18",
+      "publishedAt": "2026-12-26T00:39:33.000Z",
+      "url": "https://github.com/pingdotgg/t3code/releases/tag/v0.1.18"
+    },
+    {
       "repo": "stablyai/orca",
-      "previousTag": "v1.4.322",
-      "tag": "v1.4.323",
-      "publishedAt": "2026-12-25T17:04:15.000Z",
-      "url": "https://github.com/stablyai/orca/releases/tag/v1.4.323"
+      "previousTag": "v1.4.323",
+      "tag": "v1.4.325",
+      "publishedAt": "2026-12-28T14:46:36.000Z",
+      "url": "https://github.com/stablyai/orca/releases/tag/v1.4.325"
+    },
+    {
+      "repo": "ParadevAI/Paradev",
+      "previousTag": "desktop-v2.0.24",
+      "tag": "desktop-v2.1.0",
+      "publishedAt": "2026-12-28T01:05:29.000Z",
+      "url": "https://github.com/ParadevAI/Paradev/releases/tag/desktop-v2.1.0"
     }
   ],
   "errors": []

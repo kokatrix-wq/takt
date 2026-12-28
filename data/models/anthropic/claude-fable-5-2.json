@@ -526,7 +526,7 @@
       "status": "open",
       "symptom": "Sur Fable 5.2, une seule requête de recherche approfondie déclenche une orchestration autonome de 47 sous-agents et 2 571 appels modèle en 48 minutes, épuisant 98–99 % du quota hebdomadaire fraîchement réinitialisé sans confirmation.",
       "workaround": "Borner explicitement le nombre maximal de sous-agents dans le prompt, proscrire la délégation non bornée et contrôler /usage en cours de session.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-117597",
@@ -538,7 +538,7 @@
       "status": "open",
       "symptom": "Sur Claude Code v2.1.347 (Linux), Fable lance de manière autonome des centaines de sous-agents et de tests non demandés pendant plus de 5 heures en ignorant la tâche assignée.",
       "workaround": "Cadrer strictement le périmètre et la délégation dans le prompt et interrompre immédiatement la session en cas de fan-out non demandé.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-114200",
@@ -550,7 +550,7 @@
       "status": "open",
       "symptom": "Reprendre 12 sous-agents Fable 5.2 le lendemain vide la limite de 5 heures en moins d'une minute : chacun renvoie tout son historique (environ 400 000 tokens).",
       "workaround": "Éviter de reprendre plusieurs gros sous-agents à la fois. Piste citée dans le ticket, non confirmée : abaisser `autoCompactWindow`.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "claude-code-108726",
@@ -562,7 +562,7 @@
       "status": "open",
       "symptom": "Avec DISABLE_TELEMETRY=1 (ou sous VSCodium où la télémétrie est désactivée), Claude Code ignore les feature flags et masque Fable 5.2 du sélecteur /model (l'alias Fable reste figé sur Fable 5.1).",
       "workaround": "Sélectionner explicitement le modèle via /model claude-fable-5-2 ou déclarer une entrée dédiée dans modelPicker.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "vscode-341514",
@@ -574,7 +574,7 @@
       "status": "open",
       "symptom": "Dans VS Code Copilot Chat (BYOK Claude API ou Amazon Bedrock), les longues boucles d'outils — notamment à l'activation différée d'un outil MCP — provoquent HTTP 400 'thinking block bound to a different conversation' par modification du préfixe d'historique. Ticket ouvert avant la sortie de Fable 5.2 : les essais décrits portent sur Opus, Sonnet et Haiku 5.5.",
       "workaround": "Éviter d'activer des outils MCP dynamiquement ou d'éditer l'historique en cours de tour ; ouvrir une nouvelle session si la signature de thinking est invalidée.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "opencode-55298",
@@ -586,7 +586,7 @@
       "status": "open",
       "symptom": "Dans OpenCode, les notes de progression émises par les modèles Claude (dont Fable 5+) avant un appel d'outil arrivent en blocs thinking (vides sous display: omitted, ou repliés comme raisonnement sous summarized) et ne s'affichent jamais comme message utilisateur.",
       "workaround": "Ne pas s'appuyer sur le texte pré-outil (notamment avant l'outil question) ; demander une synthèse finale après les appels d'outils.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     }
   ],
   "injectableRule": "fable-5-2 : max seulement en Joker et Lead difficile (32,67 $/tâche), sinon ≤xhigh ; borner sous-agents (#119320), cap 50 % hebdo, cyber->Opus 4.8",

@@ -482,7 +482,7 @@
       "status": "open",
       "symptom": "Avec k3.1-pro configuré à 1M tokens, le déclencheur de compaction automatique à 85 % (~890K tokens) dépasse largement la limite passerelle de 2 MiB par corps de requête (~400–600K tokens) ; chaque requête suivante — y compris full_compaction — échoue en HTTP 400 « Invalid request Error » (non reconnu comme overflow par le client, qui ne teste que HTTP 413), bloquant définitivement la session.",
       "workaround": "Fixer max_input_size = 262144 sous [models.\"kimi-code/k3.1-pro\"] dans config.toml afin que la compaction se déclenche sous le mur des 2 MiB, ou compacter manuellement tôt.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "kimi-code-5216",
@@ -494,7 +494,7 @@
       "status": "open",
       "symptom": "Sur les modèles always-thinking (k3.1-pro et k3.1-pro-highspeed), lorsque l'estimation de tokens de compaction atteint la fenêtre déclarée, legalOutputCap / fillKimiMaxOutputTokens borne max_completion_tokens à 1 ; cet unique token est consommé par le raisonnement, provoquant APIEmptyResponseError sur les 5 tentatives et coupant le tour (ACP renvoie end_turn).",
       "workaround": "Exécuter /compact manuellement bien avant d'approcher la fenêtre déclarée, ou ouvrir une nouvelle session dès qu'une compaction boucle sur APIEmptyResponseError.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "kimi-code-5943",
@@ -506,7 +506,7 @@
       "status": "open",
       "symptom": "Avec Claude Code (2.1.322+ et beta mid-conversation-tool-changes-2026-07-01), l'endpoint compatible Anthropic (api.kimi.com/coding/v1/messages) rejette les blocs tool_addition dans un message system avec un HTTP 400 opaque « Invalid request Error », empêchant la reprise automatique de Claude Code.",
       "workaround": "Figer la liste d'outils dès le début de session ou désactiver l'ajout dynamique d'outils en cours de conversation sur l'endpoint Anthropic de Kimi Code.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "kimi-code-6020",
@@ -518,7 +518,7 @@
       "status": "open",
       "symptom": "En session longue (160K–420K tokens) depuis Claude Code / Claude Agent SDK sur api.kimi.com/coding/v1/messages, k3.1-pro émet parfois un appel d'outil dispatcher avec le nom seul sans arguments, puis répète cette forme tronquée à chaque tentative suivante dans le même contexte.",
       "workaround": "Garder des sessions plus courtes et ouvrir une nouvelle session ou compacter dès qu'un appel d'outil perd ses arguments.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "kimi-code-5335",
@@ -530,7 +530,7 @@
       "status": "open",
       "symptom": "Sur l'API Responses de Kimi Code (/coding/v1/responses), k3.1-pro (effort max, stream=true) découpe par intermittence un appel d'outil en plusieurs items function_call dont les suivants ont name et call_id vides ; Codex CLI les enregistre et le tour suivant échoue en HTTP 400.",
       "workaround": "Privilégier Kimi Code CLI ou l'API Chat Completions pour les longues boucles d'outils avec k3.1-pro, ou relancer dans une nouvelle session Codex.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "kimi-code-6562",
@@ -542,7 +542,7 @@
       "status": "open",
       "symptom": "Sur plan Kimi Code Plus (CLI 2.10.0), la limite glissante de 5 heures se déclenche après 68–96 appels à des volumes incohérents (2,23–2,31M vs 4,06–4,18M tokens) malgré 85–93 % d'entrées lues depuis le cache.",
       "workaround": "Réduire les sessions concurrentes, éviter tout changement de modèle ou d'effort en cours de session (invalidation de cache) et surveiller le quota dans la console Kimi Code ou passer au plan Pro / Extra Usage.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "kimi-code-4581",
@@ -554,7 +554,7 @@
       "status": "open",
       "symptom": "Dans Kimi Code CLI (managed:kimi-code, k3.1-pro), ReadMediaFile crée bien une pièce jointe video_url sans erreur, mais le modèle ne perçoit aucun contenu visuel de la vidéo (échec silencieux).",
       "workaround": "Extraire les images clés avec ffmpeg et fournir des captures image plutôt qu'un fichier vidéo brut.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "kimi-cli-2661",
@@ -566,7 +566,7 @@
       "status": "open",
       "symptom": "Le dépôt historique MoonshotAI/kimi-cli (paquet PyPI kimi-cli 1.51.0 final) est archivé et n'est plus maintenu : les installations existantes cesseront de fonctionner.",
       "workaround": "Migrer vers le binaire natif Kimi Code CLI maintenu sur MoonshotAI/kimi-code.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "kimi-code-6573",
@@ -578,7 +578,7 @@
       "status": "open",
       "symptom": "Si la compaction automatique échoue (par exemple sur une erreur 503 du fournisseur), le tour entier échoue et la session reste au-dessus de la fenêtre réelle : chaque message suivant échoue aussi. Signalé en 2.10.1, avec un fournisseur passant par un routeur.",
       "workaround": "Compacter tôt avec /compact ; si la session est bloquée, lancer /clear ou ouvrir une nouvelle session.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "kimi-code-5201",
@@ -590,7 +590,7 @@
       "status": "open",
       "symptom": "Dans Kimi Code Desktop sous Windows avec k3.1-pro, lire une image locale avec ReadMediaFile fait échouer la requête suivante en HTTP 400, puis toutes les suivantes : la session est perdue.",
       "workaround": "Coller ou glisser l'image dans le message au lieu de la faire lire par ReadMediaFile.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "kimi-code-4945",
@@ -602,7 +602,7 @@
       "status": "open",
       "symptom": "Sous Windows (application 2.0.2, K3.1 Pro), chaque image lue par ReadMediaFile fait échouer la requête suivante en HTTP 400 (« blob ID does not exist »), même dans une nouvelle session.",
       "workaround": "Joindre l'image au message au lieu de la faire lire par ReadMediaFile.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "codex-69386",
@@ -614,7 +614,7 @@
       "status": "open",
       "symptom": "Un sous-agent Kimi (k3.1-pro) lancé depuis Codex recevait sa tâche en 0.161.0 mais échoue en 0.177.4 avec un HTTP 400 ; le même modèle lancé seul par codex exec répond. Un essai par cas.",
       "workaround": "Lancer Kimi seul avec codex exec, ou par Kimi Code CLI, plutôt que comme sous-agent de Codex.",
-      "lastCheckedAt": "2026-12-26"
+      "lastCheckedAt": "2026-12-28"
     }
   ],
   "injectableRule": "kimi-k3.1-pro : effort max (code : repli high ; ≠off=400), Highspeed en interactif (33 tok/s std), max_input_size=262144 (#4984), contrôler ses tests déclarés, ≠audits cyber",

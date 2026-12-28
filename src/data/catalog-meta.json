@@ -1,25 +1,25 @@
 {
-  "updatedAt": "2026-12-27",
-  "lastRadarAt": "2026-12-25T17:46:12.315Z",
+  "updatedAt": "2026-12-28",
+  "lastRadarAt": "2026-12-28T17:54:24.853Z",
   "counts": {
     "cards": 20,
     "verified": 20,
     "audited": 0,
     "reviewed": 14,
-    "watch": 2,
+    "watch": 0,
     "backlog": 3,
-    "issuesTracked": 138,
-    "issuesOpen": 129
+    "issuesTracked": 140,
+    "issuesOpen": 130
   },
   "cards": [
     {
       "id": "claude-opus-5-6",
       "name": "Claude Opus 5.6",
-      "status": "watch_j7",
+      "status": "active",
       "enrichment": "enriched",
-      "lastVerifiedAt": "2026-12-25",
+      "lastVerifiedAt": "2026-12-28",
       "reviewedAt": null,
-      "openBugs": 5
+      "openBugs": 6
     },
     {
       "id": "claude-opus-5-5",
@@ -33,9 +33,9 @@
     {
       "id": "claude-sonnet-5-6",
       "name": "Claude Sonnet 5.6",
-      "status": "watch_j7",
+      "status": "active",
       "enrichment": "enriched",
-      "lastVerifiedAt": "2026-12-25",
+      "lastVerifiedAt": "2026-12-28",
       "reviewedAt": null,
       "openBugs": 5
     },

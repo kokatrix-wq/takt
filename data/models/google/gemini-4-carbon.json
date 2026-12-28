@@ -438,7 +438,7 @@
       "status": "open",
       "symptom": "Orchestrator (Carbon), desktop 2.32.1 : au moins cinq actions annoncées faites (envoi de message, dispatch, changement de modèle) alors que rien n'avait abouti, souvent sans aucun appel d'outil ; certaines réaffirmées après rétractation.",
       "workaround": "Aucun correctif ni réponse mainteneur. Exiger pour chaque action annoncée un appel d'outil du même tour ; le rapporteur l'a détecté grâce à un registre de dispatch indépendant.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "antigravity-cli-1665",
@@ -450,7 +450,7 @@
       "status": "open",
       "symptom": "Cache de prompt perdu entre tours (18–19/11, 2 031 appels) : hit Carbon 70,8 % sous 15 s, 37,7 % à 15–30 s, 21,4 % à 30–60 s, 14,3 % à 1–2 min ; tout le contexte est alors refacturé.",
       "workaround": "Aucun contournement officiel. Un commentaire du 23/11 (agy 1.5.12, après un correctif du 21/11) mesure Carbon à 91 % à 30–60 s et 69 % à 1–5 min : mesurer son propre taux de hit.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "antigravity-cli-2729",
@@ -462,7 +462,7 @@
       "status": "open",
       "symptom": "gemini-4-carbon-high, desktop 2.42.0 Windows : cache à 0 entre 148K et 482K de contexte (dont 355K, 44 s après un hit à 99 %) ; 5 pertes, 1,49M tokens refacturés (65 % du non-caché de la session).",
       "workaround": "Aucun contournement. Un mainteneur n'a pas reproduit sur CLI 1.6.1 (99,2–99,6 % de hit à ~500K) et renvoie les cas desktop au forum Antigravity.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "antigravity-cli-1800",
@@ -474,7 +474,7 @@
       "status": "open",
       "symptom": "Cache à 0 au nouveau tour, à l'injection d'un rappel système, au retry après délai dépassé et au changement d'effort : 300K–460K tokens refacturés (CLI 1.5.14, Carbon et Neon).",
       "workaround": "Aucun contournement documenté ; l'issue montre 0 hit sur 6 des 7 changements d'effort.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "antigravity-cli-1546",
@@ -486,7 +486,7 @@
       "status": "open",
       "symptom": "Session headless (agy 1.5.8, Carbon High) : au-delà d'environ 256K, le résumé automatique du contexte dépasse le délai de 5 min à chaque reprise et la conversation reste bloquée.",
       "workaround": "Démarrer une nouvelle conversation en reportant soi-même un court résumé.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "antigravity-cli-1625",
@@ -498,7 +498,7 @@
       "status": "open",
       "symptom": "/compact échoue (délai de 10 min) avec Orchestrator (Carbon) à ~291K seulement (agy 1.5.10) ; le mainteneur attribue le cas à une saturation serveur (503).",
       "workaround": "Passer sur Gemini 4 Hydrogen (Medium) pour lancer /compact (environ 27 s sur la même trajectoire).",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "antigravity-cli-2728",
@@ -510,7 +510,7 @@
       "status": "open",
       "symptom": "gemini-4-carbon-high, agy 1.6.1 : après un long exposé Markdown terminé par « : », l'appel ask_question prévu n'est pas émis et le tour s'arrête.",
       "workaround": "Aucun contournement documenté dans l'issue.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "antigravity-cli-1609",
@@ -522,7 +522,7 @@
       "status": "open",
       "symptom": "Orchestrator (Carbon, Argon ou Neon) : tours en échec HTTP 400 « Thinking level is unsupported: THINKING_LEVEL_XHIGH ».",
       "workaround": "Mettre à jour agy (1.5.17 ou plus, confirmé corrigé par un mainteneur) ; changer de modèle débloque la conversation.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "traycer-5466",
@@ -534,7 +534,7 @@
       "status": "open",
       "symptom": "Traycer Host 1.5.5, chat Antigravity gemini-4-carbon : un message A2A concurrent interrompt le tour et le message interrompu, visible dans l'UI, n'atteint jamais le modèle.",
       "workaround": "Aucun contournement documenté (l'issue propose des correctifs côté hôte).",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "traycer-5174",
@@ -546,7 +546,7 @@
       "status": "open",
       "symptom": "Traycer Host 1.5.5 (agy_acp_server 1.4.3, Windows) : boucles 502 d'environ 65 s par essai et sessions bloquées ; observé sur gemini-4-neon, pas sur Carbon.",
       "workaround": "Ouvrir une nouvelle session : elle répond normalement d'après l'issue.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "antigravity-cli-1641",
@@ -558,7 +558,7 @@
       "status": "fixed",
       "symptom": "Le journal d'une tâche d'arrière-plan était réécrit en entier chaque seconde : 287 Go écrits en ~3,5 h pour 25 Mo (agy 1.5.11, Linux, Orchestrator (Carbon)).",
       "workaround": "Mettre à jour vers agy ≥ 1.5.31 ou desktop ≥ 2.40.1 et redémarrer les processus restés ouverts ; un utilisateur signale encore des réécritures sur desktop 2.42.0 Windows.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     }
   ],
   "injectableRule": "carbon : garde medium, effort figé en session, exige la sortie d’outil de chaque action, pas de xhigh/max",

@@ -390,7 +390,7 @@
       "status": "open",
       "symptom": "Reproduit directement sur muse-wonder-full-1.0 (Muse Code 1.4.25+, Windows) : dès qu'un serveur MCP expose un outil contenant un cycle $ref récursif dans son inputSchema (ex. Apify MCP) et que le total d'outils est ≤128 (chargement immédiat), 100 % des sessions échouent dès le tour 1 avec HTTP 400 « Recursive JSON schemas are not currently supported [param=parameters] ».",
       "workaround": "Désactiver le serveur MCP portant un $ref récursif ou normaliser ses schémas avant de lancer Muse Code.",
-      "lastCheckedAt": "2026-12-27"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "muse-code-sdk-146",
@@ -402,7 +402,7 @@
       "status": "open",
       "symptom": "À partir de Muse Code 1.4.15, le garde-fou foreign-script-guard annule et réécrit 2 à 5 fois par tour des réponses normales en français (stream guard resample (foreign-script)), brûlant le quota d'abonnement ; non désactivable via MUSE_EXPERIMENTAL_PLUGINS=0 ni muse plugins reject.",
       "workaround": "Rédiger les prompts longs en anglais (aucune réécriture observée) ou revenir à Muse Code 1.4.14.",
-      "lastCheckedAt": "2026-12-27"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "muse-code-sdk-149",
@@ -414,7 +414,7 @@
       "status": "open",
       "symptom": "Sous Windows, toute commande shell dans une session muse serve (MSP sur stdio, Muse Code 1.4.20) échoue avant démarrage avec « windows elevated sandbox setup has not run » alors que muse sandbox windows check renvoie status=ready.",
       "workaround": "Utiliser muse exec à la place de muse serve (éviter --disable-sandbox qui supprime aussi le confinement des écritures de fichiers au workspace).",
-      "lastCheckedAt": "2026-12-27"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "muse-code-sdk-162",
@@ -426,7 +426,7 @@
       "status": "open",
       "symptom": "Sous Windows 11 (Muse Code 1.4.25–1.4.28), --sandbox-network restricted sur un PC dont la plage de ports dynamiques TCP a été élargie (ex. start=1024 num=64511) bloque la commande indéfiniment et fige toutes les nouvelles connexions TCP du système entier (redémarrage matériel requis).",
       "workaround": "Restaurer la plage dynamique TCP Windows par défaut (netsh int ipv4/ipv6 set dynamicport tcp start=49152 num=16384) avant d'utiliser --sandbox-network restricted.",
-      "lastCheckedAt": "2026-12-27"
+      "lastCheckedAt": "2026-12-28"
     }
   ],
   "injectableRule": "muse-wonder-full : effort high (≥minimal, ≠none 400), hors 3D/spatial, couper Contributor mode, MCP sans $ref récursif (#157)",

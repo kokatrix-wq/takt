@@ -127,7 +127,7 @@
       "name": "Paseo",
       "shortName": "Paseo",
       "type": "Daemon local-first + Desktop + Web + Mobile + CLI + Docker",
-      "maturity": "Mature et très actif (~28k ★, v0.20.0 ; Paseo Hub early dev)",
+      "maturity": "Mature et très actif (~29k ★, v0.23.0 ; Paseo Hub early dev)",
       "license": "Apache-2.0 (100% gratuit, sans télémétrie ni compte obligatoire)",
       "platforms": ["macOS", "Windows", "Linux", "Docker", "iOS / Android"],
       "webLoginHarnessesSummary": "11 natifs (Claude Code, Codex, Antigravity, Copilot, OpenCode, Muse Code, Mistral Vibe, Pi...) + 37+ via catalogue ACP",
@@ -196,7 +196,8 @@
         "Passer --behavior queue (activeTurnBehavior: \"queue\") au lieu de steer avec les agents ACP génériques, Copilot, Cursor, Kimi, Kiro et Trae, pour ne pas annuler le tour en cours (#11248).",
         "Toujours fournir un initialPrompt à la création d'un agent Codex (#8212).",
         "Laisser daemon.tools.enabled: true pour préserver les outils MCP Antigravity (#14068).",
-        "Sauvegarder ~/.paseo/projects.json et pousser les branches avant la fin d'un schedule local (#14002)."
+        "Schedule local lancé dans un worktree Paseo : ajouter --no-archive-on-finish et pousser la branche avant, sinon le worktree peut être supprimé après un passage réussi (#14002, ouvert).",
+        "Depuis la 0.23, agents et espaces de travail sont dans ~/.paseo/paseo.db : ne jamais supprimer ce fichier. Une version antérieure ne relit pas ces données sans restaurer les anciens fichiers renommés en .migrated."
       ],
       "knownPitfalls": [
         {
@@ -303,10 +304,10 @@
       "name": "T3 Code",
       "shortName": "T3 Code",
       "type": "Serveur local Node.js + Desktop + Web + Mobile + CLI",
-      "maturity": "Beta pré-1.0 (v0.1.17, ~100k–104k ★, évolution rapide)",
+      "maturity": "Beta pré-1.0 (v0.1.18, ~115k ★, évolution rapide)",
       "license": "MIT (code source ; T3 Connect gratuit jusqu'à 3 machines)",
       "platforms": ["macOS (Apple Silicon CLI)", "Windows", "Linux", "iOS / Android"],
-      "webLoginHarnessesSummary": "10 intégrés (Claude Code, Codex, OpenCode, Antigravity, Grok Build, Cursor, Muse Code, Kiro, Pi, fx) + registre ACP",
+      "webLoginHarnessesSummary": "11 intégrés (Claude Code, Codex, OpenCode, Antigravity, Grok Build, Cursor, Muse Code, Kiro, Pi, fx, GitHub Copilot depuis v0.1.18) + registre ACP",
       "supportedHarnesses": [
         "claude",
         "codex",
@@ -389,7 +390,7 @@
       "name": "Orca",
       "shortName": "Orca",
       "type": "Desktop ADE Electron (Win/Mac/Linux) + CLI + SSH/Remote + Mobile + Bots",
-      "maturity": "Très actif (v1.4.261+, ~120k–191k ★) ; CLI & Orchestration expérimentaux",
+      "maturity": "Très actif (v1.4.325, ~220k ★) ; CLI & Orchestration expérimentaux",
       "license": "MIT (gratuit localement ; Orca Cloud / Enterprise optionnels)",
       "platforms": ["macOS", "Windows", "Linux", "iOS / Android"],
       "webLoginHarnessesSummary": "40+ CLIs préconfigurés (Claude Code, Codex, OpenCode, Antigravity, Grok, DeepSeek Harness, Kimi, Mistral Vibe, Muse Code...) + tout CLI",
@@ -467,7 +468,7 @@
       "name": "Paradev (ex-Superset)",
       "shortName": "Paradev",
       "type": "Desktop ADE (macOS, Linux exp., sans Windows) + CLI + MCP + Mobile",
-      "maturity": "Actif (~17,5k ★, MIT nov. 2026 ; Linux expérimental, Windows absent)",
+      "maturity": "Actif (v2.1.0, ~17,8k ★, MIT nov. 2026 ; Linux expérimental, Windows absent)",
       "license": "MIT (plan Free local ; Pro/Team/Ultra pour Cloud/Mobile)",
       "platforms": ["macOS", "Linux (expérimental)", "iOS / Android"],
       "webLoginHarnessesSummary": "21 intégrés (Claude Code, Codex, OpenCode, Antigravity, Kimi, Grok, Mistral Vibe, Cursor, Amp...) + tout CLI arbitraire",

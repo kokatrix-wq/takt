@@ -539,7 +539,7 @@
       "status": "open",
       "symptom": "Dans Codex Desktop (Pro 100 Windows et macOS), GPT-6.3 Astra bloque à répétition des tâches de développement ordinaires (outil base de données web, ATS RH) pour motifs « cybersécurité », rendant parfois l'ensemble du fil inaccessible (y compris en mode Persistent).",
       "workaround": "Scinder ou reformuler la requête hors termes ambigus, demander l'accès Daybreak si le travail implique de la sécurité légitime, ou basculer ponctuellement sur un modèle tiers en cas de faux positif bloquant.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "codex-68653",
@@ -551,7 +551,7 @@
       "status": "open",
       "symptom": "En exécution headless Codex CLI (0.178.0, plan Pro) avec gpt-6.3-astra, plusieurs exécutions sont interrompues par « This content was flagged for possible cybersecurity risk » sur des tâches non malveillantes (reproduit par d'autres utilisateurs).",
       "workaround": "Prévoir une gestion d'interruption dans les pipelines headless, reformuler les invites ou demander l'accès Daybreak pour les dépôts bas-niveau/sécurité.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "codex-67551",
@@ -563,7 +563,7 @@
       "status": "open",
       "symptom": "Consommation inhabituellement élevée de tokens d'entrée en cache et vidage rapide des quotas 5 h et hebdomadaires en sessions agentiques continues GPT-6.3 Astra (ex. 0 % → 100 % du quota 5 h et 16 % du quota hebdomadaire en 24 min sur Plus à effort medium hors Fast ; rapports Plus et Pro 200).",
       "workaround": "Compacter ou ouvrir un nouveau fil fréquemment pour limiter la ré-ingestion du contexte en cache, et éviter les sessions continues interminables sur des dépôts volumineux.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "codex-70484",
@@ -575,7 +575,7 @@
       "status": "open",
       "symptom": "Codex Desktop sur macOS autorise encore la sélection de l'effort Minimal pour GPT-6.3 Astra sur les tâches planifiées, qui échouent immédiatement (0 s) avec « Unsupported value: 'minimal' is not supported with the 'gpt-6.3-astra' model ».",
       "workaround": "Configurer explicitement l'effort de la tâche planifiée sur low (ou supérieur : medium, high, xhigh, max).",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "codex-67573",
@@ -587,7 +587,7 @@
       "status": "open",
       "symptom": "En mode Persistent dans Codex Desktop, GPT-6.3 Astra lance des appels shell date -u répétés malgré des rappels d'heure récents du harnais (109 appels autonomes en 4 h 08 min dans la trace consolidée, dont 55 à ≤15 s d'un rappel d'heure).",
       "workaround": "Utiliser des attentes explicites sur les processus de fond ou des vérificateurs automatisés et éviter le mode Persistent pour des tâches sans boucle de vérification.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "codex-67420",
@@ -599,7 +599,7 @@
       "status": "open",
       "symptom": "Régression comportementale observée dans Codex Desktop (macOS) : GPT-6.3 Astra délègue rarement de lui-même aux sous-agents et invoque peu les Skills par rapport à GPT-6.2 Astra.",
       "workaround": "Inclure une consigne explicite dans l'invite ou AGENTS.md ordonnant de déléguer aux sous-agents et d'invoquer les Skills pertinents (confirmé efficace dans le suivi de l'issue).",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "codex-70483",
@@ -611,7 +611,7 @@
       "status": "open",
       "symptom": "Sous Windows (ChatGPT Desktop / Dots), la délégation locale Codex rejette la sélection de GPT-6.3 Astra Persistent avec invalid arguments (les options s'arrêtent à Ultra), alors que Persistent fonctionne dans un chat Codex local créé manuellement.",
       "workaround": "Démarrer la session GPT-6.3 Astra Persistent directement dans un chat Codex local plutôt que via la délégation d'un Dot.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "codex-69365",
@@ -623,7 +623,7 @@
       "status": "open",
       "symptom": "GPT-6.3 Astra absent du sélecteur /model de Codex CLI sur macOS (v0.179.0/0.180.0) sur certains comptes ChatGPT Pro 100/200 alors qu'il reste disponible sur ChatGPT web/app (même avec --no-daemon).",
       "workaround": "Vérifier l'abonnement via /status, tester le lancement explicite codex --no-daemon -m gpt-6.3-astra et transmettre l'ID de session via /feedback.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "codex-13491",
@@ -635,7 +635,7 @@
       "status": "open",
       "symptom": "Des sous-agents lancés avec fork_context: true héritent du contexte d'orchestration du parent et se comportent comme des orchestrateurs (délégation récursive en chaîne brûlant le quota ou passage en implémentation sur des sous-agents censés rester en lecture seule).",
       "workaround": "Forcer fork_context: false lors du lancement de sous-agents.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "codex-28316",
@@ -647,7 +647,7 @@
       "status": "open",
       "symptom": "Codex renvoie les payloads image base64 volumineux issus de view_image/captures dans les tours suivants, provoquant une croissance non bornée du contexte (erreurs 400 context_length_exceeded, 403 Forbidden et jusqu'à ~55 Go/jour de trafic sortant).",
       "workaround": "Isoler les captures et appels view_image dans des fils courts et jetables au lieu de les accumuler dans un fil long.",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     },
     {
       "id": "paseo-2231",
@@ -659,7 +659,7 @@
       "status": "fixed",
       "symptom": "Lorsque appendSystemPrompt était configuré au niveau hôte dans Paseo, ce prompt écrasait les instructions intégrées du Plan mode Codex (empêchant le flux d'approbation de plan) et apparaissait en double hors Plan mode ; corrigé dans getpaseo/paseo#9781.",
       "workaround": "Mettre à jour Paseo vers la version incluant le correctif #9781 (ou laisser appendSystemPrompt hôte vide sur les versions antérieures).",
-      "lastCheckedAt": "2026-12-25"
+      "lastCheckedAt": "2026-12-28"
     }
   ],
   "injectableRule": "astra : high déf. (≠minimal/persistent sans vérif.), <250K (falaise 272K), ≠captures UI (43,1 %), verrous warnings (29,3 %)",
