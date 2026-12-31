@@ -229,7 +229,7 @@ export function CatalogFilterBar({
       </div>
 
       {!panelOpen && activeAdvancedBadges.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5" aria-label="Filtres avancés actifs">
+        <div role="group" className="flex flex-wrap items-center gap-1.5" aria-label="Filtres avancés actifs">
           {activeAdvancedBadges.map((badge) => (
             <button
               key={badge.key}

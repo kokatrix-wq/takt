@@ -28,15 +28,16 @@ interface ModelTableViewProps extends ModelListProps {
   onSort: (key: SortKey) => void;
 }
 
-const TH = 'border-b border-border bg-bg px-2.5 py-3 text-left align-bottom font-semibold';
+const TH = 'border-b border-border bg-bg px-1.5 py-2.5 text-left align-bottom font-semibold';
 
-function SortHeaderCell({
+function SortButton({
   label,
   title,
   columnKey,
   sortKey,
   sortDir,
   onSort,
+  compact = false,
 }: {
   label: string;
   title?: string;
@@ -44,27 +45,22 @@ function SortHeaderCell({
   sortKey: SortKey;
   sortDir: SortDir;
   onSort: (key: SortKey) => void;
+  compact?: boolean;
 }) {
   const active = sortKey === columnKey;
   const Icon = !active ? ArrowUpDown : sortDir === 'desc' ? ArrowDown : ArrowUp;
   return (
-    <th
-      scope="col"
-      aria-sort={active ? (sortDir === 'desc' ? 'descending' : 'ascending') : undefined}
-      className={TH}
+    <button
+      type="button"
+      onClick={() => onSort(columnKey)}
+      title={title}
+      className={`-ml-1.5 inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 transition ${
+        compact ? 'min-h-7 py-0.5 text-xs' : 'min-h-8 py-1'
+      } ${active ? 'bg-action-surface text-action-text' : 'text-ink-strong hover:bg-white/[0.06]'}`}
     >
-      <button
-        type="button"
-        onClick={() => onSort(columnKey)}
-        title={title}
-        className={`-ml-1.5 inline-flex min-h-8 items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-1 transition ${
-          active ? 'bg-action-surface text-action-text' : 'text-ink-strong hover:bg-white/[0.06]'
-        }`}
-      >
-        {label}
-        <Icon className={`h-3 w-3 shrink-0 ${active ? '' : 'opacity-50'}`} aria-hidden="true" />
-      </button>
-    </th>
+      {label}
+      <Icon className={`h-3 w-3 shrink-0 ${active ? '' : 'opacity-50'}`} aria-hidden="true" />
+    </button>
   );
 }
 
@@ -79,45 +75,64 @@ export function ModelTableView({
   compareIds,
   onToggleCompare,
 }: ModelTableViewProps) {
+  const contextSorted = sortKey === 'reliableContext';
+  const metricsSorted = sortKey === 'apiInput' || sortKey === 'speed';
+
   return (
-    // Dès `2xl` le tableau tient en largeur : la page est le seul défilement et l'en-tête colle sous le
+    // Dès `xl` le tableau tient en largeur : la page est le seul défilement et l'en-tête colle sous le
     // bandeau. En dessous, défilement horizontal avec première colonne figée.
-    <div className="overflow-x-auto 2xl:overflow-visible">
+    <div className="overflow-x-auto xl:overflow-visible">
       <table
         aria-label="Catalogue des modèles : notes par rôle, contexte fiable, prix API, vitesse, bugs et vérification"
-        className="w-full min-w-[1200px] border-separate border-spacing-0 text-left text-sm 2xl:min-w-0"
+        className="w-full min-w-[1080px] border-separate border-spacing-0 text-left text-sm xl:min-w-0"
       >
-        <thead className="z-20 bg-bg 2xl:sticky 2xl:top-[var(--takt-header-h)]">
+        <thead className="z-20 bg-bg xl:sticky xl:top-[var(--takt-header-h)]">
           <tr className="text-[13px] text-ink-secondary">
-            <th scope="col" className={`sticky left-0 z-10 2xl:static ${TH}`}>
+            <th scope="col" className={`sticky left-0 z-10 xl:static ${TH}`}>
               Modèle
             </th>
             {ROLE_COLUMNS.map((role) => (
               <RoleHeaderCell key={role.id} role={role} sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
             ))}
-            <SortHeaderCell
-              label="Contexte fiable"
-              columnKey="reliableContext"
-              sortKey={sortKey}
-              sortDir={sortDir}
-              onSort={onSort}
-            />
-            <SortHeaderCell
-              label="Prix API"
-              title="Prix API standard entrée / sortie par million de tokens (tri par prix d’entrée)"
-              columnKey="apiInput"
-              sortKey={sortKey}
-              sortDir={sortDir}
-              onSort={onSort}
-            />
-            <SortHeaderCell
-              label="Vitesse"
-              title="Vitesse de sortie en tokens/s"
-              columnKey="speed"
-              sortKey={sortKey}
-              sortDir={sortDir}
-              onSort={onSort}
-            />
+            <th
+              scope="col"
+              aria-sort={contextSorted ? (sortDir === 'desc' ? 'descending' : 'ascending') : undefined}
+              className={TH}
+            >
+              <SortButton
+                label="Contexte fiable"
+                columnKey="reliableContext"
+                sortKey={sortKey}
+                sortDir={sortDir}
+                onSort={onSort}
+              />
+            </th>
+            <th
+              scope="col"
+              aria-sort={metricsSorted ? (sortDir === 'desc' ? 'descending' : 'ascending') : undefined}
+              className={TH}
+            >
+              <div className="flex flex-col items-start gap-0.5">
+                <SortButton
+                  label="Prix API"
+                  title="Trier par prix API d’entrée (USD par million de tokens)"
+                  columnKey="apiInput"
+                  sortKey={sortKey}
+                  sortDir={sortDir}
+                  onSort={onSort}
+                  compact
+                />
+                <SortButton
+                  label="Vitesse"
+                  title="Trier par vitesse de sortie (tokens/s)"
+                  columnKey="speed"
+                  sortKey={sortKey}
+                  sortDir={sortDir}
+                  onSort={onSort}
+                  compact
+                />
+              </div>
+            </th>
             <th scope="col" className={TH}>
               Bugs et vérification
             </th>
@@ -145,7 +160,7 @@ export function ModelTableView({
               >
                 <th
                   scope="row"
-                  className={`sticky left-0 z-10 max-w-[180px] px-3 text-left font-normal sm:max-w-none 2xl:static 2xl:bg-transparent ${cell} ${
+                  className={`sticky left-0 z-10 max-w-[170px] px-2 text-left font-normal sm:max-w-[185px] xl:static xl:bg-transparent ${cell} ${
                     compared ? 'bg-action-surface' : 'bg-surface'
                   }`}
                 >
@@ -176,34 +191,32 @@ export function ModelTableView({
                     />
                   </td>
                 ))}
-                <td className={`max-w-[200px] px-2.5 ${cell}`}>
+                <td className={`max-w-[155px] px-1.5 ${cell}`}>
                   <ContextSummary model={m} dense />
                 </td>
-                <td className={`whitespace-nowrap px-2.5 text-[13px] tabular-nums ${cell}`}>
-                  <span
+                <td className={`whitespace-nowrap px-1.5 text-[13px] tabular-nums ${cell}`}>
+                  <div
                     title="Prix API standard entrée / sortie par million de tokens"
                     className={
-                      meta?.apiInputPerM === null && meta?.apiOutputPerM === null
+                      meta?.apiInputPerM == null && meta?.apiOutputPerM == null
                         ? 'text-ink-muted'
                         : 'text-ink'
                     }
                   >
-                    {formatApiPrice(meta?.apiInputPerM ?? null, meta?.apiOutputPerM ?? null)}
-                  </span>
+                    {formatApiPrice(meta?.apiInputPerM ?? null, meta?.apiOutputPerM ?? null, true)}
+                  </div>
+                  <div className={`mt-0.5 text-xs ${meta?.speedTokPerSec == null ? 'text-ink-muted' : 'text-ink-secondary'}`}>
+                    {formatSpeed(meta?.speedTokPerSec ?? null, true)}
+                  </div>
                 </td>
-                <td className={`whitespace-nowrap px-2.5 text-[13px] tabular-nums ${cell}`}>
-                  <span className={meta?.speedTokPerSec === null ? 'text-ink-muted' : 'text-ink'}>
-                    {formatSpeed(meta?.speedTokPerSec ?? null)}
-                  </span>
-                </td>
-                <td className={`px-2.5 ${cell}`}>
+                <td className={`px-1.5 ${cell}`}>
                   <div className="flex flex-col items-start gap-1">
                     <StatusBadge meta={meta} />
                     <OpenBugsBadge count={meta?.openBugs ?? 0} />
-                    <VerifiedBadge date={meta?.lastVerifiedAt ?? null} />
+                    <VerifiedBadge date={meta?.lastVerifiedAt ?? null} compact />
                   </div>
                 </td>
-                <td className={`px-3 ${cell}`}>
+                <td className={`px-1.5 ${cell}`}>
                   <div className="flex flex-col items-stretch gap-1.5">
                     <ConfigToggle model={m} enabled={enabledSet.has(m.id)} onToggle={onToggleModelInConfig} />
                     <CompareToggle model={m} compareIds={compareIds} onToggleCompare={onToggleCompare} />

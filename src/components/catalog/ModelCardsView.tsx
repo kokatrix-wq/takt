@@ -83,7 +83,7 @@ function ModelCardTile({
           <dd
             title="Prix API standard entrée / sortie par million de tokens"
             className={
-              meta?.apiInputPerM === null && meta?.apiOutputPerM === null ? 'text-ink-muted' : 'text-ink'
+              meta?.apiInputPerM == null && meta?.apiOutputPerM == null ? 'text-ink-muted' : 'text-ink'
             }
           >
             {formatApiPrice(meta?.apiInputPerM ?? null, meta?.apiOutputPerM ?? null)}
@@ -91,7 +91,7 @@ function ModelCardTile({
         </div>
         <div className="min-w-0">
           <dt className="text-xs font-semibold text-ink-muted">Vitesse</dt>
-          <dd className={meta?.speedTokPerSec === null ? 'text-ink-muted' : 'text-ink'}>
+          <dd className={meta?.speedTokPerSec == null ? 'text-ink-muted' : 'text-ink'}>
             {formatSpeed(meta?.speedTokPerSec ?? null)}
           </dd>
         </div>

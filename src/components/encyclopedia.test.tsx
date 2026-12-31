@@ -185,7 +185,7 @@ describe('filtres du catalogue', () => {
     );
     const $ = cheerio.load(html);
     expect(html).toContain('Filtres avancés (5)');
-    const activeSummary = $('[aria-label="Filtres avancés actifs"]').text();
+    const activeSummary = $('[role="group"][aria-label="Filtres avancés actifs"]').text();
     expect(activeSummary).toContain('Statut : Revue croisée');
     expect(activeSummary).toContain(CAPABILITY_BADGES[0]!.label);
     const toggles = $('button[aria-expanded]').toArray();
@@ -257,9 +257,11 @@ describe('filtres du catalogue', () => {
   it('affiche le profil actif ou « Ma pile » avec infobulle et affiche prix API et vitesse', () => {
     expect(formatStackButtonLabel('Référence Traycer', 11)).toBe('Pile : Référence Traycer (11)');
     expect(formatStackButtonLabel(null, 4)).toBe('Ma pile (4)');
-    expect(formatApiPrice(1.5, 7.5)).toBe('1,5 $ / 7,5 $ /M');
+    expect(formatApiPrice(1.5, 7.5)).toBe('1,5 $ / 7,5 $ par M');
+    expect(formatApiPrice(1.5, 7.5, true)).toBe('1,5 $ / 7,5 $');
     expect(formatApiPrice(null, null)).toBe(UNDOCUMENTED);
     expect(formatSpeed(107.6)).toBe('107,6 tokens/s');
+    expect(formatSpeed(107.6, true)).toBe('107,6 tok/s');
     expect(formatSpeed(null)).toBe(UNDOCUMENTED);
 
     const homeHtml = renderAppAt('');
