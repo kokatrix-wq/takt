@@ -35,6 +35,14 @@ Vous ne savez pas quoi répondre ? La méthode prévoit un choix par défaut. Si
 
 Les packs prêts couvrent les abonnements Claude, ChatGPT (Codex) et Google (Antigravity). Pour les autres, passez par le Configurateur.
 
+**Votre projet a déjà des guides Takt ?** Sur le site, cliquez sur **Donner à mon IA** puis **Mettre à jour mes guides**, ou copiez cette phrase :
+
+```text
+Lis https://takt-rose.vercel.app/mise-a-jour.md en entier et suis cette méthode pour mettre à jour les guides Takt de ce projet.
+```
+
+Votre IA compare vos guides au catalogue, propose seulement les lignes à changer et attend votre accord. Vos règles et vos ajouts restent en place.
+
 **Vous êtes un LLM ?** Lisez <https://takt-rose.vercel.app/agent.md> : la méthode complète et les adresses des packs y sont. Pour les données seules : <https://takt-rose.vercel.app/catalog.json> (notes par rôle, prix, contexte, bugs ouverts de chaque modèle), ou une fiche complète en Markdown à `/modeles/<id>.md`.
 
 ## Ce qui rend Takt différent
@@ -94,6 +102,7 @@ Et aussi :
 - **Détecteur d’angles morts** : il signale un réglage incompatible, une relecture du code par un autre outil impossible ou l’absence de modèle adapté à une tâche. Trois niveaux : « À corriger », « Points de vigilance », « Pour information ».
 - **Santé du fichier** : une jauge indique si un guide devient trop long pour être bien suivi.
 - **Télécharger le pack ZIP** : tous les fichiers, avec un `INSTALL.md` qui dit où placer chacun. Les contenus à placer hors du dépôt sont signalés.
+- **Donner cette config à mon IA** : une IA ne peut pas lire un lien de configuration. Ce bouton copie donc tous vos fichiers en un seul texte, ou télécharge le ZIP avec une phrase à coller. Le contexte de votre projet n’est copié dans le texte que si vous l’acceptez ; le ZIP, lui, le contient toujours.
 - **Partager le lien** : la configuration est écrite dans l’adresse elle-même (`#config=...`). Vous décidez d’y inclure ou non le contexte de votre projet. Vous pouvez aussi l’exporter et l’importer en `.json`.
 
 ---
@@ -133,7 +142,7 @@ Les mesures sont dans [`research/notation/mesures.json`](./research/notation/mes
 
 ## Architecture & Source Unique de Vérité (SSOT)
 
-Takt est une application **100 % statique** : le navigateur ne fait aucun traitement des données sources. Elles sont préparées à l’avance par des scripts. Les packs destinés aux IA (`/packs/…`, en `.zip` et `.md`), `agent.md`, `llms.txt`, `catalog.json` et les fiches `.md` sont générés à chaque build dans `dist/`, sans être commités ; leur texte vient de `src/agent/` et du même moteur que le Configurateur. Le build écrit aussi une page HTML par adresse du site, avec son titre et son contenu : les fiches et les dossiers se lisent sans JavaScript. Les anciens liens (`#fiche=`, `#dossier=`, `#rapport=`, `#section=`) mènent toujours à la bonne page.
+Takt est une application **100 % statique** : le navigateur ne fait aucun traitement des données sources. Elles sont préparées à l’avance par des scripts. Les packs destinés aux IA (`/packs/…`, en `.zip` et `.md`), `agent.md`, `mise-a-jour.md`, `llms.txt`, `catalog.json` et les fiches `.md` sont générés à chaque build dans `dist/`, sans être commités ; leur texte vient de `src/agent/` et du même moteur que le Configurateur. Le build écrit aussi une page HTML par adresse du site, avec son titre et son contenu : les fiches et les dossiers se lisent sans JavaScript. Les anciens liens (`#fiche=`, `#dossier=`, `#rapport=`, `#section=`) mènent toujours à la bonne page.
 
 La source de chaque modèle est sa fiche dans `data/models/`. `src/data/models.json` est généré : ne le modifiez pas à la main.
 
