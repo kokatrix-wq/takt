@@ -85,10 +85,10 @@ describe('graphe de démarrage (imports statiques)', () => {
     expect([...reached.keys()].some((k) => /data[\\/]ssot\.ts$/.test(k))).toBe(true);
   });
 
-  it('App n’atteint ni les fiches complètes, ni les dossiers (rapports ou modèles), ni le contenu de la fiche', () => {
+  it('App n’atteint ni les fiches complètes, ni les dossiers (rapports ou modèles), ni le journal complet ni le contenu de la fiche', () => {
     const app = reachableFrom(resolve(SRC, 'App.tsx'));
     const hits = [...app.keys()].filter((k) =>
-      /data[\\/](models|backlog|model-reports)[\\/]|(reportsLoader|modelReportsLoader)\.ts$|(KnowledgeBaseTab|OrchestratorsTab|ModelCardBody|ReportReader|ModelDossiersSection)\.tsx$/.test(k),
+      /data[\\/](models|backlog|model-reports)[\\/]|data[\\/]changelog\.json$|(reportsLoader|modelReportsLoader)\.ts$|(KnowledgeBaseTab|OrchestratorsTab|ChangelogTab|ModelCardBody|ReportReader|ModelDossiersSection)\.tsx$/.test(k),
     );
     expect(hits.map((h) => show(app.get(h)))).toEqual([]);
     expect([...app.keys()].some((k) => /data[\\/]cards\.ts$/.test(k))).toBe(true);

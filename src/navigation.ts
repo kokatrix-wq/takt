@@ -8,10 +8,11 @@ export const CONFIGURATOR = '/configurateur';
 export const ORCHESTRATORS_PAGE = '/orchestrateurs';
 export const PITFALLS_PAGE = '/pieges';
 export const NOTATION_PAGE = '/notation';
+export const CHANGELOG_PAGE = '/nouveautes';
 
 export interface View {
   initialTab: 'models' | 'configurator';
-  initialSection: 'models' | 'orchestrators' | 'reports';
+  initialSection: 'models' | 'orchestrators' | 'changelog' | 'reports';
   cardId: string | null;
   dossierId: string | null;
   reportId: string | null;
@@ -34,6 +35,7 @@ const PAGES = new Map<string, View>([
   [ORCHESTRATORS_PAGE, { ...BASE, initialSection: 'orchestrators', href: ORCHESTRATORS_PAGE }],
   [PITFALLS_PAGE, { ...BASE, initialSection: 'reports', href: PITFALLS_PAGE }],
   [NOTATION_PAGE, { ...BASE, initialSection: 'reports', href: NOTATION_PAGE }],
+  [CHANGELOG_PAGE, { ...BASE, initialSection: 'changelog', href: CHANGELOG_PAGE }],
 ]);
 
 const cardView = (cardId: string): View => ({ ...BASE, cardId, href: cardHref(cardId) });

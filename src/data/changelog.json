@@ -1,0 +1,509 @@
+{
+  "updatedAt": "2026-12-28",
+  "entries": [
+    {
+      "date": "2026-12-28",
+      "type": "status",
+      "model": "claude-opus-5-6",
+      "role": null,
+      "before": "watch_j7",
+      "after": "active",
+      "summary": "Claude Opus 5.6 — statut : suivi de lancement → actif."
+    },
+    {
+      "date": "2026-12-28",
+      "type": "status",
+      "model": "claude-sonnet-5-6",
+      "role": null,
+      "before": "watch_j7",
+      "after": "active",
+      "summary": "Claude Sonnet 5.6 — statut : suivi de lancement → actif."
+    },
+    {
+      "date": "2026-12-28",
+      "type": "bug_fixed",
+      "model": "claude-opus-5-6",
+      "role": null,
+      "before": "open",
+      "after": "fixed",
+      "summary": "Claude Opus 5.6 — bug corrigé : opencode#75354."
+    },
+    {
+      "date": "2026-12-27",
+      "type": "scale",
+      "model": null,
+      "role": null,
+      "before": null,
+      "after": null,
+      "summary": "Nouvelle échelle de notation : 63 notes mises à jour sur 20 modèles."
+    },
+    {
+      "date": "2026-12-27",
+      "type": "score",
+      "model": "claude-opus-5-6",
+      "role": "lead",
+      "before": "4",
+      "after": "5",
+      "summary": "Claude Opus 5.6 — Lead : 4/5 → 5/5."
+    },
+    {
+      "date": "2026-12-27",
+      "type": "score",
+      "model": "claude-sonnet-5-6",
+      "role": "lead",
+      "before": "4",
+      "after": "5",
+      "summary": "Claude Sonnet 5.6 — Lead : 4/5 → 5/5."
+    },
+    {
+      "date": "2026-12-27",
+      "type": "score",
+      "model": "gemini-4-hydrogen",
+      "role": "joker",
+      "before": "1",
+      "after": "2",
+      "summary": "Gemini 4 Hydrogen — Joker : 1/5 → 2/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "claude-fable-5-2",
+      "role": "ui_systems",
+      "before": "4",
+      "after": "5",
+      "summary": "Claude Fable 5.2 — UI & Systèmes : 4/5 → 5/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "claude-haiku-5-5",
+      "role": "builders",
+      "before": "2",
+      "after": "1",
+      "summary": "Claude Haiku 5.5 — Bâtisseurs : 2/5 → 1/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "claude-haiku-5-5",
+      "role": "ui_systems",
+      "before": "2",
+      "after": "1",
+      "summary": "Claude Haiku 5.5 — UI & Systèmes : 2/5 → 1/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "claude-haiku-5-5",
+      "role": "surgeons",
+      "before": "2",
+      "after": "1",
+      "summary": "Claude Haiku 5.5 — Chirurgiens : 2/5 → 1/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "gemini-4-neon",
+      "role": "data_scouts",
+      "before": "3",
+      "after": "2",
+      "summary": "Gemini 4 Neon — Data & Éclaireurs : 3/5 → 2/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "gemini-4-neon",
+      "role": "auditor",
+      "before": "5",
+      "after": "4",
+      "summary": "Gemini 4 Neon — Auditeurs : 5/5 → 4/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "gpt-6-luna",
+      "role": "builders",
+      "before": "2",
+      "after": "1",
+      "summary": "GPT-6 Luna — Bâtisseurs : 2/5 → 1/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "gpt-6-luna",
+      "role": "data_scouts",
+      "before": "5",
+      "after": "4",
+      "summary": "GPT-6 Luna — Data & Éclaireurs : 5/5 → 4/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "gpt-6.2-sol",
+      "role": "lead",
+      "before": "3",
+      "after": "2",
+      "summary": "GPT-6.2 Sol — Lead : 3/5 → 2/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "gpt-6.2-sol",
+      "role": "builders",
+      "before": "4",
+      "after": "3",
+      "summary": "GPT-6.2 Sol — Bâtisseurs : 4/5 → 3/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "gpt-6.2-sol",
+      "role": "data_scouts",
+      "before": "4",
+      "after": "2",
+      "summary": "GPT-6.2 Sol — Data & Éclaireurs : 4/5 → 2/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "gpt-6.2-sol",
+      "role": "joker",
+      "before": "3",
+      "after": "4",
+      "summary": "GPT-6.2 Sol — Joker : 3/5 → 4/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "grok-4.7",
+      "role": "lead",
+      "before": "2",
+      "after": "1",
+      "summary": "Grok 4.7 — Lead : 2/5 → 1/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "grok-4.7",
+      "role": "builders",
+      "before": "3",
+      "after": "1",
+      "summary": "Grok 4.7 — Bâtisseurs : 3/5 → 1/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "grok-4.7",
+      "role": "ui_systems",
+      "before": "3",
+      "after": "1",
+      "summary": "Grok 4.7 — UI & Systèmes : 3/5 → 1/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "grok-4.7",
+      "role": "surgeons",
+      "before": "2",
+      "after": "1",
+      "summary": "Grok 4.7 — Chirurgiens : 2/5 → 1/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "grok-4.7",
+      "role": "data_scouts",
+      "before": "2",
+      "after": "3",
+      "summary": "Grok 4.7 — Data & Éclaireurs : 2/5 → 3/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "grok-4.7",
+      "role": "joker",
+      "before": "2",
+      "after": "1",
+      "summary": "Grok 4.7 — Joker : 2/5 → 1/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "grok-4.7",
+      "role": "auditor",
+      "before": "2",
+      "after": "3",
+      "summary": "Grok 4.7 — Auditeurs : 2/5 → 3/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "kimi-k3.1-pro",
+      "role": "builders",
+      "before": "4",
+      "after": "3",
+      "summary": "Kimi K3.1 Pro — Bâtisseurs : 4/5 → 3/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "kimi-k3.1-pro",
+      "role": "ui_systems",
+      "before": "3",
+      "after": "2",
+      "summary": "Kimi K3.1 Pro — UI & Systèmes : 3/5 → 2/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "kimi-k3.1-pro",
+      "role": "surgeons",
+      "before": "3",
+      "after": "2",
+      "summary": "Kimi K3.1 Pro — Chirurgiens : 3/5 → 2/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "kimi-k3.1-pro",
+      "role": "joker",
+      "before": "4",
+      "after": "2",
+      "summary": "Kimi K3.1 Pro — Joker : 4/5 → 2/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "qwen4-max",
+      "role": "lead",
+      "before": "3",
+      "after": "2",
+      "summary": "Qwen4 Max — Lead : 3/5 → 2/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "qwen4-max",
+      "role": "surgeons",
+      "before": "3",
+      "after": "2",
+      "summary": "Qwen4 Max — Chirurgiens : 3/5 → 2/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "qwen4-max",
+      "role": "data_scouts",
+      "before": "3",
+      "after": "4",
+      "summary": "Qwen4 Max — Data & Éclaireurs : 3/5 → 4/5."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "score",
+      "model": "qwen4-max",
+      "role": "joker",
+      "before": "3",
+      "after": "1",
+      "summary": "Qwen4 Max — Joker : 3/5 → 1/5."
+    },
+    {
+      "date": "2026-12-25",
+      "type": "new_model",
+      "model": "claude-opus-5-6",
+      "role": null,
+      "before": null,
+      "after": "watch_j7",
+      "summary": "Claude Opus 5.6 ajouté au catalogue (suivi de lancement)."
+    },
+    {
+      "date": "2026-12-25",
+      "type": "new_model",
+      "model": "claude-sonnet-5-6",
+      "role": null,
+      "before": null,
+      "after": "watch_j7",
+      "summary": "Claude Sonnet 5.6 ajouté au catalogue (suivi de lancement)."
+    },
+    {
+      "date": "2026-12-25",
+      "type": "status",
+      "model": "gemini-helium",
+      "role": null,
+      "before": "watch_j7",
+      "after": "active",
+      "summary": "Gemini Helium — statut : suivi de lancement → actif."
+    },
+    {
+      "date": "2026-12-25",
+      "type": "score",
+      "model": "claude-fable-5-2",
+      "role": "lead",
+      "before": "5",
+      "after": "4",
+      "summary": "Claude Fable 5.2 — Lead : 5/5 → 4/5."
+    },
+    {
+      "date": "2026-12-25",
+      "type": "score",
+      "model": "claude-fable-5-2",
+      "role": "ui_systems",
+      "before": "5",
+      "after": "4",
+      "summary": "Claude Fable 5.2 — UI & Systèmes : 5/5 → 4/5."
+    },
+    {
+      "date": "2026-12-25",
+      "type": "score",
+      "model": "claude-fable-5-2",
+      "role": "surgeons",
+      "before": "4",
+      "after": "5",
+      "summary": "Claude Fable 5.2 — Chirurgiens : 4/5 → 5/5."
+    },
+    {
+      "date": "2026-12-25",
+      "type": "score",
+      "model": "claude-haiku-5-5",
+      "role": "ui_systems",
+      "before": "1",
+      "after": "2",
+      "summary": "Claude Haiku 5.5 — UI & Systèmes : 1/5 → 2/5."
+    },
+    {
+      "date": "2026-12-25",
+      "type": "score",
+      "model": "claude-sonnet-5-5",
+      "role": "auditor",
+      "before": "4",
+      "after": "3",
+      "summary": "Claude Sonnet 5.5 — Auditeurs : 4/5 → 3/5."
+    },
+    {
+      "date": "2026-12-25",
+      "type": "score",
+      "model": "deepseek-v4.1-flash-1214",
+      "role": "data_scouts",
+      "before": "5",
+      "after": "4",
+      "summary": "DeepSeek V4.1 Flash 1214 — Data & Éclaireurs : 5/5 → 4/5."
+    },
+    {
+      "date": "2026-12-25",
+      "type": "score",
+      "model": "gemini-4-carbon",
+      "role": "builders",
+      "before": "4",
+      "after": "3",
+      "summary": "Gemini 4 Carbon — Bâtisseurs : 4/5 → 3/5."
+    },
+    {
+      "date": "2026-12-25",
+      "type": "score",
+      "model": "gemini-4-carbon",
+      "role": "surgeons",
+      "before": "4",
+      "after": "3",
+      "summary": "Gemini 4 Carbon — Chirurgiens : 4/5 → 3/5."
+    },
+    {
+      "date": "2026-12-25",
+      "type": "score",
+      "model": "gemini-4-carbon",
+      "role": "data_scouts",
+      "before": "1",
+      "after": "2",
+      "summary": "Gemini 4 Carbon — Data & Éclaireurs : 1/5 → 2/5."
+    },
+    {
+      "date": "2026-12-25",
+      "type": "score",
+      "model": "gemini-4-carbon",
+      "role": "joker",
+      "before": "5",
+      "after": "4",
+      "summary": "Gemini 4 Carbon — Joker : 5/5 → 4/5."
+    },
+    {
+      "date": "2026-12-25",
+      "type": "score",
+      "model": "gemini-4-hydrogen",
+      "role": "data_scouts",
+      "before": "5",
+      "after": "3",
+      "summary": "Gemini 4 Hydrogen — Data & Éclaireurs : 5/5 → 3/5."
+    },
+    {
+      "date": "2026-12-25",
+      "type": "score",
+      "model": "gpt-6-luna",
+      "role": "builders",
+      "before": "1",
+      "after": "2",
+      "summary": "GPT-6 Luna — Bâtisseurs : 1/5 → 2/5."
+    },
+    {
+      "date": "2026-12-25",
+      "type": "score",
+      "model": "gpt-6.1-terra",
+      "role": "ui_systems",
+      "before": "3",
+      "after": "2",
+      "summary": "GPT-6.1 Terra — UI & Systèmes : 3/5 → 2/5."
+    },
+    {
+      "date": "2026-12-25",
+      "type": "score",
+      "model": "gpt-6.1-terra",
+      "role": "joker",
+      "before": "2",
+      "after": "3",
+      "summary": "GPT-6.1 Terra — Joker : 2/5 → 3/5."
+    },
+    {
+      "date": "2026-12-25",
+      "type": "score",
+      "model": "gpt-6.2-sol",
+      "role": "ui_systems",
+      "before": "4",
+      "after": "3",
+      "summary": "GPT-6.2 Sol — UI & Systèmes : 4/5 → 3/5."
+    },
+    {
+      "date": "2026-12-25",
+      "type": "score",
+      "model": "gpt-6.2-sol",
+      "role": "auditor",
+      "before": "3",
+      "after": "2",
+      "summary": "GPT-6.2 Sol — Auditeurs : 3/5 → 2/5."
+    },
+    {
+      "date": "2026-12-25",
+      "type": "score",
+      "model": "kimi-k3.1-pro",
+      "role": "ui_systems",
+      "before": "4",
+      "after": "3",
+      "summary": "Kimi K3.1 Pro — UI & Systèmes : 4/5 → 3/5."
+    },
+    {
+      "date": "2026-12-25",
+      "type": "score",
+      "model": "kimi-k3.1-pro",
+      "role": "auditor",
+      "before": "5",
+      "after": "4",
+      "summary": "Kimi K3.1 Pro — Auditeurs : 5/5 → 4/5."
+    },
+    {
+      "date": "2026-12-25",
+      "type": "score",
+      "model": "muse-wonder-full-1.0",
+      "role": "ui_systems",
+      "before": "4",
+      "after": "3",
+      "summary": "Muse Wonder Full 1.0 — UI & Systèmes : 4/5 → 3/5."
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 import { getCardMeta } from './data/cards';
 import { getModelById, governanceData } from './data/ssot';
-import { CONFIGURATOR, NOTATION_PAGE, ORCHESTRATORS_PAGE, PITFALLS_PAGE, type View } from './navigation';
+import {
+  CHANGELOG_PAGE, CONFIGURATOR, NOTATION_PAGE, ORCHESTRATORS_PAGE, PITFALLS_PAGE, type View,
+} from './navigation';
 
 /** Même texte que le `<title>` d'index.html. */
 export const DEFAULT_TITLE = 'Takt — Quelle IA pour quelle tâche ? Des notes, avec leurs raisons';
@@ -10,6 +12,7 @@ const PAGE_TITLES: Readonly<Record<string, string>> = {
   [ORCHESTRATORS_PAGE]: 'Orchestrateurs d’agents IA comparés — Takt',
   [PITFALLS_PAGE]: 'Registre des pièges des modèles et des outils — Takt',
   [NOTATION_PAGE]: 'Comment Takt note les modèles — Takt',
+  [CHANGELOG_PAGE]: 'Nouveautés du catalogue — Takt',
 };
 
 /** Titre de l'onglet du navigateur et de la page produite au build. Id inconnu : titre du site. */

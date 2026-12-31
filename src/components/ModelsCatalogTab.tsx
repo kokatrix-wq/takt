@@ -1,7 +1,9 @@
 import { Suspense, lazy, useId, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Compass, GitCompareArrows, LayoutGrid, Layers, Table2 } from 'lucide-react';
 import { CATALOG_COUNTS, TOP_MODELS } from '../data/cards';
+import changelogLatest from '../data/changelog-latest.json';
 import { MODELS, getModelById } from '../data/ssot';
+import { CHANGELOG_PAGE } from '../navigation';
 import type { HarnessId, ModelSpec, RoleId } from '../types/schema';
 import { BacklogSection } from './catalog/BacklogSection';
 import { CatalogFilterBar } from './catalog/CatalogFilterBar';
@@ -14,7 +16,7 @@ import {
   type SortDir,
   type SortKey,
 } from './catalog/filters';
-import { formatStackButtonLabel, plural } from './catalog/format';
+import { formatDate, formatStackButtonLabel, plural } from './catalog/format';
 import { ModelCardsView } from './catalog/ModelCardsView';
 import { ModelTableView } from './catalog/ModelTableView';
 import { MAX_COMPARE, QUICK_COMPARE_PRESETS, ROLE_COLUMNS } from './catalog/roles';
@@ -128,7 +130,7 @@ export function ModelsCatalogTab({
 
   return (
     <div className={compareIds.length > 0 ? 'pb-28' : ''}>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2.5">
         <p className="text-sm text-ink-secondary">
           {plural(CATALOG_COUNTS.cards, 'fiche')}, dont {CATALOG_COUNTS.reviewed} avec revue croisée.
           <span className="max-md:hidden">
@@ -168,6 +170,23 @@ export function ModelsCatalogTab({
           </button>
         </div>
       </div>
+
+      {changelogLatest.latest && (
+        <p className="mb-2 flex items-center gap-x-2 gap-y-0.5 text-[13px] leading-5 text-ink-muted max-sm:flex-wrap">
+          <span className="shrink-0 font-medium text-ink-secondary">
+            Dernier mouvement ({formatDate(changelogLatest.latest.date, 'short').replace(/ \d{4}$/, '')}) :
+          </span>
+          <span className="min-w-0 truncate text-ink-secondary max-sm:whitespace-normal">
+            {changelogLatest.latest.summary}
+          </span>
+          <a
+            href={CHANGELOG_PAGE}
+            className="ml-auto shrink-0 font-medium text-action-text underline-offset-2 hover:text-action-text-strong hover:underline"
+          >
+            Nouveautés →
+          </a>
+        </p>
+      )}
 
       {guideOpen && (
         <ChunkErrorBoundary
