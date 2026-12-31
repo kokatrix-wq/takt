@@ -1,8 +1,9 @@
 /**
- * Écrit dans dist/ les packs pré-générés (.zip et .md), agent.md, llms.txt, robots.txt et sitemap.xml. À lancer après `vite build`.
+ * Écrit dans dist/ les packs pré-générés (.zip et .md), une page HTML par adresse du site, les fiches en .md,
+ * catalog.json, agent.md, llms.txt, robots.txt et sitemap.xml. À lancer après `vite build`.
  * Vite sert uniquement à charger les sources TypeScript.
  */
-import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
@@ -33,7 +34,13 @@ const server = await createServer({
 try {
   const { listPacks, packPath } = await server.ssrLoadModule('/src/engine/agentPackPaths.ts');
   const { buildAgentPack, resolvePackOrigin } = await server.ssrLoadModule('/src/engine/agentPack.ts');
-  const { renderAgentMd, renderLlmsTxt, renderRobotsTxt, renderSitemapXml } = await server.ssrLoadModule('/src/agent/agentMd.ts');
+  const { renderAgentMd, renderLlmsTxt, renderRobotsTxt } = await server.ssrLoadModule('/src/agent/agentMd.ts');
+  const { listSitePages, renderSitemapXml } = await server.ssrLoadModule('/src/agent/sitePages.ts');
+  const { renderPage } = await server.ssrLoadModule('/src/agent/renderPage.tsx');
+  const { cardMarkdown } = await server.ssrLoadModule('/src/agent/cardMarkdown.ts');
+  const { buildCatalogJson } = await server.ssrLoadModule('/src/agent/catalogJson.ts');
+  const { TOP_MODELS, loadCard } = await server.ssrLoadModule('/src/data/cards.ts');
+  const { cardHref } = await server.ssrLoadModule('/src/cardLink.ts');
 
   rmSync(join(DIST, 'packs'), { recursive: true, force: true });
   const packs = listPacks();
@@ -49,18 +56,33 @@ try {
   write('/robots.txt', renderRobotsTxt(origin));
   write('/sitemap.xml', renderSitemapXml(origin));
 
+  const cards = await Promise.all(TOP_MODELS.map((model) => loadCard(model.id)));
+  const cardFile = (id) => `${cardHref(id)}.md`;
+  for (const folder of ['modeles', 'dossiers', 'rapports']) rmSync(join(DIST, folder), { recursive: true, force: true });
+  for (const card of cards) write(cardFile(card.id), cardMarkdown(card, origin));
+  write('/catalog.json', `${JSON.stringify(buildCatalogJson(cards, origin), null, 2)}\n`);
+
+  // Un dossier par page : `/modeles/gpt-6.3-astra` reste une adresse sans extension malgré ses points.
+  const pages = listSitePages();
+  const pageFile = (path) => `${path.replace(/\/$/, '')}/index.html`;
+  const template = readFileSync(join(DIST, 'index.html'), 'utf8').replace(/\r/g, '');
+  for (const page of pages) write(pageFile(page.path), await renderPage(template, page, origin));
+
   const expected = [
     '/agent.md',
     '/llms.txt',
     '/robots.txt',
     '/sitemap.xml',
+    '/catalog.json',
+    ...cards.map((card) => cardFile(card.id)),
+    ...pages.map((page) => pageFile(page.path)),
     ...packs.flatMap((ref) => [packPath(ref, 'zip'), packPath(ref, 'md')]),
   ];
   const missing = expected.filter((path) => !statSync(join(DIST, path), { throwIfNoEntry: false })?.size);
   if (packs.length === 0 || missing.length > 0) {
-    throw new Error(`Packs manquants ou vides : ${missing.join(', ') || 'aucun pack listé'}.`);
+    throw new Error(`Fichiers manquants ou vides : ${missing.join(', ') || 'aucun pack listé'}.`);
   }
-  console.log(`✓ ${packs.length} packs (.zip et .md), agent.md, llms.txt, robots.txt et sitemap.xml écrits dans dist/ (origine : ${origin}).`);
+  console.log(`✓ ${packs.length} packs (.zip et .md), ${pages.length} pages HTML, ${cards.length} fiches .md, catalog.json, agent.md, llms.txt, robots.txt et sitemap.xml écrits dans dist/ (origine : ${origin}).`);
 } finally {
   await server.close();
 }

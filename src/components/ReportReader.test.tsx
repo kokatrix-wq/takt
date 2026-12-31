@@ -7,7 +7,7 @@ import { ReportReader } from './ReportReader';
 afterEach(() => vi.unstubAllGlobals());
 
 it('conserve le dossier dans tout le sommaire, les appels et les retours', () => {
-  vi.stubGlobal('window', { location: { hash: '#dossier=test&ancre=ancien' } });
+  vi.stubGlobal('window', { location: new URL('/dossiers/test#ancre=ancien', 'https://takt.test') });
   const chapters = Array.from({ length: 60 }, (_, i) => `### Chapitre ${i}`);
   const markdown = [
     '## Début', ...chapters, 'Texte [1](#source-1)', '#### Sources des citations', '1. Source',
@@ -17,9 +17,9 @@ it('conserve le dossier dans tout le sommaire, les appels et les retours', () =>
       panelId="lecture" labelledById="titre" />,
   ));
   expect($('nav a')).toHaveLength(61);
-  expect($('nav a').last().attr('href')).toBe('#dossier=test&ancre=chapitre-59');
-  expect($('.takt-cite-link').attr('href')).toBe('#dossier=test&ancre=source-1');
-  expect($('.takt-source-back').attr('href')).toBe('#dossier=test&ancre=source-1-ref-1');
+  expect($('nav a').last().attr('href')).toBe('#ancre=chapitre-59');
+  expect($('.takt-cite-link').attr('href')).toBe('#ancre=source-1');
+  expect($('.takt-source-back').attr('href')).toBe('#ancre=source-1-ref-1');
   expect($('button[aria-haspopup="dialog"]').text()).toBe('Sommaire');
   expect($('button[aria-haspopup="dialog"]').attr('aria-expanded')).toBe('false');
   expect($('button').last().text()).toBe('↑ Haut');

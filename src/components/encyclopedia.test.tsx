@@ -31,8 +31,8 @@ afterEach(() => vi.unstubAllGlobals());
 
 const ids = (models: { id: string }[]) => models.map((m) => m.id);
 const escapeHtml = (text: string) => renderToStaticMarkup(<>{text}</>);
-function renderAppAt(hash: string) {
-  vi.stubGlobal('window', { location: { hash } });
+function renderAppAt(address: string) {
+  vi.stubGlobal('window', { location: new URL(address, 'https://takt.test') });
   return renderToStaticMarkup(<App />);
 }
 
@@ -164,7 +164,7 @@ describe('fiches', () => {
     for (const tab of CARD_TABS) {
       expect($(`#card-tab-${tab}`).attr('aria-controls')).toBe(`card-panel-${tab}`);
       expect($(`#card-panel-${tab}`).attr('aria-labelledby')).toBe(`card-tab-${tab}`);
-      vi.stubGlobal('window', { location: { hash: cardHref(card.id, tab) } });
+      vi.stubGlobal('window', { location: new URL(cardHref(card.id, tab), 'https://takt.test') });
       const view = cheerio.load(renderToStaticMarkup(<ModelCardBody card={card} />));
       expect(view('[aria-selected=true]').attr('id')).toBe(`card-tab-${tab}`);
       expect(view('[role=tabpanel]:not([hidden])').text()).not.toBe('');
@@ -203,7 +203,7 @@ describe('fiches', () => {
 
   it.each(ids([...TOP_MODELS]))('%s : règle, bugs, mesures et sources affichés tels quels', async (id) => {
     const card = await loadCard(id);
-    vi.stubGlobal('window', { location: { hash: cardHref(card.id, 'tout') } });
+    vi.stubGlobal('window', { location: new URL(cardHref(card.id, 'tout'), 'https://takt.test') });
     const html = renderToStaticMarkup(<ModelCardBody card={card} />);
     expect(html).toContain(escapeHtml(card.injectableRule!));
     for (const bug of card.harnessBugs) {
@@ -219,7 +219,7 @@ describe('fiches', () => {
 
   it('conserve le token violet dédié pour le bloc « Notes de terrain » (hors brand-1)', async () => {
     const card = await loadCard('gpt-6.3-astra');
-    vi.stubGlobal('window', { location: { hash: cardHref(card.id, 'mesures') } });
+    vi.stubGlobal('window', { location: new URL(cardHref(card.id, 'mesures'), 'https://takt.test') });
     const html = renderToStaticMarkup(<ModelCardBody card={card} />);
     expect(html).toContain('border-evidence-field/60 bg-evidence-field/[0.06]');
     expect(html).not.toContain('brand-1');
@@ -228,7 +228,7 @@ describe('fiches', () => {
   it('un squelette affiche « Non documenté » et prévient qu’il n’est pas enquêté', () => {
     // Tout le Top 20 est enquêté : ancienne fiche vide de qwen4-max, pour les futurs modèles entrants.
     const card = ModelCardSchema.parse(skeletonCard);
-    vi.stubGlobal('window', { location: { hash: cardHref(card.id, 'tout') } });
+    vi.stubGlobal('window', { location: new URL(cardHref(card.id, 'tout'), 'https://takt.test') });
     const html = renderToStaticMarkup(<ModelCardBody card={card} />);
     expect(card.enrichment).toBe('skeleton');
     expect(html).toContain('Fiche pas encore enquêtée');
@@ -237,7 +237,7 @@ describe('fiches', () => {
 
   it('ne montre le contre-audit et l’effort par rôle que s’ils existent', async () => {
     const card = await loadCard('gpt-6.3-astra');
-    vi.stubGlobal('window', { location: { hash: cardHref(card.id, 'notes') } });
+    vi.stubGlobal('window', { location: new URL(cardHref(card.id, 'notes'), 'https://takt.test') });
     const roles = Object.keys(card.roleScores!) as (keyof typeof card.recommendedEffortByRole)[];
     const render = (auditorModel: string | null, effort: 'high' | null) =>
       renderToStaticMarkup(
@@ -319,7 +319,7 @@ describe('cartes modèles et teintes par harnais', () => {
   });
 });
 
-describe('lien #fiche=<id>', () => {
+describe('adresse /modeles/<id>', () => {
   it('ouvre la fiche au chargement, sur le Répertoire', () => {
     const html = renderAppAt(cardHref('gpt-6.3-astra'));
     expect(html).toContain('id="takt-panel-models"');
@@ -334,24 +334,24 @@ describe('lien #fiche=<id>', () => {
     expect(html).toContain('GPT-6.3 Astra</h2>');
   });
 
-  it('normalise la vue #fiche=<id>&onglet=… sans perdre l’onglet demandé', () => {
-    const hash = cardHref('gpt-6.3-astra', 'mesures');
-    expect(parseView(hash)).toEqual({
+  it('normalise la vue /modeles/<id>#onglet=… sans perdre l’onglet demandé', () => {
+    const address = cardHref('gpt-6.3-astra', 'mesures');
+    expect(parseView(address)).toEqual({
       initialTab: 'models',
       initialSection: 'models',
       cardId: 'gpt-6.3-astra',
       dossierId: null,
       reportId: null,
-      href: '#fiche=gpt-6.3-astra',
+      href: '/modeles/gpt-6.3-astra',
     });
-    expect(parseCardTab(hash)).toBe('mesures');
-    const initial = readInitialHashState(hash);
+    expect(parseCardTab(new URL(address, 'https://takt.test').hash)).toBe('mesures');
+    const initial = readInitialHashState(address);
     expect(initial.cardId).toBe('gpt-6.3-astra');
-    expect(initial.href).toBe('#fiche=gpt-6.3-astra');
+    expect(initial.href).toBe('/modeles/gpt-6.3-astra');
   });
 
   it('un id inconnu ou hors Top 20 ouvre la liste avec un message', () => {
-    const unknown = renderAppAt('#fiche=modele-inconnu');
+    const unknown = renderAppAt('/modeles/modele-inconnu');
     expect(unknown).not.toContain('role="dialog"');
     expect(unknown).toContain('Aucune fiche « modele-inconnu »');
     const backlog = renderAppAt(cardHref(BACKLOG_MODELS[0]!.id));

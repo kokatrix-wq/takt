@@ -97,7 +97,7 @@ export function ModelTableView({
                 // Confort souris ; au clavier, l'accès passe par le lien du nom.
                 onClick={(e) => {
                   if ((e.target as HTMLElement).closest('a, button')) return;
-                  window.location.hash = cardHref(m.id);
+                  e.currentTarget.querySelector<HTMLElement>('th a')?.click();
                 }}
                 className={`cursor-pointer transition ${
                   compared ? 'bg-action-surface/35 hover:bg-action-surface/50' : 'hover:bg-white/[0.025]'

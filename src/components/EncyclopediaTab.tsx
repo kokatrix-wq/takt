@@ -2,6 +2,7 @@ import { Suspense, lazy, useLayoutEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { getCardMeta } from '../data/cards';
 import { getModelById } from '../data/ssot';
+import { NOTATION_PAGE, PITFALLS_PAGE } from '../navigation';
 import type { HarnessId } from '../types/schema';
 import { ModelCardPage } from './card/ModelCardPage';
 import { cardTriggerId } from './catalog/ModelBadges';
@@ -24,10 +25,10 @@ interface EncyclopediaTabProps {
   href: string;
   reportId: string | null;
   restoreScroll: boolean;
-  /** Id demandé par `#fiche=<id>` ; peut ne correspondre à aucune fiche. */
+  /** Id demandé par `/modeles/<id>` ; peut ne correspondre à aucune fiche. */
   cardId: string | null;
   onCloseCard: () => void;
-  /** Id demandé par `#dossier=<id>` ; peut ne correspondre à aucun dossier publié. */
+  /** Id demandé par `/dossiers/<id>` ; peut ne correspondre à aucun dossier publié. */
   dossierId: string | null;
   onClearDossierHash: () => void;
   enabledModelIds: string[];
@@ -114,7 +115,7 @@ export function EncyclopediaTab({
                   key={href}
                   restoreScroll={restoreScroll}
                   reportId={reportId}
-                  initialSubView={href === '#section=pieges' ? 'pitfalls' : href === '#section=notation' ? 'notation' : 'reports'}
+                  initialSubView={href === PITFALLS_PAGE ? 'pitfalls' : href === NOTATION_PAGE ? 'notation' : 'reports'}
                   initialDossierId={dossierId}
                   onClearDossierHash={onClearDossierHash}
                 />

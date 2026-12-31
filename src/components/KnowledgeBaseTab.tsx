@@ -20,7 +20,7 @@ export interface KnowledgeBaseTabProps {
   reportId?: string | null;
   restoreScroll?: boolean;
   initialDossierId?: string | null;
-  /** Retire `#dossier=...` de l'URL lorsque l'utilisateur ferme l'alerte d'un dossier introuvable. */
+  /** Quitte `/dossiers/<id>` lorsque l'utilisateur ferme l'alerte d'un dossier introuvable. */
   onClearDossierHash?: () => void;
   initialSubView?: KnowledgeSubView;
   /** Injection optionnelle pour les tests (par défaut : manifeste réel). */

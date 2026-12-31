@@ -818,8 +818,8 @@ describe('C3 — état URL (M-11)', () => {
     expect(decoded.config?.projectContext).toBeUndefined();
     expect(decoded.config?.version).toBe('1.0');
 
-    const url = buildShareableUrl(withCtx, 'https://takt.example/app#x');
-    expect(url.startsWith('https://takt.example/app#config=')).toBe(true);
+    const url = buildShareableUrl(withCtx, 'https://takt.example/modeles/x?a=1#onglet=notes');
+    expect(url.startsWith('https://takt.example/#config=')).toBe(true);
     expect(rawJsonOf(url.slice(url.indexOf('#')))).not.toContain('Secret Corp');
   });
 

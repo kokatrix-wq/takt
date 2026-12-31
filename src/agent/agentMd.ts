@@ -4,6 +4,8 @@
  *
  * `origin` est l'origine du site, sans « / » final (ex. `https://exemple.test`).
  */
+import { cardHref } from '../cardLink';
+import { TOP_MODELS, getCardMeta } from '../data/cards';
 import { TARGETS, modelsData, orchestratorsData, standaloneData } from '../data/ssot';
 import {
   PACK_DONE_CHECKS_CMD,
@@ -186,15 +188,24 @@ export function renderLlmsTxt(origin: string): string {
     '',
     `- [Préparer un projet avec Takt](${origin}/agent.md): questions à poser, choix du pack, installation après accord, démarrage`,
     '',
+    '## Données',
+    '',
+    `- [Catalogue en JSON](${origin}/catalog.json): les ${TOP_MODELS.length} modèles suivis, avec notes par rôle, efforts conseillés, contexte, prix API, vitesse et bugs ouverts`,
+    ...TOP_MODELS.map((model) => {
+      const { name, lastVerifiedAt } = getCardMeta(model.id)!;
+      return `- [${name}](${origin}${cardHref(model.id)}.md): fiche complète et sourcée${lastVerifiedAt ? `, vérifiée le ${lastVerifiedAt}` : ''}`;
+    }),
+    '',
     '## Site et code source',
     '',
-    `- [Site Takt](${origin}/): répertoire des modèles et Configurateur, application web qui demande JavaScript`,
+    `- [Site Takt](${origin}/): répertoire des modèles, dossiers de fond et Configurateur ; les pages se lisent sans JavaScript, le Configurateur le demande`,
+    `- [Plan du site](${origin}/sitemap.xml): adresse et date de chaque page`,
     `- [Dépôt GitHub](${REPO_URL}): code source, données et README`,
   ].join('\n')}\n`;
 }
 
 /** Date ISO la plus récente parmi les jeux de données du site. */
-function latestDataDate(): string {
+export function latestDataDate(): string {
   return [modelsData.updatedAt, orchestratorsData.updatedAt, standaloneData.updatedAt].sort().at(-1)!;
 }
 
@@ -205,19 +216,5 @@ export function renderRobotsTxt(origin: string): string {
     'Allow: /',
     '',
     `Sitemap: ${origin}/sitemap.xml`,
-  ].join('\n')}\n`;
-}
-
-/** `sitemap.xml` : ne liste que la page racine (les routes `#…` ne sont pas indexables séparément). */
-export function renderSitemapXml(origin: string): string {
-  const escaped = `${origin}/`.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  return `${[
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    '  <url>',
-    `    <loc>${escaped}</loc>`,
-    `    <lastmod>${latestDataDate()}</lastmod>`,
-    '  </url>',
-    '</urlset>',
   ].join('\n')}\n`;
 }

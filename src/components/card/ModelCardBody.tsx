@@ -15,11 +15,13 @@ import {
   BUG_SEVERITY,
   BUG_STATUS,
   CARD_HARNESS,
+  CONFIDENCE_LABELS,
   EFFORT_PITFALL_LABELS,
   LIMIT_LABELS,
   SOURCE_LABELS,
   SURFACE_LABELS,
   TASK_LABELS,
+  sortBugs,
 } from './labels';
 
 const host = (url: string) => new URL(url).hostname.replace(/^www\./, '');
@@ -218,8 +220,6 @@ function Essential({ card, full }: { card: ModelCard; full: boolean }) {
     </>
   );
 }
-
-const CONFIDENCE_LABELS = { high: 'forte', medium: 'moyenne', low: 'faible' } as const;
 
 type RoleScore = NonNullable<ModelCard['roleScores']>[RoleId];
 
@@ -613,15 +613,9 @@ function EconomicsAndLimits({ card }: { card: ModelCard }) {
   );
 }
 
-const BUG_ORDER = { open: 0, mitigated: 1, fixed: 2 };
-const SEVERITY_ORDER = { critical: 0, high: 1, medium: 2, low: 3 };
-
 function Bugs({ card }: { card: ModelCard }) {
   if (card.harnessBugs.length === 0) return <Undocumented />;
-  const bugs = [...card.harnessBugs].sort(
-    (a, b) =>
-      BUG_ORDER[a.status] - BUG_ORDER[b.status] || SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity],
-  );
+  const bugs = sortBugs(card.harnessBugs);
   const cell = 'max-md:block max-md:py-1 md:border-b md:border-border-subtle md:px-3 md:py-3 md:align-top';
   const label = (text: string) => <span className="mr-1 text-xs text-ink-muted md:hidden">{text} :</span>;
   // Sous `md`, chaque ligne devient un bloc ; les rôles ARIA conservent alors la sémantique du tableau.

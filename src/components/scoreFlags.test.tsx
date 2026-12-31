@@ -190,7 +190,7 @@ describe('fiche — détail par rôle', () => {
     } satisfies ModelCard['roleScores'],
   };
   const render = (tab: 'essentiel' | 'notes') => {
-    vi.stubGlobal('window', { location: { hash: cardHref(card.id, tab) } });
+    vi.stubGlobal('window', { location: new URL(cardHref(card.id, tab), 'https://takt.test') });
     return cheerio.load(renderToStaticMarkup(<ModelCardBody card={card} />));
   };
 

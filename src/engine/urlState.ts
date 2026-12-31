@@ -103,11 +103,11 @@ export function decodeConfigFromHash(hash: string): DecodedConfigHash {
   }
 }
 
+/** Lien à partager : toujours la racine du site, quelle que soit la page courante. */
 export function buildShareableUrl(
   config: GeneratorConfig,
   currentHref: string,
   includeProjectContext = false,
 ): string {
-  const base = currentHref.split('#')[0] ?? currentHref;
-  return `${base}${encodeConfigToHash(config, includeProjectContext)}`;
+  return `${new URL('/', currentHref).href}${encodeConfigToHash(config, includeProjectContext)}`;
 }

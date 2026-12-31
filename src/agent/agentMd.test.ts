@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { cardHref } from '../cardLink';
+import { TOP_MODELS } from '../data/cards';
 import { TARGETS } from '../data/ssot';
 import { PACK_DONE_CHECKS_CMD, PACK_PROJECT_CONTEXT, listPacks, packPath } from '../engine/agentPackPaths';
-import { renderAgentMd, renderLlmsTxt, renderRobotsTxt, renderSitemapXml } from './agentMd';
+import { renderAgentMd, renderLlmsTxt, renderRobotsTxt } from './agentMd';
+import { listSitePages, renderSitemapXml } from './sitePages';
 
 const ORIGIN = 'https://exemple.test';
 const text = renderAgentMd(ORIGIN);
@@ -73,6 +76,8 @@ describe('llms.txt', () => {
     const sections = lines.slice(lines.findIndex((l) => l.startsWith('## ')));
     for (const line of sections) expect(line).toMatch(/^## |^- \[[^\]]+\]\(https:\/\/[^)]+\): /);
     expect(sections[1]).toContain(`(${ORIGIN}/agent.md)`);
+    expect(sections.some((l) => l.includes(`(${ORIGIN}/catalog.json)`))).toBe(true);
+    for (const m of TOP_MODELS) expect(sections.some((l) => l.includes(`(${ORIGIN}${cardHref(m.id)}.md)`)), m.id).toBe(true);
   });
 });
 
@@ -85,12 +90,14 @@ describe('robots.txt', () => {
 });
 
 describe('sitemap.xml', () => {
-  it('est un XML valide listant la racine avec une date ISO', () => {
+  it('liste chaque page du site avec une date ISO', () => {
     const xml = renderSitemapXml(ORIGIN);
     expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>');
     expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
     expect(xml).toContain(`<loc>${ORIGIN}/</loc>`);
-    expect(xml).toMatch(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+    const paths = listSitePages().map((p) => p.path);
+    expect([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])).toEqual(paths.map((p) => ORIGIN + p));
+    expect(xml.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)).toHaveLength(paths.length);
     expect(xml).toContain('</urlset>');
   });
 });

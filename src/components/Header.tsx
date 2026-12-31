@@ -6,7 +6,9 @@ import { BookOpen, ChevronDown, Sparkles, SlidersHorizontal } from 'lucide-react
 import { CATALOG_COUNTS, CATALOG_UPDATED_AT, getCardMeta } from '../data/cards';
 import { DOSSIER_COUNT } from '../data/dossierCount';
 import { ORCHESTRATORS, governanceData, orchestratorsData } from '../data/ssot';
-import { CONFIGURATOR, HOME, parseView, type View } from '../navigation';
+import {
+  CONFIGURATOR, HOME, NOTATION_PAGE, ORCHESTRATORS_PAGE, PITFALLS_PAGE, parseView, type View,
+} from '../navigation';
 import { formatDate } from './catalog/format';
 import { ChunkErrorBoundary } from './ChunkErrorBoundary';
 import { FreshnessBadge } from './FreshnessBadge';
@@ -28,7 +30,7 @@ function subscribeScroll(listener: () => void) {
 
 const sections = [
   { href: HOME, label: 'Modèles', count: CATALOG_COUNTS.cards },
-  { href: '#section=orchestrateurs', label: 'Orchestrateurs', count: ORCHESTRATORS.length },
+  { href: ORCHESTRATORS_PAGE, label: 'Orchestrateurs', count: ORCHESTRATORS.length },
 ];
 type Report = { id: string; updatedAt: string };
 type Dossier = { id: string; researchedAt: string };
@@ -46,8 +48,8 @@ export function currentDocument(view: View, dossiers: readonly Dossier[], report
     const card = getCardMeta(cardId);
     return { label: card?.name ?? 'Modèles', date: card?.lastVerifiedAt };
   }
-  if (href === '#section=pieges') return { label: 'Registre des pièges', date: governanceData.updatedAt };
-  if (href === '#section=notation') return { label: 'Notation', date: null };
+  if (href === PITFALLS_PAGE) return { label: 'Registre des pièges', date: governanceData.updatedAt };
+  if (href === NOTATION_PAGE) return { label: 'Notation', date: null };
   return view.initialSection === 'orchestrators'
     ? { label: 'Orchestrateurs', date: orchestratorsData.updatedAt }
     : { label: 'Modèles', date: CATALOG_UPDATED_AT };

@@ -30,11 +30,11 @@ function renderConfigurator(config: GeneratorConfig, onUndoPreset: (() => void) 
   );
 }
 
-/** Exécute `fn` avec un `window.location.hash` minimal en environnement Node. */
-function withWindowHash<T>(hash: string, fn: () => T): T {
+/** Exécute `fn` à une adresse du site, en environnement Node. */
+function withAddress<T>(address: string, fn: () => T): T {
   const prevWindow = globalThis.window;
   Object.defineProperty(globalThis, 'window', {
-    value: { location: { hash } },
+    value: { location: new URL(address, 'https://takt.test') },
     configurable: true,
     writable: true,
   });
@@ -71,8 +71,8 @@ describe('Navigation, page d’accueil et liens partagés', () => {
     const configPos = html.indexOf('id="takt-tab-configurator"');
     expect(modelsPos).toBeGreaterThan(-1);
     expect(configPos).toBeGreaterThan(modelsPos);
-    expect(html).toContain('href="#section=configurateur"');
-    expect(html).toContain('href="#section=modeles"');
+    expect(html).toContain('href="/configurateur"');
+    expect(html).toContain('href="/"');
   });
 
   it('retire le lien GitHub de l’en-tête tout en le conservant dans le pied de page', () => {
@@ -88,47 +88,46 @@ describe('Navigation, page d’accueil et liens partagés', () => {
     expect(readInitialHashState('').initialTab).toBe('models');
     expect(readInitialHashState('#source-12').initialTab).toBe('models');
 
-    const defaultHtml = withWindowHash('', () => renderToStaticMarkup(<App />));
+    const defaultHtml = withAddress('', () => renderToStaticMarkup(<App />));
     expect(defaultHtml).toContain('id="takt-panel-models"');
     expect(defaultHtml).toContain('id="takt-tab-models" aria-current="page"');
     expect(defaultHtml).toContain('class="takt-bg-halos" aria-hidden="true"');
 
-    const anchorHtml = withWindowHash('#source-4', () => renderToStaticMarkup(<App />));
+    const anchorHtml = withAddress('#source-4', () => renderToStaticMarkup(<App />));
     expect(anchorHtml).toContain('id="takt-panel-models"');
     expect(anchorHtml).toContain('id="takt-tab-models" aria-current="page"');
   });
 
   it.each([
-    ['section=modeles', 'models', 'models'],
-    ['section=orchestrateurs', 'models', 'orchestrators'],
-    ['section=pieges', 'models', 'reports'],
-    ['section=notation', 'models', 'reports'],
-    ['section=configurateur', 'configurator', 'models'],
-    ['dossier=claude-fable-5-2', 'models', 'reports'],
-    ['rapport=02-modeles-capacites', 'models', 'reports'],
-    ['fiche=gpt-6.3-astra', 'models', 'models'],
-  ])('conserve la vue #%s avec une ancre', (fragment, initialTab, initialSection) => {
-    const href = '#' + fragment;
-    expect(readInitialHashState(href + '&ancre=source-1')).toMatchObject({
+    ['/', 'models', 'models'],
+    ['/orchestrateurs', 'models', 'orchestrators'],
+    ['/pieges', 'models', 'reports'],
+    ['/notation', 'models', 'reports'],
+    ['/configurateur', 'configurator', 'models'],
+    ['/dossiers/claude-fable-5-2', 'models', 'reports'],
+    ['/rapports/02-modeles-capacites', 'models', 'reports'],
+    ['/modeles/gpt-6.3-astra', 'models', 'models'],
+  ])('conserve la vue %s avec une ancre', (href, initialTab, initialSection) => {
+    expect(readInitialHashState(href + '#ancre=source-1')).toMatchObject({
       initialTab, initialSection, href,
     });
   });
 
   it('associe à chaque vue du Répertoire sa propre date de mise à jour', () => {
     const card = getCardMeta('gpt-6.3-astra')!;
-    expect(currentDocument(readInitialHashState('#section=modeles'), [], [])).toEqual({
+    expect(currentDocument(readInitialHashState('/'), [], [])).toEqual({
       label: 'Modèles', date: CATALOG_UPDATED_AT,
     });
-    expect(currentDocument(readInitialHashState('#section=orchestrateurs'), [], [])).toEqual({
+    expect(currentDocument(readInitialHashState('/orchestrateurs'), [], [])).toEqual({
       label: 'Orchestrateurs', date: orchestratorsData.updatedAt,
     });
-    expect(currentDocument(readInitialHashState('#section=pieges'), [], [])).toEqual({
+    expect(currentDocument(readInitialHashState('/pieges'), [], [])).toEqual({
       label: 'Registre des pièges', date: governanceData.updatedAt,
     });
-    expect(currentDocument(readInitialHashState('#section=notation'), [], [])).toEqual({
+    expect(currentDocument(readInitialHashState('/notation'), [], [])).toEqual({
       label: 'Notation', date: null,
     });
-    expect(currentDocument(readInitialHashState('#fiche=gpt-6.3-astra'), [], [])).toEqual({
+    expect(currentDocument(readInitialHashState('/modeles/gpt-6.3-astra'), [], [])).toEqual({
       label: card.name, date: card.lastVerifiedAt,
     });
   });
@@ -139,7 +138,7 @@ describe('Navigation, page d’accueil et liens partagés', () => {
     expect(okState.initialTab).toBe('configurator');
     expect(okState.banner?.type).toBe('ok');
 
-    const okHtml = withWindowHash(validHash, () => renderToStaticMarkup(<App />));
+    const okHtml = withAddress(validHash, () => renderToStaticMarkup(<App />));
     expect(okHtml).toContain('id="takt-panel-configurator"');
     expect(okHtml).toContain('id="takt-tab-configurator" aria-current="page"');
 
@@ -147,7 +146,7 @@ describe('Navigation, page d’accueil et liens partagés', () => {
     expect(errState.initialTab).toBe('configurator');
     expect(errState.banner?.type).toBe('err');
 
-    const errHtml = withWindowHash('#config=invalide!!!', () => renderToStaticMarkup(<App />));
+    const errHtml = withAddress('#config=invalide!!!', () => renderToStaticMarkup(<App />));
     expect(errHtml).toContain('id="takt-panel-configurator"');
     expect(errHtml).toContain('role="alert"');
   });

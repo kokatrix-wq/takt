@@ -2,17 +2,18 @@ import type { ReactNode } from 'react';
 import { getCardMeta } from '../data/cards';
 import { MODEL_DOSSIERS, type ModelDossierMeta } from '../data/modelReportsLoader';
 import { getModelById, governanceData } from '../data/ssot';
-import { dossierHref } from '../dossierLink';
+import { dossierHref, reportHref } from '../dossierLink';
+import { NOTATION_PAGE, PITFALLS_PAGE } from '../navigation';
 import { formatDate } from './catalog/format';
 import { modelName } from './catalog/ModelBadges';
 import { HARNESS_STYLES } from './harnessStyles';
 
 const references = [
-  { href: '#section=pieges', label: 'Registre des pièges' },
-  { href: '#section=notation', label: 'Notation' },
+  { href: PITFALLS_PAGE, label: 'Registre des pièges' },
+  { href: NOTATION_PAGE, label: 'Notation' },
 ];
 const sources = governanceData.reportMeta.map(({ id, shortTitle }) => ({
-  href: '#rapport=' + id, label: shortTitle,
+  href: reportHref(id), label: shortTitle,
 }));
 
 function Group({ title, children }: { title: string; children: ReactNode }) {

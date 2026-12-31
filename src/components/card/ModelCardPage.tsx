@@ -45,14 +45,6 @@ export function ModelCardPage({ meta, enabled, onToggleModelInConfig, onClose }:
     };
   }, [meta.id]);
 
-  useEffect(() => {
-    const previous = document.title;
-    document.title = `${meta.name} — Répertoire Takt`;
-    return () => {
-      document.title = previous;
-    };
-  }, [meta.name]);
-
   const loading = (
     <p role="status" className="flex items-center gap-2 py-10 text-sm text-ink-muted">
       <span className="h-3 w-3 animate-spin rounded-full border-2 border-border-strong border-t-ink" />
