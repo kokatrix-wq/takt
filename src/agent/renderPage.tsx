@@ -4,6 +4,7 @@
  */
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { ChangelogTab } from '../components/ChangelogTab';
 import DocumentLinks from '../components/DocumentLinks';
 import { Header } from '../components/Header';
 import { KnowledgeBaseTab } from '../components/KnowledgeBaseTab';
@@ -14,7 +15,9 @@ import { loadCard } from '../data/cards';
 import { loadModelDossierMarkdown } from '../data/modelReportsLoader';
 import { TARGETS } from '../data/ssot';
 import { CONFIG_PRESETS, DEFAULT_CONFIG } from '../engine/presets';
-import { CONFIGURATOR, HOME, NOTATION_PAGE, ORCHESTRATORS_PAGE, PITFALLS_PAGE, parseView } from '../navigation';
+import {
+  CHANGELOG_PAGE, CONFIGURATOR, HOME, NOTATION_PAGE, ORCHESTRATORS_PAGE, PITFALLS_PAGE, parseView,
+} from '../navigation';
 import { cardMarkdown, escapeMarkdown } from './cardMarkdown';
 import type { SitePage } from './sitePages';
 
@@ -42,6 +45,7 @@ async function pageContent(path: string): Promise<ReactNode> {
     case ORCHESTRATORS_PAGE: return <OrchestratorsTab />;
     case PITFALLS_PAGE: return <KnowledgeBaseTab initialSubView="pitfalls" />;
     case NOTATION_PAGE: return <KnowledgeBaseTab initialSubView="notation" />;
+    case CHANGELOG_PAGE: return <ChangelogTab />;
     case CONFIGURATOR: return <MarkdownView markdown={configuratorMarkdown()} />;
     default: throw new Error(`Page sans contenu : ${path}`);
   }

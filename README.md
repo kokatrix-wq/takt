@@ -206,8 +206,11 @@ Pour traiter ce qu’il signale, en 5 étapes :
 1. `npm run radar` : recalcule la liste chez vous.
 2. `npm run factory:plan` : prépare un brief par modèle à revérifier.
 3. Des agents traitent les briefs, chacun dans son propre worktree git. Rien ne les lance automatiquement.
-4. `npm run build:catalog`, puis `npm run lint`, `npm run typecheck`, `npm run test` et `npm run build`.
-5. Relisez, puis publiez (commit et push, avec `research/registry.json`).
+4. `npm run build:catalog`, puis `node scripts/changelog.mjs HEAD` (avant le commit, ou avec la référence précédente après un merge) pour mettre à jour le journal des nouveautés (`src/data/changelog.json` et `src/data/changelog-latest.json`).
+5. `npm run lint`, `npm run typecheck`, `npm run test` et `npm run build`.
+6. Relisez, puis publiez (commit et push, avec `research/registry.json` et les fichiers de journal).
+
+Lancez aussi `node scripts/changelog.mjs <réf-git>` après toute mise à jour manuelle d’une fiche de `data/models/` (nouveau modèle, note modifiée, bug passé à `fixed`, changement de statut). Relancé sans nouveau changement, le script n’ajoute rien. Pour reconstruire un historique commit par commit, utilisez `node scripts/changelog.mjs --depuis <réf-git>`. Le build ne lit pas Git : les fichiers JSON du journal doivent être commités.
 
 Pour programmer la revue d’un modèle hors Top 20, ajoutez `"reviewAt": "AAAA-MM-JJ"` à son entrée dans `research/registry.json` : le radar le signale à partir de cette date, jusqu’à ce que vous la retiriez ou la repoussiez.
 

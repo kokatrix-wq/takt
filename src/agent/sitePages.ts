@@ -1,11 +1,14 @@
 import { cardHref } from '../cardLink';
 import { formatDate } from '../components/catalog/format';
 import { CATALOG_UPDATED_AT, TOP_MODELS, getCardMeta } from '../data/cards';
+import changelogLatest from '../data/changelog-latest.json';
 import { MODEL_DOSSIERS } from '../data/modelReportsLoader';
 import reportsManifest from '../data/reports/manifest.json';
 import { ORCHESTRATORS, governanceData, orchestratorsData } from '../data/ssot';
 import { dossierHref, reportHref } from '../dossierLink';
-import { CONFIGURATOR, HOME, NOTATION_PAGE, ORCHESTRATORS_PAGE, PITFALLS_PAGE, parseView } from '../navigation';
+import {
+  CHANGELOG_PAGE, CONFIGURATOR, HOME, NOTATION_PAGE, ORCHESTRATORS_PAGE, PITFALLS_PAGE, parseView,
+} from '../navigation';
 import { viewTitle } from '../pageTitle';
 import { latestDataDate } from './agentMd';
 
@@ -40,6 +43,11 @@ export function listSitePages(): SitePage[] {
       PITFALLS_PAGE,
       `${governanceData.pitfallsRegistry.length} pièges connus des modèles et des outils d’IA pour le code : déclencheur, impact et contournement.`,
       governanceData.updatedAt,
+    ),
+    page(
+      CHANGELOG_PAGE,
+      'Journal des nouveautés du catalogue Takt : nouveaux modèles, notes modifiées, bugs corrigés et changements de statut.',
+      changelogLatest.updatedAt,
     ),
     page(
       CONFIGURATOR,

@@ -4,10 +4,11 @@ import {
 import { createPortal } from 'react-dom';
 import { BookOpen, ChevronDown, Sparkles, SlidersHorizontal } from 'lucide-react';
 import { CATALOG_COUNTS, CATALOG_UPDATED_AT, getCardMeta } from '../data/cards';
+import changelogLatest from '../data/changelog-latest.json';
 import { DOSSIER_COUNT } from '../data/dossierCount';
 import { ORCHESTRATORS, governanceData, orchestratorsData } from '../data/ssot';
 import {
-  CONFIGURATOR, HOME, NOTATION_PAGE, ORCHESTRATORS_PAGE, PITFALLS_PAGE, parseView, type View,
+  CHANGELOG_PAGE, CONFIGURATOR, HOME, NOTATION_PAGE, ORCHESTRATORS_PAGE, PITFALLS_PAGE, parseView, type View,
 } from '../navigation';
 import { formatDate } from './catalog/format';
 import { ChunkErrorBoundary } from './ChunkErrorBoundary';
@@ -28,9 +29,10 @@ function subscribeScroll(listener: () => void) {
   return () => window.removeEventListener('scroll', listener);
 }
 
-const sections = [
+const sections: readonly { href: string; label: string; count?: number }[] = [
   { href: HOME, label: 'Modèles', count: CATALOG_COUNTS.cards },
   { href: ORCHESTRATORS_PAGE, label: 'Orchestrateurs', count: ORCHESTRATORS.length },
+  { href: CHANGELOG_PAGE, label: 'Nouveautés' },
 ];
 type Report = { id: string; updatedAt: string };
 type Dossier = { id: string; researchedAt: string };
@@ -50,6 +52,7 @@ export function currentDocument(view: View, dossiers: readonly Dossier[], report
   }
   if (href === PITFALLS_PAGE) return { label: 'Registre des pièges', date: governanceData.updatedAt };
   if (href === NOTATION_PAGE) return { label: 'Notation', date: null };
+  if (href === CHANGELOG_PAGE) return { label: 'Nouveautés', date: changelogLatest.updatedAt };
   return view.initialSection === 'orchestrators'
     ? { label: 'Orchestrateurs', date: orchestratorsData.updatedAt }
     : { label: 'Modèles', date: CATALOG_UPDATED_AT };
@@ -136,7 +139,7 @@ export function Header({ view = parseView(HOME)! }: { view?: View }) {
   const links = sections.map((s) => (
     <a key={s.href} href={s.href} aria-current={href === s.href ? 'page' : undefined}
       className={wide ? barStyle + (href === s.href || (cardId && s.href === HOME) ? 'border-action text-ink' : 'border-transparent text-ink-muted') : itemStyle}>
-      {s.label} ({s.count})
+      {s.label}{s.count !== undefined ? ` (${s.count})` : ''}
     </a>
   ));
   const directory = (

@@ -12,12 +12,15 @@ import { ModelsCatalogTab } from './ModelsCatalogTab';
 const OrchestratorsTab = lazy(() =>
   import('./OrchestratorsTab').then((m) => ({ default: m.OrchestratorsTab })),
 );
+const ChangelogTab = lazy(() =>
+  import('./ChangelogTab').then((m) => ({ default: m.ChangelogTab })),
+);
 // Les rapports Deep Research (plusieurs centaines de Ko) ne sont téléchargés qu'à l'ouverture des dossiers.
 const KnowledgeBaseTab = lazy(() =>
   import('./KnowledgeBaseTab').then((m) => ({ default: m.KnowledgeBaseTab })),
 );
 
-export const ENCYCLOPEDIA_SECTIONS = ['models', 'orchestrators', 'reports'] as const;
+export const ENCYCLOPEDIA_SECTIONS = ['models', 'orchestrators', 'changelog', 'reports'] as const;
 export type EncyclopediaSection = (typeof ENCYCLOPEDIA_SECTIONS)[number];
 
 interface EncyclopediaTabProps {
@@ -113,6 +116,8 @@ export function EncyclopediaTab({
             >
               {section === 'orchestrators' ? (
                 <OrchestratorsTab />
+              ) : section === 'changelog' ? (
+                <ChangelogTab />
               ) : (
                 <KnowledgeBaseTab
                   key={href}
