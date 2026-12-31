@@ -287,6 +287,43 @@ describe('scripts/changelog.mjs — comparaison pure sur fiches synthétiques', 
     expect(withNew).toHaveLength(day1.length + 1);
     expect(withNew[0]).toMatchObject({ date: '2026-12-29', type: 'score', model: 'm1', role: 'lead', before: '5', after: '3' });
   });
+
+  it('ne bloque pas une note postérieure à un changement d’échelle à cause d’une ancienne note identique', () => {
+    const pre4 = snap(synthCard('m1', 'M1'));
+    const pre3 = snap(
+      synthCard('m1', 'M1', { scores: { lead: 4, builders: 3, ui_systems: 3, surgeons: 4, data_scouts: 3, joker: 3, auditor: 4 } }),
+    );
+    const history = mergeEntries([], [
+      ...diffSnapshots(pre4, pre3, '2026-12-25'),
+      {
+        date: '2026-12-27',
+        type: 'scale',
+        model: null,
+        role: null,
+        before: null,
+        after: null,
+        summary: 'Nouvelle échelle de notation : 63 notes mises à jour sur 20 modèles.',
+      },
+    ]);
+
+    // Nouvelle baisse 4 -> 3 après le changement d'échelle : doit être ajoutée.
+    const postMove = diffSnapshots(pre4, pre3, '2026-12-31');
+    const afterAdd = mergeEntries(history, postMove, new Map(), { deduplicateAcrossDates: true });
+    expect(afterAdd).toHaveLength(history.length + 1);
+    expect(afterAdd[0]).toMatchObject({
+      date: '2026-12-31',
+      type: 'score',
+      model: 'm1',
+      role: 'builders',
+      before: '4',
+      after: '3',
+    });
+
+    // Relancement suivant (même jour ou lendemain) : rien n'est ajouté.
+    expect(mergeEntries(afterAdd, postMove, new Map(), { deduplicateAcrossDates: true })).toEqual(afterAdd);
+    const nextDayRepeat = diffSnapshots(pre4, pre3, '2027-01-01');
+    expect(mergeEntries(afterAdd, nextDayRepeat, new Map(), { deduplicateAcrossDates: true })).toEqual(afterAdd);
+  });
 });
 
 describe('données versionnées et page /nouveautes', () => {
