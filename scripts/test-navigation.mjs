@@ -49,7 +49,8 @@ const resize = (width) => send('Emulation.setDeviceMetricsOverride', {
 try {
   await resize(1440);
   await send('Page.navigate', { url });
-  await until(directory);
+  // La page du build montre déjà l'en-tête : attendre que React ait pris le relais.
+  await until(`document.querySelector('#takt-panel-models') && ${directory}`);
   await evaluate(directory + '.focus()');
   await key('Enter', 13);
   await until(`document.querySelector('#directory-links a[href^="/dossiers/"]')`);
