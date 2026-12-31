@@ -31,16 +31,26 @@ export function HarnessTag({ harness, label }: { harness: HarnessId; label?: str
   );
 }
 
-export function VerifiedBadge({ date }: { date: string | null }) {
-  return date ? (
-    <span className={`${BADGE} border-border-strong bg-surface-active text-ink-strong`}>
-      <CalendarCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
-      Fiche vérifiée le {formatDate(date, 'short')}
-    </span>
-  ) : (
-    <span className={`${BADGE} border-dashed border-border-strong text-ink-muted`}>
+export function VerifiedBadge({ date, compact = false }: { date: string | null; compact?: boolean }) {
+  if (date) {
+    const formatted = formatDate(date, 'short');
+    return (
+      <span
+        title={compact ? `Fiche vérifiée le ${formatted}` : undefined}
+        className={`${BADGE} border-border-strong bg-surface-active text-ink-strong`}
+      >
+        <CalendarCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
+        {compact ? formatted : `Fiche vérifiée le ${formatted}`}
+      </span>
+    );
+  }
+  return (
+    <span
+      title={compact ? 'Vérification non documentée' : undefined}
+      className={`${BADGE} border-dashed border-border-strong text-ink-muted`}
+    >
       <CalendarX className="h-3 w-3 shrink-0" aria-hidden="true" />
-      Vérification non documentée
+      {compact ? 'Non vérifiée' : 'Vérification non documentée'}
     </span>
   );
 }

@@ -58,13 +58,13 @@ export function RoleHeaderCell({ role, sortKey, sortDir, onSort }: RoleHeaderCel
     <th
       scope="col"
       aria-sort={isSorted ? (sortDir === 'desc' ? 'descending' : 'ascending') : undefined}
-      className="border-b border-border bg-bg px-1 py-2 text-center align-bottom"
+      className="border-b border-border bg-bg px-0.5 py-2 text-center align-bottom"
     >
       <div className="flex flex-col items-center gap-0.5">
         <button
           type="button"
           onClick={() => onSort(role.id)}
-          className={`inline-flex min-h-8 items-center justify-center gap-1 rounded-md px-1.5 py-1 text-[13px] font-semibold leading-tight transition ${
+          className={`inline-flex min-h-8 items-center justify-center gap-0.5 rounded-md px-1 py-1 text-xs font-semibold leading-tight transition ${
             isSorted
               ? 'bg-action-surface text-action-text ring-1 ring-action/50'
               : 'text-ink-strong hover:bg-white/[0.06] hover:text-ink'

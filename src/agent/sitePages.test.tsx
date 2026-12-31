@@ -10,7 +10,8 @@ import { TOP_MODELS, loadCard } from '../data/cards';
 import { MODEL_DOSSIERS, loadModelDossierMarkdown } from '../data/modelReportsLoader';
 import { LOADED_REPORTS } from '../data/reportsLoader';
 import { dossierHref, reportHref } from '../dossierLink';
-import { DEFAULT_CONFIG } from '../engine/presets';
+import { formatStackButtonLabel } from '../components/catalog/format';
+import { CONFIG_PRESETS, DEFAULT_CONFIG } from '../engine/presets';
 import { parseView } from '../navigation';
 import { DEFAULT_TITLE, viewTitle } from '../pageTitle';
 import type { ModelCard } from '../types/model-card.schema';
@@ -102,7 +103,8 @@ describe('page HTML', () => {
     const links = (doc: cheerio.CheerioAPI) => doc('header a').toArray().map((a) => doc.html(a));
     expect(links($)).toEqual(links(app));
     expect($('#root > div').attr('class')).toContain(app('body > div').attr('class'));
-    expect($('main').text()).toContain(`Ma pile active (${DEFAULT_CONFIG.enabledModelIds.length})`);
+    const stack = formatStackButtonLabel(CONFIG_PRESETS[0]!.shortLabel, DEFAULT_CONFIG.enabledModelIds.length);
+    for (const doc of [$, app]) expect(doc('main').text()).toContain(stack);
   });
 
   it('reprend le texte du dossier et ses ancres natives', async () => {

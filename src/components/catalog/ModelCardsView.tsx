@@ -3,6 +3,7 @@ import { cardHref } from '../../cardLink';
 import { getCardMeta } from '../../data/cards';
 import type { ModelSpec, RoleId } from '../../types/schema';
 import { HARNESS_STYLES } from '../harnessStyles';
+import { formatApiPrice, formatSpeed } from './format';
 import {
   CompareToggle,
   ConfigToggle,
@@ -76,6 +77,25 @@ function ModelCardTile({
         <h5 className="mb-0.5 text-xs font-semibold text-ink-muted">Contexte fiable</h5>
         <ContextSummary model={m} />
       </div>
+      <dl className="grid grid-cols-2 gap-x-3 border-t border-border-subtle/70 pt-2 text-[13px] tabular-nums">
+        <div className="min-w-0">
+          <dt className="text-xs font-semibold text-ink-muted">Prix API (E / S)</dt>
+          <dd
+            title="Prix API standard entrée / sortie par million de tokens"
+            className={
+              meta?.apiInputPerM == null && meta?.apiOutputPerM == null ? 'text-ink-muted' : 'text-ink'
+            }
+          >
+            {formatApiPrice(meta?.apiInputPerM ?? null, meta?.apiOutputPerM ?? null)}
+          </dd>
+        </div>
+        <div className="min-w-0">
+          <dt className="text-xs font-semibold text-ink-muted">Vitesse</dt>
+          <dd className={meta?.speedTokPerSec == null ? 'text-ink-muted' : 'text-ink'}>
+            {formatSpeed(meta?.speedTokPerSec ?? null)}
+          </dd>
+        </div>
+      </dl>
       <p className="line-clamp-4 text-[13px] leading-relaxed text-ink-secondary">{m.rationale}</p>
       <div className="mt-auto flex flex-wrap gap-2 pt-1">
         <a

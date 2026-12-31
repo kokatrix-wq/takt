@@ -17,6 +17,24 @@ export function formatUsd(value: number | null): string {
   return value === null ? UNDOCUMENTED : `${String(value).replace('.', ',')} $`;
 }
 
+/** Paire de prix API entrée / sortie par million de tokens ; « Non documenté » si absents. */
+export function formatApiPrice(input: number | null, output: number | null, compact = false): string {
+  if (input === null && output === null) return UNDOCUMENTED;
+  const pair = `${formatUsd(input)} / ${formatUsd(output)}`;
+  return compact ? pair : `${pair} par M`;
+}
+
+/** Vitesse en tokens/s sans arrondi ; « Non documenté » si absente. */
+export function formatSpeed(speed: number | null, compact = false): string {
+  if (speed === null) return UNDOCUMENTED;
+  return `${String(speed).replace('.', ',')} ${compact ? 'tok/s' : 'tokens/s'}`;
+}
+
+/** Libellé du bouton de pile active : profil nommé ou pile personnalisée. */
+export function formatStackButtonLabel(presetLabel: string | null | undefined, count: number): string {
+  return presetLabel ? `Pile : ${presetLabel} (${count})` : `Ma pile (${count})`;
+}
+
 export function plural(count: number, singular: string, many = `${singular}s`): string {
   return `${count} ${count > 1 ? many : singular}`;
 }

@@ -298,6 +298,25 @@ describe('catalogue réel', () => {
     expect(meta.counts.issuesTracked).toBeGreaterThanOrEqual(0);
   });
 
+  it('publie dans catalog-meta les prix API et la vitesse exacts des fiches sources', () => {
+    const registry = RegistrySchema.parse(JSON.parse(outputs!['research/registry.json']!));
+    const pathById = new Map(registry.models.map((m) => [m.id, m.path]));
+    const meta = JSON.parse(outputs!['src/data/catalog-meta.json']!) as {
+      cards: {
+        id: string;
+        apiInputPerM: number | null;
+        apiOutputPerM: number | null;
+        speedTokPerSec: number | null;
+      }[];
+    };
+    for (const entry of meta.cards) {
+      const source = JSON.parse(readFileSync(join(ROOT, pathById.get(entry.id)!), 'utf8')) as ModelCard;
+      expect(entry.apiInputPerM, entry.id).toBe(source.economics.apiInputPerM);
+      expect(entry.apiOutputPerM, entry.id).toBe(source.economics.apiOutputPerM);
+      expect(entry.speedTokPerSec, entry.id).toBe(source.economics.speedTokPerSec?.value ?? null);
+    }
+  });
+
   it('marque comme revues exactement les fiches qui ont un dossier de fond', () => {
     const { counts, cards } = JSON.parse(outputs!['src/data/catalog-meta.json']!) as {
       counts: { reviewed: number };
@@ -337,6 +356,26 @@ describe('compileCatalog — erreurs', () => {
 
   it('est déterministe', () => {
     expect(compileCatalog(root).outputs).toEqual(compileCatalog(root).outputs);
+  });
+
+  it('projette prix API et vitesse à null quand absents de la fiche', () => {
+    const card = JSON.parse(readFileSync(opus(), 'utf8')) as ModelCard;
+    card.economics.apiInputPerM = null;
+    card.economics.apiOutputPerM = null;
+    card.economics.apiCacheReadPerM = null;
+    card.economics.priceSourceUrl = null;
+    card.economics.speedTokPerSec = null;
+    writeFileSync(opus(), JSON.stringify(card));
+    const { errors, outputs } = compileCatalog(root);
+    expect(errors).toEqual([]);
+    const meta = JSON.parse(outputs!['src/data/catalog-meta.json']!) as {
+      cards: { id: string; apiInputPerM: number | null; apiOutputPerM: number | null; speedTokPerSec: number | null }[];
+    };
+    expect(meta.cards.find((c) => c.id === 'claude-opus-5-5')).toMatchObject({
+      apiInputPerM: null,
+      apiOutputPerM: null,
+      speedTokPerSec: null,
+    });
   });
 
   it('signale un doublon d’id et un fichier mal nommé', () => {

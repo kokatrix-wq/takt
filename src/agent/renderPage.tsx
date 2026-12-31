@@ -38,7 +38,7 @@ async function pageContent(path: string): Promise<ReactNode> {
   }
   if (reportId) return <KnowledgeBaseTab reportId={reportId} />;
   switch (path) {
-    case HOME: return <ModelsCatalogTab enabledModelIds={DEFAULT_CONFIG.enabledModelIds} onToggleModelInConfig={() => undefined} />;
+    case HOME: return <ModelsCatalogTab enabledModelIds={DEFAULT_CONFIG.enabledModelIds} activePresetLabel={CONFIG_PRESETS[0]!.shortLabel} onToggleModelInConfig={() => undefined} />;
     case ORCHESTRATORS_PAGE: return <OrchestratorsTab />;
     case PITFALLS_PAGE: return <KnowledgeBaseTab initialSubView="pitfalls" />;
     case NOTATION_PAGE: return <KnowledgeBaseTab initialSubView="notation" />;

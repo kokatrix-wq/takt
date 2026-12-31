@@ -13,6 +13,11 @@ export interface CardMeta {
   /** Date de la recherche dédiée (dossier de fond) ; `null` : notes sans revue croisée, « En observation ». */
   reviewedAt: string | null;
   openBugs: number;
+  /** Prix API standard (USD par million de tokens) ; `null` si absent. */
+  apiInputPerM: number | null;
+  apiOutputPerM: number | null;
+  /** Vitesse de sortie en tokens/s ; `null` si absente. */
+  speedTokPerSec: number | null;
 }
 
 export const CATALOG_COUNTS = catalogMeta.counts;

@@ -3,8 +3,13 @@ import { rankModelsForRole } from '../../engine/ranking';
 import type { EffortLevel, HarnessId, ModelSpec, RoleId } from '../../types/schema';
 import { HARNESS_META, type CapabilityKey } from './roles';
 
-export type SortKey = 'default' | 'reliableContext' | RoleId;
+export type SortKey = 'default' | 'reliableContext' | 'apiInput' | 'speed' | RoleId;
 export type SortDir = 'desc' | 'asc';
+
+/** Sens initial d'un tri : prix API du moins cher au plus cher, les autres du plus élevé au plus bas. */
+export function defaultSortDir(key: SortKey): SortDir {
+  return key === 'apiInput' ? 'asc' : 'desc';
+}
 /** `reviewed` et `watch` se déduisent du dossier de fond, pas du statut `watch_j7`, réservé au radar. */
 export type StatusFilter = 'reviewed' | 'watch' | 'legacy';
 export type ContextFilter = 'all' | 'reliable-documented' | 'no-pricing-cliff' | 'announced-1m-plus';
@@ -34,6 +39,14 @@ export const NO_FILTERS: CatalogFilters = {
   effort: 'all',
   capabilities: [],
 };
+
+const ADVANCED_SCALAR_KEYS = ['status', 'context', 'openBugs', 'effort'] as const;
+
+/** Filtres avancés actifs (repliés par défaut sur bureau) : statut, contexte, bugs, effort et capacités. */
+export function countAdvancedFilters(filters: CatalogFilters): number {
+  const scalars = ADVANCED_SCALAR_KEYS.filter((key) => filters[key] !== NO_FILTERS[key]).length;
+  return scalars + filters.capabilities.length;
+}
 
 /** Filtres actifs hors recherche : ceux que le panneau replié cache sur mobile. */
 export function countPanelFilters(filters: CatalogFilters): number {
@@ -102,18 +115,40 @@ export function filterModels(models: readonly ModelSpec[], filters: CatalogFilte
   return matches;
 }
 
+type PricingSpeedMeta = Pick<CardMeta, 'apiInputPerM' | 'speedTokPerSec'>;
+
+function sortByNullableNumber(
+  models: readonly ModelSpec[],
+  valueOf: (model: ModelSpec) => number | null | undefined,
+  dir: SortDir,
+): ModelSpec[] {
+  const sign = dir === 'desc' ? -1 : 1;
+  const known: { model: ModelSpec; value: number }[] = [];
+  const unknown: ModelSpec[] = [];
+  for (const model of models) {
+    const value = valueOf(model);
+    if (value === null || value === undefined) unknown.push(model);
+    else known.push({ model, value });
+  }
+  known.sort((a, b) => sign * (a.value - b.value) || a.model.id.localeCompare(b.model.id));
+  return [...known.map((entry) => entry.model), ...unknown];
+}
+
 /**
  * Tri par rôle : l'ordre « meilleur d'abord » est exactement celui du moteur, le sens inverse en est le
- * miroir. Tri par contexte fiable : les seuils non documentés restent à la fin dans les deux sens.
+ * miroir. Tris numériques (contexte fiable, prix API d'entrée, vitesse) : valeurs inconnues à la fin
+ * dans les deux sens.
  */
-export function sortModels(models: readonly ModelSpec[], key: SortKey, dir: SortDir): ModelSpec[] {
+export function sortModels(
+  models: readonly ModelSpec[],
+  key: SortKey,
+  dir: SortDir,
+  metaOf: (id: string) => PricingSpeedMeta | undefined = getCardMeta,
+): ModelSpec[] {
   if (key === 'default') return [...models];
-  if (key === 'reliableContext') {
-    const sign = dir === 'desc' ? -1 : 1;
-    const known = models.filter((m) => m.reliableContextK !== null);
-    known.sort((a, b) => sign * (a.reliableContextK! - b.reliableContextK!) || a.id.localeCompare(b.id));
-    return [...known, ...models.filter((m) => m.reliableContextK === null)];
-  }
+  if (key === 'reliableContext') return sortByNullableNumber(models, (m) => m.reliableContextK, dir);
+  if (key === 'apiInput') return sortByNullableNumber(models, (m) => metaOf(m.id)?.apiInputPerM, dir);
+  if (key === 'speed') return sortByNullableNumber(models, (m) => metaOf(m.id)?.speedTokPerSec, dir);
   const bestFirst = rankModelsForRole(key, models);
   return dir === 'desc' ? bestFirst : bestFirst.reverse();
 }

@@ -1,4 +1,6 @@
-import { MODELS, governanceData } from '../../data/ssot';
+import { TOP_MODELS, getCardMeta } from '../../data/cards';
+import { governanceData } from '../../data/ssot';
+import { isUnmeasured, rankModelsForRole } from '../../engine/ranking';
 import type { ModelSpec, RoleId } from '../../types/schema';
 
 export interface RoleColumnMeta {
@@ -43,42 +45,50 @@ export const CAPABILITY_BADGES: { key: CapabilityKey; label: string }[] = [
   },
 ];
 
-const RAW_QUICK_COMPARE_PRESETS: { label: string; ids: string[] }[] = [
-  {
-    label: 'Duel Leads (Opus vs GPT-6.3 vs Carbon)',
-    ids: ['claude-opus-5-6', 'gpt-6.3-astra', 'gemini-4-carbon'],
-  },
-  {
-    label: 'Duel UI & Code (Sonnet vs Helium vs Astra)',
-    ids: ['claude-sonnet-5-6', 'gemini-helium', 'gpt-6.3-astra'],
-  },
+export interface QuickComparePreset {
+  label: string;
+  ids: string[];
+}
+
+const DUEL_ROLES: readonly { role: RoleId; title: string }[] = [
+  { role: 'lead', title: 'Duel Lead' },
+  { role: 'ui_systems', title: 'Duel UI & Systèmes' },
 ];
 
 /**
- * Raccourcis de comparaison : seuls les ID existants dans le SSOT sont conservés, et un preset
- * dont le contenu (ensemble d'ID) est identique à un preset précédent n'est pas affiché.
+ * Duels calculés depuis le classement du moteur : pour Lead puis UI & Systèmes, les 3 premiers
+ * modèles mesurés et non `legacy` de fournisseurs distincts, sans doublon d'ensemble.
  */
-export function buildQuickComparePresets(
-  presets: readonly { label: string; ids: string[] }[],
-  knownIds: ReadonlySet<string>,
-): { label: string; ids: string[] }[] {
+export function computeQuickComparePresets(
+  models: readonly ModelSpec[],
+  nameOf: (model: ModelSpec) => string = (m) => getCardMeta(m.id)?.name ?? m.id,
+): QuickComparePreset[] {
   const seen = new Set<string>();
-  const result: { label: string; ids: string[] }[] = [];
-  for (const preset of presets) {
-    const ids = preset.ids.filter((id) => knownIds.has(id)).slice(0, MAX_COMPARE);
-    if (ids.length < 2) continue;
+  const result: QuickComparePreset[] = [];
+  for (const { role, title } of DUEL_ROLES) {
+    const eligible = models.filter((m) => m.cardStatus !== 'legacy' && !isUnmeasured(m, role));
+    const picked: ModelSpec[] = [];
+    const providers = new Set<string>();
+    for (const model of rankModelsForRole(role, eligible)) {
+      if (providers.has(model.provider)) continue;
+      providers.add(model.provider);
+      picked.push(model);
+      if (picked.length === MAX_COMPARE) break;
+    }
+    if (picked.length < 2) continue;
+    const ids = picked.map((m) => m.id);
     const key = [...ids].sort().join('|');
     if (seen.has(key)) continue;
     seen.add(key);
-    result.push({ label: preset.label, ids });
+    result.push({
+      label: `${title} (${picked.map(nameOf).join(' vs ')})`,
+      ids,
+    });
   }
   return result;
 }
 
-export const QUICK_COMPARE_PRESETS = buildQuickComparePresets(
-  RAW_QUICK_COMPARE_PRESETS,
-  new Set(MODELS.map((m) => m.id)),
-);
+export const QUICK_COMPARE_PRESETS = computeQuickComparePresets(TOP_MODELS);
 
 export const ROLE_COLUMNS: RoleColumnMeta[] = (() => {
   const familyMap = new Map(governanceData.taskFamilies.map((f) => [f.id, f]));
