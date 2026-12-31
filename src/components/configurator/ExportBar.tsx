@@ -23,10 +23,11 @@ interface ShareProps {
   onCopyLink: () => Promise<void>;
 }
 
-/** Barre d'export : pack ZIP (action principale), partage, JSON. */
+/** Barre d'export : pack ZIP (action principale), don à une IA, partage, JSON. */
 export function ExportBar({
   ids,
   zipButton,
+  giveButton,
   jsonDownloaded,
   onExportJson,
   onImportJson,
@@ -34,6 +35,7 @@ export function ExportBar({
 }: {
   ids: { sharePanel: string; shareHint: string; shareCheckbox: string; shareFallback: string };
   zipButton: ReactNode;
+  giveButton: ReactNode;
   jsonDownloaded: boolean;
   onExportJson: () => void;
   onImportJson: (event: React.ChangeEvent<HTMLInputElement>) => void;
@@ -68,8 +70,9 @@ export function ExportBar({
       }}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        {/* Masqué sous `lg` : le bouton du haut de page prend le relais. */}
+        {/* Masqués sous `lg` : les boutons du haut de page prennent le relais. */}
         {zipButton}
+        {giveButton}
 
         <div className="flex flex-wrap items-center gap-1.5">
           <button

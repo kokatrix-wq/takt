@@ -53,12 +53,21 @@ function fenceFor(content: string): string {
   return '`'.repeat(Math.max(4, longest + 1));
 }
 
+/** Ce que l'en-tête du Markdown affiche : un pack pré-généré (`PackRef`) ou une configuration de l'utilisateur. */
+export interface PackHeader {
+  targetName: string;
+  harnesses: readonly string[];
+  size: PackSize;
+}
+
 /**
  * Les mêmes fichiers que le ZIP, dans un seul Markdown. Entre les deux clôtures se trouve le contenu exact :
  * le saut de ligne final d'un fichier apparaît donc comme une ligne vide avant la clôture.
+ * L'en-tête ne cite que les marqueurs présents dans les fichiers.
  */
-export function renderPackMarkdown(ref: PackRef, files: readonly InstallPackFile[]): string {
+export function renderPackMarkdown(ref: PackHeader, files: readonly InstallPackFile[]): string {
   const subscriptions = ref.harnesses.map((id) => governanceData.harnesses.find((h) => h.id === id)?.name ?? id);
+  const placeholders = PLACEHOLDERS.filter((p) => files.some((f) => f.content.includes(p)));
   const listing = (title: string, kind: PackFileKind) => {
     const paths = files
       .filter((f) => classifyPackFile(f.path) === kind)
@@ -74,8 +83,10 @@ export function renderPackMarkdown(ref: PackRef, files: readonly InstallPackFile
     `- **Taille :** ${SIZE_LABELS[ref.size]}`,
     `- **Données du :** ${governanceData.updatedAt}`,
     '',
-    '> **Avant d’écrire :** montrez à l’utilisateur la liste des fichiers et attendez son accord. Fusionnez avec les fichiers existants au lieu de les remplacer. Remplacez les marqueurs ' +
-      `${PLACEHOLDERS.map((p) => `\`${p}\``).join(', ')} par les valeurs de son projet.`,
+    '> **Avant d’écrire :** montrez à l’utilisateur la liste des fichiers et attendez son accord. Fusionnez avec les fichiers existants au lieu de les remplacer.' +
+      (placeholders.length > 0
+        ? ` Remplacez les marqueurs ${placeholders.map((p) => `\`${p}\``).join(', ')} par les valeurs de son projet.`
+        : ''),
     '',
     '## Sommaire',
     '',

@@ -1,6 +1,6 @@
 /**
  * Écrit dans dist/ les packs pré-générés (.zip et .md), une page HTML par adresse du site, les fiches en .md,
- * catalog.json, agent.md, llms.txt, robots.txt et sitemap.xml. À lancer après `vite build`.
+ * catalog.json, agent.md, mise-a-jour.md, llms.txt, robots.txt et sitemap.xml. À lancer après `vite build`.
  * Vite sert uniquement à charger les sources TypeScript.
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -34,7 +34,7 @@ const server = await createServer({
 try {
   const { listPacks, packPath } = await server.ssrLoadModule('/src/engine/agentPackPaths.ts');
   const { buildAgentPack, resolvePackOrigin } = await server.ssrLoadModule('/src/engine/agentPack.ts');
-  const { renderAgentMd, renderLlmsTxt, renderRobotsTxt } = await server.ssrLoadModule('/src/agent/agentMd.ts');
+  const { renderAgentMd, renderLlmsTxt, renderRobotsTxt, renderUpdateMd } = await server.ssrLoadModule('/src/agent/agentMd.ts');
   const { listSitePages, renderSitemapXml } = await server.ssrLoadModule('/src/agent/sitePages.ts');
   const { renderPage } = await server.ssrLoadModule('/src/agent/renderPage.tsx');
   const { cardMarkdown } = await server.ssrLoadModule('/src/agent/cardMarkdown.ts');
@@ -52,6 +52,7 @@ try {
 
   const origin = resolvePackOrigin(process.env);
   write('/agent.md', renderAgentMd(origin));
+  write('/mise-a-jour.md', renderUpdateMd(origin));
   write('/llms.txt', renderLlmsTxt(origin));
   write('/robots.txt', renderRobotsTxt(origin));
   write('/sitemap.xml', renderSitemapXml(origin));
@@ -70,6 +71,7 @@ try {
 
   const expected = [
     '/agent.md',
+    '/mise-a-jour.md',
     '/llms.txt',
     '/robots.txt',
     '/sitemap.xml',
@@ -82,7 +84,7 @@ try {
   if (packs.length === 0 || missing.length > 0) {
     throw new Error(`Fichiers manquants ou vides : ${missing.join(', ') || 'aucun pack listé'}.`);
   }
-  console.log(`✓ ${packs.length} packs (.zip et .md), ${pages.length} pages HTML, ${cards.length} fiches .md, catalog.json, agent.md, llms.txt, robots.txt et sitemap.xml écrits dans dist/ (origine : ${origin}).`);
+  console.log(`✓ ${packs.length} packs (.zip et .md), ${pages.length} pages HTML, ${cards.length} fiches .md, catalog.json, agent.md, mise-a-jour.md, llms.txt, robots.txt et sitemap.xml écrits dans dist/ (origine : ${origin}).`);
 } finally {
   await server.close();
 }

@@ -1,6 +1,6 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { ShieldAlert } from 'lucide-react';
+import { ShieldAlert, Sparkles } from 'lucide-react';
 import {
   compileGuide,
   parseConfigJsonWithWarnings,
@@ -15,6 +15,7 @@ import {
 import type { ConfigPreset } from '../engine/presets';
 import { buildShareableUrl } from '../engine/urlState';
 import type { EffortLevel, GeneratorConfig } from '../types/schema';
+import { ChunkErrorBoundary } from './ChunkErrorBoundary';
 import { AlertsPanel } from './configurator/AlertsPanel';
 import {
   MAX_IMPORT_BYTES,
@@ -42,6 +43,8 @@ import {
   type ManualAlertGroupState,
   type OutputTab,
 } from './configuratorHelpers';
+
+const GiveConfigDialog = lazy(() => import('./configurator/GiveConfigDialog'));
 
 interface ConfiguratorTabProps {
   config: GeneratorConfig;
@@ -91,6 +94,7 @@ export function ConfiguratorTab({
   const [ioNotice, setIoNotice] = useState<Notice | null>(null);
   const [ioWarnings, setIoWarnings] = useState<{ title: string; items: string[] } | null>(null);
   const [zipLoading, setZipLoading] = useState(false);
+  const [giveOpen, setGiveOpen] = useState(false);
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null);
   // Correction appliquée pour un outil seul ; annulable tant que rien d'autre n'a changé.
   const [toolFixUndo, setToolFixUndo] = useState<{
@@ -429,6 +433,20 @@ export function ConfiguratorTab({
     />
   );
 
+  const renderGiveButton = (visibilityClass: string) => (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      onClick={(event) =>
+        guarded(event, 'donner cette configuration à votre IA', 'Continuer quand même', () => setGiveOpen(true))
+      }
+      className={`${visibilityClass} items-center gap-1.5 rounded-lg border border-action/40 bg-action-surface/75 font-semibold text-action-text-strong transition hover:border-action hover:bg-action-surface`}
+    >
+      <Sparkles className="h-4 w-4" aria-hidden="true" />
+      Donner cette config à mon IA
+    </button>
+  );
+
   return (
     <div className="mx-auto max-w-[1520px] px-4 py-5 sm:px-6">
       <PresetsSection
@@ -438,9 +456,10 @@ export function ConfiguratorTab({
         onUndoPreset={onUndoPreset}
       />
 
-      {/* Pack ZIP en haut de page sous `lg` (colonnes empilées) ; `display:none` à partir de `lg`. */}
+      {/* Pack ZIP et don à une IA en haut de page sous `lg` (colonnes empilées) ; `display:none` à partir de `lg`. */}
       <div className="mb-5 space-y-2 lg:hidden">
         {renderZipButton('flex w-full min-h-11 justify-center px-4 py-2.5 text-base')}
+        {renderGiveButton('flex w-full min-h-11 justify-center px-4 py-2.5 text-base')}
         {criticalCount > 0 && (
           <p className="inline-flex items-start gap-1.5 text-[13px] text-danger-text">
             <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -541,6 +560,7 @@ export function ConfiguratorTab({
               <ExportBar
                 ids={ids}
                 zipButton={renderZipButton('hidden lg:inline-flex px-3.5 py-2 text-sm')}
+                giveButton={renderGiveButton('hidden lg:inline-flex px-3 py-2 text-sm')}
                 jsonDownloaded={downloadedKey === 'json'}
                 onExportJson={handleExportJson}
                 onImportJson={handleImportJson}
@@ -559,6 +579,26 @@ export function ConfiguratorTab({
           />
         </div>
       </div>
+
+      {giveOpen && (
+        <ChunkErrorBoundary
+          title="Impossible d’ouvrir « Donner cette config à mon IA »."
+          advice="Vérifiez votre connexion. Exportez votre configuration en .json avant de recharger la page."
+          wrapperClassName="mt-4"
+        >
+          <Suspense fallback={<p role="status" className="mt-4 text-center text-sm">Ouverture…</p>}>
+            <GiveConfigDialog
+              config={config}
+              compiled={compiled}
+              projectContext={projectContext}
+              includeContext={includeContextInLink}
+              setIncludeContext={setIncludeContextInLink}
+              onDownload={(blob, fileName) => downloadBlob(blob, fileName, 'config-zip')}
+              onClose={() => setGiveOpen(false)}
+            />
+          </Suspense>
+        </ChunkErrorBoundary>
+      )}
 
       {pendingConfirm && (
         <CriticalConfirmDialog

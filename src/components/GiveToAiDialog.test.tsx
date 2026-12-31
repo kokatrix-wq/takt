@@ -1,8 +1,8 @@
 import { load } from 'cheerio';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { renderAgentMd } from '../agent/agentMd';
-import GiveToAiDialog, { copyPrompt, projectPrompt, siteOrigin } from './GiveToAiDialog';
+import { renderAgentMd, renderUpdateMd } from '../agent/agentMd';
+import GiveToAiDialog, { copyPrompt, projectPrompt, siteOrigin, updatePrompt } from './GiveToAiDialog';
 import { Header } from './Header';
 
 const origin = 'https://exemple.test';
@@ -30,6 +30,15 @@ describe('Donner à mon IA', () => {
     expect($('button').text()).toContain('Copier la phrase');
     expect($('button').text()).toContain("Mon IA n'ouvre pas les liens");
     expect($('[aria-live="polite"]')).toHaveLength(1);
+  });
+
+  it('propose de mettre à jour les guides, sans demander de décrire le projet', () => {
+    const $ = load(renderToStaticMarkup(<GiveToAiDialog initialGoal="update" onClose={() => {}} />));
+    expect($('[role="group"] button').map((_, b) => $(b).attr('aria-pressed')).get()).toEqual(['false', 'true']);
+    expect($('textarea')).toHaveLength(0);
+    expect($('body').text()).toContain(updatePrompt(siteOrigin()));
+    expect(updatePrompt(origin)).toMatch(/^Lis https:\/\/exemple\.test\/mise-a-jour\.md en entier/);
+    expect(updatePrompt(origin, true).startsWith(renderUpdateMd(origin))).toBe(true);
   });
 
   it('conserve les origines web et utilise le site public hors HTTP(S)', () => {

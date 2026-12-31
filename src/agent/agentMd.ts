@@ -1,5 +1,5 @@
 /**
- * Textes servis au LLM d'un utilisateur (`/agent.md`, `/llms.txt`). Fonctions pures, sans E/S : le bouton
+ * Textes servis au LLM d'un utilisateur (`/agent.md`, `/mise-a-jour.md`, `/llms.txt`). Fonctions pures, sans E/S : le bouton
  * du site et le générateur du build doivent produire le même texte.
  *
  * `origin` est l'origine du site, sans « / » final (ex. `https://exemple.test`).
@@ -89,6 +89,7 @@ export function renderAgentMd(origin: string): string {
     '- l’outil dans lequel vous tournez, l’orchestrateur qui vous a lancé s’il y en a un, et le projet décrit par l’utilisateur ;',
     '- le dossier : vide ou dépôt existant, stack, commandes de test, branche Git (sans Git, proposez `git init` à la section 7) ;',
     '- les règles déjà présentes : `AGENTS.md`, `CLAUDE.md`, réglages des outils ;',
+    `- des guides Takt déjà posés (\`AUTO-MODELS-START\`, « par Takt », « SOP Projet ») : suivez plutôt ${origin}/mise-a-jour.md, sauf si l’utilisateur vous donne une nouvelle configuration ou veut repartir de zéro ;`,
     '- vos moyens réels : écrire des fichiers, lancer des commandes, accéder au réseau, créer des agents.',
     '',
     '## 4. Poser les questions en un seul message',
@@ -175,6 +176,101 @@ export function renderAgentMd(origin: string): string {
   ].join('\n')}\n`;
 }
 
+/** Méthode servie en `/mise-a-jour.md` : comparer des guides Takt déjà posés au catalogue, puis les corriger. */
+export function renderUpdateMd(origin: string): string {
+  const url = `${origin}/mise-a-jour.md`;
+  const markers = [...Object.values(PACK_PROJECT_CONTEXT), PACK_DONE_CHECKS_CMD].filter((m) => m.startsWith('{{'));
+  const example = PACKS.find((p) => p.combo === 'claude-codex' && p.size === 'gros') ?? PACKS[0]!;
+
+  return `${[
+    '# Takt — mettre à jour les guides d’un projet',
+    '',
+    `> Méthode à suivre par un assistant IA, lisible aussi par un humain. Données : modèles du ${modelsData.updatedAt}, orchestrateurs du ${orchestratorsData.updatedAt}, outils seuls du ${standaloneData.updatedAt}.`,
+    '',
+    '## 1. De quoi il s’agit',
+    'Ce projet contient des guides créés avec Takt : quel modèle fait quoi, avec quel effort et quelles précautions. Les modèles changent ; cette méthode corrige ce qui a vieilli, sans toucher au reste.',
+    '- Vos propres règles, celles de l’utilisateur et celles du dépôt priment sur cette page.',
+    '- Répondez dans la langue de l’utilisateur. Dites-lui ce que vous faites et ce qui échoue.',
+    '- Déroulé : repérer → lire le catalogue → récupérer le pack → comparer → diff court → accord → appliquer.',
+    '- N’écrivez rien avant l’accord de la section 7.',
+    '',
+    '## 2. Lire cette page en entier',
+    'Elle a 9 sections. S’il en manque, ou si votre outil l’a résumée, téléchargez le texte brut puis lisez le fichier (UTF-8) :',
+    `- macOS, Linux, Git Bash : \`curl -fsSL "${url}" -o "\${TMPDIR:-/tmp}/takt-mise-a-jour.md"\``,
+    `- Windows PowerShell : \`curl.exe -fsSL "${url}" -o "$env:TEMP\\takt-mise-a-jour.md"\``,
+    '',
+    '## 3. Repérer les guides et leur date',
+    'Cherchez sans rien modifier :',
+    '```',
+    'git grep --no-index --exclude-standard -nE "AUTO-MODELS-START|^## Actifs|par Takt|Takt guard|SOP Projet|Agent Selection Guide|Guide de délégation|Guide du Lead" -- .',
+    '```',
+    '- **Guide du Lead** : c’est lui qui nomme les modèles. Son chemin dépend de l’outil (tableau de la section 5). `home/` désigne le dossier personnel, hors du dépôt : demandez avant de le lire.',
+    '- **Date** : ligne `## Actifs (AAAA-MM-JJ)` du guide du Lead. Absente : prenez la date du dernier commit du fichier et dites que c’est une estimation.',
+    '- **Version d’origine** : `git log --follow -p -- <guide>` montre souvent le texte posé au départ. Ce qui a été ajouté ou changé depuis appartient à l’utilisateur.',
+    '- **Notez à part** les valeurs du projet (nom, stack, dossiers, interdits, commande de vérification), les règles métier et tous les ajouts.',
+    `- **Aucun guide Takt :** dites-le. Pour en créer, la méthode est ${origin}/agent.md.`,
+    '',
+    '## 4. Lire le catalogue',
+    `Lisez ${origin}/catalog.json. Champs utiles de chaque entrée de \`models\` :`,
+    '- `id`, `name`, `status`, `lastVerifiedAt` ;',
+    '- `roles.<rôle>` : `score` (1 à 5), `measured`, `borderlineWith`, `recommendedEffort` ;',
+    '- `openBugs` : `ref`, `severity`, `symptom`, `workaround`.',
+    '',
+    '`null` veut dire « non mesuré » ou « non documenté », jamais zéro ni « aucun bug ». `crossReviewed: false` : notes provisoires, dites-le. Un guide peut employer un nom court (`opus`, `sonnet`) : sa section « Lead & règles » donne le modèle visé, à défaut demandez.',
+    '',
+    '## 5. Récupérer le pack à jour',
+    `Adresse : \`${origin}/packs/<identifiant>/<abonnements>/<taille>.md\` (même contenu en archive : \`.zip\`). Exemple : ${origin}${packPath(example, 'md')}`,
+    `- \`<abonnements>\` : ${ALL_COMBOS.map(code).join(', ')}. Ce sont les noms en tête des lignes sous la date du guide, dans cet ordre.`,
+    '- `<taille>` : `gros` si le projet a un fichier CHANTIER.md venu de Takt, sinon `simple`.',
+    '',
+    '| Outil | Identifiant | Guide du Lead | Abonnements acceptés |',
+    '|---|---|---|---|',
+    ...TARGETS.map((target) => {
+      const combos = combosOf(target);
+      const accepted = combos.length === ALL_COMBOS.length ? 'tous' : combos.map(code).join(', ');
+      return `| ${target.name} | ${code(target.id)} | ${code(target.targetFile.bundlePath)} | ${accepted} |`;
+    }),
+    '',
+    'Plusieurs outils partagent `docs/LEAD-GUIDE.md` : le titre du guide nomme le bon. Téléchargez le pack dans un dossier temporaire, hors du dépôt, ou lisez-le avec votre outil web.',
+    `- **Pas de pack pour ce cas (autre abonnement, combinaison absente) :** comparez avec le catalogue seul, ou demandez à l’utilisateur de refaire sa configuration sur ${origin}/configurateur et de vous la donner.`,
+    '- **Erreur 404, ou page HTML à la place du fichier :** l’adresse est fausse. Corrigez-la avec le tableau ; n’inventez pas le contenu.',
+    '- **Réseau bloqué :** demandez l’autorisation prévue par votre outil. Impossible : donnez les adresses exactes à l’utilisateur, il colle leur contenu. Attendez-le.',
+    '',
+    '## 6. Comparer',
+    'Relevez seulement ces écarts, avec leur preuve (ligne du guide, champ du catalogue ou ligne du pack) :',
+    '- **Modèle remplacé** : le pack à jour nomme un autre modèle pour la même ligne, ou le modèle du guide a disparu du catalogue, ou son `status` vaut `legacy`. Le catalogue ne dit pas qui remplace qui : c’est le pack qui l’indique.',
+    '- **Note** : le guide garde rarement les anciennes notes. Comparez la note actuelle du modèle du guide à celle du modèle du pack, pour le même rôle. N’annoncez une note « changée » que si l’ancienne est écrite dans le guide (par exemple `score 3/5`).',
+    '- **Effort changé** : effort du guide contre `recommendedEffort` du même modèle et du même rôle. `med` est l’abréviation de `medium`.',
+    '- **Bug nouveau** : `ref` de gravité `critical` ou `high`, présente dans `openBugs`, absente du guide et utile à ce projet.',
+    '- **Bug peut-être corrigé** : numéro `#…` cité pour un modèle, absent de ses `openBugs`. Le catalogue ne liste que les bugs ouverts des modèles : ouvrez le ticket sur GitHub avant d’écrire « corrigé ». Sinon, laissez la précaution.',
+    '',
+    'Les dates ne suffisent pas : celle du guide est celle des règles du pack, à comparer à « Données du » en tête du pack, pas à `updatedAt` du catalogue. Même égales, comparez le contenu.',
+    'Un guide fait dans le Configurateur peut s’écarter du pack par choix (modèle écarté, Lead, densité, règles). Ce n’est pas un écart à corriger ; en cas de doute, demandez.',
+    '',
+    '**Rien à changer ?** Dites-le en une phrase, avec la date des guides et celle du catalogue, puis arrêtez-vous. Ne changez pas même la date.',
+    '',
+    '## 7. Proposer un diff court et attendre l’accord',
+    'Montrez, en un message :',
+    '- **Les écarts**, un par ligne : ce que dit le guide, ce qu’il faudrait, pourquoi, source.',
+    '- **Le diff exact**, limité aux lignes concernées. Pas de réécriture, de reformulation ni de remise en forme.',
+    '- **À part, ce qui exécute des commandes ou change des réglages** (hooks, scripts, configurations, `.claude/`, `.agents/rules/`) : chaque commande exacte et son effet. Accord distinct ; par défaut, n’y touchez pas.',
+    '- **Ce que vous ne touchez pas** : valeurs du projet, règles métier, ajouts, contradictions que vous avez vues.',
+    '',
+    'Attendez la réponse. L’utilisateur peut n’accepter qu’une partie.',
+    '',
+    '## 8. Appliquer',
+    '- Modifiez seulement les lignes acceptées. Ne remplacez jamais un fichier entier par celui du pack.',
+    '- Ne modifiez jamais les règles métier, les valeurs du projet, les ajouts de l’utilisateur, ni `docs/SPEC.md`, `docs/STATE.md` et `HANDOFF.md` : ils racontent le projet, pas les modèles.',
+    `- Le pack contient des marqueurs (${markers.map(code).join(', ')}). Dans une ligne reprise du pack, mettez la valeur déjà présente dans le projet ; ne laissez aucun marqueur et ne redemandez pas une valeur connue.`,
+    '- Une ligne à corriger a été modifiée par l’utilisateur ? Gardez la sienne, montrez les deux et demandez.',
+    '- Tous les écarts acceptés et appliqués : mettez la date « Données du » du pack dans `## Actifs (…)`. Sinon, laissez l’ancienne.',
+    '- Contrôlez avec `git diff` : seules les lignes acceptées changent. Résumez le résultat et proposez un commit. Ne poussez rien sans accord.',
+    '',
+    '## 9. Chat sans accès aux fichiers',
+    'Demandez à l’utilisateur de coller son guide du Lead et la partie d’`AGENTS.md` ou de `CLAUDE.md` qui vient de Takt, sans secret. Suivez les sections 4 à 7, puis donnez les lignes à remplacer, avec leur chemin. Précisez que rien n’a été modifié : c’est à l’utilisateur de le faire.',
+  ].join('\n')}\n`;
+}
+
 /** Format https://llmstxt.org : titre, résumé, précisions, puis listes de liens sous des titres H2. */
 export function renderLlmsTxt(origin: string): string {
   return `${[
@@ -187,6 +283,7 @@ export function renderLlmsTxt(origin: string): string {
     '## Méthode',
     '',
     `- [Préparer un projet avec Takt](${origin}/agent.md): questions à poser, choix du pack, installation après accord, démarrage`,
+    `- [Mettre à jour des guides Takt](${origin}/mise-a-jour.md): comparer les guides d’un projet au catalogue, proposer un diff court, appliquer après accord`,
     '',
     '## Données',
     '',

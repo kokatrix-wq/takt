@@ -8,6 +8,7 @@ const matches = (source: string, path: string) => new RegExp(`^${source}$`).test
 const FILES = new Set([
   '/index.html',
   '/agent.md',
+  '/mise-a-jour.md',
   '/llms.txt',
   '/catalog.json',
   '/modeles/gpt-6.3-astra/index.html',
@@ -68,6 +69,7 @@ describe('règles vercel.json', () => {
   it('annonce le Markdown, le JSON et le texte en UTF-8, et rien d’autre', () => {
     const markdown = ['text/markdown; charset=utf-8'];
     expect(contentType('/agent.md')).toEqual(markdown);
+    expect(contentType('/mise-a-jour.md')).toEqual(markdown);
     expect(contentType('/packs/traycer/claude/simple.md')).toEqual(markdown);
     expect(contentType('/modeles/gpt-6.3-astra.md')).toEqual(markdown);
     expect(contentType('/catalog.json')).toEqual(['application/json; charset=utf-8']);

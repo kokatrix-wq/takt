@@ -1,26 +1,29 @@
 import { describe, expect, it } from 'vitest';
 import { cardHref } from '../cardLink';
-import { TOP_MODELS } from '../data/cards';
+import { TOP_MODELS, loadCard } from '../data/cards';
 import { TARGETS } from '../data/ssot';
+import { buildAgentPack } from '../engine/agentPack';
 import { PACK_DONE_CHECKS_CMD, PACK_PROJECT_CONTEXT, listPacks, packPath } from '../engine/agentPackPaths';
-import { renderAgentMd, renderLlmsTxt, renderRobotsTxt } from './agentMd';
+import { renderAgentMd, renderLlmsTxt, renderRobotsTxt, renderUpdateMd } from './agentMd';
+import { buildCatalogJson } from './catalogJson';
 import { listSitePages, renderSitemapXml } from './sitePages';
 
 const ORIGIN = 'https://exemple.test';
 const text = renderAgentMd(ORIGIN);
+const update = renderUpdateMd(ORIGIN);
 const codes = (line: string) => [...line.matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
 
 /** Adresses qu'un lecteur peut former avec le seul texte : tableau × tailles, puis adresses complètes. */
-function reachablePaths(): Set<string> {
+function reachablePaths(text: string): Set<string> {
   const comboLine = text.split('\n').find((l) => l.startsWith('- `<abonnements>` :'))!;
   const allCombos = codes(comboLine).slice(1);
   const sizeLine = text.split('\n').find((l) => l.startsWith('- `<taille>` :'))!;
   const sizes = codes(sizeLine).slice(1);
   const out = new Set<string>();
   for (const line of text.split('\n')) {
-    const row = /^\| [^|]+ \| `([^`]+)` \| (.+) \|$/.exec(line);
+    const row = /^\| [^|]+ \| `([^`]+)` \|(?: `[^`]+` \|)? ([^|]+) \|$/.exec(line);
     if (!row) continue;
-    for (const combo of row[2] === 'toutes' ? allCombos : codes(row[2]!)) {
+    for (const combo of /^tou(?:te)?s$/.test(row[2]!) ? allCombos : codes(row[2]!)) {
       for (const size of sizes) out.add(`/packs/${row[1]}/${combo}/${size}.zip`);
     }
   }
@@ -31,7 +34,7 @@ function reachablePaths(): Set<string> {
 }
 
 describe('textes pour le LLM', () => {
-  it.each([renderAgentMd, renderLlmsTxt, renderRobotsTxt, renderSitemapXml])('%o est pur et ancré sur l’origine reçue', (render) => {
+  it.each([renderAgentMd, renderUpdateMd, renderLlmsTxt, renderRobotsTxt, renderSitemapXml])('%o est pur et ancré sur l’origine reçue', (render) => {
     expect(render(ORIGIN)).toBe(render(ORIGIN));
     expect(render(ORIGIN)).toContain(`${ORIGIN}/`);
     expect(render(ORIGIN)).not.toMatch(/undefined|vercel\.app/);
@@ -45,7 +48,7 @@ describe('agent.md', () => {
 
   it('mène à tous les packs, et à aucune adresse inexistante', () => {
     const expected = listPacks().map((p) => packPath(p, 'zip'));
-    expect([...reachablePaths()].sort()).toEqual([...expected].sort());
+    expect([...reachablePaths(text)].sort()).toEqual([...expected].sort());
   });
 
   it('donne l’adresse complète de chaque pack d’outil seul', () => {
@@ -65,6 +68,53 @@ describe('agent.md', () => {
       expect(text).toContain(`- \`${marker}\` :`);
       expect(text).toMatch(new RegExp(`git grep .*${marker.replace(/[{}]/g, '')}`));
     }
+  });
+});
+
+describe('mise-a-jour.md', () => {
+  it('tient en 120 lignes et annonce son vrai nombre de sections', () => {
+    expect(update.trimEnd().split('\n').length).toBeLessThanOrEqual(120);
+    expect(update).toContain(`Elle a ${update.match(/^## \d+\. /gm)!.length} sections.`);
+  });
+
+  it('mène à tous les packs, et à aucune adresse inexistante', () => {
+    expect([...reachablePaths(update)].sort()).toEqual(listPacks().map((p) => packPath(p, 'zip')).sort());
+  });
+
+  it('indique le guide du Lead de chaque cible, et une recherche qui le trouve', () => {
+    const pattern = new RegExp(/git grep .* -nE "([^"]+)"/.exec(update)![1]!, 'm');
+    for (const target of TARGETS) {
+      const path = target.targetFile.bundlePath;
+      expect(update).toContain(`| \`${target.id}\` | \`${path}\` |`);
+      const { files } = buildAgentPack(listPacks().find((p) => p.targetId === target.id)!);
+      const guide = files.find((f) => f.path === path)!.content;
+      expect(guide, target.id).toMatch(pattern);
+      expect(guide, target.id).toMatch(/^## Actifs \(\d{4}-\d{2}-\d{2}\)$/m);
+    }
+  });
+
+  it('ne cite que des champs présents dans catalog.json', async () => {
+    const catalog = buildCatalogJson([await loadCard(TOP_MODELS[0]!.id)], ORIGIN);
+    const model = catalog.models[0]!;
+    const fields = new Set([
+      ...Object.keys(catalog), ...Object.keys(model), ...Object.keys(model.roles.lead!),
+      'ref', 'severity', 'symptom', 'workaround',
+    ]);
+    const section = update.split('\n## 4. ')[1]!.split('\n## 5. ')[0]!;
+    const cited = section.split('\n').filter((l) => l.startsWith('- ')).flatMap(codes).filter((c) => c !== 'roles.<rôle>');
+    expect(cited.length).toBeGreaterThan(8);
+    expect(cited.filter((c) => !fields.has(c))).toEqual([]);
+  });
+
+  it('attend l’accord, protège ce qui appartient au projet et sait s’arrêter', () => {
+    expect(update.indexOf('attendre l’accord')).toBeLessThan(update.indexOf('## 8. Appliquer'));
+    expect(update).toMatch(/Ne modifiez jamais les règles métier, les valeurs du projet, les ajouts de l’utilisateur/);
+    expect(update).toMatch(/\*\*Rien à changer \?\*\* .*arrêtez-vous/);
+  });
+
+  it('est annoncée par agent.md et par llms.txt', () => {
+    expect(text).toContain(`${ORIGIN}/mise-a-jour.md`);
+    expect(renderLlmsTxt(ORIGIN)).toContain(`(${ORIGIN}/mise-a-jour.md): `);
   });
 });
 
