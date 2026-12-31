@@ -15,12 +15,29 @@ import { CARD_HARNESS } from './card/labels';
 import { ModelCardBody } from './card/ModelCardBody';
 import { BacklogSection } from './catalog/BacklogSection';
 import { CatalogFilterBar } from './catalog/CatalogFilterBar';
-import { NO_FILTERS, countPanelFilters, filterModels, sortModels } from './catalog/filters';
-import { UNDOCUMENTED, formatDate, formatUsd } from './catalog/format';
+import {
+  NO_FILTERS,
+  countAdvancedFilters,
+  countPanelFilters,
+  defaultSortDir,
+  filterModels,
+  sortModels,
+} from './catalog/filters';
+import {
+  UNDOCUMENTED,
+  formatApiPrice,
+  formatDate,
+  formatSpeed,
+  formatStackButtonLabel,
+  formatUsd,
+} from './catalog/format';
 import { StatusBadge } from './catalog/ModelBadges';
 import { ModelCardsView } from './catalog/ModelCardsView';
-import { CAPABILITY_BADGES } from './catalog/roles';
+import { ModelTableView } from './catalog/ModelTableView';
+import { CAPABILITY_BADGES, computeQuickComparePresets } from './catalog/roles';
 import { HARNESS_STYLES } from './harnessStyles';
+import { ModelsCatalogTab } from './ModelsCatalogTab';
+import type { ModelSpec } from '../types/schema';
 import { OrchestratorsTab } from './OrchestratorsTab';
 import { tabKeyDown } from './tabKeyDown';
 
@@ -138,6 +155,136 @@ describe('filtres du catalogue', () => {
         capabilities: [CAPABILITY_BADGES[0]!.key, CAPABILITY_BADGES[1]!.key],
       }),
     ).toBe(4);
+  });
+
+  it('compte uniquement les filtres avancés et les signale quand le panneau est replié', () => {
+    expect(countAdvancedFilters(NO_FILTERS)).toBe(0);
+    expect(countAdvancedFilters({ ...NO_FILTERS, search: 'a', role: 'lead', provider: 'Anthropic', harness: 'claude' })).toBe(0);
+
+    const withAdvanced = {
+      ...NO_FILTERS,
+      provider: 'Anthropic',
+      status: 'reviewed' as const,
+      context: 'reliable-documented' as const,
+      openBugs: 'without' as const,
+      effort: 'high' as const,
+      capabilities: [CAPABILITY_BADGES[0]!.key],
+    };
+    expect(countAdvancedFilters(withAdvanced)).toBe(5);
+
+    const html = renderToStaticMarkup(
+      <CatalogFilterBar
+        filters={withAdvanced}
+        onChange={() => undefined}
+        onReset={() => undefined}
+        resultText="1/20 modèles"
+        panelOpen={false}
+        onTogglePanel={() => undefined}
+        panelIds={['p1', 'p2']}
+      />,
+    );
+    const $ = cheerio.load(html);
+    expect(html).toContain('Filtres avancés (5)');
+    const activeSummary = $('[aria-label="Filtres avancés actifs"]').text();
+    expect(activeSummary).toContain('Statut : Revue croisée');
+    expect(activeSummary).toContain(CAPABILITY_BADGES[0]!.label);
+    const toggles = $('button[aria-expanded]').toArray();
+    expect(toggles).toHaveLength(2);
+    expect($(toggles.find((el) => $(el).text().startsWith('Filtres avancés'))).attr('class')).toContain('hidden');
+    expect($(toggles.find((el) => $(el).text().startsWith('Filtres avancés'))).attr('class')).toContain('md:inline-flex');
+    expect($(toggles.find((el) => $(el).text().startsWith('Filtres ('))).attr('class')).toContain('md:hidden');
+  });
+
+  it('trie par prix API (entrée) et par vitesse en gardant les valeurs inconnues à la fin', () => {
+    expect(defaultSortDir('apiInput')).toBe('asc');
+    expect(defaultSortDir('speed')).toBe('desc');
+    expect(defaultSortDir('reliableContext')).toBe('desc');
+    expect(defaultSortDir('lead')).toBe('desc');
+
+    const base = TOP_MODELS[0]!;
+    const mk = (id: string): ModelSpec => ({ ...base, id, shortId: id });
+    const sample = [mk('m-cher'), mk('m-null'), mk('m-gratuit'), mk('m-moyen-b'), mk('m-moyen-a'), mk('m-absent')];
+    const meta = new Map<string, { apiInputPerM: number | null; speedTokPerSec: number | null }>([
+      ['m-cher', { apiInputPerM: 8, speedTokPerSec: 40 }],
+      ['m-null', { apiInputPerM: null, speedTokPerSec: null }],
+      ['m-gratuit', { apiInputPerM: 0, speedTokPerSec: 210 }],
+      ['m-moyen-b', { apiInputPerM: 2, speedTokPerSec: 120 }],
+      ['m-moyen-a', { apiInputPerM: 2, speedTokPerSec: 120 }],
+    ]);
+    const lookup = (id: string) => meta.get(id);
+
+    expect(ids(sortModels(sample, 'apiInput', 'asc', lookup))).toEqual(['m-gratuit', 'm-moyen-a', 'm-moyen-b', 'm-cher', 'm-null', 'm-absent']);
+    expect(ids(sortModels(sample, 'apiInput', 'desc', lookup))).toEqual(['m-cher', 'm-moyen-a', 'm-moyen-b', 'm-gratuit', 'm-null', 'm-absent']);
+    expect(ids(sortModels(sample, 'speed', 'desc', lookup))).toEqual(['m-gratuit', 'm-moyen-a', 'm-moyen-b', 'm-cher', 'm-null', 'm-absent']);
+    expect(ids(sortModels(sample, 'speed', 'asc', lookup))).toEqual(['m-cher', 'm-moyen-a', 'm-moyen-b', 'm-gratuit', 'm-null', 'm-absent']);
+  });
+
+  it('calcule les duels Lead et UI & Systèmes sur données synthétiques sans legacy, sans n.m. ni doublons', () => {
+    const base = TOP_MODELS[0]!;
+    const mk = (id: string, provider: string, lead: number, ui: number, extra: Partial<ModelSpec> = {}): ModelSpec => ({
+      ...base,
+      id,
+      shortId: id,
+      provider,
+      status: 'recommended',
+      inReferencePreset: false,
+      cardStatus: 'active',
+      scores: { ...base.scores, lead, ui_systems: ui },
+      scoreFlags: undefined,
+      capabilities: { ...base.capabilities, uiGreenfield: false },
+      ...extra,
+    });
+    const names: Record<string, string> = {
+      'alpha-1': 'Alpha One', 'alpha-2': 'Alpha Two', 'beta-1': 'Beta Prime',
+      'gamma-1': 'Gamma Core', 'delta-1': 'Delta UI', 'old-1': 'Old King', 'unm-1': 'Unmeasured Star',
+    };
+    const pool = [
+      mk('old-1', 'LegacyCorp', 5, 5, { cardStatus: 'legacy' }),
+      mk('unm-1', 'MysteryCorp', 5, 5, { scoreFlags: { lead: { unmeasured: true }, ui_systems: { unmeasured: true } } }),
+      mk('alpha-1', 'Alpha', 5, 3), mk('alpha-2', 'Alpha', 5, 5),
+      mk('beta-1', 'Beta', 4, 4), mk('gamma-1', 'Gamma', 3, 2), mk('delta-1', 'Delta', 2, 5),
+    ];
+
+    expect(computeQuickComparePresets(pool, (m) => names[m.id] ?? m.id)).toEqual([
+      { label: 'Duel Lead (Alpha One vs Beta Prime vs Gamma Core)', ids: ['alpha-1', 'beta-1', 'gamma-1'] },
+      { label: 'Duel UI & Systèmes (Alpha Two vs Delta UI vs Beta Prime)', ids: ['alpha-2', 'delta-1', 'beta-1'] },
+    ]);
+    // Même trio gagnant (dans un autre ordre) -> doublon supprimé ; 1 seul fournisseur -> aucun duel.
+    expect(computeQuickComparePresets([mk('alpha-1', 'Alpha', 5, 3), mk('beta-1', 'Beta', 4, 5), mk('gamma-1', 'Gamma', 3, 4)])).toHaveLength(1);
+    expect(computeQuickComparePresets([mk('alpha-1', 'Alpha', 5, 5), mk('alpha-2', 'Alpha', 4, 4)])).toEqual([]);
+  });
+
+  it('affiche le profil actif ou « Ma pile » avec infobulle et affiche prix API et vitesse', () => {
+    expect(formatStackButtonLabel('Référence Traycer', 11)).toBe('Pile : Référence Traycer (11)');
+    expect(formatStackButtonLabel(null, 4)).toBe('Ma pile (4)');
+    expect(formatApiPrice(1.5, 7.5)).toBe('1,5 $ / 7,5 $ /M');
+    expect(formatApiPrice(null, null)).toBe(UNDOCUMENTED);
+    expect(formatSpeed(107.6)).toBe('107,6 tokens/s');
+    expect(formatSpeed(null)).toBe(UNDOCUMENTED);
+
+    const homeHtml = renderAppAt('');
+    expect(homeHtml).toContain('Pile : Référence Traycer (11)');
+    expect(homeHtml).toContain('profil « Référence Traycer »');
+    expect(homeHtml).toContain('Configurateur .md');
+
+    const customHtml = renderToStaticMarkup(
+      <ModelsCatalogTab enabledModelIds={[TOP_MODELS[0]!.id, TOP_MODELS[1]!.id]} activePresetLabel={null} onToggleModelInConfig={() => undefined} />,
+    );
+    expect(customHtml).toContain('Ma pile (2)');
+    expect(customHtml).toContain('Sélection personnalisée');
+    expect(customHtml).toContain('Tri : prix API (entrée)');
+    expect(customHtml).toContain('Tri : vitesse');
+
+    const tableHtml = renderToStaticMarkup(
+      <ModelTableView
+        models={TOP_MODELS.slice(0, 2)} highlightedRole={null} sortKey="apiInput" sortDir="asc"
+        onSort={() => undefined} enabledSet={new Set()} onToggleModelInConfig={() => undefined}
+        compareIds={[]} onToggleCompare={() => undefined}
+      />,
+    );
+    expect(tableHtml).toContain('Prix API');
+    expect(tableHtml).toContain('Vitesse');
+    expect(tableHtml).toContain('aria-sort="ascending"');
   });
 
   it('cherche sans tenir compte des accents ni de l’ordre des mots, jusqu’aux issues', () => {

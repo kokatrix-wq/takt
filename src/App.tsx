@@ -304,6 +304,7 @@ export function App() {
             dossierId={dossierId}
             onClearDossierHash={() => navigate(HOME, true)}
             enabledModelIds={config.enabledModelIds}
+            activePresetLabel={CONFIG_PRESETS.find((p) => p.id === activePresetId)?.shortLabel ?? null}
             onToggleModelInConfig={handleToggleModelFromCatalog}
           />
         )}

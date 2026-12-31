@@ -233,6 +233,9 @@ export function compileCatalog(root = ROOT) {
       lastVerifiedAt: c.lastVerifiedAt,
       reviewedAt: reviewDates.get(c.id) ?? null,
       openBugs: c.harnessBugs.filter((b) => b.status === 'open').length,
+      apiInputPerM: c.economics.apiInputPerM,
+      apiOutputPerM: c.economics.apiOutputPerM,
+      speedTokPerSec: c.economics.speedTokPerSec?.value ?? null,
     })),
   };
 

@@ -19,7 +19,10 @@
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-28",
       "reviewedAt": null,
-      "openBugs": 6
+      "openBugs": 6,
+      "apiInputPerM": 4,
+      "apiOutputPerM": 20,
+      "speedTokPerSec": 90
     },
     {
       "id": "claude-opus-5-5",
@@ -28,7 +31,10 @@
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-27",
       "reviewedAt": "2026-12-27",
-      "openBugs": 3
+      "openBugs": 3,
+      "apiInputPerM": 4,
+      "apiOutputPerM": 20,
+      "speedTokPerSec": 114
     },
     {
       "id": "claude-sonnet-5-6",
@@ -37,7 +43,10 @@
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-28",
       "reviewedAt": null,
-      "openBugs": 5
+      "openBugs": 5,
+      "apiInputPerM": 2,
+      "apiOutputPerM": 10,
+      "speedTokPerSec": 170
     },
     {
       "id": "claude-sonnet-5-5",
@@ -46,7 +55,10 @@
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-27",
       "reviewedAt": "2026-12-27",
-      "openBugs": 9
+      "openBugs": 9,
+      "apiInputPerM": 2,
+      "apiOutputPerM": 10,
+      "speedTokPerSec": 142
     },
     {
       "id": "claude-haiku-5-5",
@@ -55,7 +67,10 @@
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-26",
       "reviewedAt": "2026-12-26",
-      "openBugs": 5
+      "openBugs": 5,
+      "apiInputPerM": 0.1,
+      "apiOutputPerM": 0.5,
+      "speedTokPerSec": 223
     },
     {
       "id": "claude-fable-5-2",
@@ -64,7 +79,10 @@
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-26",
       "reviewedAt": "2026-12-26",
-      "openBugs": 6
+      "openBugs": 6,
+      "apiInputPerM": 8,
+      "apiOutputPerM": 40,
+      "speedTokPerSec": 107.6
     },
     {
       "id": "gpt-6.3-astra",
@@ -73,7 +91,10 @@
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
       "reviewedAt": null,
-      "openBugs": 10
+      "openBugs": 10,
+      "apiInputPerM": 8,
+      "apiOutputPerM": 40,
+      "speedTokPerSec": 46
     },
     {
       "id": "gpt-6.2-sol",
@@ -82,7 +103,10 @@
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-26",
       "reviewedAt": "2026-12-26",
-      "openBugs": 12
+      "openBugs": 12,
+      "apiInputPerM": 2,
+      "apiOutputPerM": 10,
+      "speedTokPerSec": 63
     },
     {
       "id": "gpt-6.1-terra",
@@ -91,7 +115,10 @@
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
       "reviewedAt": "2026-12-25",
-      "openBugs": 7
+      "openBugs": 7,
+      "apiInputPerM": 1,
+      "apiOutputPerM": 5,
+      "speedTokPerSec": 63
     },
     {
       "id": "gpt-6-luna",
@@ -100,7 +127,10 @@
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-26",
       "reviewedAt": "2026-12-26",
-      "openBugs": 13
+      "openBugs": 13,
+      "apiInputPerM": 0.1,
+      "apiOutputPerM": 0.5,
+      "speedTokPerSec": 126
     },
     {
       "id": "gemini-4-neon",
@@ -109,7 +139,10 @@
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-26",
       "reviewedAt": "2026-12-26",
-      "openBugs": 8
+      "openBugs": 8,
+      "apiInputPerM": 3,
+      "apiOutputPerM": 15,
+      "speedTokPerSec": 127
     },
     {
       "id": "gemini-4-carbon",
@@ -118,7 +151,10 @@
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
       "reviewedAt": "2026-12-25",
-      "openBugs": 10
+      "openBugs": 10,
+      "apiInputPerM": 4,
+      "apiOutputPerM": 20,
+      "speedTokPerSec": 76
     },
     {
       "id": "gemini-helium",
@@ -127,7 +163,10 @@
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
       "reviewedAt": null,
-      "openBugs": 9
+      "openBugs": 9,
+      "apiInputPerM": 1.5,
+      "apiOutputPerM": 7.5,
+      "speedTokPerSec": 233
     },
     {
       "id": "gemini-4-hydrogen",
@@ -136,7 +175,10 @@
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-27",
       "reviewedAt": "2026-12-27",
-      "openBugs": 11
+      "openBugs": 11,
+      "apiInputPerM": 1.5,
+      "apiOutputPerM": 7.5,
+      "speedTokPerSec": 191
     },
     {
       "id": "muse-wonder-full-1.0",
@@ -145,7 +187,10 @@
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-27",
       "reviewedAt": "2026-12-27",
-      "openBugs": 4
+      "openBugs": 4,
+      "apiInputPerM": null,
+      "apiOutputPerM": null,
+      "speedTokPerSec": null
     },
     {
       "id": "kimi-k3.1-pro",
@@ -154,7 +199,10 @@
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-26",
       "reviewedAt": "2026-12-26",
-      "openBugs": 12
+      "openBugs": 12,
+      "apiInputPerM": 2,
+      "apiOutputPerM": 10,
+      "speedTokPerSec": 33
     },
     {
       "id": "deepseek-v4.1-flash-1214",
@@ -163,7 +211,10 @@
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
       "reviewedAt": null,
-      "openBugs": 6
+      "openBugs": 6,
+      "apiInputPerM": 0.3,
+      "apiOutputPerM": 1.2,
+      "speedTokPerSec": 171
     },
     {
       "id": "grok-4.7",
@@ -172,7 +223,10 @@
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-26",
       "reviewedAt": "2026-12-26",
-      "openBugs": 3
+      "openBugs": 3,
+      "apiInputPerM": 2,
+      "apiOutputPerM": 6,
+      "speedTokPerSec": 72
     },
     {
       "id": "mistral-5-flash",
@@ -181,7 +235,10 @@
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-25",
       "reviewedAt": null,
-      "openBugs": 9
+      "openBugs": 9,
+      "apiInputPerM": 0.21,
+      "apiOutputPerM": 0.6,
+      "speedTokPerSec": 151
     },
     {
       "id": "qwen4-max",
@@ -190,7 +247,10 @@
       "enrichment": "enriched",
       "lastVerifiedAt": "2026-12-26",
       "reviewedAt": "2026-12-26",
-      "openBugs": 2
+      "openBugs": 2,
+      "apiInputPerM": 1.5,
+      "apiOutputPerM": 4.5,
+      "speedTokPerSec": 81
     }
   ]
 }

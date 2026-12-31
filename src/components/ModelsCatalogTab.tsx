@@ -6,8 +6,15 @@ import type { HarnessId, ModelSpec, RoleId } from '../types/schema';
 import { BacklogSection } from './catalog/BacklogSection';
 import { CatalogFilterBar } from './catalog/CatalogFilterBar';
 import { CompareDock } from './catalog/CompareDock';
-import { NO_FILTERS, filterModels, sortModels, type SortDir, type SortKey } from './catalog/filters';
-import { plural } from './catalog/format';
+import {
+  NO_FILTERS,
+  defaultSortDir,
+  filterModels,
+  sortModels,
+  type SortDir,
+  type SortKey,
+} from './catalog/filters';
+import { formatStackButtonLabel, plural } from './catalog/format';
 import { ModelCardsView } from './catalog/ModelCardsView';
 import { ModelTableView } from './catalog/ModelTableView';
 import { MAX_COMPARE, QUICK_COMPARE_PRESETS, ROLE_COLUMNS } from './catalog/roles';
@@ -23,6 +30,7 @@ const ModelCompareModal = lazy(() =>
 
 interface ModelsCatalogTabProps {
   enabledModelIds: string[];
+  activePresetLabel?: string | null;
   onToggleModelInConfig: (modelId: string, harness: HarnessId) => void;
   /** Une fiche est ouverte par-dessus : le comparateur lui laisse la place. */
   cardOpen?: boolean;
@@ -35,11 +43,12 @@ const VIEWS = [
 
 export function ModelsCatalogTab({
   enabledModelIds,
+  activePresetLabel = null,
   onToggleModelInConfig,
   cardOpen = false,
 }: ModelsCatalogTabProps) {
   const [guideOpen, setGuideOpen] = useState(false);
-  /** Sans effet à partir de `md`, où tout est visible. */
+  /** Replié par défaut : filtres avancés sur bureau, tous les filtres et légende sur mobile. */
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedTaskRole, setSelectedTaskRole] = useState<RoleId>('builders');
   const [onlyActiveFromConfig, setOnlyActiveFromConfig] = useState(false);
@@ -80,13 +89,14 @@ export function ModelsCatalogTab({
     if (valid.length >= 2) setCompareModalOpen(true);
   };
 
-  /** En-tête du tableau : décroissant, croissant, puis ordre du catalogue. */
+  /** En-tête du tableau : sens initial, sens inverse, puis ordre du catalogue. */
   const handleSort = (nextKey: SortKey) => {
+    const initialDir = defaultSortDir(nextKey);
     if (sortKey !== nextKey) {
       setSortKey(nextKey);
-      setSortDir('desc');
-    } else if (sortDir === 'desc') {
-      setSortDir('asc');
+      setSortDir(initialDir);
+    } else if (sortDir === initialDir) {
+      setSortDir(initialDir === 'desc' ? 'asc' : 'desc');
     } else {
       setSortKey('default');
       setSortDir('desc');
@@ -112,9 +122,13 @@ export function ModelsCatalogTab({
   };
   const highlightedRole = guideOpen ? selectedTaskRole : null;
 
+  const stackTitle = activePresetLabel
+    ? `Sélection issue du profil « ${activePresetLabel} » (modifiable dans le Configurateur .md). Limite l’assistant et la liste à ces modèles.`
+    : 'Sélection personnalisée (modifiable dans le Configurateur .md). Limite l’assistant et la liste à ces modèles.';
+
   return (
     <div className={compareIds.length > 0 ? 'pb-28' : ''}>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5">
         <p className="text-sm text-ink-secondary">
           {plural(CATALOG_COUNTS.cards, 'fiche')}, dont {CATALOG_COUNTS.reviewed} avec revue croisée.
           <span className="max-md:hidden">
@@ -132,10 +146,10 @@ export function ModelsCatalogTab({
                 ? 'border-action/55 bg-action-surface text-action-text-strong'
                 : 'border-border bg-surface text-ink-secondary hover:border-border-strong hover:text-ink'
             }`}
-            title="Limiter l’assistant et la liste aux modèles cochés dans le Configurateur .md"
+            title={stackTitle}
           >
             <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-            Ma pile active ({enabledModelIds.length})
+            {formatStackButtonLabel(activePresetLabel, enabledModelIds.length)}
           </button>
           <button
             type="button"
@@ -186,84 +200,93 @@ export function ModelsCatalogTab({
           panelIds={[filtersPanelId, displayPanelId]}
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-3 py-3 text-[13px] text-ink-secondary sm:px-4">
-          <div
-            id={displayPanelId}
-            className={`flex flex-wrap items-center gap-x-3 gap-y-2 ${filtersOpen ? '' : 'max-md:hidden'}`}
-          >
-            <span className="text-ink-muted">Notes par rôle :</span>
-            <span className="inline-flex items-center gap-1.5">
-              <ScoreCell value={5} /> Premier choix
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <ScoreCell value={4} /> Solide
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <ScoreCell value={3} /> Tâche bornée
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <ScoreCell value={2} /> Dépannage
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <ScoreCell value={1} /> À éviter
-            </span>
-            <span>n.m. : non mesuré</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 max-md:w-full">
-            {QUICK_COMPARE_PRESETS.map((preset) => (
-              <button
-                key={preset.label}
-                type="button"
-                onClick={() => applyQuickCompare(preset.ids)}
-                className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-bg px-3 py-1 text-left font-medium text-ink-strong transition hover:border-border-strong max-md:min-h-10 ${filtersOpen ? '' : 'max-md:hidden'}`}
-              >
-                <GitCompareArrows className="h-3 w-3 shrink-0 text-ink-secondary" aria-hidden="true" />
-                {preset.label}
-              </button>
-            ))}
-            <label htmlFor={sortSelectId} className="sr-only">
-              Trier la liste
-            </label>
-            <select
-              id={sortSelectId}
-              value={sortKey}
-              onChange={(e) => {
-                setSortKey(e.target.value as SortKey);
-                setSortDir('desc');
-              }}
-              className="max-w-full max-md:min-h-10 max-md:min-w-40 max-md:flex-1 rounded-lg border border-border bg-bg px-2 py-1.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
-            >
-              <option value="default">Ordre du catalogue</option>
-              {ROLE_COLUMNS.map((r) => (
-                <option key={r.id} value={r.id}>
-                  Tri : {r.shortHeader}
-                </option>
-              ))}
-              <option value="reliableContext">Tri : contexte fiable</option>
-            </select>
+        <div className="space-y-1.5 border-b border-border-subtle px-3 py-2 text-[13px] text-ink-secondary sm:px-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div
-              role="group"
-              aria-label="Affichage du catalogue"
-              className="inline-flex rounded-lg border border-border bg-bg p-1"
+              id={displayPanelId}
+              className={`flex flex-wrap items-center gap-x-2.5 gap-y-1.5 ${filtersOpen ? '' : 'max-md:hidden'}`}
             >
-              {VIEWS.map(({ id, label, icon: Icon }) => (
+              <span className="text-ink-muted">Notes par rôle :</span>
+              <span className="inline-flex items-center gap-1">
+                <ScoreCell value={5} /> Premier choix
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <ScoreCell value={4} /> Solide
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <ScoreCell value={3} /> Tâche bornée
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <ScoreCell value={2} /> Dépannage
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <ScoreCell value={1} /> À éviter
+              </span>
+              <span>n.m. : non mesuré</span>
+            </div>
+            <div className="ml-auto flex flex-wrap items-center gap-2 max-md:ml-0 max-md:w-full">
+              <label htmlFor={sortSelectId} className="sr-only">
+                Trier la liste
+              </label>
+              <select
+                id={sortSelectId}
+                value={sortKey}
+                onChange={(e) => {
+                  const next = e.target.value as SortKey;
+                  setSortKey(next);
+                  setSortDir(defaultSortDir(next));
+                }}
+                className="max-w-full rounded-lg border border-border bg-bg px-2 py-1 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus max-md:min-h-10 max-md:min-w-40 max-md:flex-1"
+              >
+                <option value="default">Ordre du catalogue</option>
+                {ROLE_COLUMNS.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    Tri : {r.shortHeader}
+                  </option>
+                ))}
+                <option value="reliableContext">Tri : contexte fiable</option>
+                <option value="apiInput">Tri : prix API (entrée)</option>
+                <option value="speed">Tri : vitesse</option>
+              </select>
+              <div
+                role="group"
+                aria-label="Affichage du catalogue"
+                className="inline-flex rounded-lg border border-border bg-bg p-0.5"
+              >
+                {VIEWS.map(({ id, label, icon: Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={view === id}
+                    onClick={() => setView(id)}
+                    className={`inline-flex min-h-8 items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-medium transition max-md:min-h-10 max-md:px-2 ${
+                      view === id
+                        ? 'bg-action-surface text-ink ring-1 ring-action/50'
+                        : 'text-ink-muted hover:text-ink'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5 max-sm:hidden" aria-hidden="true" />
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          {QUICK_COMPARE_PRESETS.length > 0 && (
+            <div className={`flex flex-wrap items-center gap-1.5 ${filtersOpen ? '' : 'max-md:hidden'}`}>
+              {QUICK_COMPARE_PRESETS.map((preset) => (
                 <button
-                  key={id}
+                  key={preset.label}
                   type="button"
-                  aria-pressed={view === id}
-                  onClick={() => setView(id)}
-                  className={`inline-flex min-h-8 max-md:min-h-10 max-md:px-2 items-center gap-1.5 rounded-md px-3 py-1 text-sm font-medium transition ${
-                    view === id
-                      ? 'bg-action-surface text-ink ring-1 ring-action/50'
-                      : 'text-ink-muted hover:text-ink'
-                  }`}
+                  onClick={() => applyQuickCompare(preset.ids)}
+                  className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-border bg-bg px-2.5 py-0.5 text-left text-xs font-medium text-ink-strong transition hover:border-border-strong max-md:min-h-10 max-md:py-1"
                 >
-                  <Icon className="h-3.5 w-3.5 max-sm:hidden" aria-hidden="true" />
-                  {label}
+                  <GitCompareArrows className="h-3 w-3 shrink-0 text-ink-secondary" aria-hidden="true" />
+                  {preset.label}
                 </button>
               ))}
             </div>
-          </div>
+          )}
         </div>
 
         {matches.length === 0 ? (

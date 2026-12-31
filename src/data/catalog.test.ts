@@ -298,6 +298,24 @@ describe('catalogue réel', () => {
     expect(meta.counts.issuesTracked).toBeGreaterThanOrEqual(0);
   });
 
+  it('publie dans catalog-meta les prix API et la vitesse (ou null si absents)', () => {
+    const meta = JSON.parse(outputs!['src/data/catalog-meta.json']!) as {
+      cards: {
+        id: string;
+        apiInputPerM: number | null;
+        apiOutputPerM: number | null;
+        speedTokPerSec: number | null;
+      }[];
+    };
+    for (const card of meta.cards) {
+      for (const field of [card.apiInputPerM, card.apiOutputPerM, card.speedTokPerSec]) {
+        expect(field === null || typeof field === 'number', card.id).toBe(true);
+      }
+    }
+    expect(meta.cards.some((c) => c.apiInputPerM !== null && c.speedTokPerSec !== null)).toBe(true);
+    expect(meta.cards.some((c) => c.apiInputPerM === null && c.speedTokPerSec === null)).toBe(true);
+  });
+
   it('marque comme revues exactement les fiches qui ont un dossier de fond', () => {
     const { counts, cards } = JSON.parse(outputs!['src/data/catalog-meta.json']!) as {
       counts: { reviewed: number };

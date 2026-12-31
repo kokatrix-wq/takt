@@ -31,6 +31,7 @@ interface EncyclopediaTabProps {
   dossierId: string | null;
   onClearDossierHash: () => void;
   enabledModelIds: string[];
+  activePresetLabel?: string | null;
   onToggleModelInConfig: (modelId: string, harness: HarnessId) => void;
 }
 
@@ -44,6 +45,7 @@ export function EncyclopediaTab({
   dossierId,
   onClearDossierHash,
   enabledModelIds,
+  activePresetLabel = null,
   onToggleModelInConfig,
 }: EncyclopediaTabProps) {
   const card = cardId === null ? undefined : getCardMeta(cardId);
@@ -90,6 +92,7 @@ export function EncyclopediaTab({
         {section === 'models' ? (
           <ModelsCatalogTab
             enabledModelIds={enabledModelIds}
+            activePresetLabel={activePresetLabel}
             onToggleModelInConfig={onToggleModelInConfig}
             cardOpen={card !== undefined}
           />
