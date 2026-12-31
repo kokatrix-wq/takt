@@ -3,12 +3,14 @@ import * as cheerio from 'cheerio';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ReactMarkdown from 'react-markdown';
 import { describe, expect, it } from 'vitest';
+import { App } from '../App';
 import { cardHref } from '../cardLink';
 import skeletonCard from '../components/__fixtures__/skeleton-card.json';
 import { TOP_MODELS, loadCard } from '../data/cards';
 import { MODEL_DOSSIERS, loadModelDossierMarkdown } from '../data/modelReportsLoader';
 import { LOADED_REPORTS } from '../data/reportsLoader';
 import { dossierHref, reportHref } from '../dossierLink';
+import { DEFAULT_CONFIG } from '../engine/presets';
 import { parseView } from '../navigation';
 import { DEFAULT_TITLE, viewTitle } from '../pageTitle';
 import type { ModelCard } from '../types/model-card.schema';
@@ -82,7 +84,10 @@ describe('page HTML', () => {
           expect($(selector).attr('content')).toBe(page.description);
         }
       }
-      expect($('#root h1').length).toBeGreaterThan(0);
+      expect($('#root h1')).toHaveLength(1);
+      expect($('#root main h1').text().trim()).not.toBe('');
+      expect($('#root header nav a[href="/configurateur"]')).toHaveLength(1);
+      for (const href of ['/pieges', '/notation']) expect($(`#root main nav a[href="${href}"]`)).toHaveLength(1);
       expect($('#root main').text().length).toBeGreaterThan(200);
       expect($('#root main [role="status"]').text().includes('Chargement')).toBe(false);
       expect($('body > script[type="module"]')).toHaveLength(1);
@@ -90,6 +95,15 @@ describe('page HTML', () => {
       for (const href of internal) expect(PAGES.some((p) => p.path === href), href).toBe(true);
     },
   );
+
+  it('montre l’accueil comme le site : même en-tête, modèles du profil par défaut', async () => {
+    const $ = cheerio.load(await renderPage(TEMPLATE, pageAt('/'), ORIGIN));
+    const app = cheerio.load(renderToStaticMarkup(<App />));
+    const links = (doc: cheerio.CheerioAPI) => doc('header a').toArray().map((a) => doc.html(a));
+    expect(links($)).toEqual(links(app));
+    expect($('#root > div').attr('class')).toContain(app('body > div').attr('class'));
+    expect($('main').text()).toContain(`Ma pile active (${DEFAULT_CONFIG.enabledModelIds.length})`);
+  });
 
   it('reprend le texte du dossier et ses ancres natives', async () => {
     const $ = cheerio.load(await renderPage(TEMPLATE, pageAt(dossierHref(dossier.id)), ORIGIN));

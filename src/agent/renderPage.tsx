@@ -5,6 +5,7 @@
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import DocumentLinks from '../components/DocumentLinks';
+import { Header } from '../components/Header';
 import { KnowledgeBaseTab } from '../components/KnowledgeBaseTab';
 import { MarkdownView } from '../components/MarkdownView';
 import { ModelsCatalogTab } from '../components/ModelsCatalogTab';
@@ -12,18 +13,10 @@ import { OrchestratorsTab } from '../components/OrchestratorsTab';
 import { loadCard } from '../data/cards';
 import { loadModelDossierMarkdown } from '../data/modelReportsLoader';
 import { TARGETS } from '../data/ssot';
-import { CONFIG_PRESETS } from '../engine/presets';
+import { CONFIG_PRESETS, DEFAULT_CONFIG } from '../engine/presets';
 import { CONFIGURATOR, HOME, NOTATION_PAGE, ORCHESTRATORS_PAGE, PITFALLS_PAGE, parseView } from '../navigation';
 import { cardMarkdown, escapeMarkdown } from './cardMarkdown';
 import type { SitePage } from './sitePages';
-
-const NAV = [
-  { href: HOME, label: 'Modèles' },
-  { href: ORCHESTRATORS_PAGE, label: 'Orchestrateurs' },
-  { href: PITFALLS_PAGE, label: 'Registre des pièges' },
-  { href: NOTATION_PAGE, label: 'Notation' },
-  { href: CONFIGURATOR, label: 'Configurateur .md' },
-];
 
 /** Le Configurateur est un formulaire : sans JavaScript, la page dit ce qu'il produit. */
 function configuratorMarkdown(): string {
@@ -45,7 +38,7 @@ async function pageContent(path: string): Promise<ReactNode> {
   }
   if (reportId) return <KnowledgeBaseTab reportId={reportId} />;
   switch (path) {
-    case HOME: return <ModelsCatalogTab enabledModelIds={[]} onToggleModelInConfig={() => undefined} />;
+    case HOME: return <ModelsCatalogTab enabledModelIds={DEFAULT_CONFIG.enabledModelIds} onToggleModelInConfig={() => undefined} />;
     case ORCHESTRATORS_PAGE: return <OrchestratorsTab />;
     case PITFALLS_PAGE: return <KnowledgeBaseTab initialSubView="pitfalls" />;
     case NOTATION_PAGE: return <KnowledgeBaseTab initialSubView="notation" />;
@@ -53,6 +46,17 @@ async function pageContent(path: string): Promise<ReactNode> {
     default: throw new Error(`Page sans contenu : ${path}`);
   }
 }
+
+/**
+ * Au build, `Header` se rend toujours en version large. Sous `lg`, on ne garde que la hauteur de sa version
+ * étroite en attendant React ; sans JavaScript, tous ses liens restent visibles et passent à la ligne.
+ */
+const NARROW_HEADER = [
+  'max-lg:[&>header>div]:flex-wrap max-lg:[&>header_nav]:flex-wrap',
+  'max-lg:[@media(scripting:none)]:[&>header]:static',
+  'max-lg:[@media(scripting:enabled)]:[&>header>div+div+div]:hidden',
+  'max-lg:[@media(scripting:enabled)]:[&>header>div>div+div]:hidden',
+].join(' ');
 
 const escapeHtml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -66,22 +70,24 @@ function replaceOnce(html: string, pattern: RegExp, value: string): string {
 export async function renderPage(template: string, page: SitePage, origin: string): Promise<string> {
   const { path, title, description } = page;
   const url = origin + path;
+  const view = parseView(path)!;
   const content = renderToStaticMarkup(await pageContent(path));
-  const body = renderToStaticMarkup(
-    <div className="mx-auto max-w-[1520px] px-4 py-5 text-ink sm:px-6">
-      <nav aria-label="Pages de Takt" className="mb-4 flex flex-wrap gap-3 text-sm text-ink-secondary">
-        {NAV.map(({ href, label }) => (
-          <a key={href} href={href} aria-current={href === path ? 'page' : undefined}>{label}</a>
-        ))}
-      </nav>
-      {!content.includes('<h1') && <h1 className="mb-4 text-2xl font-semibold">{title.replace(/ — Takt$/, '')}</h1>}
-      <main dangerouslySetInnerHTML={{ __html: content }} />
-      <nav aria-label="Dossiers de fond" className="mt-8 text-sm text-ink-secondary">
-        <DocumentLinks href={path} />
-      </nav>
-    </div>,
+  // Le `h1` de l'en-tête (le logo) devient un `div` : celui de la page est son titre.
+  const header = renderToStaticMarkup(<Header view={view} />).replace(/<h1[^>]*>([\s\S]*?)<\/h1>/, '<div>$1</div>');
+  // Mêmes conteneurs qu'`App` et `EncyclopediaTab` : rien ne bouge quand React prend le relais.
+  const body = `<div class="relative isolate flex min-h-screen flex-col text-ink ${escapeHtml(NARROW_HEADER)}">${header}${renderToStaticMarkup(
+    <main className="flex-1">
+      <div className="mx-auto max-w-[1520px] px-4 py-5 sm:px-6">
+        {!content.includes('<h1') && <h1 className="sr-only">{title.replace(/ — Takt$/, '')}</h1>}
+        <div dangerouslySetInnerHTML={{ __html: content }} />
+        <nav aria-label="Dossiers de fond" className="mt-8 text-sm text-ink-secondary">
+          <DocumentLinks href={path} />
+        </nav>
+      </div>
+    </main>,
+  )}</div>`
     // Le lecteur du site suit `#ancre=` en JavaScript ; ici, l'ancre native suffit.
-  ).replace(/href="#ancre=/g, 'href="#');
+    .replace(/href="#ancre=/g, 'href="#');
 
   const meta = (html: string, key: string, value: string) =>
     replaceOnce(html, new RegExp(`(<meta\\s+(?:name|property)="${key}"\\s+content=")[^"]*(")`), escapeHtml(value));
@@ -92,7 +98,7 @@ export async function renderPage(template: string, page: SitePage, origin: strin
   if (description) {
     for (const key of ['description', 'og:description', 'twitter:description']) html = meta(html, key, description);
   }
-  if (parseView(path)!.cardId) {
+  if (view.cardId) {
     html = replaceOnce(html, /()(<\/head>)/, `  <link rel="alternate" type="text/markdown" href="${escapeHtml(path)}.md" title="Cette fiche en Markdown" />\n  `);
   }
   return replaceOnce(html, /(<div id="root">)[\s\S]*?(<\/div>\s*<noscript>)/, body);
