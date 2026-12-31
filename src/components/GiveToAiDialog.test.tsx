@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderAgentMd, renderUpdateMd } from '../agent/agentMd';
 import GiveToAiDialog, { copyPrompt, projectPrompt, siteOrigin, updatePrompt } from './GiveToAiDialog';
 import { Header } from './Header';
+import { captureModalTrigger, initModalTriggerTracking } from './useModalDialog';
 
 const origin = 'https://exemple.test';
 const phrase = 'Lis https://exemple.test/agent.md en entier et suis cette méthode pour lancer mon projet : ';
@@ -70,5 +71,36 @@ describe('Donner à mon IA', () => {
       expect(result.message).toMatch(/^Copie impossible/);
       expect(result.manualText).toBe(text);
     }
+  });
+
+  it('retrouve le bouton cliqué dans WebKit sans casser le focus explicite ni les ouvertures sans clic', () => {
+    class FakeEl {
+      isConnected = true;
+      disabled = false;
+      constructor(public tag: string) {}
+      closest(sel: string) { return sel === '[hidden]' ? null : this.tag === 'BUTTON' ? this : null; }
+      contains() { return false; }
+      getClientRects() { return [{}]; }
+    }
+    const listeners = new Map<string, (e: unknown) => void>();
+    const body = new FakeEl('BODY');
+    const doc = { body, activeElement: body as unknown, addEventListener: (t: string, fn: (e: unknown) => void) => listeners.set(t, fn) };
+    vi.stubGlobal('Element', FakeEl);
+    vi.stubGlobal('HTMLElement', FakeEl);
+    vi.stubGlobal('document', doc);
+    initModalTriggerTracking();
+
+    const dialog = new FakeEl('DIV') as unknown as HTMLElement;
+    const btn = new FakeEl('BUTTON') as unknown as HTMLElement;
+    const menu = new FakeEl('BUTTON') as unknown as HTMLElement;
+
+    listeners.get('click')!({ detail: 1, target: btn });
+    expect(captureModalTrigger(dialog)).toBe(btn);
+    expect(captureModalTrigger(dialog)).toBeNull();
+    listeners.get('click')!({ detail: 1, target: btn });
+    expect(captureModalTrigger(dialog, Date.now() + 10_000)).toBeNull();
+    listeners.get('click')!({ detail: 1, target: btn });
+    doc.activeElement = menu;
+    expect(captureModalTrigger(dialog)).toBe(menu);
   });
 });

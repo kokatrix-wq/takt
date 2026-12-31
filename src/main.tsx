@@ -1,10 +1,12 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { initModalTriggerTracking } from './components/useModalDialog';
 import { loadFirstPage } from './firstPage';
 import { currentAddress, parseView, replaceLegacyAddress } from './navigation';
 import './index.css';
 
+initModalTriggerTracking();
 replaceLegacyAddress();
 
 const root = document.getElementById('root')!;
