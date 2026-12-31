@@ -62,16 +62,20 @@ const DETAIL_LOADERS = new Map(
   ),
 );
 
-const detailCache = new Map<string, Promise<ModelScoreDetails | null>>();
+/** Chargeur mis en cache par id ; un échec est retiré du cache pour permettre une nouvelle tentative. */
+export function createDetailLoader(loaders: ReadonlyMap<string, () => Promise<ModelScoreDetails>>) {
+  const map = new Map<string, Promise<ModelScoreDetails | null>>();
+  return (id: string): Promise<ModelScoreDetails | null> => {
+    const cached = map.get(id);
+    if (cached) return cached;
+    const load = loaders.get(id);
+    if (!load) return Promise.resolve(null);
+    const pending = load();
+    map.set(id, pending);
+    pending.catch(() => map.delete(id));
+    return pending;
+  };
+}
 
 /** Charge le détail de calcul des notes d'une fiche, à la demande. `null` si absent de `mesures.json`. */
-export function loadScoreDetails(id: string): Promise<ModelScoreDetails | null> {
-  const cached = detailCache.get(id);
-  if (cached) return cached;
-  const load = DETAIL_LOADERS.get(id);
-  if (!load) return Promise.resolve(null);
-  const pending = load();
-  detailCache.set(id, pending);
-  pending.catch(() => detailCache.delete(id));
-  return pending;
-}
+export const loadScoreDetails = createDetailLoader(DETAIL_LOADERS);
