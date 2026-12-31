@@ -257,7 +257,7 @@ export function renderUpdateMd(origin: string): string {
     '- **Les écarts**, un par ligne : ce que dit le guide, ce qu’il faudrait, pourquoi, source.',
     '- **Le diff exact**, limité aux lignes concernées. Pas de réécriture, de reformulation ni de remise en forme.',
     '- **À part, ce qui exécute des commandes ou change des réglages** (hooks, scripts, configurations, `.claude/`, `.agents/rules/`) : chaque commande exacte et son effet. Accord distinct ; par défaut, n’y touchez pas.',
-    '- **À part, l’en-tête de `docs/STATE.md` ou de `HANDOFF.md`**, si le Lead change : seulement les lignes d’en-tête qui nomment l’ancien. Accord distinct.',
+    '- **À part, l’en-tête de `docs/STATE.md` ou de `HANDOFF.md`**, si le Lead change : seulement les lignes d’en-tête qui nomment l’ancien, sauf si `HANDOFF.md` est déjà rempli. Accord distinct.',
     '- **Ce que vous ne touchez pas** : valeurs du projet, règles métier, ajouts, contradictions que vous avez vues.',
     '',
     'Attendez la réponse. L’utilisateur peut n’accepter qu’une partie.',
