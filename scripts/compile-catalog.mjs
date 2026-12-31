@@ -6,12 +6,13 @@
  *
  * Déterministe : aucune horloge, aucun réseau. `--check` échoue si une sortie n'est pas à jour.
  */
-import { existsSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RegistrySchema } from '../research/registry.schema.ts';
 import { CARD_TO_ENGINE_HARNESS, ModelCardSchema, PROVIDER_DIRS } from '../src/types/model-card.schema.ts';
 import { ModelSchema, ModelsDataSchema } from '../src/types/schema.ts';
+import { construireDetailsNotation } from './notation.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 /** Date des données V1 (Rapport 02), utilisée tant qu'aucune fiche n'est vérifiée. */
@@ -20,9 +21,21 @@ const SOURCE_REPORT_ID = '02-modeles-capacites';
 
 /** Dossiers de fond (recherche dédiée) : leur présence vaut « revue croisée ». */
 const DOSSIERS_MANIFEST = 'src/data/model-reports/manifest.json';
+const MESURES_FILE = 'research/notation/mesures.json';
+const NOTATION_DETAILS_DIR = 'src/data/notation-details';
 
 const posix = (p) => p.replace(/\\/g, '/');
 const stringify = (value) => `${JSON.stringify(value, null, 2)}\n`;
+
+/** Produit un fichier de détail de calcul par fiche couverte dans `mesures.json`. */
+function compileScoreDetails(root, orderedCards) {
+  const file = join(root, MESURES_FILE);
+  if (!existsSync(file)) return {};
+  const details = construireDetailsNotation(JSON.parse(readFileSync(file, 'utf8')));
+  return Object.fromEntries(
+    orderedCards.flatMap((c) => (details[c.id] ? [[`${NOTATION_DETAILS_DIR}/${c.id}.json`, stringify(details[c.id])]] : [])),
+  );
+}
 
 /** Id de modèle -> date de sa recherche dédiée. Vide sans manifeste. */
 function readReviewDates(root) {
@@ -236,12 +249,15 @@ export function compileCatalog(root = ROOT) {
     })),
   };
 
+  const scoreDetails = compileScoreDetails(root, orderedCards);
+
   return {
     errors,
     outputs: {
       'src/data/models.json': stringify(modelsResult.data),
       'src/data/catalog-meta.json': stringify(meta),
       'research/registry.json': stringify(registry),
+      ...scoreDetails,
     },
   };
 }
@@ -262,6 +278,7 @@ function main() {
     if (current === content) continue;
     stale.push(file);
     if (!check) {
+      mkdirSync(dirname(target), { recursive: true });
       writeFileSync(`${target}.tmp`, content);
       renameSync(`${target}.tmp`, target);
     }

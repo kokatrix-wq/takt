@@ -1,5 +1,6 @@
 import type { ModelCard } from '../types/model-card.schema';
 import type { ModelSpec } from '../types/schema';
+import type { ModelScoreDetails } from '../types/score-detail';
 import catalogMeta from './catalog-meta.json';
 import { MODELS } from './ssot';
 
@@ -47,5 +48,25 @@ export function loadCard(id: string): Promise<ModelCard> {
   const pending = load();
   cache.set(id, pending);
   pending.catch(() => cache.delete(id));
+  return pending;
+}
+
+const DETAIL_LOADERS = new Map(
+  Object.entries(import.meta.glob<ModelScoreDetails>('./notation-details/*.json', { import: 'default' })).map(
+    ([path, load]) => [path.slice(path.lastIndexOf('/') + 1, -'.json'.length), load],
+  ),
+);
+
+const detailCache = new Map<string, Promise<ModelScoreDetails | null>>();
+
+/** Charge le détail de calcul des notes d'une fiche, à la demande. `null` si absent de `mesures.json`. */
+export function loadScoreDetails(id: string): Promise<ModelScoreDetails | null> {
+  const cached = detailCache.get(id);
+  if (cached) return cached;
+  const load = DETAIL_LOADERS.get(id);
+  if (!load) return Promise.resolve(null);
+  const pending = load();
+  detailCache.set(id, pending);
+  pending.catch(() => detailCache.delete(id));
   return pending;
 }

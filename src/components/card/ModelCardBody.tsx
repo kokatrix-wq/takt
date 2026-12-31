@@ -4,6 +4,7 @@ import { getModelDossierMeta } from '../../data/modelReportsLoader';
 import { dossierHref } from '../../dossierLink';
 import type { ModelCard } from '../../types/model-card.schema';
 import type { RoleId } from '../../types/schema';
+import type { ModelScoreDetails } from '../../types/score-detail';
 import { HarnessTag } from '../catalog/ModelBadges';
 import { UNDOCUMENTED, formatDate, formatUsd } from '../catalog/format';
 import { CAPABILITY_BADGES, ROLE_COLUMNS } from '../catalog/roles';
@@ -11,6 +12,7 @@ import { ScoreCell, UNMEASURED_LABEL, borderlineLabel } from '../catalog/ScoreCe
 import { SEVERITY_LABELS } from '../harnessStyles';
 import { IssueRefLinks } from '../IssueRefLinks';
 import { CardTabs } from './CardTabs';
+import { ScoreDetail } from './ScoreDetail';
 import {
   BUG_SEVERITY,
   BUG_STATUS,
@@ -243,7 +245,7 @@ function ScoreTags({ role, entry }: { role: RoleId; entry: RoleScore }) {
   );
 }
 
-function Identity({ card }: { card: ModelCard }) {
+function Identity({ card, scoreDetails }: { card: ModelCard; scoreDetails?: ModelScoreDetails | null }) {
   const { engine } = card;
   return (
     <>
@@ -285,7 +287,7 @@ function Identity({ card }: { card: ModelCard }) {
       </Block>
       <Block title="Notes par rôle">
         {card.roleScores ? (
-          <ul className="grid gap-3 lg:grid-cols-2">
+          <ul className="grid items-start gap-3 lg:grid-cols-2">
             {ROLE_COLUMNS.map((role) => {
               const entry = card.roleScores![role.id];
               const { score, justification } = entry;
@@ -304,6 +306,14 @@ function Identity({ card }: { card: ModelCard }) {
                     <ScoreTags role={role.id} entry={entry} />
                     <p className="mt-0.5 text-[13px] leading-normal sm:leading-relaxed text-ink-secondary">{justification}</p>
                   </div>
+                  {scoreDetails && (
+                    <ScoreDetail
+                      role={role.id}
+                      roleLabel={role.fullLabel}
+                      detail={scoreDetails.roles[role.id]}
+                      tests={scoreDetails.tests}
+                    />
+                  )}
                 </li>
               );
             })}
@@ -792,7 +802,13 @@ const details = [
   { id: 'sources', title: 'Règle injectable et sources', Body: RuleAndSources },
 ] as const;
 
-export function ModelCardBody({ card }: { card: ModelCard }) {
+export function ModelCardBody({
+  card,
+  scoreDetails,
+}: {
+  card: ModelCard;
+  scoreDetails?: ModelScoreDetails | null;
+}) {
   return (
     <CardTabs modelId={card.id} bugCount={card.harnessBugs.length}>
       {(tab) => (
@@ -802,7 +818,7 @@ export function ModelCardBody({ card }: { card: ModelCard }) {
             ({ id, title, Body }) =>
               (tab === id || tab === 'tout') && (
                 <Section key={id} title={title}>
-                  <Body card={card} />
+                  <Body card={card} scoreDetails={scoreDetails} />
                 </Section>
               ),
           )}
