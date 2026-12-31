@@ -118,6 +118,11 @@ describe('mise-a-jour.md', () => {
     expect(update).toContain('Ne proposez pas les autres bugs du catalogue');
   });
 
+  it('traite l’ancien Lead de STATE.md et de HANDOFF.md à part', () => {
+    expect(update).toMatch(/\*\*À part, l’en-tête de `docs\/STATE\.md` ou de `HANDOFF\.md`\*\*.*Accord distinct/);
+    expect(update).toMatch(/Seule exception : les lignes d’en-tête de `STATE\.md` ou de `HANDOFF\.md` acceptées/);
+  });
+
   it('est annoncée par agent.md et par llms.txt', () => {
     expect(text).toContain(`${ORIGIN}/mise-a-jour.md`);
     expect(renderLlmsTxt(ORIGIN)).toContain(`(${ORIGIN}/mise-a-jour.md): `);
