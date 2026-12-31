@@ -15,6 +15,16 @@ interface LoadedCard {
   body: typeof import('./ModelCardBody');
 }
 
+/** Charge la fiche, son corps et son détail ; un échec du seul détail renvoie `null` sans bloquer la fiche. */
+export function loadCardPageData(
+  id: string,
+  { readCard = loadCard, readDetails = loadScoreDetails, readBody = () => import('./ModelCardBody') } = {},
+): Promise<LoadedCard> {
+  return Promise.all([readCard(id), readDetails(id).catch(() => null), readBody()]).then(
+    ([card, scoreDetails, body]) => ({ card, scoreDetails, body }),
+  );
+}
+
 interface ModelCardPageProps {
   meta: CardMeta;
   enabled: boolean;
@@ -38,8 +48,8 @@ export function ModelCardPage({ meta, enabled, onToggleModelInConfig, onClose }:
 
   useEffect(() => {
     let active = true;
-    Promise.all([loadCard(meta.id), loadScoreDetails(meta.id), import('./ModelCardBody')]).then(
-      ([card, scoreDetails, body]) => active && setLoaded({ card, scoreDetails, body }),
+    loadCardPageData(meta.id).then(
+      (data) => active && setLoaded(data),
       () => active && setFailed(true),
     );
     return () => {

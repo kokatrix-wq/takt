@@ -6,12 +6,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 // @ts-expect-error -- Script ESM sans déclaration de types.
 import { construireDetailsNotation } from '../../scripts/notation.mjs';
 import { cardHref } from '../cardLink';
-import { TOP_MODELS, loadCard, loadScoreDetails } from '../data/cards';
+import { TOP_MODELS, createDetailLoader, loadCard, loadScoreDetails } from '../data/cards';
 import type { ModelCard } from '../types/model-card.schema';
 import { RoleIdSchema, type RoleId } from '../types/schema';
 import type { ModelScoreDetails } from '../types/score-detail';
 import skeletonCard from './__fixtures__/skeleton-card.json';
+import * as ModelCardBodyModule from './card/ModelCardBody';
 import { ModelCardBody } from './card/ModelCardBody';
+import { loadCardPageData } from './card/ModelCardPage';
 
 type Effort = 'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max';
 const ALL_ROLES = RoleIdSchema.options;
@@ -191,6 +193,30 @@ describe('rendu et accessibilité de ScoreDetail', () => {
     expect(body).toContain('Bonus et malus');
     expect(body).toContain('Malus de bruit');
     expect(body).toContain('donnerait');
+  });
+
+  it('exprime en points les marges et écarts entre pourcentages, tout en gardant valeurs et seuils en %', () => {
+    const pair = buildDetails({
+      premier: synthModel({ tbs: 79, hle: 68, fc: 52, cwe: 75 }),
+      suivant: synthModel({ tbs: 73.3, hle: 68, fc: 50.8, cwe: 75 }),
+    });
+    const text = renderNotesTab(pair.suivant!)('body').text();
+    expect(text).toContain('(± 4 points)');
+    expect(text).toContain('écart de 5,7 points au premier (79 %, max 4 points)');
+    expect(text).toContain('+4 points sur Test tbs donnerait 5.');
+    expect(text).toContain('à 1,2 point du premier (52 %, tolérance 2 points)');
+    expect(text).not.toMatch(/± \d+(?:,\d+)? %|max \d+(?:,\d+)? %|tolérance \d+(?:,\d+)? %/);
+  });
+
+  it('isole une panne du détail de calcul et ne mémorise pas l’échec en cache', async () => {
+    const card = skeletonCard as unknown as ModelCard;
+    let calls = 0;
+    const readDetails = createDetailLoader(new Map([['synth', () => (++calls === 1 ? Promise.reject(new Error('offline')) : Promise.resolve(synthDetails))]]));
+    const deps = { readCard: () => Promise.resolve(card), readDetails, readBody: () => Promise.resolve(ModelCardBodyModule) };
+    expect(await loadCardPageData('synth', deps)).toEqual({ card, scoreDetails: null, body: ModelCardBodyModule });
+    expect((await loadCardPageData('synth', deps)).scoreDetails).toBe(synthDetails);
+    await loadCardPageData('synth', deps);
+    expect(calls).toBe(2);
   });
 
   it('ne pose aucun aria-label sur un div sans rôle et reste chargé à la demande', () => {

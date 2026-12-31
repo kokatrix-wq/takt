@@ -18,6 +18,13 @@ function fmtVal(value: number, meta?: TestMeta): string {
   return n;
 }
 
+/** Marge ou écart : entre deux valeurs en %, l'écart s'exprime en points. */
+function fmtDelta(value: number, meta?: TestMeta): string {
+  const u = meta?.unite ?? '';
+  if (u === '%' || u.startsWith('% ') || u === 'points') return `${fmt(value)} ${Math.abs(value) < 2 ? 'point' : 'points'}`;
+  return fmtVal(value, meta);
+}
+
 function positionLabel(value: number, [s2, s3, s4]: [number, number, number], meta?: TestMeta): string {
   if (value < s2) return `sous ${fmtVal(s2, meta)}`;
   if (value < s3) return `entre ${fmtVal(s2, meta)} et ${fmtVal(s3, meta)}`;
@@ -96,7 +103,7 @@ function MeasureLine({ measure, advised, tests, extra }: { measure: MeasureDetai
       <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-ink-secondary">
         <TestName id={measure.test} tests={tests} />
         <span className="font-semibold tabular-nums text-ink">{fmtVal(measure.valeur, meta)}</span>
-        {measure.marge != null && <span className="text-xs tabular-nums text-ink-muted">(± {fmtVal(measure.marge, meta)})</span>}
+        {measure.marge != null && <span className="text-xs tabular-nums text-ink-muted">(± {fmtDelta(measure.marge, meta)})</span>}
         {reading.badge && <span className={`rounded border px-1.5 text-[11px] font-medium ${reading.tone}`}>{reading.badge}</span>}
       </p>
       <p className="text-xs text-ink-muted">{reading.text}{extra ? ` · ${extra}` : ''}</p>
@@ -121,13 +128,14 @@ function Step({ label, children }: { label: string; children: ReactNode }) {
 function FiveRuleLine({ rule, current, meta, secondaryName, confirmationThreshold, secondaryMeta }: {
   rule: FiveRuleDetail; current: number; meta?: TestMeta; secondaryName?: string; confirmationThreshold?: number; secondaryMeta?: TestMeta;
 }) {
-  const f = (n: number) => (meta ? fmtVal(n, meta) : fmt(n));
+  const fVal = (n: number) => (meta ? fmtVal(n, meta) : fmt(n));
+  const fDelta = (n: number) => (meta ? fmtDelta(n, meta) : fmt(n));
   const gap = rule.meilleur != null ? Math.max(0, rule.meilleur - current) : null;
   if (rule.obtenu) {
     return (
       <p className="text-ink-strong">
-        <strong>Note 5 obtenue :</strong> {gap === 0 ? 'en tête' : gap != null ? `à ${f(gap)} du premier` : 'dans le groupe de tête'}
-        {rule.meilleur != null && ` (${f(rule.meilleur)}, tolérance ${f(rule.marge)})`}
+        <strong>Note 5 obtenue :</strong> {gap === 0 ? 'en tête' : gap != null ? `à ${fDelta(gap)} du premier` : 'dans le groupe de tête'}
+        {rule.meilleur != null && ` (${fVal(rule.meilleur)}, tolérance ${fDelta(rule.marge)})`}
         {rule.confirme ? ', confirmée par la mesure secondaire.' : `, avec ${rule.nbMesures} mesures.`}
       </p>
     );
@@ -136,7 +144,7 @@ function FiveRuleLine({ rule, current, meta, secondaryName, confirmationThreshol
   if (!rule.baseSuffisante) reasons.push(rule.mesuresMin != null ? 'arrondi à 4 requis' : 'départ à 4 sans bonus requis');
   if (rule.mesuresMin != null && (rule.nbMesures ?? 0) < rule.mesuresMin) reasons.push(`${rule.nbMesures ?? 0} mesure (${rule.mesuresMin} requises)`);
   if (rule.confirme === false && secondaryName && confirmationThreshold != null) reasons.push(`confirmation ${secondaryName} ≥ ${fmtVal(confirmationThreshold, secondaryMeta)} non atteinte`);
-  if (rule.meilleur != null && !rule.procheDuPremier && gap != null) reasons.push(`écart de ${f(gap)} au premier (${f(rule.meilleur)}, max ${f(rule.marge)})`);
+  if (rule.meilleur != null && !rule.procheDuPremier && gap != null) reasons.push(`écart de ${fDelta(gap)} au premier (${fVal(rule.meilleur)}, max ${fDelta(rule.marge)})`);
   return <p>Non atteint : {reasons.join(' ; ') || 'conditions non réunies'}.</p>;
 }
 
@@ -272,7 +280,7 @@ export function ScoreDetail({ role, roleLabel, detail, tests }: { role: RoleId; 
           )}
           <Step label="Marge d’erreur et cas limite">
             {detail.sensibilite.length > 0 ? detail.sensibilite.map((hit, i) => (
-              <p key={i} className="tabular-nums">{hit.sens === 'bas' ? '−' : '+'}{fmtVal(hit.marge, tests[hit.test])} sur {tests[hit.test]?.nom ?? hit.test} donnerait <strong className="font-semibold text-ink-strong">{hit.note}</strong>.</p>
+              <p key={i} className="tabular-nums">{hit.sens === 'bas' ? '−' : '+'}{fmtDelta(hit.marge, tests[hit.test])} sur {tests[hit.test]?.nom ?? hit.test} donnerait <strong className="font-semibold text-ink-strong">{hit.note}</strong>.</p>
             )) : <p>Note stable dans les marges d’erreur des mesures.</p>}
           </Step>
           <Step label="Note finale"><p className="font-semibold tabular-nums text-ink">{detail.note}/5</p></Step>
