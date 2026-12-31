@@ -65,7 +65,7 @@ try {
   // Un dossier par page : `/modeles/gpt-6.3-astra` reste une adresse sans extension malgré ses points.
   const pages = listSitePages();
   const pageFile = (path) => `${path.replace(/\/$/, '')}/index.html`;
-  const template = readFileSync(join(DIST, 'index.html'), 'utf8');
+  const template = readFileSync(join(DIST, 'index.html'), 'utf8').replace(/\r/g, '');
   for (const page of pages) write(pageFile(page.path), await renderPage(template, page, origin));
 
   const expected = [
