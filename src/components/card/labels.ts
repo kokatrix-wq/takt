@@ -78,3 +78,16 @@ export const SOURCE_LABELS: Record<ModelCard['sources'][number]['type'], string>
   github_issue: 'Issues GitHub',
   field_report: 'Retours de terrain',
 };
+
+export const CONFIDENCE_LABELS = { high: 'forte', medium: 'moyenne', low: 'faible' } as const;
+
+const BUG_ORDER = { open: 0, mitigated: 1, fixed: 2 };
+const SEVERITY_ORDER = { critical: 0, high: 1, medium: 2, low: 3 };
+
+/** Bugs ouverts d'abord, puis du plus grave au moins grave. */
+export function sortBugs(bugs: readonly HarnessBug[]): HarnessBug[] {
+  return [...bugs].sort(
+    (a, b) =>
+      BUG_ORDER[a.status] - BUG_ORDER[b.status] || SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity],
+  );
+}

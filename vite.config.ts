@@ -1,5 +1,5 @@
 /// <reference types="vitest/config" />
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -13,6 +13,19 @@ export default defineConfig({
       name: 'takt-og-image-version',
       transformIndexHtml: (html) =>
         versionOgImage(html, readFileSync(new URL('./public/og-image.png', import.meta.url))),
+    },
+    {
+      // `vite preview` ne cherche pas `<adresse>/index.html` ; l'hébergeur, si.
+      name: 'takt-preview-pages',
+      configurePreviewServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          const path = (req.url ?? '/').split('?')[0]!.replace(/\/$/, '');
+          if (/^(?:\/[\w.-]+)+$/.test(path) && !path.includes('..') && existsSync(`dist${path}/index.html`)) {
+            req.url = `${path}/index.html`;
+          }
+          next();
+        });
+      },
     },
   ],
   build: {

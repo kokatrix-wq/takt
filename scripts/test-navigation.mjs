@@ -52,7 +52,7 @@ try {
   await until(directory);
   await evaluate(directory + '.focus()');
   await key('Enter', 13);
-  await until(`document.querySelector('#directory-links a[href^="#dossier="]')`);
+  await until(`document.querySelector('#directory-links a[href^="/dossiers/"]')`);
   await key('Tab', 9);
   await until(`document.activeElement.matches('#directory-links a')`);
   await key('Escape', 27);
@@ -60,39 +60,84 @@ try {
 
   await evaluate('scrollTo({top: 720, behavior: "instant"})');
   await evaluate(directory + '.click()');
-  await click('#directory-links a[href^="#dossier="]');
-  await until(`location.hash.startsWith('#dossier=') && scrollY === 0 && document.querySelector('main article h2')`);
-  const hash = await evaluate('location.hash');
+  await click('#directory-links a[href^="/dossiers/"]');
+  await until(`location.pathname.startsWith('/dossiers/') && scrollY === 0 && document.querySelector('main article h2')`);
+  const dossier = await evaluate('location.pathname');
   await until(directory + ".ariaExpanded === 'false'");
   await evaluate('scrollTo({top: 3000, behavior: "instant"})');
   await click('#takt-tab-configurator');
-  await until(`location.hash === '#section=configurateur' && !${directory} && scrollY === 0`);
+  await until(`location.pathname === '/configurateur' && !${directory} && scrollY === 0`);
   await evaluate('history.back()');
-  await until(`location.hash === '${hash}' && scrollY === 3000`);
+  await until(`location.pathname === '${dossier}' && scrollY === 3000`);
   await evaluate('history.forward()');
-  await until(`location.hash === '#section=configurateur'`);
+  await until(`location.pathname === '/configurateur'`);
   await evaluate('history.back()');
-  await until(`location.hash === '${hash}' && scrollY === 3000`);
+  await until(`location.pathname === '${dossier}' && scrollY === 3000`);
 
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   for (const parent of ['header', 'footer']) {
     await evaluate('scrollTo({top: 650, behavior: "instant"})');
     await click(parent + ' button[aria-label="Revenir en haut de la page"]');
     assert.equal(await evaluate('scrollY'), 0);
-    assert.equal(await evaluate('location.hash'), hash);
+    assert.equal(await evaluate('location.pathname'), dossier);
   }
   await evaluate('history.back()');
-  await until('!location.hash && scrollY === 720');
+  await until("location.pathname === '/' && scrollY === 720");
 
-  await click('main a[href^="#fiche="]');
-  await until(`location.hash.startsWith('#fiche=') && scrollY === 0 && document.activeElement?.id === 'card-heading'`);
-  const firstCard = await evaluate('location.hash');
+  await click('main a[href^="/modeles/"]');
+  await until(`location.pathname.startsWith('/modeles/') && scrollY === 0 && document.activeElement?.id === 'card-heading'`);
+  const firstCard = await evaluate('location.pathname');
   await click('article[aria-labelledby=card-heading] a[aria-label^="Modèle suivant"]');
-  await until(`location.hash !== '${firstCard}' && scrollY === 0 && document.activeElement?.id === 'card-heading'`);
+  await until(`location.pathname !== '${firstCard}' && scrollY === 0 && document.activeElement?.id === 'card-heading'`);
   const length = await evaluate('history.length');
   await click('article[aria-labelledby=card-heading] header button:first-child');
-  await until('!location.hash && scrollY === 720');
+  await until("location.pathname === '/' && scrollY === 720");
   assert.equal(await evaluate('history.length'), length);
+
+  // Anciens liens : remplacés sur place, au chargement comme sur `hashchange`.
+  const address = 'location.pathname + location.hash';
+  await evaluate(`location.hash = '#fiche=gpt-6.3-astra&onglet=notes'`);
+  await until(`${address} === '/modeles/gpt-6.3-astra#onglet=notes' && document.querySelector('#card-tab-notes')?.ariaSelected === 'true'`);
+  // Une seule entrée, à la place des deux fiches ouvertes plus haut.
+  assert.equal(await evaluate('history.length'), length - 1);
+  assert.match(await evaluate('document.title'), /^GPT-6\.3 Astra/);
+  await click('#card-tab-bugs');
+  await until(`${address} === '/modeles/gpt-6.3-astra#onglet=bugs'`);
+  await evaluate('history.back()');
+  await until(`${address} === '/' && !document.querySelector('#card-heading')`);
+  assert.match(await evaluate('document.title'), /^Takt/);
+
+  // Ctrl+clic : le navigateur garde la main, la page courante ne bouge pas.
+  assert.equal(await evaluate(`(() => {
+    const link = document.querySelector('main a[href^="/modeles/"]');
+    let intercepted;
+    addEventListener('click', (e) => { intercepted = e.defaultPrevented; e.preventDefault(); }, { once: true });
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }));
+    return intercepted;
+  })()`), false);
+  assert.equal(await evaluate(address), '/');
+
+  // Tableau : un clic sur la ligne ouvre la fiche sans recharger la page.
+  await evaluate(`window.sameDocument = true; [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Tableau').click()`);
+  await until(`document.querySelector('main tbody tr')`);
+  await click('main tbody tr td:last-child');
+  await until(`location.pathname.startsWith('/modeles/') && window.sameDocument && document.querySelector('#card-heading')`);
+
+  const load = async (path, ready) => {
+    await send('Page.navigate', { url: 'about:blank' });
+    await send('Page.navigate', { url: new URL(path, url).href });
+    await until(`document.readyState === 'complete' && ${ready}`);
+  };
+  await load('/#dossier=gpt-6.2-sol&ancre=source-1', `${address} === '/dossiers/gpt-6.2-sol#ancre=source-1' && document.querySelector('#source-1[data-reader-target]')`);
+  const y = await evaluate('scrollY');
+  assert(y > 0);
+  await evaluate(`location.hash = '#ancre=source-2'`);
+  await until(`document.querySelector('#source-2[data-reader-target]')`);
+  await load('/modeles/gpt-6.3-astra#onglet=mesures', `document.querySelector('#card-tab-mesures')?.ariaSelected === 'true'`);
+  await load('/modeles/inconnu-1.2', `document.querySelector('[role="alert"]')?.textContent.includes('inconnu-1.2')`);
+  await click('[role="alert"] button');
+  await until(`${address} === '/' && !document.querySelector('[role="alert"]')`);
+  await load('/notation#config=invalide', `${address} === '/configurateur#config=invalide' && document.querySelector('[role="alert"]')`);
 
   for (const width of [390, 768, 1024, 1440, 2560]) {
     await resize(width);
@@ -100,7 +145,7 @@ try {
     await until(`document.querySelector('header').offsetHeight === parseFloat(document.documentElement.style.getPropertyValue('--takt-header-h'))`);
     assert(await evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'));
   }
-  console.log('Navigation clavier, Retour/Suivant, logos, fiche et hauteurs vérifiés.');
+  console.log('Navigation clavier, Retour/Suivant, logos, fiche, anciens liens, adresses directes et hauteurs vérifiés.');
 } finally {
   socket.close();
   await fetch(api + 'close/' + tab.id);

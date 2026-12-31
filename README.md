@@ -13,9 +13,9 @@ Une fois votre choix fait, Takt prépare les fichiers qui disent à vos agents (
 | Vous voulez… | Commencez par |
 |---|---|
 | Lancer un projet sans connaître les modèles | [Donner Takt à mon IA](#donner-takt-à-mon-ia) : une phrase à coller |
-| Choisir ou comparer des modèles, preuves à l’appui | Le [Répertoire](https://takt-rose.vercel.app/#section=modeles) |
-| Régler vous-même vos agents et vos fichiers | Le [Configurateur](https://takt-rose.vercel.app/#section=configurateur) |
-| Savoir d’où viennent les notes | La page [Notation](https://takt-rose.vercel.app/#section=notation) |
+| Choisir ou comparer des modèles, preuves à l’appui | Le [Répertoire](https://takt-rose.vercel.app/) |
+| Régler vous-même vos agents et vos fichiers | Le [Configurateur](https://takt-rose.vercel.app/configurateur) |
+| Savoir d’où viennent les notes | La page [Notation](https://takt-rose.vercel.app/notation) |
 
 ## Donner Takt à mon IA
 
@@ -35,7 +35,7 @@ Vous ne savez pas quoi répondre ? La méthode prévoit un choix par défaut. Si
 
 Les packs prêts couvrent les abonnements Claude, ChatGPT (Codex) et Google (Antigravity). Pour les autres, passez par le Configurateur.
 
-**Vous êtes un LLM ?** Lisez <https://takt-rose.vercel.app/agent.md> : la méthode complète et les adresses des packs y sont.
+**Vous êtes un LLM ?** Lisez <https://takt-rose.vercel.app/agent.md> : la méthode complète et les adresses des packs y sont. Pour les données seules : <https://takt-rose.vercel.app/catalog.json> (notes par rôle, prix, contexte, bugs ouverts de chaque modèle), ou une fiche complète en Markdown à `/modeles/<id>.md`.
 
 ## Ce qui rend Takt différent
 
@@ -55,18 +55,18 @@ Les packs prêts couvrent les abonnements Claude, ChatGPT (Codex) et Google (Ant
 
 ### 1. Répertoire (page d’accueil)
 
-Le Répertoire s’ouvre sur les **Modèles** (`#section=modeles`). Il contient aussi les **Orchestrateurs** (`#section=orchestrateurs`) et les **Dossiers de fond**.
+Le Répertoire s’ouvre sur les **Modèles** (`/`). Il contient aussi les **Orchestrateurs** (`/orchestrateurs`) et les **Dossiers de fond**.
 
 - **Catalogue** : les 20 modèles du Top 20, en cartes ou en tableau, avec recherche, tri et filtres combinables : fournisseur, harnais (l’outil qui fait tourner le modèle, comme Claude Code ou Codex), famille de tâches, statut, contexte (la quantité de texte que le modèle peut lire), bugs ouverts, effort (le réglage de réflexion) et capacités. Quelques modèles hors Top 20 sont listés à part, sans fiche détaillée.
-- **Fiche de modèle** : une page entière par modèle, avec un lien direct (`#fiche=<id>`) et 7 onglets : Essentiel, Notes, Mesures, Coûts et limites, Bugs, Sources, Tout afficher. L’onglet Sources contient aussi une règle prête à copier dans vos guides.
+- **Fiche de modèle** : une page entière par modèle, avec sa propre adresse (`/modeles/<id>`) et 7 onglets : Essentiel, Notes, Mesures, Coûts et limites, Bugs, Sources, Tout afficher. L’onglet Sources contient aussi une règle prête à copier dans vos guides.
 - **Comparateur** : 2 ou 3 modèles côte à côte, au choix ou par un duel déjà préparé.
 - **Assistant de choix** : indiquez la tâche. Takt propose un modèle, une alternative, l’effort conseillé et, si possible, un relecteur d’un autre outil et d’un autre fournisseur.
 - **Orchestrateurs** : une fiche pour chacun des 8 outils suivis (Traycer, Paseo, Agent Orchestrator, T3 Code, Orca, Paradev, Conductor, Gas Town), avec recherche et filtres.
 - **Dossiers de fond** :
-  - un dossier de recherche long pour chaque modèle déjà étudié en profondeur (`#dossier=<id>`) ; tous n’en ont pas encore ;
-  - 4 rapports généraux (`#rapport=<id>`) ;
-  - le registre des pièges et de leurs contournements (`#section=pieges`) ;
-  - la page Notation (`#section=notation`).
+  - un dossier de recherche long pour chaque modèle déjà étudié en profondeur (`/dossiers/<id>`) ; tous n’en ont pas encore ;
+  - 4 rapports généraux (`/rapports/<id>`) ;
+  - le registre des pièges et de leurs contournements (`/pieges`) ;
+  - la page Notation (`/notation`).
 
 ### 2. Configurateur `.md`
 
@@ -125,7 +125,7 @@ Le prix compte pour moitié en Data & Éclaireurs, et nulle part ailleurs.
 - **Des mesures manquent** pour une partie des modèles, et aucun test commun ne mesure directement la capacité à diriger d’autres agents.
 - **Les seuils ont été réglés en regardant les modèles qu’ils notent.** Un bon accord entre les deux ne prouve donc pas que l’échelle est juste.
 
-La liste à jour des modèles revus et les limites de la méthode sont sur la page [Notation](https://takt-rose.vercel.app/#section=notation), section « Limites et état d’application » (source : [`src/data/notation.md`](./src/data/notation.md)).
+La liste à jour des modèles revus et les limites de la méthode sont sur la page [Notation](https://takt-rose.vercel.app/notation), section « Limites et état d’application » (source : [`src/data/notation.md`](./src/data/notation.md)).
 
 Les mesures sont dans [`research/notation/mesures.json`](./research/notation/mesures.json). `npm run notation` refait le calcul et `npm run notation -- --check` le compare aux fiches.
 
@@ -133,7 +133,7 @@ Les mesures sont dans [`research/notation/mesures.json`](./research/notation/mes
 
 ## Architecture & Source Unique de Vérité (SSOT)
 
-Takt est une application **100 % statique** : le navigateur ne fait aucun traitement des données sources. Elles sont préparées à l’avance par des scripts. Les packs destinés aux IA (`/packs/…`, en `.zip` et `.md`), `agent.md` et `llms.txt` sont générés à chaque build dans `dist/`, sans être commités ; leur texte vient de `src/agent/` et du même moteur que le Configurateur.
+Takt est une application **100 % statique** : le navigateur ne fait aucun traitement des données sources. Elles sont préparées à l’avance par des scripts. Les packs destinés aux IA (`/packs/…`, en `.zip` et `.md`), `agent.md`, `llms.txt`, `catalog.json` et les fiches `.md` sont générés à chaque build dans `dist/`, sans être commités ; leur texte vient de `src/agent/` et du même moteur que le Configurateur. Le build écrit aussi une page HTML par adresse du site, avec son titre et son contenu : les fiches et les dossiers se lisent sans JavaScript. Les anciens liens (`#fiche=`, `#dossier=`, `#rapport=`, `#section=`) mènent toujours à la bonne page.
 
 La source de chaque modèle est sa fiche dans `data/models/`. `src/data/models.json` est généré : ne le modifiez pas à la main.
 
@@ -187,7 +187,7 @@ npm run ingest:model -- <model-id> "<chemin-du-zip>" --date=AAAA-MM-JJ
 
 1. Dans Google Docs, exportez le document via **Fichier > Télécharger > Page Web (.html, compressé)**.
 2. Lancez `npm run ingest:model -- <model-id> "<chemin-du-zip>" --date=AAAA-MM-JJ`.
-3. Vérifiez le rendu local avec `npm run dev` (menu **Dossiers de fond > Modèles étudiés**, ou lien `#dossier=<model-id>`).
+3. Vérifiez le rendu local avec `npm run dev` (menu **Dossiers de fond > Modèles étudiés**, ou adresse `/dossiers/<model-id>`).
 4. Contrôlez avec `npm run lint`, `npm run typecheck`, `npm run test` et `npm run build`.
 5. Committez les fichiers générés avec le ZIP archivé dans `sources/raw/modeles/<model-id>.zip`.
 
