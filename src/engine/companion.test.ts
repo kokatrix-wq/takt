@@ -26,7 +26,7 @@ import { CONFIG_PRESETS, DEFAULT_CONFIG } from './presets';
 import { buildShareableUrl, decodeConfigFromHash, encodeConfigToHash } from './urlState';
 import type { GeneratorConfig } from '../types/schema';
 
-/** Les 4 presets appliqués à chacun des 8 orchestrateurs. */
+/** Les 6 presets appliqués à chacun des 8 orchestrateurs. */
 function allConfigs(): { label: string; config: GeneratorConfig }[] {
   return ORCHESTRATORS.flatMap((orch) =>
     CONFIG_PRESETS.map((preset) => ({
@@ -522,7 +522,7 @@ describe('Claude Code PreToolUse hook (command executed for real)', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Snippets : cohérence sur 8 orchestrateurs × 4 presets × 2 sopTarget
+// Snippets : cohérence sur 8 orchestrateurs × 6 presets × 2 sopTarget
 // ---------------------------------------------------------------------------
 
 /** Mini-validateur TOML : tables, clés `k = v` uniques, clés racine avant la première table. */
@@ -554,7 +554,7 @@ const PASEO_PROFILE_KEYS = new Set([
   'id', 'name', 'provider', 'model', 'modeId', 'thinkingOptionId', 'systemPrompt', 'notes',
 ]);
 
-describe('Harness snippets across 8 orchestrators × 4 presets × 2 sopTarget', () => {
+describe('Harness snippets across 8 orchestrators × 6 presets × 2 sopTarget', () => {
   it('produces unique, parseable, documented configuration files', () => {
     let checked = 0;
     for (const { label, config } of allConfigs()) {
@@ -645,7 +645,7 @@ describe('Harness snippets across 8 orchestrators × 4 presets × 2 sopTarget', 
         checked += 1;
       }
     }
-    expect(checked).toBe(64);
+    expect(checked).toBe(ORCHESTRATORS.length * CONFIG_PRESETS.length * SOP_TARGETS.length);
   });
 
   it('numbers Antigravity rules continuously when conditional rules are absent', () => {

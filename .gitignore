@@ -22,3 +22,6 @@ Thumbs.db
 
 # Local deepsearch HTML reports
 deepsearch/*.html
+
+# Archives de recherche déposées en local ; la copie intégrée est suivie avec les sources brutes
+deepsearch/*.zip

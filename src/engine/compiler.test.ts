@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
-import { MODELS, ORCHESTRATORS, getModelById, getOrchestratorById, governanceData } from '../data/ssot';
+import { MODELS, ORCHESTRATORS, getModelById, getOrchestratorById, getTargetById, governanceData } from '../data/ssot';
 import {
   DEFAULT_DONE_CHECKS_CMD,
   MAX_DONE_CHECKS_CMD_LENGTH,
@@ -250,8 +250,15 @@ describe('Takt deterministic compiler engine', () => {
 });
 
 describe('C3 — matrice 8 orchestrateurs × 4 presets × 2 densités', () => {
+  const ORIGINAL_PRESET_IDS = [
+    'traycer-reference',
+    'paseo-team-documented',
+    'ao-ci-pipeline',
+    'duo-claude-codex',
+  ];
+  const originalPresets = CONFIG_PRESETS.filter((p) => ORIGINAL_PRESET_IDS.includes(p.id));
   const cases = ORCHESTRATORS.flatMap((orch) =>
-    CONFIG_PRESETS.flatMap((preset) =>
+    originalPresets.flatMap((preset) =>
       (['token-golf', 'documented'] as const).map((density) => ({
         name: `${orch.id} · ${preset.id} · ${density}`,
         config: { ...preset.config, orchestratorId: orch.id, density } satisfies GeneratorConfig,
@@ -261,7 +268,7 @@ describe('C3 — matrice 8 orchestrateurs × 4 presets × 2 densités', () => {
 
   it('couvre exactement 64 cas', () => {
     expect(ORCHESTRATORS.length).toBe(8);
-    expect(CONFIG_PRESETS.length).toBe(4);
+    expect(originalPresets.length).toBe(4);
     expect(cases.length).toBe(64);
   });
 
@@ -271,6 +278,39 @@ describe('C3 — matrice 8 orchestrateurs × 4 presets × 2 densités', () => {
       assertMarkdownWellFormed(result.markdown, name);
       assertRoutingInvariants(config, name);
       expect(result.markdown).toContain('**PR critique**');
+      expect(result.markdown).toMatchSnapshot();
+    });
+  }
+});
+
+describe('D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités', () => {
+  const NEW_PRESET_IDS = ['claude-code-seul', 'petit-budget'];
+  const newPresets = CONFIG_PRESETS.filter((p) => NEW_PRESET_IDS.includes(p.id));
+  const cases = ORCHESTRATORS.flatMap((orch) =>
+    newPresets.flatMap((preset) =>
+      (['token-golf', 'documented'] as const).map((density) => ({
+        name: `${orch.id} · ${preset.id} · ${density}`,
+        config: { ...preset.config, orchestratorId: orch.id, density } satisfies GeneratorConfig,
+      })),
+    ),
+  );
+
+  it('couvre exactement 32 cas', () => {
+    expect(ORCHESTRATORS.length).toBe(8);
+    expect(newPresets.length).toBe(2);
+    expect(cases.length).toBe(32);
+  });
+
+  for (const { name, config } of cases) {
+    it(`${name} : Markdown bien formé, invariants de routage, snapshot`, () => {
+      const result = compileGuide(config);
+      assertMarkdownWellFormed(result.markdown, name);
+      assertRoutingInvariants(config, name);
+      if (config.includeCrossReview) {
+        expect(result.markdown).toContain('**PR critique**');
+      } else {
+        expect(result.markdown).not.toContain('**PR critique**');
+      }
       expect(result.markdown).toMatchSnapshot();
     });
   }
@@ -1014,8 +1054,8 @@ describe('règles injectables (`compactLimit` = `injectableRule`)', () => {
   it.each(DENSITIES)('%s : chaque modèle actif et routable une seule fois, les autres aucune', (density) => {
     marked(() => {
       for (const preset of CONFIG_PRESETS) {
-        // Tout modèle non supporté par l'orchestrateur est aussi coché : il ne doit rien apporter.
-        const orchestrator = getOrchestratorById(preset.config.orchestratorId)!;
+        // Tout modèle non supporté par la cible est aussi coché : il ne doit rien apporter.
+        const orchestrator = getTargetById(preset.config.orchestratorId)!;
         const incompatible = MODELS.filter((m) => getEffectiveHarness(m, orchestrator) === null);
         const config = {
           ...preset.config,
@@ -1084,7 +1124,7 @@ describe('alertes de bugs hors `.md`', () => {
     for (const preset of CONFIG_PRESETS) {
       for (const density of DENSITIES) {
         const config = { ...preset.config, density };
-        const orchestrator = getOrchestratorById(config.orchestratorId)!;
+        const orchestrator = getTargetById(config.orchestratorId)!;
         const without = withPatchedModels(
           () => ({ harnessBugs: [] }),
           () => compileGuide(config),
@@ -1111,7 +1151,7 @@ describe('Presets sur Opus 5.6 et Sonnet 5.6', () => {
 
   it.each(CONFIG_PRESETS)('$id : un ancien lien ou export en 5.5 garde exactement ses modèles et son Lead', ({ config }) => {
     const old = before56(config);
-    expect(old.leadModelId).toBe('claude-opus-5-5');
+    expect(old.leadModelId).toBe(config.leadModelId.replace('5-6', '5-5'));
     const fromLink = decodeConfigFromHash(encodeConfigToHash(old));
     expect(fromLink.warnings).toEqual([]);
     expect(fromLink.config).toEqual(old);
@@ -1150,7 +1190,9 @@ describe('Presets sur Opus 5.6 et Sonnet 5.6', () => {
     ],
   };
 
-  it.each(CONFIG_PRESETS)('$id : la configuration 5.5 d’origine garde exactement son routage', ({ id, config }) => {
+  it.each(CONFIG_PRESETS.filter((p) => p.id in ROUTING_55))(
+    '$id : la configuration 5.5 d’origine garde exactement son routage',
+    ({ id, config }) => {
     const res = compileGuide(before56(config));
     const list = (ids: readonly (string | undefined)[]) => ids.filter(Boolean).join(',');
     expect([
