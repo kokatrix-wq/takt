@@ -1,20 +1,22 @@
-/** Lien profond vers une fiche du Répertoire : `#fiche=<id>`. Partagé entre l'Onglet 1 (alertes) et l'Onglet 2. */
+/** Ancien lien profond vers une fiche (`#fiche=<id>`), toujours accepté et remplacé par `cardHref`. */
 const CARD_HASH_PREFIX = 'fiche=';
 
 export const CARD_TABS = ['essentiel', 'notes', 'mesures', 'couts', 'bugs', 'sources', 'tout'] as const;
 export type CardTab = (typeof CARD_TABS)[number];
 
+/** Onglet porté par le fragment (`#onglet=notes`). */
 export function parseCardTab(hash: string): CardTab {
   const value = new URLSearchParams(hash.replace(/^#/, '')).get('onglet');
   return CARD_TABS.find((tab) => tab === value) ?? 'essentiel';
 }
 
+/** Adresse d'une fiche du Répertoire : `/modeles/<id>`. Partagée entre le Configurateur (alertes) et le Répertoire. */
 export function cardHref(modelId: string, tab: CardTab = 'essentiel'): string {
-  const suffix = tab === 'essentiel' ? '' : `&onglet=${tab}`;
-  return `#${CARD_HASH_PREFIX}${encodeURIComponent(modelId)}${suffix}`;
+  const suffix = tab === 'essentiel' ? '' : `#onglet=${tab}`;
+  return `/modeles/${encodeURIComponent(modelId)}${suffix}`;
 }
 
-/** Id de fiche porté par un fragment d'URL, ou `null`. Ne vérifie pas que la fiche existe. */
+/** Id de fiche porté par un ancien fragment, ou `null`. Ne vérifie pas que la fiche existe. */
 export function parseCardHash(hash: string): string | null {
   const part = hash
     .replace(/^#/, '')

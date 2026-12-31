@@ -23,8 +23,8 @@ import { KnowledgeBaseTab } from './KnowledgeBaseTab';
 
 afterEach(() => vi.unstubAllGlobals());
 
-function renderAppAt(hash: string) {
-  vi.stubGlobal('window', { location: { hash } });
+function renderAppAt(address: string) {
+  vi.stubGlobal('window', { location: new URL(address, 'https://takt.test') });
   return renderToStaticMarkup(<App />);
 }
 
@@ -105,12 +105,13 @@ const SIMULATED_MARKDOWN: Record<string, string> = {
   'mai-code-2.1': '# Note exploratoire MAI-Code 2.1\n\n## Aperçu\n\nModèle backlog.',
 };
 
-describe('lien profond #dossier=<id>', () => {
+describe('adresse /dossiers/<id> et ancien lien #dossier=<id>', () => {
   it('fait l’aller-retour (y compris ids à points) et reste ignoré par le chargeur #config=', () => {
     for (const id of ['gpt-6.2-sol', 'deepseek-v4.1-flash-1214', 'claude-opus-5-6']) {
       const href = dossierHref(id);
-      expect(href).toBe(`#dossier=${id}`);
-      expect(parseDossierHash(href)).toBe(id);
+      expect(href).toBe(`/dossiers/${id}`);
+      expect(readInitialHashState(href)).toMatchObject({ dossierId: id, href });
+      expect(parseDossierHash(`#dossier=${id}`)).toBe(id);
       expect(parseHashChange(href)).toEqual({ kind: 'ignore' });
     }
   });
@@ -132,15 +133,15 @@ describe('lien profond #dossier=<id>', () => {
     expect(withConfig.initialTab).toBe('configurator');
     expect(withConfig.dossierId).toBeNull();
 
-    const withCard = readInitialHashState(`${cardHref('gpt-6.3-astra')}&dossier=gpt-6.2-sol`);
+    const withCard = readInitialHashState('#fiche=gpt-6.3-astra&dossier=gpt-6.2-sol');
     expect(withCard.initialTab).toBe('models');
     expect(withCard.initialSection).toBe('models');
     expect(withCard.cardId).toBe('gpt-6.3-astra');
     expect(withCard.dossierId).toBeNull();
   });
 
-  it('rend App sans plantage sur #dossier=<id> connu ou inconnu', () => {
-    for (const hash of ['#dossier=gpt-6.2-sol', '#dossier=id-inexistant']) {
+  it('rend App sans plantage sur un dossier connu ou inconnu', () => {
+    for (const hash of ['#dossier=gpt-6.2-sol', '/dossiers/gpt-6.2-sol', '/dossiers/id-inexistant']) {
       const html = renderAppAt(hash);
       expect(html).toContain('id="takt-panel-models"');
       expect(html).toContain('aria-controls="directory-links"');
@@ -220,7 +221,7 @@ describe('Dossiers de fond — sous-onglet Modèles', () => {
     );
   });
 
-  it('sélectionne directement le dossier demandé par #dossier=<id> et gère les ids non documentés / inconnus', () => {
+  it('sélectionne directement le dossier demandé et gère les ids non documentés / inconnus', () => {
     const directHtml = renderToStaticMarkup(
       <KnowledgeBaseTab
         initialDossierId="deepseek-v4.1-flash-1214"
@@ -289,8 +290,8 @@ describe('Dossiers de fond — sous-onglet Modèles', () => {
       />,
     );
     const menu = cheerio.load(renderToStaticMarkup(<DocumentLinks href="" dossiers={manyDossiers} />));
-    expect(menu('a[href^="#dossier="]')).toHaveLength(MODELS.length);
-    expect(menu('a[href^="#rapport="]')).toHaveLength(4);
+    expect(menu('a[href^="/dossiers/"]')).toHaveLength(MODELS.length);
+    expect(menu('a[href^="/rapports/"]')).toHaveLength(4);
     expect(menu('time')).toHaveLength(MODELS.length);
     // Tous documentés : plus de section « Modèles sans dossier »
     expect(html).not.toContain('Modèles sans dossier pour le moment');
@@ -304,7 +305,7 @@ describe('Fiche modèle — lien « Lire le dossier de fond »', () => {
     const defaultHtml = renderToStaticMarkup(<DossierLink id={card.id} />);
     const published = MODEL_DOSSIERS.some((d) => d.id === card.id);
     expect(defaultHtml.includes('Lire le dossier de fond')).toBe(published);
-    expect(defaultHtml.includes('#dossier=')).toBe(published);
+    expect(defaultHtml.includes('/dossiers/')).toBe(published);
 
     const absentHtml = renderToStaticMarkup(<DossierLink id={card.id} hasDossier={false} />);
     expect(absentHtml).not.toContain('Lire le dossier de fond');

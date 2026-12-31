@@ -1,6 +1,7 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, ExternalLink, Github, Link2, X } from 'lucide-react';
-import { CONFIGURATOR, HOME, parseView, useNavigation, type View } from './navigation';
+import { CONFIGURATOR, HOME, currentAddress, parseView, useNavigation, type View } from './navigation';
+import { viewTitle } from './pageTitle';
 import { ConfiguratorTab } from './components/ConfiguratorTab';
 import { EncyclopediaTab } from './components/EncyclopediaTab';
 import { Header } from './components/Header';
@@ -41,17 +42,18 @@ export interface InitialState extends View {
   warnings: string[];
 }
 
-export function readInitialHashState(hash?: string): InitialState {
-  const effectiveHash = hash ?? (typeof window !== 'undefined' ? window.location.hash : '');
+/** État de départ d'une adresse du site (`/modeles/x`, `/#config=…`) ; par défaut, celle de la page. */
+export function readInitialHashState(address?: string): InitialState {
+  const effectiveAddress = address ?? (typeof window !== 'undefined' ? currentAddress() : HOME);
   const fallback: InitialState = {
-    ...(parseView(effectiveHash) ?? parseView(HOME)!),
+    ...(parseView(effectiveAddress) ?? parseView(HOME)!),
     config: DEFAULT_CONFIG,
     projectContext: DEFAULT_PROJECT_CONTEXT,
     presetId: CONFIG_PRESETS[0]?.id ?? null,
     banner: null,
     warnings: [],
   };
-  const decoded = decodeConfigFromHash(effectiveHash);
+  const decoded = decodeConfigFromHash(effectiveAddress.replace(/^[^#]*/, ''));
   if (decoded.config) {
     const parts = splitLoadedConfig(decoded.config);
     return {
@@ -143,6 +145,13 @@ export function App() {
   }, []);
   const { view, restoreScroll, followLink, closeCard, navigate } = useNavigation(initial, loadConfig);
   const { initialTab: activeTab, initialSection: section, cardId, dossierId, reportId, href } = view;
+
+  // Titre et adresse canonique suivent la vue : le menu « Partager » des mobiles lit la seconde.
+  useEffect(() => {
+    document.title = viewTitle(view);
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) canonical.href = new URL(view.href, canonical.href).href;
+  }, [view]);
 
   const handleConfigChange = (next: GeneratorConfig, markCustom = true) => {
     setConfig(next);
