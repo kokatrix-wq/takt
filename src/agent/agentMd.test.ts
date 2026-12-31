@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TARGETS } from '../data/ssot';
 import { PACK_DONE_CHECKS_CMD, PACK_PROJECT_CONTEXT, listPacks, packPath } from '../engine/agentPackPaths';
-import { renderAgentMd, renderLlmsTxt } from './agentMd';
+import { renderAgentMd, renderLlmsTxt, renderRobotsTxt, renderSitemapXml } from './agentMd';
 
 const ORIGIN = 'https://exemple.test';
 const text = renderAgentMd(ORIGIN);
@@ -28,7 +28,7 @@ function reachablePaths(): Set<string> {
 }
 
 describe('textes pour le LLM', () => {
-  it.each([renderAgentMd, renderLlmsTxt])('%o est pur et ancré sur l’origine reçue', (render) => {
+  it.each([renderAgentMd, renderLlmsTxt, renderRobotsTxt, renderSitemapXml])('%o est pur et ancré sur l’origine reçue', (render) => {
     expect(render(ORIGIN)).toBe(render(ORIGIN));
     expect(render(ORIGIN)).toContain(`${ORIGIN}/`);
     expect(render(ORIGIN)).not.toMatch(/undefined|vercel\.app/);
@@ -73,5 +73,24 @@ describe('llms.txt', () => {
     const sections = lines.slice(lines.findIndex((l) => l.startsWith('## ')));
     for (const line of sections) expect(line).toMatch(/^## |^- \[[^\]]+\]\(https:\/\/[^)]+\): /);
     expect(sections[1]).toContain(`(${ORIGIN}/agent.md)`);
+  });
+});
+
+describe('robots.txt', () => {
+  it('autorise le crawl et pointe vers le sitemap sur l’origine reçue', () => {
+    const robots = renderRobotsTxt(ORIGIN);
+    expect(robots).toContain('User-agent: *\nAllow: /');
+    expect(robots).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);
+  });
+});
+
+describe('sitemap.xml', () => {
+  it('est un XML valide listant la racine avec une date ISO', () => {
+    const xml = renderSitemapXml(ORIGIN);
+    expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>');
+    expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
+    expect(xml).toContain(`<loc>${ORIGIN}/</loc>`);
+    expect(xml).toMatch(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+    expect(xml).toContain('</urlset>');
   });
 });

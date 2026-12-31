@@ -1,5 +1,5 @@
 /**
- * Écrit dans dist/ les packs pré-générés (.zip et .md), agent.md et llms.txt. À lancer après `vite build`.
+ * Écrit dans dist/ les packs pré-générés (.zip et .md), agent.md, llms.txt, robots.txt et sitemap.xml. À lancer après `vite build`.
  * Vite sert uniquement à charger les sources TypeScript.
  */
 import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -33,7 +33,7 @@ const server = await createServer({
 try {
   const { listPacks, packPath } = await server.ssrLoadModule('/src/engine/agentPackPaths.ts');
   const { buildAgentPack, resolvePackOrigin } = await server.ssrLoadModule('/src/engine/agentPack.ts');
-  const { renderAgentMd, renderLlmsTxt } = await server.ssrLoadModule('/src/agent/agentMd.ts');
+  const { renderAgentMd, renderLlmsTxt, renderRobotsTxt, renderSitemapXml } = await server.ssrLoadModule('/src/agent/agentMd.ts');
 
   rmSync(join(DIST, 'packs'), { recursive: true, force: true });
   const packs = listPacks();
@@ -46,13 +46,21 @@ try {
   const origin = resolvePackOrigin(process.env);
   write('/agent.md', renderAgentMd(origin));
   write('/llms.txt', renderLlmsTxt(origin));
+  write('/robots.txt', renderRobotsTxt(origin));
+  write('/sitemap.xml', renderSitemapXml(origin));
 
-  const expected = ['/agent.md', '/llms.txt', ...packs.flatMap((ref) => [packPath(ref, 'zip'), packPath(ref, 'md')])];
+  const expected = [
+    '/agent.md',
+    '/llms.txt',
+    '/robots.txt',
+    '/sitemap.xml',
+    ...packs.flatMap((ref) => [packPath(ref, 'zip'), packPath(ref, 'md')]),
+  ];
   const missing = expected.filter((path) => !statSync(join(DIST, path), { throwIfNoEntry: false })?.size);
   if (packs.length === 0 || missing.length > 0) {
     throw new Error(`Packs manquants ou vides : ${missing.join(', ') || 'aucun pack listé'}.`);
   }
-  console.log(`✓ ${packs.length} packs (.zip et .md), agent.md et llms.txt écrits dans dist/ (origine : ${origin}).`);
+  console.log(`✓ ${packs.length} packs (.zip et .md), agent.md, llms.txt, robots.txt et sitemap.xml écrits dans dist/ (origine : ${origin}).`);
 } finally {
   await server.close();
 }

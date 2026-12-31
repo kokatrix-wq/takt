@@ -192,3 +192,32 @@ export function renderLlmsTxt(origin: string): string {
     `- [Dépôt GitHub](${REPO_URL}): code source, données et README`,
   ].join('\n')}\n`;
 }
+
+/** Date ISO la plus récente parmi les jeux de données du site. */
+function latestDataDate(): string {
+  return [modelsData.updatedAt, orchestratorsData.updatedAt, standaloneData.updatedAt].sort().at(-1)!;
+}
+
+/** `robots.txt` : autorise l'indexation du site et indique l'adresse du sitemap. */
+export function renderRobotsTxt(origin: string): string {
+  return `${[
+    'User-agent: *',
+    'Allow: /',
+    '',
+    `Sitemap: ${origin}/sitemap.xml`,
+  ].join('\n')}\n`;
+}
+
+/** `sitemap.xml` : ne liste que la page racine (les routes `#…` ne sont pas indexables séparément). */
+export function renderSitemapXml(origin: string): string {
+  const escaped = `${origin}/`.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return `${[
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    '  <url>',
+    `    <loc>${escaped}</loc>`,
+    `    <lastmod>${latestDataDate()}</lastmod>`,
+    '  </url>',
+    '</urlset>',
+  ].join('\n')}\n`;
+}

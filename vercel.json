@@ -4,7 +4,7 @@
   "framework": "vite",
   "rewrites": [
     {
-      "source": "/((?!reports/|assets/|packs/|.*\\.(?:md|txt|zip)$).*)",
+      "source": "/((?!reports/|assets/|packs/|.*\\.(?:md|txt|zip|xml)$).*)",
       "destination": "/index.html"
     }
   ],
@@ -20,6 +20,14 @@
     {
       "source": "/llms.txt",
       "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }]
+    },
+    {
+      "source": "/robots.txt",
+      "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }]
+    },
+    {
+      "source": "/sitemap.xml",
+      "headers": [{ "key": "Content-Type", "value": "application/xml; charset=utf-8" }]
     }
   ]
 }
