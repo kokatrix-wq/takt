@@ -200,6 +200,7 @@ export function sortEntries(entries) {
  */
 export function filterKnownMovements(existing, incoming) {
   const ordered = sortEntries(existing);
+  const latestScaleDate = ordered.find((e) => e.type === 'scale')?.date ?? null;
   const latestScoreAfter = new Map();
   const latestStatusAfter = new Map();
   const knownNewModels = new Set();
@@ -208,6 +209,7 @@ export function filterKnownMovements(existing, incoming) {
 
   for (const entry of ordered) {
     if (entry.type === 'score') {
+      if (latestScaleDate !== null && entry.date < latestScaleDate) continue;
       const k = `${entry.model}|${entry.role}`;
       if (!latestScoreAfter.has(k)) latestScoreAfter.set(k, { date: entry.date, after: entry.after });
     } else if (entry.type === 'status') {
