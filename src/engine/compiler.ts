@@ -4,6 +4,7 @@ import {
   getModelById,
   getTargetById,
   governanceData,
+  latestDataDate,
 } from '../data/ssot';
 import {
   GeneratorConfigSchema,
@@ -465,7 +466,7 @@ function buildAutoModelsBlock(
 
   const lines: string[] = [
     '<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->',
-    `## Actifs (${governanceData.updatedAt})`,
+    `## Actifs (${latestDataDate()})`,
   ];
 
   if (sortedHarnesses.length === 0) {
@@ -895,7 +896,7 @@ export function compileGuide(inputConfig: GeneratorConfig): CompiledGuideResult 
   if (config.includeAutoModelsBlock) {
     sections.push(buildAutoModelsBlock(routableModels, orchestrator, compact));
   } else if (!compact) {
-    sections.push(`*Données SSOT : ${governanceData.updatedAt}*`);
+    sections.push(`*Données SSOT : ${latestDataDate()}*`);
   }
 
   const markdown = `${sections.join('\n\n')}\n`;

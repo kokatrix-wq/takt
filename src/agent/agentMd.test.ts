@@ -86,6 +86,11 @@ describe('mise-a-jour.md', () => {
     for (const target of TARGETS) {
       const path = target.targetFile.bundlePath;
       expect(update).toContain(`| \`${target.id}\` | \`${path}\` |`);
+      for (const pack of listPacks().filter((p) => p.targetId === target.id).slice(0, 2)) {
+        for (const { path: file, content } of buildAgentPack(pack).files) {
+          if (/^(AGENTS|docs\/CHANTIER)\.md$/.test(file)) expect(content, `${target.id} ${file}`).toMatch(pattern);
+        }
+      }
       const { files } = buildAgentPack(listPacks().find((p) => p.targetId === target.id)!);
       const guide = files.find((f) => f.path === path)!.content;
       expect(guide, target.id).toMatch(pattern);
@@ -109,7 +114,13 @@ describe('mise-a-jour.md', () => {
   it('attend l’accord, protège ce qui appartient au projet et sait s’arrêter', () => {
     expect(update.indexOf('attendre l’accord')).toBeLessThan(update.indexOf('## 8. Appliquer'));
     expect(update).toMatch(/Ne modifiez jamais les règles métier, les valeurs du projet, les ajouts de l’utilisateur/);
-    expect(update).toMatch(/\*\*Rien à changer \?\*\* .*arrêtez-vous/);
+    expect(update).toMatch(/\*\*Rien à changer \?\*\* .*arrêtez-vous, sans suggestion/);
+    expect(update).toContain('Ne proposez pas les autres bugs du catalogue');
+  });
+
+  it('traite l’ancien Lead de STATE.md et de HANDOFF.md à part', () => {
+    expect(update).toMatch(/\*\*À part, l’en-tête de `docs\/STATE\.md` ou de `HANDOFF\.md`\*\*.*Accord distinct/);
+    expect(update).toMatch(/Seule exception : les lignes d’en-tête de `STATE\.md` ou de `HANDOFF\.md` acceptées/);
   });
 
   it('est annoncée par agent.md et par llms.txt', () => {

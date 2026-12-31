@@ -2,7 +2,7 @@ import { strToU8, unzipSync } from 'fflate';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
 import { describe, expect, it } from 'vitest';
-import { ORCHESTRATORS, TARGETS, getTargetById, governanceData } from '../data/ssot';
+import { ORCHESTRATORS, TARGETS, getTargetById, latestDataDate } from '../data/ssot';
 import {
   DEFAULT_PACK_ORIGIN,
   buildAgentPack,
@@ -81,7 +81,7 @@ describe('pack pré-généré', () => {
       'Traycer',
       'Claude Code, Codex / ChatGPT Work',
       'gros chantier',
-      governanceData.updatedAt,
+      latestDataDate(),
       'attendez son accord',
       'Fusionnez',
       '{{NOM_PROJET}}',

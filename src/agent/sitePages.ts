@@ -4,13 +4,12 @@ import { CATALOG_UPDATED_AT, TOP_MODELS, getCardMeta } from '../data/cards';
 import changelogLatest from '../data/changelog-latest.json';
 import { MODEL_DOSSIERS } from '../data/modelReportsLoader';
 import reportsManifest from '../data/reports/manifest.json';
-import { ORCHESTRATORS, governanceData, orchestratorsData } from '../data/ssot';
+import { ORCHESTRATORS, governanceData, latestDataDate, orchestratorsData } from '../data/ssot';
 import { dossierHref, reportHref } from '../dossierLink';
 import {
   CHANGELOG_PAGE, CONFIGURATOR, HOME, NOTATION_PAGE, ORCHESTRATORS_PAGE, PITFALLS_PAGE, parseView,
 } from '../navigation';
 import { viewTitle } from '../pageTitle';
-import { latestDataDate } from './agentMd';
 
 export interface SitePage {
   /** Adresse sur le site (`/modeles/<id>`). */

@@ -1,5 +1,5 @@
 import { strToU8, zipSync, type Zippable } from 'fflate';
-import { governanceData } from '../data/ssot';
+import { latestDataDate } from '../data/ssot';
 import { PROJECT_CONTEXT_LIMITS, type GeneratorConfig, type HarnessId } from '../types/schema';
 import { sanitizeDoneChecksCmd, toInlineCode, type CompiledGuideResult } from './compiler';
 import {
@@ -248,7 +248,7 @@ function buildInstallMarkdown(
   const lines: string[] = [
     `# Installation du pack Takt — ${orch.name} · ${project.projectName}`,
     '',
-    `> Pack généré par Takt (données du ${governanceData.updatedAt}). Ce guide décrit où placer chaque fichier et comment vérifier l’installation.`,
+    `> Pack généré par Takt (données du ${latestDataDate()}). Ce guide décrit où placer chaque fichier et comment vérifier l’installation.`,
     '',
     '## ⚠️ FUSIONNER, ne jamais écraser',
     '',
@@ -420,7 +420,7 @@ export function buildInstallPack(
 
 /** Date fixe des entrées ZIP (date SSOT, midi heure locale : les champs DOS lus par fflate sont locaux). */
 function fixedZipDate(): Date {
-  const [y, m, d] = governanceData.updatedAt.split('-').map(Number);
+  const [y, m, d] = latestDataDate().split('-').map(Number);
   return new Date(y!, (m ?? 1) - 1, d ?? 1, 12, 0, 0);
 }
 

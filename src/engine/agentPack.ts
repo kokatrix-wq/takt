@@ -2,7 +2,7 @@
  * Contenu d'un pack pré-généré : ses fichiers, son ZIP et sa version « un seul fichier » en Markdown.
  * Module pur : ni React, ni E/S, ni date, ni hasard.
  */
-import { TARGETS, governanceData } from '../data/ssot';
+import { TARGETS, governanceData, latestDataDate } from '../data/ssot';
 import {
   PACK_DONE_CHECKS_CMD,
   PACK_PROJECT_CONTEXT,
@@ -81,7 +81,7 @@ export function renderPackMarkdown(ref: PackHeader, files: readonly InstallPackF
     `- **Cible :** ${ref.targetName}`,
     `- **Abonnements :** ${subscriptions.join(', ')}`,
     `- **Taille :** ${SIZE_LABELS[ref.size]}`,
-    `- **Données du :** ${governanceData.updatedAt}`,
+    `- **Données du :** ${latestDataDate()}`,
     '',
     '> **Avant d’écrire :** montrez à l’utilisateur la liste des fichiers et attendez son accord. Fusionnez avec les fichiers existants au lieu de les remplacer.' +
       (placeholders.length > 0
