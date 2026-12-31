@@ -1,15 +1,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cardHref } from '../../cardLink';
-import { TOP_MODELS, loadCard, type CardMeta } from '../../data/cards';
+import { TOP_MODELS, loadCard, loadScoreDetails, type CardMeta } from '../../data/cards';
 import { getModelById } from '../../data/ssot';
 import type { ModelCard } from '../../types/model-card.schema';
 import type { HarnessId } from '../../types/schema';
+import type { ModelScoreDetails } from '../../types/score-detail';
 import { ChunkErrorBoundary } from '../ChunkErrorBoundary';
 import { ConfigToggle, modelName, OpenBugsBadge, StatusBadge, VerifiedBadge } from '../catalog/ModelBadges';
 
 interface LoadedCard {
   card: ModelCard;
+  scoreDetails: ModelScoreDetails | null;
   body: typeof import('./ModelCardBody');
 }
 
@@ -36,8 +38,8 @@ export function ModelCardPage({ meta, enabled, onToggleModelInConfig, onClose }:
 
   useEffect(() => {
     let active = true;
-    Promise.all([loadCard(meta.id), import('./ModelCardBody')]).then(
-      ([card, body]) => active && setLoaded({ card, body }),
+    Promise.all([loadCard(meta.id), loadScoreDetails(meta.id), import('./ModelCardBody')]).then(
+      ([card, scoreDetails, body]) => active && setLoaded({ card, scoreDetails, body }),
       () => active && setFailed(true),
     );
     return () => {
@@ -139,7 +141,7 @@ export function ModelCardPage({ meta, enabled, onToggleModelInConfig, onClose }:
         </div>
       ) : loaded ? (
         <ChunkErrorBoundary {...failure} wrapperClassName="p-4">
-          <loaded.body.ModelCardBody card={loaded.card} />
+          <loaded.body.ModelCardBody card={loaded.card} scoreDetails={loaded.scoreDetails} />
         </ChunkErrorBoundary>
       ) : (
         <div className="px-4 sm:px-6">{loading}</div>

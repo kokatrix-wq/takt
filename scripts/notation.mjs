@@ -37,6 +37,7 @@ const ECART_DE_PREUVES = 1.5;
 const SEUIL_PRECISION = 40;
 const SOURCES_DE_PRECISION = ['coderabbit', 'qodex'];
 
+const SEUILS_ARRONDI = [1.5, 2.5, 3.5];
 const borner = (valeur, min, max) => Math.max(min, Math.min(max, valeur));
 
 function lireMesure(modele, test, role) {
@@ -53,7 +54,10 @@ function lireMesure(modele, test, role) {
   const haut = disponibles.filter((cle) => EFFORTS[cle] > cible).sort((a, b) => EFFORTS[a] - EFFORTS[b])[0];
   if (bas && haut) {
     const valeur = valeurs[bas] + (valeurs[haut] - valeurs[bas]) * (cible - EFFORTS[bas]) / (EFFORTS[haut] - EFFORTS[bas]);
-    return { test, valeur, lecture: 'interpolé', effort: `${bas}–${haut}` };
+    return {
+      test, valeur, lecture: 'interpolé', effort: `${bas}–${haut}`,
+      bornes: { bas: { effort: bas, valeur: valeurs[bas] }, haut: { effort: haut, valeur: valeurs[haut] } },
+    };
   }
   if (bas) return { test, valeur: valeurs[bas], lecture: 'plus bas', effort: bas };
   if (haut) return { test, valeur: valeurs[haut], lecture: 'plus haut', effort: haut };
@@ -97,55 +101,127 @@ function preparerRole(modele, role) {
   return { mesures, principale, secondaire, capture, comparable };
 }
 
+function detailMesure(mesure, avecNiveau = false) {
+  const out = {
+    test: mesure.test, valeur: mesure.valeur, lecture: mesure.lecture,
+    ...(mesure.effort ? { effort: mesure.effort } : {}),
+    ...(mesure.bornes ? { bornes: mesure.bornes } : {}),
+    marge: MARGES_DE_MESURE[mesure.test] ?? null,
+  };
+  if (avecNiveau) {
+    out.niveau = niveau(mesure);
+    if (mesure.test === 'prix') out.paliersPrix = PRIX_ENTREE;
+    else if (mesure.test in REPERES) out.seuilsNiveau = [REPERES[mesure.test][0], (REPERES[mesure.test][0] + REPERES[mesure.test][1]) / 2, REPERES[mesure.test][1]];
+  }
+  return out;
+}
+
 function noteGrille(role, preuves, meilleur) {
   const { principale, secondaire, capture } = preuves;
-  if (!principale) return secondaire ? borner(Math.round(niveau(secondaire)), 1, 4) : 3;
+  const { principale: testPrincipal, secondaire: testSecondaire, seuils, confirmation, marge } = GRILLES[role];
+  const baseDetail = { testPrincipal, testSecondaire, seuils, seuilConfirmation: confirmation, capture: null, ajustements: [], ajustementTotal: 0 };
+  if (!principale) {
+    const base = secondaire ? borner(Math.round(niveau(secondaire)), 1, 4) : 3;
+    return {
+      note: base,
+      detail: {
+        ...baseDetail, principale: null, seuilsArrondi: SEUILS_ARRONDI, base, noteApresAjustement: base, regleDu5: null,
+        secondaire: secondaire ? { ...detailMesure(secondaire, true), seuilConfirmation: confirmation, confirme: secondaire.valeur >= confirmation } : null,
+      },
+    };
+  }
 
-  const { seuils, confirmation, marge } = GRILLES[role];
   const base = 1 + seuils.filter((seuil) => principale.valeur >= seuil).length;
   const confirme = secondaire != null && secondaire.valeur >= confirmation;
-  if (base === 4 && confirme && principale.valeur >= meilleur - marge) return 5;
+  const procheDuPremier = Number.isFinite(meilleur) && principale.valeur >= meilleur - marge;
+  const estCinq = base === 4 && confirme && procheDuPremier;
+  const regleDu5 = { meilleur: Number.isFinite(meilleur) ? meilleur : null, marge, baseSuffisante: base === 4, confirme, procheDuPremier, obtenu: estCinq };
 
   // Le bonus ou malus ajuste la grille dans [1, 4]. Le 5 suit sa propre règle.
+  const ajustements = [];
+  const reglesAjustement = role === 'ui_systems'
+    ? [{ test: testSecondaire, delta: 1, operateur: '>=', seuil: confirmation }, { test: testSecondaire, delta: -1, operateur: '<', seuil: SEUIL_VIBE_BAS }]
+    : role === 'surgeons'
+      ? [{ test: testSecondaire, delta: 1, operateur: '>=', seuil: confirmation }, { test: 'mm', delta: 1, operateur: '>=', seuil: SEUIL_CAPTURE_HAUT }, { test: 'mm', delta: -1, operateur: '<', seuil: SEUIL_CAPTURE_BAS }]
+      : [];
   let ajustement = 0;
   if (role === 'ui_systems' && secondaire) {
+    if (confirme) ajustements.push({ test: testSecondaire, valeur: secondaire.valeur, delta: 1, operateur: '>=', seuil: confirmation });
+    if (secondaire.valeur < SEUIL_VIBE_BAS) ajustements.push({ test: testSecondaire, valeur: secondaire.valeur, delta: -1, operateur: '<', seuil: SEUIL_VIBE_BAS });
     ajustement = Number(confirme) - Number(secondaire.valeur < SEUIL_VIBE_BAS);
   }
   if (role === 'surgeons') {
-    ajustement = Number(confirme || (capture != null && capture.valeur >= SEUIL_CAPTURE_HAUT)) -
-      Number(capture != null && capture.valeur < SEUIL_CAPTURE_BAS);
+    const bonusCapture = capture != null && capture.valeur >= SEUIL_CAPTURE_HAUT;
+    const malusCapture = capture != null && capture.valeur < SEUIL_CAPTURE_BAS;
+    if (confirme) ajustements.push({ test: testSecondaire, valeur: secondaire.valeur, delta: 1, operateur: '>=', seuil: confirmation });
+    if (bonusCapture) ajustements.push({ test: 'mm', valeur: capture.valeur, delta: 1, operateur: '>=', seuil: SEUIL_CAPTURE_HAUT, plafonneAvecBonus: confirme });
+    if (malusCapture) ajustements.push({ test: 'mm', valeur: capture.valeur, delta: -1, operateur: '<', seuil: SEUIL_CAPTURE_BAS });
+    ajustement = Number(confirme || bonusCapture) - Number(malusCapture);
   }
-  return borner(base + ajustement, 1, 4);
+  const noteApresAjustement = borner(base + ajustement, 1, 4);
+  return {
+    note: estCinq ? 5 : noteApresAjustement,
+    detail: {
+      ...baseDetail, principale: detailMesure(principale), base, capture: capture ? detailMesure(capture) : null,
+      secondaire: secondaire ? { ...detailMesure(secondaire), seuilConfirmation: confirmation, confirme } : null,
+      ajustements, ajustementTotal: ajustement, ...(reglesAjustement.length ? { reglesAjustement } : {}), noteApresAjustement, regleDu5,
+    },
+  };
 }
 
 function noterRole(modele, role, preuves, meilleur) {
   const { mesures, moyenne } = preuves;
+  const effortConseille = modele.effortsConseilles[role];
   const aMesure = (test) => mesures.some((mesure) => mesure.test === test);
+  const grille = GRILLES[role];
+  const mode = grille ? 'grille' : 'moyenne';
   // Le prix seul ne prouve pas la capacité Data. Un auditeur non mesuré vaut 2.
   if (!mesures.length || (role === 'data_scouts' && !aMesure('atlas'))) {
-    return { mesures, note: role === 'auditor' ? 2 : 3, non_mesure: true };
+    const note = role === 'auditor' ? 2 : 3;
+    const testsAttendus = grille ? [grille.principale, grille.secondaire, ...(role === 'surgeons' ? ['mm'] : [])] : MOYENNES[role];
+    return {
+      mesures, note, non_mesure: true,
+      detail: {
+        mode, effortConseille, nonMesure: true, note, testsAttendus,
+        ...(role === 'data_scouts' && mesures.length ? { testRequisAbsent: 'atlas' } : {}),
+        mesures: mesures.map((m) => detailMesure(m)),
+      },
+    };
   }
 
-  let note;
-  if (GRILLES[role]) {
-    note = noteGrille(role, preuves, meilleur);
+  let note, detail;
+  if (grille) {
+    const res = noteGrille(role, preuves, meilleur);
+    note = res.note;
+    detail = { mode, effortConseille, nonMesure: false, ...res.detail };
   } else {
-    note = borner(Math.floor(moyenne + 0.5 + 1e-9), 1, 4);
-    if (note === 4 && mesures.length >= 2 && moyenne >= meilleur - MARGE_MOYENNE_POUR_5) note = 5;
+    const brut = Math.floor(moyenne + 0.5 + 1e-9);
+    const arrondi = borner(brut, 1, 4);
+    const procheDuPremier = Number.isFinite(meilleur) && moyenne >= meilleur - MARGE_MOYENNE_POUR_5;
+    const estCinq = arrondi === 4 && mesures.length >= 2 && procheDuPremier;
+    note = estCinq ? 5 : arrondi;
+    detail = {
+      mode, effortConseille, nonMesure: false, mesures: mesures.map((m) => detailMesure(m, true)),
+      moyenne, arrondi, arrondiBorne: brut !== arrondi, seuilsArrondi: SEUILS_ARRONDI,
+      regleDu5: { meilleur: Number.isFinite(meilleur) ? meilleur : null, marge: MARGE_MOYENNE_POUR_5, mesuresMin: 2, nbMesures: mesures.length, baseSuffisante: arrondi === 4, procheDuPremier, obtenu: estCinq },
+    };
   }
 
-  const preuveIncomplete = (role === 'ui_systems' && !aMesure('elo')) ||
-    (role === 'builders' && !aMesure('cai')) || (role === 'data_scouts' && !aMesure('prix'));
-  const plafond = preuveIncomplete && note > 3;
+  const testManquant = role === 'ui_systems' && !aMesure('elo') ? 'elo' : role === 'builders' && !aMesure('cai') ? 'cai' : role === 'data_scouts' && !aMesure('prix') ? 'prix' : null;
+  const plafond = testManquant != null && note > 3;
+  const noteAvantPlafond = note;
   if (plafond) note = 3;
 
   // Deux organismes doivent constater une précision sous 40 % sur des PR réelles.
-  const bruit = role === 'auditor' && SOURCES_DE_PRECISION.every((test) => {
-    const mesure = lireMesure(modele, test, role);
-    return mesure != null && mesure.valeur < SEUIL_PRECISION;
-  });
+  const mesuresPrecision = role === 'auditor' ? SOURCES_DE_PRECISION.map((test) => lireMesure(modele, test, role)) : [];
+  const bruit = role === 'auditor' && mesuresPrecision.every((mesure) => mesure != null && mesure.valeur < SEUIL_PRECISION);
+  const noteAvantBruit = note;
   if (bruit) note = Math.max(1, note - 1);
-  return { mesures, note, non_mesure: false, plafond, bruit };
+
+  detail.plafond = testManquant ? { max: 3, applique: plafond, noteAvant: noteAvantPlafond, testManquant } : null;
+  detail.bruit = bruit ? { applique: true, delta: -1, seuil: SEUIL_PRECISION, noteAvant: noteAvantBruit, mesures: mesuresPrecision.map((m) => detailMesure(m)) } : null;
+  detail.note = note;
+  return { mesures, note, non_mesure: false, plafond, bruit, detail };
 }
 
 function notesBrutes(modeles) {
@@ -177,6 +253,7 @@ export function calculerNotation({ modeles }) {
   const resultats = notesBrutes(modeles);
   for (const [id, modele] of Object.entries(modeles)) {
     const limites = Object.fromEntries(ROLES.map((role) => [role, new Set()]));
+    const sensibilite = Object.fromEntries(ROLES.map((role) => [role, []]));
     // Faire varier un test à la fois, à tous ses efforts. Le meilleur est recalculé.
     for (const [test, marge] of Object.entries(MARGES_DE_MESURE)) {
       if (!modele.valeurs[test]) continue;
@@ -187,23 +264,65 @@ export function calculerNotation({ modeles }) {
         const variante = { ...modele, valeurs: { ...modele.valeurs, [test]: valeurs } };
         const notes = notesBrutes({ ...modeles, [id]: variante })[id];
         for (const role of ROLES) {
-          if (notes[role].note !== resultats[id][role].note) limites[role].add(notes[role].note);
+          if (notes[role].note !== resultats[id][role].note) {
+            limites[role].add(notes[role].note);
+            sensibilite[role].push({ test, marge, sens: delta < 0 ? 'bas' : 'haut', note: notes[role].note });
+          }
         }
       }
     }
     for (const role of ROLES) {
       const cellule = resultats[id][role];
       const limite_avec = [...limites[role]].sort((a, b) => a - b);
+      const conf = confiance(cellule, limite_avec);
       resultats[id][role] = {
         note: cellule.note,
         non_mesure: cellule.non_mesure,
         limite_avec,
-        confiance: confiance(cellule, limite_avec),
-        mesures: cellule.mesures,
+        confiance: conf,
+        mesures: cellule.mesures.map(({ test, valeur, lecture, effort }) =>
+          effort ? { test, valeur, lecture, effort } : { test, valeur, lecture },
+        ),
+        detail: { ...cellule.detail, confiance: conf, sensibilite: sensibilite[role] },
       };
     }
   }
   return resultats;
+}
+
+function collecterTestsDetail(detail, ids) {
+  for (const cle of ['testPrincipal', 'testSecondaire', 'testRequisAbsent']) {
+    if (detail[cle]) ids.add(detail[cle]);
+  }
+  for (const id of detail.testsAttendus ?? []) ids.add(id);
+  for (const item of [detail.principale, detail.secondaire, detail.capture, ...(detail.mesures ?? []), ...(detail.ajustements ?? []), ...(detail.reglesAjustement ?? []), ...(detail.sensibilite ?? []), ...(detail.bruit?.mesures ?? [])]) {
+    if (item?.test) ids.add(item.test);
+  }
+  if (detail.plafond?.testManquant) ids.add(detail.plafond.testManquant);
+}
+
+/** Assemble, par modèle, le détail de chaque note et les métadonnées des tests cités. */
+export function construireDetailsNotation(donnees) {
+  const resultats = calculerNotation(donnees);
+  const catalogueTests = donnees.tests ?? {};
+  return Object.fromEntries(
+    Object.entries(resultats).map(([id, roles]) => {
+      const idsTests = new Set();
+      const detailsRoles = Object.fromEntries(
+        ROLES.map((role) => {
+          collecterTestsDetail(roles[role].detail, idsTests);
+          return [role, roles[role].detail];
+        }),
+      );
+      const tests = Object.fromEntries(
+        [...idsTests].sort().flatMap((testId) => {
+          const meta = catalogueTests[testId];
+          return meta ? [[testId, { nom: meta.nom, unite: meta.unite, source: meta.source }]] : [];
+        }),
+      );
+      return [id, { dateReleve: donnees.dateReleve, tests, roles: detailsRoles }];
+    }),
+  );
 }
 
 const CONFIANCES = { forte: 'high', moyenne: 'medium', faible: 'low' };

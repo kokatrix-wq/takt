@@ -1,0 +1,521 @@
+{
+  "dateReleve": "2026-12-27",
+  "tests": {
+    "atlas": {
+      "nom": "AA SWE-Atlas-QnA",
+      "unite": "%",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    "cai": {
+      "nom": "AA Coding Agent Index v2.1",
+      "unite": "points",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    "coderabbit": {
+      "nom": "CodeRabbit, précision sur PR réelles",
+      "unite": "%",
+      "source": "https://www.coderabbit.ai/blog/claude-opus-sonnet-5-6-code-review"
+    },
+    "cwe": {
+      "nom": "CWE-bench v2",
+      "unite": "% de réussite au premier essai (pass@1)",
+      "source": "https://cwe-bench.collinear.ai"
+    },
+    "elo": {
+      "nom": "Code Arena WebDev",
+      "unite": "Elo",
+      "source": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+    },
+    "fc": {
+      "nom": "AA FrontierCode-AA 2.0",
+      "unite": "%",
+      "source": "https://artificialanalysis.ai/models"
+    },
+    "hle": {
+      "nom": "AA HLE-Diamond",
+      "unite": "%",
+      "source": "https://artificialanalysis.ai/models"
+    },
+    "ii": {
+      "nom": "AA Intelligence Index v5.1.1",
+      "unite": "points",
+      "source": "https://artificialanalysis.ai/models"
+    },
+    "macro": {
+      "nom": "MacroscopeBench",
+      "unite": "F2 sur 100, calculé",
+      "source": "https://macroscope.com/benchmark"
+    },
+    "mm": {
+      "nom": "Vals SWE-bench Multimodal",
+      "unite": "%",
+      "source": "https://www.vals.ai/benchmarks/swebench-multimodal"
+    },
+    "outcome": {
+      "nom": "Arena, tâche réussie",
+      "unite": "score Arena × 100",
+      "source": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+    },
+    "prix": {
+      "nom": "Prix d’entrée",
+      "unite": "USD / million de tokens",
+      "source": "https://artificialanalysis.ai/models"
+    },
+    "qodex": {
+      "nom": "Qodex AACR-Bench, précision sur PR réelles",
+      "unite": "%",
+      "source": "https://qodex.ai/blog/gemini-4-neon-vs-claude-opus-5-5-vs-gpt-6-2-sol"
+    },
+    "steer": {
+      "nom": "Arena, suivi des consignes",
+      "unite": "score Arena × 100",
+      "source": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+    },
+    "tbs": {
+      "nom": "AA Terminal-Bench-Science 0.1",
+      "unite": "%",
+      "source": "https://artificialanalysis.ai/models"
+    },
+    "vibe": {
+      "nom": "Vals Vibe Code Bench v1.1.1",
+      "unite": "%",
+      "source": "https://www.vals.ai/benchmarks/vibe-code-v1-1-1"
+    }
+  },
+  "roles": {
+    "lead": {
+      "mode": "moyenne",
+      "effortConseille": "high",
+      "nonMesure": false,
+      "mesures": [
+        {
+          "test": "ii",
+          "valeur": 51.1,
+          "lecture": "exact",
+          "effort": "high",
+          "marge": 1,
+          "niveau": 3.3416666666666663,
+          "seuilsNiveau": [
+            29,
+            41,
+            53
+          ]
+        },
+        {
+          "test": "steer",
+          "valeur": 7.962370054853056,
+          "lecture": "plus haut",
+          "effort": "max",
+          "marge": 1.5,
+          "niveau": 2.8539792087764893,
+          "seuilsNiveau": [
+            -0.5,
+            5.75,
+            12
+          ]
+        }
+      ],
+      "moyenne": 3.0978229377215776,
+      "arrondi": 3,
+      "arrondiBorne": false,
+      "seuilsArrondi": [
+        1.5,
+        2.5,
+        3.5
+      ],
+      "regleDu5": {
+        "meilleur": 4.290896190558442,
+        "marge": 0.25,
+        "mesuresMin": 2,
+        "nbMesures": 2,
+        "baseSuffisante": false,
+        "procheDuPremier": false,
+        "obtenu": false
+      },
+      "plafond": null,
+      "bruit": null,
+      "note": 3,
+      "confiance": "moyenne",
+      "sensibilite": []
+    },
+    "builders": {
+      "mode": "grille",
+      "effortConseille": "high",
+      "nonMesure": false,
+      "testPrincipal": "cai",
+      "testSecondaire": "outcome",
+      "seuils": [
+        38,
+        46,
+        52
+      ],
+      "seuilConfirmation": 13,
+      "capture": null,
+      "ajustements": [],
+      "ajustementTotal": 0,
+      "principale": {
+        "test": "cai",
+        "valeur": 47.5,
+        "lecture": "exact",
+        "effort": "high",
+        "marge": 1.5
+      },
+      "base": 3,
+      "secondaire": {
+        "test": "outcome",
+        "valeur": 7.5702067371846145,
+        "lecture": "plus haut",
+        "effort": "max",
+        "marge": 3,
+        "seuilConfirmation": 13,
+        "confirme": false
+      },
+      "noteApresAjustement": 3,
+      "regleDu5": {
+        "meilleur": 58.7,
+        "marge": 1.5,
+        "baseSuffisante": false,
+        "confirme": false,
+        "procheDuPremier": false,
+        "obtenu": false
+      },
+      "plafond": null,
+      "bruit": null,
+      "note": 3,
+      "confiance": "moyenne",
+      "sensibilite": []
+    },
+    "ui_systems": {
+      "mode": "grille",
+      "effortConseille": "high",
+      "nonMesure": false,
+      "testPrincipal": "elo",
+      "testSecondaire": "vibe",
+      "seuils": [
+        1650,
+        1720,
+        1800
+      ],
+      "seuilConfirmation": 80,
+      "capture": null,
+      "ajustements": [],
+      "ajustementTotal": 0,
+      "principale": {
+        "test": "elo",
+        "valeur": 1755.6335826872755,
+        "lecture": "plus haut",
+        "effort": "max",
+        "marge": 18
+      },
+      "base": 3,
+      "secondaire": {
+        "test": "vibe",
+        "valeur": 79.48,
+        "lecture": "effort non précisé ou unique",
+        "marge": 2,
+        "seuilConfirmation": 80,
+        "confirme": false
+      },
+      "reglesAjustement": [
+        {
+          "test": "vibe",
+          "delta": 1,
+          "operateur": ">=",
+          "seuil": 80
+        },
+        {
+          "test": "vibe",
+          "delta": -1,
+          "operateur": "<",
+          "seuil": 70
+        }
+      ],
+      "noteApresAjustement": 3,
+      "regleDu5": {
+        "meilleur": 1938.3975060274092,
+        "marge": 18,
+        "baseSuffisante": false,
+        "confirme": false,
+        "procheDuPremier": false,
+        "obtenu": false
+      },
+      "plafond": null,
+      "bruit": null,
+      "note": 3,
+      "confiance": "moyenne",
+      "sensibilite": [
+        {
+          "test": "vibe",
+          "marge": 2,
+          "sens": "haut",
+          "note": 4
+        }
+      ]
+    },
+    "surgeons": {
+      "mode": "grille",
+      "effortConseille": "high",
+      "nonMesure": false,
+      "testPrincipal": "fc",
+      "testSecondaire": "cwe",
+      "seuils": [
+        25,
+        35,
+        44
+      ],
+      "seuilConfirmation": 70,
+      "capture": null,
+      "ajustements": [],
+      "ajustementTotal": 0,
+      "principale": {
+        "test": "fc",
+        "valeur": 40.2,
+        "lecture": "exact",
+        "effort": "high",
+        "marge": 2
+      },
+      "base": 3,
+      "secondaire": {
+        "test": "cwe",
+        "valeur": 66,
+        "lecture": "exact",
+        "effort": "high",
+        "marge": 5,
+        "seuilConfirmation": 70,
+        "confirme": false
+      },
+      "reglesAjustement": [
+        {
+          "test": "cwe",
+          "delta": 1,
+          "operateur": ">=",
+          "seuil": 70
+        },
+        {
+          "test": "mm",
+          "delta": 1,
+          "operateur": ">=",
+          "seuil": 65
+        },
+        {
+          "test": "mm",
+          "delta": -1,
+          "operateur": "<",
+          "seuil": 45
+        }
+      ],
+      "noteApresAjustement": 3,
+      "regleDu5": {
+        "meilleur": 53.2,
+        "marge": 2,
+        "baseSuffisante": false,
+        "confirme": false,
+        "procheDuPremier": false,
+        "obtenu": false
+      },
+      "plafond": null,
+      "bruit": null,
+      "note": 3,
+      "confiance": "moyenne",
+      "sensibilite": [
+        {
+          "test": "cwe",
+          "marge": 5,
+          "sens": "haut",
+          "note": 4
+        }
+      ]
+    },
+    "data_scouts": {
+      "mode": "moyenne",
+      "effortConseille": "medium",
+      "nonMesure": false,
+      "mesures": [
+        {
+          "test": "atlas",
+          "valeur": 50.3,
+          "lecture": "exact",
+          "effort": "medium",
+          "marge": 3,
+          "niveau": 3.0300000000000002,
+          "seuilsNiveau": [
+            35,
+            45,
+            55
+          ]
+        },
+        {
+          "test": "prix",
+          "valeur": 2,
+          "lecture": "effort non précisé ou unique",
+          "marge": null,
+          "niveau": 3.2066950526114235,
+          "paliersPrix": [
+            [
+              0.3,
+              4.5
+            ],
+            [
+              1.5,
+              3.5
+            ],
+            [
+              4,
+              2.5
+            ],
+            [
+              8,
+              1.5
+            ]
+          ]
+        }
+      ],
+      "moyenne": 3.118347526305712,
+      "arrondi": 3,
+      "arrondiBorne": false,
+      "seuilsArrondi": [
+        1.5,
+        2.5,
+        3.5
+      ],
+      "regleDu5": {
+        "meilleur": 4.44850124159081,
+        "marge": 0.25,
+        "mesuresMin": 2,
+        "nbMesures": 2,
+        "baseSuffisante": false,
+        "procheDuPremier": false,
+        "obtenu": false
+      },
+      "plafond": null,
+      "bruit": null,
+      "note": 3,
+      "confiance": "forte",
+      "sensibilite": []
+    },
+    "joker": {
+      "mode": "grille",
+      "effortConseille": "xhigh",
+      "nonMesure": false,
+      "testPrincipal": "tbs",
+      "testSecondaire": "hle",
+      "seuils": [
+        30,
+        50,
+        65
+      ],
+      "seuilConfirmation": 60,
+      "capture": null,
+      "ajustements": [],
+      "ajustementTotal": 0,
+      "principale": {
+        "test": "tbs",
+        "valeur": 66.7,
+        "lecture": "exact",
+        "effort": "xhigh",
+        "marge": 4
+      },
+      "base": 4,
+      "secondaire": {
+        "test": "hle",
+        "valeur": 61.8,
+        "lecture": "exact",
+        "effort": "xhigh",
+        "marge": 2,
+        "seuilConfirmation": 60,
+        "confirme": true
+      },
+      "noteApresAjustement": 4,
+      "regleDu5": {
+        "meilleur": 79,
+        "marge": 4,
+        "baseSuffisante": true,
+        "confirme": true,
+        "procheDuPremier": false,
+        "obtenu": false
+      },
+      "plafond": null,
+      "bruit": null,
+      "note": 4,
+      "confiance": "moyenne",
+      "sensibilite": [
+        {
+          "test": "tbs",
+          "marge": 4,
+          "sens": "bas",
+          "note": 3
+        }
+      ]
+    },
+    "auditor": {
+      "mode": "moyenne",
+      "effortConseille": "medium",
+      "nonMesure": false,
+      "mesures": [
+        {
+          "test": "macro",
+          "valeur": 74.08344702137336,
+          "lecture": "exact",
+          "effort": "medium",
+          "marge": 3,
+          "niveau": 3.63543087767167,
+          "seuilsNiveau": [
+            57,
+            65,
+            73
+          ]
+        }
+      ],
+      "moyenne": 3.63543087767167,
+      "arrondi": 4,
+      "arrondiBorne": false,
+      "seuilsArrondi": [
+        1.5,
+        2.5,
+        3.5
+      ],
+      "regleDu5": {
+        "meilleur": 4.123378467214586,
+        "marge": 0.25,
+        "mesuresMin": 2,
+        "nbMesures": 1,
+        "baseSuffisante": true,
+        "procheDuPremier": false,
+        "obtenu": false
+      },
+      "plafond": null,
+      "bruit": {
+        "applique": true,
+        "delta": -1,
+        "seuil": 40,
+        "noteAvant": 4,
+        "mesures": [
+          {
+            "test": "coderabbit",
+            "valeur": 27.5,
+            "lecture": "plus haut",
+            "effort": "high",
+            "marge": null
+          },
+          {
+            "test": "qodex",
+            "valeur": 12.7,
+            "lecture": "exact",
+            "effort": "medium",
+            "marge": null
+          }
+        ]
+      },
+      "note": 3,
+      "confiance": "faible",
+      "sensibilite": [
+        {
+          "test": "macro",
+          "marge": 3,
+          "sens": "bas",
+          "note": 2
+        }
+      ]
+    }
+  }
+}
