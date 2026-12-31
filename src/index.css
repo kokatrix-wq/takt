@@ -207,7 +207,8 @@
     }
 
     @supports (-webkit-appearance: push-button) {
-      line-height: 2;
+      /* Aligné sur text-sm (20 px) : line-height: 2 donnait 42 px dans WebKit contre 34 px dans Chromium. */
+      line-height: 1.43;
     }
   }
 }
