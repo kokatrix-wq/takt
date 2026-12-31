@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { MODELS, ORCHESTRATORS, getModelById, getOrchestratorById, governanceData } from '../data/ssot';
+import { MODELS, ORCHESTRATORS, getModelById, getTargetById, governanceData } from '../data/ssot';
 import { assertMarkdownWellFormed, assertRoutingInvariants } from '../test/guideInvariants';
 import { compileGuide } from './compiler';
 import { CONFIG_PRESETS, REFERENCE_TRAYCER_MODEL_IDS } from './presets';
@@ -19,7 +19,11 @@ describe('catalogue réel — guides compilés', () => {
         const { markdown } = compileGuide(config);
         assertMarkdownWellFormed(markdown, name);
         assertRoutingInvariants(config, name);
-        expect(markdown, name).toContain('**PR critique**');
+        if (config.includeCrossReview) {
+          expect(markdown, name).toContain('**PR critique**');
+        } else {
+          expect(markdown, name).not.toContain('**PR critique**');
+        }
       }
     });
   }
@@ -54,7 +58,7 @@ describe('catalogue réel — références de modèles', () => {
     expect(config.enabledModelIds).not.toContain('claude-sonnet-5-5');
     expect(config.enabledModelIds).toContain(config.leadModelId);
     const result = compileGuide(config);
-    const orch = getOrchestratorById(config.orchestratorId)!;
+    const orch = getTargetById(config.orchestratorId)!;
     const leadHarness = getEffectiveHarness(result.leadModel!, orch)!;
     expect(orch.forbiddenLeadHarnesses.map((f) => f.harness)).not.toContain(leadHarness);
     expect(result.alerts.filter((a) => a.severity === 'critical')).toEqual([]);

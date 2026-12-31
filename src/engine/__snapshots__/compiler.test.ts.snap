@@ -3369,3 +3369,1511 @@ exports[`C3 — matrice 8 orchestrateurs × 4 presets × 2 densités > traycer �
 <!-- AUTO-MODELS-END -->
 "
 `;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > agent-orchestrator · claude-code-seul · documented : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Guide d'Orchestration Multi-Agents — Agent Orchestrator
+> **Portée :** Plan de contrôle Lead seul (--orchestrator-rules). Les workers reçoivent --agent-rules-file et AGENTS.md.
+> **Cible :** \`--orchestrator-rules (Lead) · --agent-rules-file docs/ao-worker-rules.md (Workers) · <repo>/AGENTS.md\` · **SOP Workers :** \`AGENTS.md\`
+
+## 1. Souveraineté Lead & Règles d’Orchestration
+- **Lead principal :** \`claude-opus-5-6\` (effort \`medium\`) — **Lead unique**, rôle jamais délégué.
+- **Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.
+- **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
+
+## 2. Flux amont (Brainstorming & Prompt Building)
+1. **Brainstorming parallèle (lecture seule) :** explorer les options sans modifier le dépôt.
+2. **Prompt Building & Spec figée :** verrouiller objectifs, Non-Goals, fichiers ciblés et critères d'acceptation avant délégation.
+3. **Découpage atomique :** couper en lots indépendants vérifiables (1 lot = 1 worker = 1 reçu CI).
+
+## 3. Matrice de routage (Familles pérennes)
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`claude-opus-5-6\` (medium–high (xhigh complexe)) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`claude-opus-5-6\` (medium–high) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / claude-haiku-5-5 (med) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-haiku-5-5\` (medium (≤100K ; low pour tri rapide)) | claude-sonnet-5-6 (med) / claude-opus-5-6 (low–med) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) ⚠️ Dégradé (<250K uniquement) | claude-sonnet-5-6 (high (basculer Opus 5.6 au-delà)) / claude-haiku-5-5 (med) |
+
+## 4. Contraintes sélectives des modèles actifs
+- **\`claude-opus-5-6\` :** opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720).
+- **\`claude-sonnet-5-6\` :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
+- **\`claude-haiku-5-5\` :** haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585).
+
+## 5. Contrat d'exécution & Garde-fous (Agent Orchestrator (ao))
+
+### Done Checks (zéro auto-certification)
+Un lot n'est jamais déclaré *Done* sur la foi d'un résumé verbal : vérifier directement le \`git diff\` brut, le SHA \`HEAD\` et la sortie brute (\`exit 0\`) de \`npm run lint && npm run typecheck && npm run test && npm run build\`. En cas d'échec outil, émettre \`[TOOL_FAILED: <cmd> | exit=<code>]\` et stopper la synthèse.
+
+### Isolation Worktree (~/.ao/worktrees/)
+Chaque worker s'exécute dans son propre \`git worktree\` avec un modèle et un niveau d'effort figés (\`1 worker = 1 worktree = 1 modèle = 1 effort\`, aucun swap en vol). Prévoir l'isolation des ports/DB si tests parallèles, puis fusionner séquentiellement branche par branche après rebase.
+- *Spécificité Agent Orchestrator (ao) :* Natif (~/.ao), symlinks, scripts post-create et support .worktreeinclude (chemins littéraux).
+
+### Échelle de Retry & Escalade
+- **Échec 1 :** même worker avec la sortie d'erreur brute (zéro résumé narratif).
+- **Échec 2 :** escalade vers une session neuve sur le modèle **Joker**.
+- **Échec 3 (ou 3 refus de permission consécutifs / dérive Non-Goals) :** arrêt immédiat, écriture de \`HANDOFF.md\` et arbitrage humain.
+
+### Adaptation native Agent Orchestrator (ao)
+- **Injection :** Séparation stricte --orchestrator-rules (Lead seul) vs --agent-rules-file (Workers) + partage cross-agents des skills opt-in + Project Cues.
+- **Primitives natives :** \`ao review trigger\`, \`ao pr merge --expected-head-sha\`, \`--orchestrator-rules\`, \`--agent-rules-file\`, \`Project Cues\`, \`Codes de sortie sémantiques (0, 1, 3, 4, 5=GRANT_REFUSED)\`
+- **Points de vigilance :** Exiger impérativement une version > 0.14.5 (correctif CVE-2026-150803). Ne jamais invoquer ao project set-config avec un --config-json partiel sous peine d'écraser toute la configuration projet.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > agent-orchestrator · claude-code-seul · token-golf : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Agent Selection Guide — Agent Orchestrator (ao)
+> Plan de contrôle Lead seul (--orchestrator-rules). Les workers reçoivent --agent-rules-file et AGENTS.md.
+
+## Lead & règles
+- **Lead unique (#1) :** \`claude-opus-5-6\` (med) — jamais délégué (0 sous-orchestrateur A2A).
+- **Handoff (Lead unique — jamais délégué) :** si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).
+- **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
+- **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
+
+## Matrice
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`claude-opus-5-6\` (med–high (xhigh complexe)) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`claude-opus-5-6\` (med–high) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / claude-haiku-5-5 (med) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-haiku-5-5\` (med (≤100K ; low pour tri rapide)) | claude-sonnet-5-6 (med) / claude-opus-5-6 (low–med) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) ⚠️ Dégradé (<250K uniquement) | claude-sonnet-5-6 (high (basculer Opus 5.6 au-delà)) / claude-haiku-5-5 (med) |
+
+## Contrat
+1. **Preuves :** exécuter \`npm run lint && npm run typecheck && npm run test && npm run build\` avant revue ; brief = commande + fichiers ; lire git diff + sortie brute (exit 0 + SHA HEAD, 0 auto-certification).
+2. **Limites :** opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720) · sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585).
+3. **Isolation & Retry :** 1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol). Merge séquentiel branche par branche. Retry : 1->même worker (sortie brute) · 2->escalade Joker · 3 (ou 3 refus / dérive Non-Goals)->STOP + HANDOFF.md + humain.
+4. **Agent Orchestrator (ao) :** cible \`ao-orchestrator-rules.md\` · primitives \`ao review trigger\`, \`ao pr merge --expected-head-sha\`, \`--orchestrator-rules\`.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > agent-orchestrator · petit-budget · documented : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Guide d'Orchestration Multi-Agents — Agent Orchestrator
+> **Portée :** Plan de contrôle Lead seul (--orchestrator-rules). Les workers reçoivent --agent-rules-file et AGENTS.md.
+> **Cible :** \`--orchestrator-rules (Lead) · --agent-rules-file docs/ao-worker-rules.md (Workers) · <repo>/AGENTS.md\` · **SOP Workers :** \`AGENTS.md\`
+
+## 1. Souveraineté Lead & Règles d’Orchestration
+- **Lead principal :** \`claude-sonnet-5-6\` (effort \`high\`) — **Lead unique**, rôle jamais délégué.
+- **Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.
+- **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
+- **Garde-fou obligatoire :** ne jamais lancer la revue croisée automatiquement ; obtenir l'**accord explicite de l'utilisateur** avant toute création d'agent auditeur.
+
+## 2. Flux amont (Brainstorming & Prompt Building)
+1. **Brainstorming parallèle (lecture seule) :** explorer les options sans modifier le dépôt.
+2. **Prompt Building & Spec figée :** verrouiller objectifs, Non-Goals, fichiers ciblés et critères d'acceptation avant délégation.
+3. **Découpage atomique :** couper en lots indépendants vérifiables (1 lot = 1 worker = 1 reçu CI).
+
+## 3. Matrice de routage (Familles pérennes)
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`claude-sonnet-5-6\` (medium) | deepseek-v4.1-flash-1214 (max (ou high par défaut en budget serré)) / mistral-5-flash (high (max pour les tâches multi-étapes complexes)) |
+| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`claude-sonnet-5-6\` (medium) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high à max) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-sonnet-5-6\` (medium) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (low (tâche simple et bien définie) à high) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-sonnet-5-6\` (high (basculer Opus 5.6 au-delà)) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) · opencode->\`claude-sonnet-5-6\`(low–med (filtrage recommandé)) | deepseek-v4.1-flash-1214 |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`claude-sonnet-5-6\` (low–medium (filtrage recommandé)) + SAST | Même harnais : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) |
+
+## 4. Contraintes sélectives des modèles actifs
+- **\`claude-sonnet-5-6\` :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
+- **\`deepseek-v4.1-flash-1214\` :** deepseek-flash : effort high/max (xhigh=high), 200K sur OpenCode Free, viser heures creuses (-50 %), vérifier faits (64 % hallu.).
+- **\`mistral-5-flash\` :** mistral-5-flash : effort low, high ou max (jamais medium ni none), Vibe ≥ 3.2.8, vérifie les faits, revois le code.
+
+## 5. Contrat d'exécution & Garde-fous (Agent Orchestrator (ao))
+
+### Done Checks (zéro auto-certification)
+Un lot n'est jamais déclaré *Done* sur la foi d'un résumé verbal : vérifier directement le \`git diff\` brut, le SHA \`HEAD\` et la sortie brute (\`exit 0\`) de \`npm run lint && npm run typecheck && npm run test && npm run build\`. En cas d'échec outil, émettre \`[TOOL_FAILED: <cmd> | exit=<code>]\` et stopper la synthèse.
+
+### Isolation Worktree (~/.ao/worktrees/)
+Chaque worker s'exécute dans son propre \`git worktree\` avec un modèle et un niveau d'effort figés (\`1 worker = 1 worktree = 1 modèle = 1 effort\`, aucun swap en vol). Prévoir l'isolation des ports/DB si tests parallèles, puis fusionner séquentiellement branche par branche après rebase.
+- *Spécificité Agent Orchestrator (ao) :* Natif (~/.ao), symlinks, scripts post-create et support .worktreeinclude (chemins littéraux).
+
+### Échelle de Retry & Escalade
+- **Échec 1 :** même worker avec la sortie d'erreur brute (zéro résumé narratif).
+- **Échec 2 :** escalade vers une session neuve sur le modèle **Joker**.
+- **Échec 3 (ou 3 refus de permission consécutifs / dérive Non-Goals) :** arrêt immédiat, écriture de \`HANDOFF.md\` et arbitrage humain.
+
+### Revue aveugle inter-harnais (ao review trigger)
+Lancer \`ao review trigger\` sur le worktree existant dans une **session vierge en lecture seule**, avec un auditeur d'un **harnais et d'une famille distincts de l'auteur** (et de calibre ≥ auteur). Entrées exclusives : \`git diff\` brut, ticket/spec figé, règles du dépôt et sorties brutes des Done Checks (**zéro résumé narratif du worker**). Max 1 tour de débat ; trancher tout désaccord par test reproductible ou arbitrage humain.
+- **Garde-fou obligatoire :** ne jamais lancer la revue croisée automatiquement ; obtenir l'**accord explicite de l'utilisateur** avant toute création d'agent auditeur.
+
+### Adaptation native Agent Orchestrator (ao)
+- **Injection :** Séparation stricte --orchestrator-rules (Lead seul) vs --agent-rules-file (Workers) + partage cross-agents des skills opt-in + Project Cues.
+- **Primitives natives :** \`ao review trigger\`, \`ao pr merge --expected-head-sha\`, \`--orchestrator-rules\`, \`--agent-rules-file\`, \`Project Cues\`, \`Codes de sortie sémantiques (0, 1, 3, 4, 5=GRANT_REFUSED)\`
+- **Points de vigilance :** Exiger impérativement une version > 0.14.5 (correctif CVE-2026-150803). Ne jamais invoquer ao project set-config avec un --config-json partiel sous peine d'écraser toute la configuration projet.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-sonnet-5-6, deepseek-v4.1-flash-1214
+- opencode: mistral-5-flash
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > agent-orchestrator · petit-budget · token-golf : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Agent Selection Guide — Agent Orchestrator (ao)
+> Plan de contrôle Lead seul (--orchestrator-rules). Les workers reçoivent --agent-rules-file et AGENTS.md.
+
+## Lead & règles
+- **Lead unique (#1) :** \`claude-sonnet-5-6\` (high) — jamais délégué (0 sous-orchestrateur A2A).
+- **Handoff (Lead unique — jamais délégué) :** si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).
+- **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
+- **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
+- **Revue croisée :** JAMAIS auto — accord explicite utilisateur obligatoire avant tout lancement.
+
+## Matrice
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`claude-sonnet-5-6\` (med) | deepseek-v4.1-flash-1214 (max (ou high par défaut en budget serré)) / mistral-5-flash (high (max pour les tâches multi-étapes complexes)) |
+| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`claude-sonnet-5-6\` (med) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high à max) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-sonnet-5-6\` (med) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (low (tâche simple et bien définie) à high) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-sonnet-5-6\` (high (basculer Opus 5.6 au-delà)) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) · opencode->\`claude-sonnet-5-6\`(low–med (filtrage recommandé)) | deepseek-v4.1-flash-1214 |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`claude-sonnet-5-6\` (low–med (filtrage recommandé)) + SAST | Même harnais : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) |
+
+## Contrat
+1. **Preuves :** exécuter \`npm run lint && npm run typecheck && npm run test && npm run build\` avant revue ; brief = commande + fichiers ; lire git diff + sortie brute (exit 0 + SHA HEAD, 0 auto-certification).
+2. **Revue (accord requis) :** agent vierge, Existing worktree (\`ao review trigger\`), lecture seule, harnais ≠ auteur ; entrées = git diff brut + ticket + règles + sorties brutes (0 résumé worker).
+3. **Limites :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · deepseek-flash : effort high/max (xhigh=high), 200K sur OpenCode Free, viser heures creuses (-50 %), vérifier faits (64 % hallu.) · mistral-5-flash : effort low, high ou max (jamais medium ni none), Vibe ≥ 3.2.8, vérifie les faits, revois le code.
+4. **Isolation & Retry :** 1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol). Merge séquentiel branche par branche. Retry : 1->même worker (sortie brute) · 2->escalade Joker · 3 (ou 3 refus / dérive Non-Goals)->STOP + HANDOFF.md + humain.
+5. **Agent Orchestrator (ao) :** cible \`ao-orchestrator-rules.md\` · primitives \`ao review trigger\`, \`ao pr merge --expected-head-sha\`, \`--orchestrator-rules\`.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-sonnet-5-6, deepseek-v4.1-flash-1214
+- opencode: mistral-5-flash
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > conductor · claude-code-seul · documented : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Guide d'Orchestration Multi-Agents — Conductor
+> **Portée :** Guide d'orchestration Conductor (durable dans AGENTS.md / handoffs éphémères dans <workspace>/.context/).
+> **Cible :** \`<repo>/docs/LEAD-GUIDE.md (+ <repo>/CLAUDE.md & <workspace>/.context/* pour handoffs ; SOP workers : <repo>/AGENTS.md)\` · **SOP Workers :** \`AGENTS.md\`
+
+## 1. Souveraineté Lead & Règles d’Orchestration
+- **Lead principal :** \`claude-opus-5-6\` (effort \`medium\`) — **Lead unique**, rôle jamais délégué.
+- **Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.
+- **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
+
+## 2. Flux amont (Brainstorming & Prompt Building)
+1. **Brainstorming parallèle (lecture seule) :** explorer les options sans modifier le dépôt.
+2. **Prompt Building & Spec figée :** verrouiller objectifs, Non-Goals, fichiers ciblés et critères d'acceptation avant délégation.
+3. **Découpage atomique :** couper en lots indépendants vérifiables (1 lot = 1 worker = 1 reçu CI).
+
+## 3. Matrice de routage (Familles pérennes)
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`claude-opus-5-6\` (medium–high (xhigh complexe)) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`claude-opus-5-6\` (medium–high) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / claude-haiku-5-5 (med) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-haiku-5-5\` (medium (≤100K ; low pour tri rapide)) | claude-sonnet-5-6 (med) / claude-opus-5-6 (low–med) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) ⚠️ Dégradé (<250K uniquement) | claude-sonnet-5-6 (high (basculer Opus 5.6 au-delà)) / claude-haiku-5-5 (med) |
+
+## 4. Contraintes sélectives des modèles actifs
+- **\`claude-opus-5-6\` :** opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720).
+- **\`claude-sonnet-5-6\` :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
+- **\`claude-haiku-5-5\` :** haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585).
+
+## 5. Contrat d'exécution & Garde-fous (Conductor)
+
+### Done Checks (zéro auto-certification)
+Un lot n'est jamais déclaré *Done* sur la foi d'un résumé verbal : vérifier directement le \`git diff\` brut, le SHA \`HEAD\` et la sortie brute (\`exit 0\`) de \`npm run lint && npm run typecheck && npm run test && npm run build\`. En cas d'échec outil, émettre \`[TOOL_FAILED: <cmd> | exit=<code>]\` et stopper la synthèse.
+
+### Isolation Worktree (~/conductor/workspaces/)
+Chaque worker s'exécute dans son propre \`git worktree\` avec un modèle et un niveau d'effort figés (\`1 worker = 1 worktree = 1 modèle = 1 effort\`, aucun swap en vol). Prévoir l'isolation des ports/DB si tests parallèles, puis fusionner séquentiellement branche par branche après rebase.
+- *Spécificité Conductor :* Natif avec allocation auto de 10 ports ($CONDUCTOR_PORT) et support .worktreeinclude local (chemins littéraux).
+
+### Échelle de Retry & Escalade
+- **Échec 1 :** même worker avec la sortie d'erreur brute (zéro résumé narratif).
+- **Échec 2 :** escalade vers une session neuve sur le modèle **Joker**.
+- **Échec 3 (ou 3 refus de permission consécutifs / dérive Non-Goals) :** arrêt immédiat, écriture de \`HANDOFF.md\` et arbitrage humain.
+
+### Adaptation native Conductor
+- **Injection :** Support explicite AGENTS.md, CLAUDE.md, .claude/commands, Skills et <workspace>/.context/* pour les handoffs non commités.
+- **Primitives natives :** \`Action Review & Diff Viewer inline\`, \`$CONDUCTOR_PORT (plage auto de 10 ports)\`, \`<workspace>/.context/* (handoff non commité)\`, \`Onglet Checks & Ship it\`, \`~/.conductor/settings.managed.toml\`
+- **Points de vigilance :** macOS uniquement (pas de client Windows ni Linux). Ne jamais émettre conductor.json ou .conductor/settings.toml (ignorés après migration).
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > conductor · claude-code-seul · token-golf : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Agent Selection Guide — Conductor
+> Guide d'orchestration Conductor (durable dans AGENTS.md / handoffs éphémères dans <workspace>/.context/).
+
+## Lead & règles
+- **Lead unique (#1) :** \`claude-opus-5-6\` (med) — jamais délégué (0 sous-orchestrateur A2A).
+- **Handoff (Lead unique — jamais délégué) :** si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).
+- **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
+- **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
+
+## Matrice
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`claude-opus-5-6\` (med–high (xhigh complexe)) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`claude-opus-5-6\` (med–high) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / claude-haiku-5-5 (med) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-haiku-5-5\` (med (≤100K ; low pour tri rapide)) | claude-sonnet-5-6 (med) / claude-opus-5-6 (low–med) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) ⚠️ Dégradé (<250K uniquement) | claude-sonnet-5-6 (high (basculer Opus 5.6 au-delà)) / claude-haiku-5-5 (med) |
+
+## Contrat
+1. **Preuves :** exécuter \`npm run lint && npm run typecheck && npm run test && npm run build\` avant revue ; brief = commande + fichiers ; lire git diff + sortie brute (exit 0 + SHA HEAD, 0 auto-certification).
+2. **Limites :** opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720) · sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585).
+3. **Isolation & Retry :** 1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol). Merge séquentiel branche par branche. Retry : 1->même worker (sortie brute) · 2->escalade Joker · 3 (ou 3 refus / dérive Non-Goals)->STOP + HANDOFF.md + humain.
+4. **Conductor :** cible \`LEAD-GUIDE.md\` · primitives \`Action Review & Diff Viewer inline\`, \`$CONDUCTOR_PORT (plage auto de 10 ports)\`, \`<workspace>/.context/* (handoff non commité)\`.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > conductor · petit-budget · documented : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Guide d'Orchestration Multi-Agents — Conductor
+> **Portée :** Guide d'orchestration Conductor (durable dans AGENTS.md / handoffs éphémères dans <workspace>/.context/).
+> **Cible :** \`<repo>/docs/LEAD-GUIDE.md (+ <repo>/CLAUDE.md & <workspace>/.context/* pour handoffs ; SOP workers : <repo>/AGENTS.md)\` · **SOP Workers :** \`AGENTS.md\`
+
+## 1. Souveraineté Lead & Règles d’Orchestration
+- **Lead principal :** \`claude-sonnet-5-6\` (effort \`high\`) — **Lead unique**, rôle jamais délégué.
+- **Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.
+- **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
+- **Garde-fou obligatoire :** ne jamais lancer la revue croisée automatiquement ; obtenir l'**accord explicite de l'utilisateur** avant toute création d'agent auditeur.
+
+## 2. Flux amont (Brainstorming & Prompt Building)
+1. **Brainstorming parallèle (lecture seule) :** explorer les options sans modifier le dépôt.
+2. **Prompt Building & Spec figée :** verrouiller objectifs, Non-Goals, fichiers ciblés et critères d'acceptation avant délégation.
+3. **Découpage atomique :** couper en lots indépendants vérifiables (1 lot = 1 worker = 1 reçu CI).
+
+## 3. Matrice de routage (Familles pérennes)
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`claude-sonnet-5-6\` (medium) | deepseek-v4.1-flash-1214 (max (ou high par défaut en budget serré)) / mistral-5-flash (high (max pour les tâches multi-étapes complexes)) |
+| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`claude-sonnet-5-6\` (medium) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high à max) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-sonnet-5-6\` (medium) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (low (tâche simple et bien définie) à high) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-sonnet-5-6\` (high (basculer Opus 5.6 au-delà)) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) · opencode->\`claude-sonnet-5-6\`(low–med (filtrage recommandé)) | deepseek-v4.1-flash-1214 |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`claude-sonnet-5-6\` (low–medium (filtrage recommandé)) + SAST | Même harnais : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) |
+
+## 4. Contraintes sélectives des modèles actifs
+- **\`claude-sonnet-5-6\` :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
+- **\`deepseek-v4.1-flash-1214\` :** deepseek-flash : effort high/max (xhigh=high), 200K sur OpenCode Free, viser heures creuses (-50 %), vérifier faits (64 % hallu.).
+- **\`mistral-5-flash\` :** mistral-5-flash : effort low, high ou max (jamais medium ni none), Vibe ≥ 3.2.8, vérifie les faits, revois le code.
+
+## 5. Contrat d'exécution & Garde-fous (Conductor)
+
+### Done Checks (zéro auto-certification)
+Un lot n'est jamais déclaré *Done* sur la foi d'un résumé verbal : vérifier directement le \`git diff\` brut, le SHA \`HEAD\` et la sortie brute (\`exit 0\`) de \`npm run lint && npm run typecheck && npm run test && npm run build\`. En cas d'échec outil, émettre \`[TOOL_FAILED: <cmd> | exit=<code>]\` et stopper la synthèse.
+
+### Isolation Worktree (~/conductor/workspaces/)
+Chaque worker s'exécute dans son propre \`git worktree\` avec un modèle et un niveau d'effort figés (\`1 worker = 1 worktree = 1 modèle = 1 effort\`, aucun swap en vol). Prévoir l'isolation des ports/DB si tests parallèles, puis fusionner séquentiellement branche par branche après rebase.
+- *Spécificité Conductor :* Natif avec allocation auto de 10 ports ($CONDUCTOR_PORT) et support .worktreeinclude local (chemins littéraux).
+
+### Échelle de Retry & Escalade
+- **Échec 1 :** même worker avec la sortie d'erreur brute (zéro résumé narratif).
+- **Échec 2 :** escalade vers une session neuve sur le modèle **Joker**.
+- **Échec 3 (ou 3 refus de permission consécutifs / dérive Non-Goals) :** arrêt immédiat, écriture de \`HANDOFF.md\` et arbitrage humain.
+
+### Revue aveugle inter-harnais (Action Review (Diff Viewer))
+Lancer \`Action Review (Diff Viewer)\` sur le worktree existant dans une **session vierge en lecture seule**, avec un auditeur d'un **harnais et d'une famille distincts de l'auteur** (et de calibre ≥ auteur). Entrées exclusives : \`git diff\` brut, ticket/spec figé, règles du dépôt et sorties brutes des Done Checks (**zéro résumé narratif du worker**). Max 1 tour de débat ; trancher tout désaccord par test reproductible ou arbitrage humain.
+- **Garde-fou obligatoire :** ne jamais lancer la revue croisée automatiquement ; obtenir l'**accord explicite de l'utilisateur** avant toute création d'agent auditeur.
+
+### Adaptation native Conductor
+- **Injection :** Support explicite AGENTS.md, CLAUDE.md, .claude/commands, Skills et <workspace>/.context/* pour les handoffs non commités.
+- **Primitives natives :** \`Action Review & Diff Viewer inline\`, \`$CONDUCTOR_PORT (plage auto de 10 ports)\`, \`<workspace>/.context/* (handoff non commité)\`, \`Onglet Checks & Ship it\`, \`~/.conductor/settings.managed.toml\`
+- **Points de vigilance :** macOS uniquement (pas de client Windows ni Linux). Ne jamais émettre conductor.json ou .conductor/settings.toml (ignorés après migration).
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-sonnet-5-6, deepseek-v4.1-flash-1214
+- opencode: mistral-5-flash
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > conductor · petit-budget · token-golf : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Agent Selection Guide — Conductor
+> Guide d'orchestration Conductor (durable dans AGENTS.md / handoffs éphémères dans <workspace>/.context/).
+
+## Lead & règles
+- **Lead unique (#1) :** \`claude-sonnet-5-6\` (high) — jamais délégué (0 sous-orchestrateur A2A).
+- **Handoff (Lead unique — jamais délégué) :** si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).
+- **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
+- **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
+- **Revue croisée :** JAMAIS auto — accord explicite utilisateur obligatoire avant tout lancement.
+
+## Matrice
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`claude-sonnet-5-6\` (med) | deepseek-v4.1-flash-1214 (max (ou high par défaut en budget serré)) / mistral-5-flash (high (max pour les tâches multi-étapes complexes)) |
+| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`claude-sonnet-5-6\` (med) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high à max) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-sonnet-5-6\` (med) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (low (tâche simple et bien définie) à high) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-sonnet-5-6\` (high (basculer Opus 5.6 au-delà)) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) · opencode->\`claude-sonnet-5-6\`(low–med (filtrage recommandé)) | deepseek-v4.1-flash-1214 |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`claude-sonnet-5-6\` (low–med (filtrage recommandé)) + SAST | Même harnais : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) |
+
+## Contrat
+1. **Preuves :** exécuter \`npm run lint && npm run typecheck && npm run test && npm run build\` avant revue ; brief = commande + fichiers ; lire git diff + sortie brute (exit 0 + SHA HEAD, 0 auto-certification).
+2. **Revue (accord requis) :** agent vierge, Existing worktree (\`Action Review (Diff Viewer)\`), lecture seule, harnais ≠ auteur ; entrées = git diff brut + ticket + règles + sorties brutes (0 résumé worker).
+3. **Limites :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · deepseek-flash : effort high/max (xhigh=high), 200K sur OpenCode Free, viser heures creuses (-50 %), vérifier faits (64 % hallu.) · mistral-5-flash : effort low, high ou max (jamais medium ni none), Vibe ≥ 3.2.8, vérifie les faits, revois le code.
+4. **Isolation & Retry :** 1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol). Merge séquentiel branche par branche. Retry : 1->même worker (sortie brute) · 2->escalade Joker · 3 (ou 3 refus / dérive Non-Goals)->STOP + HANDOFF.md + humain.
+5. **Conductor :** cible \`LEAD-GUIDE.md\` · primitives \`Action Review & Diff Viewer inline\`, \`$CONDUCTOR_PORT (plage auto de 10 ports)\`, \`<workspace>/.context/* (handoff non commité)\`.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-sonnet-5-6, deepseek-v4.1-flash-1214
+- opencode: mistral-5-flash
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > gastown · claude-code-seul · documented : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Guide d'Orchestration Multi-Agents — Gas Town / Gas City
+> **Portée :** Directives Mayor / Orchestrateur seul (ne pas injecter aux Polecats).
+> **Cible :** \`~/gt/directives/mayor.md (Gas Town) ou agents/mayor/prompt.template.md (Gas City)\` · **SOP Workers :** \`AGENTS.md\`
+
+## 1. Souveraineté Lead & Règles d’Orchestration
+- **Lead principal :** \`claude-opus-5-6\` (effort \`medium\`) — **Lead unique**, rôle jamais délégué.
+- **Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.
+- **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
+
+## 2. Flux amont (Brainstorming & Prompt Building)
+1. **Brainstorming parallèle (lecture seule) :** explorer les options sans modifier le dépôt.
+2. **Prompt Building & Spec figée :** verrouiller objectifs, Non-Goals, fichiers ciblés et critères d'acceptation avant délégation.
+3. **Découpage atomique :** couper en lots indépendants vérifiables (1 lot = 1 worker = 1 reçu CI).
+
+## 3. Matrice de routage (Familles pérennes)
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`claude-opus-5-6\` (medium–high (xhigh complexe)) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`claude-opus-5-6\` (medium–high) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / claude-haiku-5-5 (med) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-haiku-5-5\` (medium (≤100K ; low pour tri rapide)) | claude-sonnet-5-6 (med) / claude-opus-5-6 (low–med) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) ⚠️ Dégradé (<250K uniquement) | claude-sonnet-5-6 (high (basculer Opus 5.6 au-delà)) / claude-haiku-5-5 (med) |
+
+## 4. Contraintes sélectives des modèles actifs
+- **\`claude-opus-5-6\` :** opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720).
+- **\`claude-sonnet-5-6\` :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
+- **\`claude-haiku-5-5\` :** haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585).
+
+## 5. Contrat d'exécution & Garde-fous (Gas Town / City)
+
+### Done Checks (zéro auto-certification)
+Un lot n'est jamais déclaré *Done* sur la foi d'un résumé verbal : vérifier directement le \`git diff\` brut, le SHA \`HEAD\` et la sortie brute (\`exit 0\`) de \`npm run lint && npm run typecheck && npm run test && npm run build\`. En cas d'échec outil, émettre \`[TOOL_FAILED: <cmd> | exit=<code>]\` et stopper la synthèse.
+
+### Isolation Worktree (Worktrees par Polecat/Crew + état Git/Dolt via Beads)
+Chaque worker s'exécute dans son propre \`git worktree\` avec un modèle et un niveau d'effort figés (\`1 worker = 1 worktree = 1 modèle = 1 effort\`, aucun swap en vol). Prévoir l'isolation des ports/DB si tests parallèles, puis fusionner séquentiellement branche par branche après rebase.
+- *Spécificité Gas Town / City :* Worktrees natifs par Polecat/Crew, persistance Git/Dolt via Beads, fusion bisectante automatisée via Refinery. Aucun .worktreeinclude ni fichier de setup worktree documenté (Rapport 01) : prévoir un script externe.
+
+### Échelle de Retry & Escalade
+- **Échec 1 :** même worker avec la sortie d'erreur brute (zéro résumé narratif).
+- **Échec 2 :** escalade vers une session neuve sur le modèle **Joker**.
+- **Échec 3 (ou 3 refus de permission consécutifs / dérive Non-Goals) :** arrêt immédiat, écriture de \`HANDOFF.md\` et arbitrage humain.
+
+### Adaptation native Gas Town / City
+- **Injection :** Ancre ~/gt/CLAUDE.md + directives/<role>.md (Town puis Rig) + gt prime au SessionStart ; CLAUDE.md/AGENTS.md du dépôt préservés en additif.
+- **Primitives natives :** \`gt prime (amorce SessionStart)\`, \`gt handoff\`, \`Refinery (merge bisectant)\`, \`Beads (état persisté Git/Dolt)\`, \`directives/<role>.md & formula-overlays/<f>.toml\`
+- **Points de vigilance :** gt prime consomme déjà ~300–500 lignes par rôle au démarrage : maintenir directives/mayor.md en mode Token-Golf strict. Sous Gas City, un champ schema inconnu dans pack.toml fait rejeter tout le pack.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > gastown · claude-code-seul · token-golf : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Agent Selection Guide — Gas Town / City
+> Directives Mayor / Orchestrateur seul (ne pas injecter aux Polecats).
+
+## Lead & règles
+- **Lead unique (#1) :** \`claude-opus-5-6\` (med) — jamais délégué (0 sous-orchestrateur A2A).
+- **Handoff (Lead unique — jamais délégué) :** si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).
+- **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
+- **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
+
+## Matrice
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`claude-opus-5-6\` (med–high (xhigh complexe)) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`claude-opus-5-6\` (med–high) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / claude-haiku-5-5 (med) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-haiku-5-5\` (med (≤100K ; low pour tri rapide)) | claude-sonnet-5-6 (med) / claude-opus-5-6 (low–med) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) ⚠️ Dégradé (<250K uniquement) | claude-sonnet-5-6 (high (basculer Opus 5.6 au-delà)) / claude-haiku-5-5 (med) |
+
+## Contrat
+1. **Preuves :** exécuter \`npm run lint && npm run typecheck && npm run test && npm run build\` avant revue ; brief = commande + fichiers ; lire git diff + sortie brute (exit 0 + SHA HEAD, 0 auto-certification).
+2. **Limites :** opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720) · sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585).
+3. **Isolation & Retry :** 1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol). Merge séquentiel branche par branche. Retry : 1->même worker (sortie brute) · 2->escalade Joker · 3 (ou 3 refus / dérive Non-Goals)->STOP + HANDOFF.md + humain.
+4. **Gas Town / City :** cible \`mayor.md\` · primitives \`gt prime (amorce SessionStart)\`, \`gt handoff\`, \`Refinery (merge bisectant)\`.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > gastown · petit-budget · documented : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Guide d'Orchestration Multi-Agents — Gas Town / Gas City
+> **Portée :** Directives Mayor / Orchestrateur seul (ne pas injecter aux Polecats).
+> **Cible :** \`~/gt/directives/mayor.md (Gas Town) ou agents/mayor/prompt.template.md (Gas City)\` · **SOP Workers :** \`AGENTS.md\`
+
+## 1. Souveraineté Lead & Règles d’Orchestration
+- **Lead principal :** \`claude-sonnet-5-6\` (effort \`high\`) — **Lead unique**, rôle jamais délégué.
+- **Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.
+- **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
+- **Garde-fou obligatoire :** ne jamais lancer la revue croisée automatiquement ; obtenir l'**accord explicite de l'utilisateur** avant toute création d'agent auditeur.
+
+## 2. Flux amont (Brainstorming & Prompt Building)
+1. **Brainstorming parallèle (lecture seule) :** explorer les options sans modifier le dépôt.
+2. **Prompt Building & Spec figée :** verrouiller objectifs, Non-Goals, fichiers ciblés et critères d'acceptation avant délégation.
+3. **Découpage atomique :** couper en lots indépendants vérifiables (1 lot = 1 worker = 1 reçu CI).
+
+## 3. Matrice de routage (Familles pérennes)
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`claude-sonnet-5-6\` (medium) | deepseek-v4.1-flash-1214 (max (ou high par défaut en budget serré)) / mistral-5-flash (high (max pour les tâches multi-étapes complexes)) |
+| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`claude-sonnet-5-6\` (medium) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high à max) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-sonnet-5-6\` (medium) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (low (tâche simple et bien définie) à high) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-sonnet-5-6\` (high (basculer Opus 5.6 au-delà)) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) · opencode->\`claude-sonnet-5-6\`(low–med (filtrage recommandé)) | deepseek-v4.1-flash-1214 |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`claude-sonnet-5-6\` (low–medium (filtrage recommandé)) + SAST | Même harnais : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) |
+
+## 4. Contraintes sélectives des modèles actifs
+- **\`claude-sonnet-5-6\` :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
+- **\`deepseek-v4.1-flash-1214\` :** deepseek-flash : effort high/max (xhigh=high), 200K sur OpenCode Free, viser heures creuses (-50 %), vérifier faits (64 % hallu.).
+- **\`mistral-5-flash\` :** mistral-5-flash : effort low, high ou max (jamais medium ni none), Vibe ≥ 3.2.8, vérifie les faits, revois le code.
+
+## 5. Contrat d'exécution & Garde-fous (Gas Town / City)
+
+### Done Checks (zéro auto-certification)
+Un lot n'est jamais déclaré *Done* sur la foi d'un résumé verbal : vérifier directement le \`git diff\` brut, le SHA \`HEAD\` et la sortie brute (\`exit 0\`) de \`npm run lint && npm run typecheck && npm run test && npm run build\`. En cas d'échec outil, émettre \`[TOOL_FAILED: <cmd> | exit=<code>]\` et stopper la synthèse.
+
+### Isolation Worktree (Worktrees par Polecat/Crew + état Git/Dolt via Beads)
+Chaque worker s'exécute dans son propre \`git worktree\` avec un modèle et un niveau d'effort figés (\`1 worker = 1 worktree = 1 modèle = 1 effort\`, aucun swap en vol). Prévoir l'isolation des ports/DB si tests parallèles, puis fusionner séquentiellement branche par branche après rebase.
+- *Spécificité Gas Town / City :* Worktrees natifs par Polecat/Crew, persistance Git/Dolt via Beads, fusion bisectante automatisée via Refinery. Aucun .worktreeinclude ni fichier de setup worktree documenté (Rapport 01) : prévoir un script externe.
+
+### Échelle de Retry & Escalade
+- **Échec 1 :** même worker avec la sortie d'erreur brute (zéro résumé narratif).
+- **Échec 2 :** escalade vers une session neuve sur le modèle **Joker**.
+- **Échec 3 (ou 3 refus de permission consécutifs / dérive Non-Goals) :** arrêt immédiat, écriture de \`HANDOFF.md\` et arbitrage humain.
+
+### Revue aveugle inter-harnais (Refinery (file de fusion bisectante + formules TOML))
+Lancer \`Refinery (file de fusion bisectante + formules TOML)\` sur le worktree existant dans une **session vierge en lecture seule**, avec un auditeur d'un **harnais et d'une famille distincts de l'auteur** (et de calibre ≥ auteur). Entrées exclusives : \`git diff\` brut, ticket/spec figé, règles du dépôt et sorties brutes des Done Checks (**zéro résumé narratif du worker**). Max 1 tour de débat ; trancher tout désaccord par test reproductible ou arbitrage humain.
+- **Garde-fou obligatoire :** ne jamais lancer la revue croisée automatiquement ; obtenir l'**accord explicite de l'utilisateur** avant toute création d'agent auditeur.
+
+### Adaptation native Gas Town / City
+- **Injection :** Ancre ~/gt/CLAUDE.md + directives/<role>.md (Town puis Rig) + gt prime au SessionStart ; CLAUDE.md/AGENTS.md du dépôt préservés en additif.
+- **Primitives natives :** \`gt prime (amorce SessionStart)\`, \`gt handoff\`, \`Refinery (merge bisectant)\`, \`Beads (état persisté Git/Dolt)\`, \`directives/<role>.md & formula-overlays/<f>.toml\`
+- **Points de vigilance :** gt prime consomme déjà ~300–500 lignes par rôle au démarrage : maintenir directives/mayor.md en mode Token-Golf strict. Sous Gas City, un champ schema inconnu dans pack.toml fait rejeter tout le pack.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-sonnet-5-6, deepseek-v4.1-flash-1214
+- opencode: mistral-5-flash
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > gastown · petit-budget · token-golf : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Agent Selection Guide — Gas Town / City
+> Directives Mayor / Orchestrateur seul (ne pas injecter aux Polecats).
+
+## Lead & règles
+- **Lead unique (#1) :** \`claude-sonnet-5-6\` (high) — jamais délégué (0 sous-orchestrateur A2A).
+- **Handoff (Lead unique — jamais délégué) :** si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).
+- **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
+- **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
+- **Revue croisée :** JAMAIS auto — accord explicite utilisateur obligatoire avant tout lancement.
+
+## Matrice
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`claude-sonnet-5-6\` (med) | deepseek-v4.1-flash-1214 (max (ou high par défaut en budget serré)) / mistral-5-flash (high (max pour les tâches multi-étapes complexes)) |
+| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`claude-sonnet-5-6\` (med) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high à max) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-sonnet-5-6\` (med) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (low (tâche simple et bien définie) à high) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-sonnet-5-6\` (high (basculer Opus 5.6 au-delà)) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) · opencode->\`claude-sonnet-5-6\`(low–med (filtrage recommandé)) | deepseek-v4.1-flash-1214 |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`claude-sonnet-5-6\` (low–med (filtrage recommandé)) + SAST | Même harnais : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) |
+
+## Contrat
+1. **Preuves :** exécuter \`npm run lint && npm run typecheck && npm run test && npm run build\` avant revue ; brief = commande + fichiers ; lire git diff + sortie brute (exit 0 + SHA HEAD, 0 auto-certification).
+2. **Revue (accord requis) :** agent vierge, Existing worktree (\`Refinery (file de fusion bisectante + formules TOML)\`), lecture seule, harnais ≠ auteur ; entrées = git diff brut + ticket + règles + sorties brutes (0 résumé worker).
+3. **Limites :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · deepseek-flash : effort high/max (xhigh=high), 200K sur OpenCode Free, viser heures creuses (-50 %), vérifier faits (64 % hallu.) · mistral-5-flash : effort low, high ou max (jamais medium ni none), Vibe ≥ 3.2.8, vérifie les faits, revois le code.
+4. **Isolation & Retry :** 1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol). Merge séquentiel branche par branche. Retry : 1->même worker (sortie brute) · 2->escalade Joker · 3 (ou 3 refus / dérive Non-Goals)->STOP + HANDOFF.md + humain.
+5. **Gas Town / City :** cible \`mayor.md\` · primitives \`gt prime (amorce SessionStart)\`, \`gt handoff\`, \`Refinery (merge bisectant)\`.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-sonnet-5-6, deepseek-v4.1-flash-1214
+- opencode: mistral-5-flash
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > orca · claude-code-seul · documented : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Guide d'Orchestration Multi-Agents — Orca
+> **Portée :** Guide Coordinateur Orca (Run / Dispatches / prompt fan-out). Garder le SOP worker séparé si besoin.
+> **Cible :** \`<repo>/docs/LEAD-GUIDE.md (+ <repo>/orca.yaml & Bots: SOUL.md / MEMORY.md ; SOP workers : <repo>/AGENTS.md)\` · **SOP Workers :** \`AGENTS.md\`
+
+## 1. Souveraineté Lead & Règles d’Orchestration
+- **Lead principal :** \`claude-opus-5-6\` (effort \`medium\`) — **Lead unique**, rôle jamais délégué.
+- **Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.
+- **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
+
+## 2. Flux amont (Brainstorming & Prompt Building)
+1. **Brainstorming parallèle (lecture seule) :** explorer les options sans modifier le dépôt.
+2. **Prompt Building & Spec figée :** verrouiller objectifs, Non-Goals, fichiers ciblés et critères d'acceptation avant délégation.
+3. **Découpage atomique :** couper en lots indépendants vérifiables (1 lot = 1 worker = 1 reçu CI).
+
+## 3. Matrice de routage (Familles pérennes)
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`claude-opus-5-6\` (medium–high (xhigh complexe)) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`claude-opus-5-6\` (medium–high) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / claude-haiku-5-5 (med) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-haiku-5-5\` (medium (≤100K ; low pour tri rapide)) | claude-sonnet-5-6 (med) / claude-opus-5-6 (low–med) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) ⚠️ Dégradé (<250K uniquement) | claude-sonnet-5-6 (high (basculer Opus 5.6 au-delà)) / claude-haiku-5-5 (med) |
+
+## 4. Contraintes sélectives des modèles actifs
+- **\`claude-opus-5-6\` :** opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720).
+- **\`claude-sonnet-5-6\` :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
+- **\`claude-haiku-5-5\` :** haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585).
+
+## 5. Contrat d'exécution & Garde-fous (Orca)
+
+### Done Checks (zéro auto-certification)
+Un lot n'est jamais déclaré *Done* sur la foi d'un résumé verbal : vérifier directement le \`git diff\` brut, le SHA \`HEAD\` et la sortie brute (\`exit 0\`) de \`npm run lint && npm run typecheck && npm run test && npm run build\`. En cas d'échec outil, émettre \`[TOOL_FAILED: <cmd> | exit=<code>]\` et stopper la synthèse.
+
+### Isolation Worktree (Worktrees gérés + clonage copy-on-write APFS (macOS))
+Chaque worker s'exécute dans son propre \`git worktree\` avec un modèle et un niveau d'effort figés (\`1 worker = 1 worktree = 1 modèle = 1 effort\`, aucun swap en vol). Prévoir l'isolation des ports/DB si tests parallèles, puis fusionner séquentiellement branche par branche après rebase.
+- *Spécificité Orca :* Natif avec clonage APFS copy-on-write (sharedDirectories dans orca.yaml) + .worktreeinclude en chemins littéraux uniquement.
+
+### Échelle de Retry & Escalade
+- **Échec 1 :** même worker avec la sortie d'erreur brute (zéro résumé narratif).
+- **Échec 2 :** escalade vers une session neuve sur le modèle **Joker**.
+- **Échec 3 (ou 3 refus de permission consécutifs / dérive Non-Goals) :** arrêt immédiat, écriture de \`HANDOFF.md\` et arbitrage humain.
+
+### Adaptation native Orca
+- **Injection :** Héritage natif CLAUDE.md/AGENTS.md par les CLIs + hooks de statut (endpoint.env) + préambule worker_done en mode orchestration.
+- **Primitives natives :** \`Annotate AI Diff (+ / touche c)\`, \`Prompt fan-out multi-harnais\`, \`orca orchestration dispatch / send / ask / approve\`, \`worker_done --outcome\`, \`Design Mode navigateur\`, \`Hot-swap de comptes multiples & alerte quota 80%\`
+- **Points de vigilance :** orca.yaml rejeté intégralement en cas de clé YAML dupliquée ou > 256 KiB. .worktreeinclude n'accepte que des chemins littéraux (ni globs ni négations).
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > orca · claude-code-seul · token-golf : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Agent Selection Guide — Orca
+> Guide Coordinateur Orca (Run / Dispatches / prompt fan-out). Garder le SOP worker séparé si besoin.
+
+## Lead & règles
+- **Lead unique (#1) :** \`claude-opus-5-6\` (med) — jamais délégué (0 sous-orchestrateur A2A).
+- **Handoff (Lead unique — jamais délégué) :** si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).
+- **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
+- **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
+
+## Matrice
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`claude-opus-5-6\` (med–high (xhigh complexe)) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`claude-opus-5-6\` (med–high) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / claude-haiku-5-5 (med) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-haiku-5-5\` (med (≤100K ; low pour tri rapide)) | claude-sonnet-5-6 (med) / claude-opus-5-6 (low–med) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) ⚠️ Dégradé (<250K uniquement) | claude-sonnet-5-6 (high (basculer Opus 5.6 au-delà)) / claude-haiku-5-5 (med) |
+
+## Contrat
+1. **Preuves :** exécuter \`npm run lint && npm run typecheck && npm run test && npm run build\` avant revue ; brief = commande + fichiers ; lire git diff + sortie brute (exit 0 + SHA HEAD, 0 auto-certification).
+2. **Limites :** opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720) · sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585).
+3. **Isolation & Retry :** 1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol). Merge séquentiel branche par branche. Retry : 1->même worker (sortie brute) · 2->escalade Joker · 3 (ou 3 refus / dérive Non-Goals)->STOP + HANDOFF.md + humain.
+4. **Orca :** cible \`LEAD-GUIDE.md\` · primitives \`Annotate AI Diff (+ / touche c)\`, \`Prompt fan-out multi-harnais\`, \`orca orchestration dispatch / send / ask / approve\`.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > orca · petit-budget · documented : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Guide d'Orchestration Multi-Agents — Orca
+> **Portée :** Guide Coordinateur Orca (Run / Dispatches / prompt fan-out). Garder le SOP worker séparé si besoin.
+> **Cible :** \`<repo>/docs/LEAD-GUIDE.md (+ <repo>/orca.yaml & Bots: SOUL.md / MEMORY.md ; SOP workers : <repo>/AGENTS.md)\` · **SOP Workers :** \`AGENTS.md\`
+
+## 1. Souveraineté Lead & Règles d’Orchestration
+- **Lead principal :** \`claude-sonnet-5-6\` (effort \`high\`) — **Lead unique**, rôle jamais délégué.
+- **Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.
+- **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
+- **Garde-fou obligatoire :** ne jamais lancer la revue croisée automatiquement ; obtenir l'**accord explicite de l'utilisateur** avant toute création d'agent auditeur.
+
+## 2. Flux amont (Brainstorming & Prompt Building)
+1. **Brainstorming parallèle (lecture seule) :** explorer les options sans modifier le dépôt.
+2. **Prompt Building & Spec figée :** verrouiller objectifs, Non-Goals, fichiers ciblés et critères d'acceptation avant délégation.
+3. **Découpage atomique :** couper en lots indépendants vérifiables (1 lot = 1 worker = 1 reçu CI).
+
+## 3. Matrice de routage (Familles pérennes)
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`claude-sonnet-5-6\` (medium) | deepseek-v4.1-flash-1214 (max (ou high par défaut en budget serré)) / mistral-5-flash (high (max pour les tâches multi-étapes complexes)) |
+| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`claude-sonnet-5-6\` (medium) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high à max) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-sonnet-5-6\` (medium) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (low (tâche simple et bien définie) à high) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-sonnet-5-6\` (high (basculer Opus 5.6 au-delà)) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`deepseek-v4.1-flash-1214\`(max (ou high en pré-filtre 0,136 $/PR)) · deepseek->\`claude-sonnet-5-6\`(low–med (filtrage recommandé)) · mistral->\`claude-sonnet-5-6\`(low–med (filtrage recommandé)) | mistral-5-flash / deepseek-v4.1-flash-1214 |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`claude-sonnet-5-6\` (low–medium (filtrage recommandé)) + SAST | Même harnais : claude->\`deepseek-v4.1-flash-1214\`(max (ou high en pré-filtre 0,136 $/PR)) |
+
+## 4. Contraintes sélectives des modèles actifs
+- **\`claude-sonnet-5-6\` :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
+- **\`deepseek-v4.1-flash-1214\` :** deepseek-flash : effort high/max (xhigh=high), 200K sur OpenCode Free, viser heures creuses (-50 %), vérifier faits (64 % hallu.).
+- **\`mistral-5-flash\` :** mistral-5-flash : effort low, high ou max (jamais medium ni none), Vibe ≥ 3.2.8, vérifie les faits, revois le code.
+
+## 5. Contrat d'exécution & Garde-fous (Orca)
+
+### Done Checks (zéro auto-certification)
+Un lot n'est jamais déclaré *Done* sur la foi d'un résumé verbal : vérifier directement le \`git diff\` brut, le SHA \`HEAD\` et la sortie brute (\`exit 0\`) de \`npm run lint && npm run typecheck && npm run test && npm run build\`. En cas d'échec outil, émettre \`[TOOL_FAILED: <cmd> | exit=<code>]\` et stopper la synthèse.
+
+### Isolation Worktree (Worktrees gérés + clonage copy-on-write APFS (macOS))
+Chaque worker s'exécute dans son propre \`git worktree\` avec un modèle et un niveau d'effort figés (\`1 worker = 1 worktree = 1 modèle = 1 effort\`, aucun swap en vol). Prévoir l'isolation des ports/DB si tests parallèles, puis fusionner séquentiellement branche par branche après rebase.
+- *Spécificité Orca :* Natif avec clonage APFS copy-on-write (sharedDirectories dans orca.yaml) + .worktreeinclude en chemins littéraux uniquement.
+
+### Échelle de Retry & Escalade
+- **Échec 1 :** même worker avec la sortie d'erreur brute (zéro résumé narratif).
+- **Échec 2 :** escalade vers une session neuve sur le modèle **Joker**.
+- **Échec 3 (ou 3 refus de permission consécutifs / dérive Non-Goals) :** arrêt immédiat, écriture de \`HANDOFF.md\` et arbitrage humain.
+
+### Revue aveugle inter-harnais (Annotate AI Diff (Send to agent))
+Lancer \`Annotate AI Diff (Send to agent)\` sur le worktree existant dans une **session vierge en lecture seule**, avec un auditeur d'un **harnais et d'une famille distincts de l'auteur** (et de calibre ≥ auteur). Entrées exclusives : \`git diff\` brut, ticket/spec figé, règles du dépôt et sorties brutes des Done Checks (**zéro résumé narratif du worker**). Max 1 tour de débat ; trancher tout désaccord par test reproductible ou arbitrage humain.
+- **Garde-fou obligatoire :** ne jamais lancer la revue croisée automatiquement ; obtenir l'**accord explicite de l'utilisateur** avant toute création d'agent auditeur.
+
+### Adaptation native Orca
+- **Injection :** Héritage natif CLAUDE.md/AGENTS.md par les CLIs + hooks de statut (endpoint.env) + préambule worker_done en mode orchestration.
+- **Primitives natives :** \`Annotate AI Diff (+ / touche c)\`, \`Prompt fan-out multi-harnais\`, \`orca orchestration dispatch / send / ask / approve\`, \`worker_done --outcome\`, \`Design Mode navigateur\`, \`Hot-swap de comptes multiples & alerte quota 80%\`
+- **Points de vigilance :** orca.yaml rejeté intégralement en cas de clé YAML dupliquée ou > 256 KiB. .worktreeinclude n'accepte que des chemins littéraux (ni globs ni négations).
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-sonnet-5-6
+- deepseek: deepseek-v4.1-flash-1214
+- mistral: mistral-5-flash
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > orca · petit-budget · token-golf : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Agent Selection Guide — Orca
+> Guide Coordinateur Orca (Run / Dispatches / prompt fan-out). Garder le SOP worker séparé si besoin.
+
+## Lead & règles
+- **Lead unique (#1) :** \`claude-sonnet-5-6\` (high) — jamais délégué (0 sous-orchestrateur A2A).
+- **Handoff (Lead unique — jamais délégué) :** si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).
+- **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
+- **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
+- **Revue croisée :** JAMAIS auto — accord explicite utilisateur obligatoire avant tout lancement.
+
+## Matrice
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`claude-sonnet-5-6\` (med) | deepseek-v4.1-flash-1214 (max (ou high par défaut en budget serré)) / mistral-5-flash (high (max pour les tâches multi-étapes complexes)) |
+| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`claude-sonnet-5-6\` (med) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high à max) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-sonnet-5-6\` (med) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (low (tâche simple et bien définie) à high) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-sonnet-5-6\` (high (basculer Opus 5.6 au-delà)) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`deepseek-v4.1-flash-1214\`(max (ou high en pré-filtre 0,136 $/PR)) · deepseek->\`claude-sonnet-5-6\`(low–med (filtrage recommandé)) · mistral->\`claude-sonnet-5-6\`(low–med (filtrage recommandé)) | mistral-5-flash / deepseek-v4.1-flash-1214 |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`claude-sonnet-5-6\` (low–med (filtrage recommandé)) + SAST | Même harnais : claude->\`deepseek-v4.1-flash-1214\`(max (ou high en pré-filtre 0,136 $/PR)) |
+
+## Contrat
+1. **Preuves :** exécuter \`npm run lint && npm run typecheck && npm run test && npm run build\` avant revue ; brief = commande + fichiers ; lire git diff + sortie brute (exit 0 + SHA HEAD, 0 auto-certification).
+2. **Revue (accord requis) :** agent vierge, Existing worktree (\`Annotate AI Diff (Send to agent)\`), lecture seule, harnais ≠ auteur ; entrées = git diff brut + ticket + règles + sorties brutes (0 résumé worker).
+3. **Limites :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · deepseek-flash : effort high/max (xhigh=high), 200K sur OpenCode Free, viser heures creuses (-50 %), vérifier faits (64 % hallu.) · mistral-5-flash : effort low, high ou max (jamais medium ni none), Vibe ≥ 3.2.8, vérifie les faits, revois le code.
+4. **Isolation & Retry :** 1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol). Merge séquentiel branche par branche. Retry : 1->même worker (sortie brute) · 2->escalade Joker · 3 (ou 3 refus / dérive Non-Goals)->STOP + HANDOFF.md + humain.
+5. **Orca :** cible \`LEAD-GUIDE.md\` · primitives \`Annotate AI Diff (+ / touche c)\`, \`Prompt fan-out multi-harnais\`, \`orca orchestration dispatch / send / ask / approve\`.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-sonnet-5-6
+- deepseek: deepseek-v4.1-flash-1214
+- mistral: mistral-5-flash
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > paradev · claude-code-seul · documented : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Guide d'Orchestration Multi-Agents — Paradev (ex-Superset)
+> **Portée :** Guide d'orchestration Paradev (à placer en skill dédié ~/.agents/skills/ pour le Lead ou en référence projet).
+> **Cible :** \`<repo>/docs/LEAD-GUIDE.md (+ skills ~/.agents/skills/ & config <repo>/.paradev/config.json ; SOP workers : <repo>/AGENTS.md)\` · **SOP Workers :** \`AGENTS.md\`
+
+## 1. Souveraineté Lead & Règles d’Orchestration
+- **Lead principal :** \`claude-opus-5-6\` (effort \`medium\`) — **Lead unique**, rôle jamais délégué.
+- **Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.
+- **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
+
+## 2. Flux amont (Brainstorming & Prompt Building)
+1. **Brainstorming parallèle (lecture seule) :** explorer les options sans modifier le dépôt.
+2. **Prompt Building & Spec figée :** verrouiller objectifs, Non-Goals, fichiers ciblés et critères d'acceptation avant délégation.
+3. **Découpage atomique :** couper en lots indépendants vérifiables (1 lot = 1 worker = 1 reçu CI).
+
+## 3. Matrice de routage (Familles pérennes)
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`claude-opus-5-6\` (medium–high (xhigh complexe)) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`claude-opus-5-6\` (medium–high) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / claude-haiku-5-5 (med) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-haiku-5-5\` (medium (≤100K ; low pour tri rapide)) | claude-sonnet-5-6 (med) / claude-opus-5-6 (low–med) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) ⚠️ Dégradé (<250K uniquement) | claude-sonnet-5-6 (high (basculer Opus 5.6 au-delà)) / claude-haiku-5-5 (med) |
+
+## 4. Contraintes sélectives des modèles actifs
+- **\`claude-opus-5-6\` :** opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720).
+- **\`claude-sonnet-5-6\` :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
+- **\`claude-haiku-5-5\` :** haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585).
+
+## 5. Contrat d'exécution & Garde-fous (Paradev)
+
+### Done Checks (zéro auto-certification)
+Un lot n'est jamais déclaré *Done* sur la foi d'un résumé verbal : vérifier directement le \`git diff\` brut, le SHA \`HEAD\` et la sortie brute (\`exit 0\`) de \`npm run lint && npm run typecheck && npm run test && npm run build\`. En cas d'échec outil, émettre \`[TOOL_FAILED: <cmd> | exit=<code>]\` et stopper la synthèse.
+
+### Isolation Worktree (~/.paradev/worktrees/)
+Chaque worker s'exécute dans son propre \`git worktree\` avec un modèle et un niveau d'effort figés (\`1 worker = 1 worktree = 1 modèle = 1 effort\`, aucun swap en vol). Prévoir l'isolation des ports/DB si tests parallèles, puis fusionner séquentiellement branche par branche après rebase.
+- *Spécificité Paradev :* Natif (~/.paradev/worktrees/) avec scripts .paradev/config.json (ex-.superset/) ; pas de plage de ports auto. Aucun .worktreeinclude documenté : copier les fichiers gitignorés via le script setup.
+
+### Échelle de Retry & Escalade
+- **Échec 1 :** même worker avec la sortie d'erreur brute (zéro résumé narratif).
+- **Échec 2 :** escalade vers une session neuve sur le modèle **Joker**.
+- **Échec 3 (ou 3 refus de permission consécutifs / dérive Non-Goals) :** arrêt immédiat, écriture de \`HANDOFF.md\` et arbitrage humain.
+
+### Adaptation native Paradev
+- **Injection :** Lecture native CLAUDE.md/AGENTS.md par chaque CLI dans son worktree + hooks de cycle de vie injectés via ~/.paradev/bin.
+- **Primitives natives :** \`Vue Changes (commentaires inline + édition)\`, \`Paradev Pages HTML\`, \`Serveur MCP distant (api.paradev.com/mcp)\`, \`Skills ~/.agents/skills/ & ~/.agents/commands/\`, \`paradev CLI\`
+- **Points de vigilance :** Aucune version Windows disponible à fin 2026 (macOS prioritaire, Linux AppImage expérimental). Lance les CLIs en mode permissif par défaut : doubler par permissions.deny et hooks hors-prompt.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > paradev · claude-code-seul · token-golf : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Agent Selection Guide — Paradev
+> Guide d'orchestration Paradev (à placer en skill dédié ~/.agents/skills/ pour le Lead ou en référence projet).
+
+## Lead & règles
+- **Lead unique (#1) :** \`claude-opus-5-6\` (med) — jamais délégué (0 sous-orchestrateur A2A).
+- **Handoff (Lead unique — jamais délégué) :** si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).
+- **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
+- **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
+
+## Matrice
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`claude-opus-5-6\` (med–high (xhigh complexe)) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`claude-opus-5-6\` (med–high) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / claude-haiku-5-5 (med) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-haiku-5-5\` (med (≤100K ; low pour tri rapide)) | claude-sonnet-5-6 (med) / claude-opus-5-6 (low–med) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) ⚠️ Dégradé (<250K uniquement) | claude-sonnet-5-6 (high (basculer Opus 5.6 au-delà)) / claude-haiku-5-5 (med) |
+
+## Contrat
+1. **Preuves :** exécuter \`npm run lint && npm run typecheck && npm run test && npm run build\` avant revue ; brief = commande + fichiers ; lire git diff + sortie brute (exit 0 + SHA HEAD, 0 auto-certification).
+2. **Limites :** opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720) · sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585).
+3. **Isolation & Retry :** 1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol). Merge séquentiel branche par branche. Retry : 1->même worker (sortie brute) · 2->escalade Joker · 3 (ou 3 refus / dérive Non-Goals)->STOP + HANDOFF.md + humain.
+4. **Paradev :** cible \`LEAD-GUIDE.md\` · primitives \`Vue Changes (commentaires inline + édition)\`, \`Paradev Pages HTML\`, \`Serveur MCP distant (api.paradev.com/mcp)\`.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > paradev · petit-budget · documented : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Guide d'Orchestration Multi-Agents — Paradev (ex-Superset)
+> **Portée :** Guide d'orchestration Paradev (à placer en skill dédié ~/.agents/skills/ pour le Lead ou en référence projet).
+> **Cible :** \`<repo>/docs/LEAD-GUIDE.md (+ skills ~/.agents/skills/ & config <repo>/.paradev/config.json ; SOP workers : <repo>/AGENTS.md)\` · **SOP Workers :** \`AGENTS.md\`
+
+## 1. Souveraineté Lead & Règles d’Orchestration
+- **Lead principal :** \`claude-sonnet-5-6\` (effort \`high\`) — **Lead unique**, rôle jamais délégué.
+- **Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.
+- **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
+- **Garde-fou obligatoire :** ne jamais lancer la revue croisée automatiquement ; obtenir l'**accord explicite de l'utilisateur** avant toute création d'agent auditeur.
+
+## 2. Flux amont (Brainstorming & Prompt Building)
+1. **Brainstorming parallèle (lecture seule) :** explorer les options sans modifier le dépôt.
+2. **Prompt Building & Spec figée :** verrouiller objectifs, Non-Goals, fichiers ciblés et critères d'acceptation avant délégation.
+3. **Découpage atomique :** couper en lots indépendants vérifiables (1 lot = 1 worker = 1 reçu CI).
+
+## 3. Matrice de routage (Familles pérennes)
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`claude-sonnet-5-6\` (medium) | deepseek-v4.1-flash-1214 (max (ou high par défaut en budget serré)) / mistral-5-flash (high (max pour les tâches multi-étapes complexes)) |
+| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`claude-sonnet-5-6\` (medium) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high à max) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-sonnet-5-6\` (medium) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (low (tâche simple et bien définie) à high) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-sonnet-5-6\` (high (basculer Opus 5.6 au-delà)) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) · mistral->\`claude-sonnet-5-6\`(low–med (filtrage recommandé)) | deepseek-v4.1-flash-1214 |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`claude-sonnet-5-6\` (low–medium (filtrage recommandé)) + SAST | Même harnais : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) |
+
+## 4. Contraintes sélectives des modèles actifs
+- **\`claude-sonnet-5-6\` :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
+- **\`deepseek-v4.1-flash-1214\` :** deepseek-flash : effort high/max (xhigh=high), 200K sur OpenCode Free, viser heures creuses (-50 %), vérifier faits (64 % hallu.).
+- **\`mistral-5-flash\` :** mistral-5-flash : effort low, high ou max (jamais medium ni none), Vibe ≥ 3.2.8, vérifie les faits, revois le code.
+
+## 5. Contrat d'exécution & Garde-fous (Paradev)
+
+### Done Checks (zéro auto-certification)
+Un lot n'est jamais déclaré *Done* sur la foi d'un résumé verbal : vérifier directement le \`git diff\` brut, le SHA \`HEAD\` et la sortie brute (\`exit 0\`) de \`npm run lint && npm run typecheck && npm run test && npm run build\`. En cas d'échec outil, émettre \`[TOOL_FAILED: <cmd> | exit=<code>]\` et stopper la synthèse.
+
+### Isolation Worktree (~/.paradev/worktrees/)
+Chaque worker s'exécute dans son propre \`git worktree\` avec un modèle et un niveau d'effort figés (\`1 worker = 1 worktree = 1 modèle = 1 effort\`, aucun swap en vol). Prévoir l'isolation des ports/DB si tests parallèles, puis fusionner séquentiellement branche par branche après rebase.
+- *Spécificité Paradev :* Natif (~/.paradev/worktrees/) avec scripts .paradev/config.json (ex-.superset/) ; pas de plage de ports auto. Aucun .worktreeinclude documenté : copier les fichiers gitignorés via le script setup.
+
+### Échelle de Retry & Escalade
+- **Échec 1 :** même worker avec la sortie d'erreur brute (zéro résumé narratif).
+- **Échec 2 :** escalade vers une session neuve sur le modèle **Joker**.
+- **Échec 3 (ou 3 refus de permission consécutifs / dérive Non-Goals) :** arrêt immédiat, écriture de \`HANDOFF.md\` et arbitrage humain.
+
+### Revue aveugle inter-harnais (Vue Changes (diff + commentaires inline))
+Lancer \`Vue Changes (diff + commentaires inline)\` sur le worktree existant dans une **session vierge en lecture seule**, avec un auditeur d'un **harnais et d'une famille distincts de l'auteur** (et de calibre ≥ auteur). Entrées exclusives : \`git diff\` brut, ticket/spec figé, règles du dépôt et sorties brutes des Done Checks (**zéro résumé narratif du worker**). Max 1 tour de débat ; trancher tout désaccord par test reproductible ou arbitrage humain.
+- **Garde-fou obligatoire :** ne jamais lancer la revue croisée automatiquement ; obtenir l'**accord explicite de l'utilisateur** avant toute création d'agent auditeur.
+
+### Adaptation native Paradev
+- **Injection :** Lecture native CLAUDE.md/AGENTS.md par chaque CLI dans son worktree + hooks de cycle de vie injectés via ~/.paradev/bin.
+- **Primitives natives :** \`Vue Changes (commentaires inline + édition)\`, \`Paradev Pages HTML\`, \`Serveur MCP distant (api.paradev.com/mcp)\`, \`Skills ~/.agents/skills/ & ~/.agents/commands/\`, \`paradev CLI\`
+- **Points de vigilance :** Aucune version Windows disponible à fin 2026 (macOS prioritaire, Linux AppImage expérimental). Lance les CLIs en mode permissif par défaut : doubler par permissions.deny et hooks hors-prompt.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-sonnet-5-6, deepseek-v4.1-flash-1214
+- mistral: mistral-5-flash
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > paradev · petit-budget · token-golf : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Agent Selection Guide — Paradev
+> Guide d'orchestration Paradev (à placer en skill dédié ~/.agents/skills/ pour le Lead ou en référence projet).
+
+## Lead & règles
+- **Lead unique (#1) :** \`claude-sonnet-5-6\` (high) — jamais délégué (0 sous-orchestrateur A2A).
+- **Handoff (Lead unique — jamais délégué) :** si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).
+- **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
+- **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
+- **Revue croisée :** JAMAIS auto — accord explicite utilisateur obligatoire avant tout lancement.
+
+## Matrice
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`claude-sonnet-5-6\` (med) | deepseek-v4.1-flash-1214 (max (ou high par défaut en budget serré)) / mistral-5-flash (high (max pour les tâches multi-étapes complexes)) |
+| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`claude-sonnet-5-6\` (med) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high à max) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-sonnet-5-6\` (med) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (low (tâche simple et bien définie) à high) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-sonnet-5-6\` (high (basculer Opus 5.6 au-delà)) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) · mistral->\`claude-sonnet-5-6\`(low–med (filtrage recommandé)) | deepseek-v4.1-flash-1214 |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`claude-sonnet-5-6\` (low–med (filtrage recommandé)) + SAST | Même harnais : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) |
+
+## Contrat
+1. **Preuves :** exécuter \`npm run lint && npm run typecheck && npm run test && npm run build\` avant revue ; brief = commande + fichiers ; lire git diff + sortie brute (exit 0 + SHA HEAD, 0 auto-certification).
+2. **Revue (accord requis) :** agent vierge, Existing worktree (\`Vue Changes (diff + commentaires inline)\`), lecture seule, harnais ≠ auteur ; entrées = git diff brut + ticket + règles + sorties brutes (0 résumé worker).
+3. **Limites :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · deepseek-flash : effort high/max (xhigh=high), 200K sur OpenCode Free, viser heures creuses (-50 %), vérifier faits (64 % hallu.) · mistral-5-flash : effort low, high ou max (jamais medium ni none), Vibe ≥ 3.2.8, vérifie les faits, revois le code.
+4. **Isolation & Retry :** 1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol). Merge séquentiel branche par branche. Retry : 1->même worker (sortie brute) · 2->escalade Joker · 3 (ou 3 refus / dérive Non-Goals)->STOP + HANDOFF.md + humain.
+5. **Paradev :** cible \`LEAD-GUIDE.md\` · primitives \`Vue Changes (commentaires inline + édition)\`, \`Paradev Pages HTML\`, \`Serveur MCP distant (api.paradev.com/mcp)\`.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-sonnet-5-6, deepseek-v4.1-flash-1214
+- mistral: mistral-5-flash
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > paseo · claude-code-seul · documented : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Guide d'Orchestration Multi-Agents — Paseo
+> **Portée :** Destiné aux Agent Profiles Lead / Planner Paseo (ne pas dupliquer dans appendSystemPrompt global si Codex Plan mode est actif).
+> **Cible :** \`~/.paseo/config.json (agentProfiles[].notes & systemPrompt) + <repo>/AGENTS.md\` · **SOP Workers :** \`AGENTS.md\`
+
+## 1. Souveraineté Lead & Règles d’Orchestration
+- **Lead principal :** \`claude-opus-5-6\` (effort \`medium\`) — **Lead unique**, rôle jamais délégué.
+- **Restriction Paseo :** codex déconseillé en Lead avant Paseo 0.17 (paseo#2231 / #9604).
+- **Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.
+- **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
+
+## 2. Flux amont (Brainstorming & Prompt Building)
+1. **Brainstorming parallèle (lecture seule) :** explorer les options sans modifier le dépôt.
+2. **Prompt Building & Spec figée :** verrouiller objectifs, Non-Goals, fichiers ciblés et critères d'acceptation avant délégation.
+3. **Découpage atomique :** couper en lots indépendants vérifiables (1 lot = 1 worker = 1 reçu CI).
+
+## 3. Matrice de routage (Familles pérennes)
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`claude-opus-5-6\` (medium–high (xhigh complexe)) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`claude-opus-5-6\` (medium–high) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / claude-haiku-5-5 (med) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-haiku-5-5\` (medium (≤100K ; low pour tri rapide)) | claude-sonnet-5-6 (med) / claude-opus-5-6 (low–med) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) ⚠️ Dégradé (<250K uniquement) | claude-sonnet-5-6 (high (basculer Opus 5.6 au-delà)) / claude-haiku-5-5 (med) |
+
+## 4. Contraintes sélectives des modèles actifs
+- **\`claude-opus-5-6\` :** opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720).
+- **\`claude-sonnet-5-6\` :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
+- **\`claude-haiku-5-5\` :** haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585).
+
+## 5. Contrat d'exécution & Garde-fous (Paseo)
+
+### Done Checks (zéro auto-certification)
+Un lot n'est jamais déclaré *Done* sur la foi d'un résumé verbal : vérifier directement le \`git diff\` brut, le SHA \`HEAD\` et la sortie brute (\`exit 0\`) de \`npm run lint && npm run typecheck && npm run test && npm run build\`. En cas d'échec outil, émettre \`[TOOL_FAILED: <cmd> | exit=<code>]\` et stopper la synthèse.
+
+### Isolation Worktree (~/.paseo/worktrees/<hash>/<slug>)
+Chaque worker s'exécute dans son propre \`git worktree\` avec un modèle et un niveau d'effort figés (\`1 worker = 1 worktree = 1 modèle = 1 effort\`, aucun swap en vol). Prévoir l'isolation des ports/DB si tests parallèles, puis fusionner séquentiellement branche par branche après rebase.
+- *Spécificité Paseo :* Natif (Branch off / Check out PR), .worktreeinclude (chemins littéraux, sans symlinks), allocation dynamique de ports $PASEO_PORT.
+
+### Échelle de Retry & Escalade
+- **Échec 1 :** même worker avec la sortie d'erreur brute (zéro résumé narratif).
+- **Échec 2 :** escalade vers une session neuve sur le modèle **Joker**.
+- **Échec 3 (ou 3 refus de permission consécutifs / dérive Non-Goals) :** arrêt immédiat, écriture de \`HANDOFF.md\` et arbitrage humain.
+
+### Adaptation native Paseo
+- **Injection :** 71 outils MCP intégrés + Agent Profiles (~/.paseo/config.json) inspectés par le Lead via list_profiles ; AGENTS.md/CLAUDE.md lus par les CLIs dans chaque worktree.
+- **Primitives natives :** \`/paseo\`, \`/paseo-handoff\`, \`/paseo-committee\`, \`/paseo-advisor\`, \`paseo run --new-workspace worktree\`, \`paseo send --behavior queue\`, \`create_agent / list_profiles\`
+- **Points de vigilance :** Passer --behavior queue (activeTurnBehavior: "queue") au lieu de steer avec les agents ACP génériques, Copilot, Cursor, Kimi, Kiro et Trae, pour ne pas annuler le tour en cours (#11248). Toujours fournir un initialPrompt à la création d'un agent Codex (#8212).
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > paseo · claude-code-seul · token-golf : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Agent Selection Guide — Paseo
+> Destiné aux Agent Profiles Lead / Planner Paseo (ne pas dupliquer dans appendSystemPrompt global si Codex Plan mode est actif).
+
+## Lead & règles
+- **Lead unique (#1) :** \`claude-opus-5-6\` (med) — jamais délégué (0 sous-orchestrateur A2A). codex déconseillé en Lead avant Paseo 0.17 (paseo#2231 / #9604).
+- **Handoff (Lead unique — jamais délégué) :** si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).
+- **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
+- **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
+
+## Matrice
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`claude-opus-5-6\` (med–high (xhigh complexe)) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`claude-opus-5-6\` (med–high) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / claude-haiku-5-5 (med) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-haiku-5-5\` (med (≤100K ; low pour tri rapide)) | claude-sonnet-5-6 (med) / claude-opus-5-6 (low–med) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) ⚠️ Dégradé (<250K uniquement) | claude-sonnet-5-6 (high (basculer Opus 5.6 au-delà)) / claude-haiku-5-5 (med) |
+
+## Contrat
+1. **Preuves :** exécuter \`npm run lint && npm run typecheck && npm run test && npm run build\` avant revue ; brief = commande + fichiers ; lire git diff + sortie brute (exit 0 + SHA HEAD, 0 auto-certification).
+2. **Limites :** opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720) · sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585).
+3. **Isolation & Retry :** 1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol). Merge séquentiel branche par branche. Retry : 1->même worker (sortie brute) · 2->escalade Joker · 3 (ou 3 refus / dérive Non-Goals)->STOP + HANDOFF.md + humain.
+4. **Paseo :** cible \`paseo-orchestration-guide.md\` · primitives \`/paseo\`, \`/paseo-handoff\`, \`/paseo-committee\`.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > paseo · petit-budget · documented : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Guide d'Orchestration Multi-Agents — Paseo
+> **Portée :** Destiné aux Agent Profiles Lead / Planner Paseo (ne pas dupliquer dans appendSystemPrompt global si Codex Plan mode est actif).
+> **Cible :** \`~/.paseo/config.json (agentProfiles[].notes & systemPrompt) + <repo>/AGENTS.md\` · **SOP Workers :** \`AGENTS.md\`
+
+## 1. Souveraineté Lead & Règles d’Orchestration
+- **Lead principal :** \`claude-sonnet-5-6\` (effort \`high\`) — **Lead unique**, rôle jamais délégué.
+- **Restriction Paseo :** codex déconseillé en Lead avant Paseo 0.17 (paseo#2231 / #9604).
+- **Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.
+- **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
+- **Garde-fou obligatoire :** ne jamais lancer la revue croisée automatiquement ; obtenir l'**accord explicite de l'utilisateur** avant toute création d'agent auditeur.
+
+## 2. Flux amont (Brainstorming & Prompt Building)
+1. **Brainstorming parallèle (lecture seule) :** explorer les options sans modifier le dépôt.
+2. **Prompt Building & Spec figée :** verrouiller objectifs, Non-Goals, fichiers ciblés et critères d'acceptation avant délégation.
+3. **Découpage atomique :** couper en lots indépendants vérifiables (1 lot = 1 worker = 1 reçu CI).
+
+## 3. Matrice de routage (Familles pérennes)
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`claude-sonnet-5-6\` (medium) | deepseek-v4.1-flash-1214 (max (ou high par défaut en budget serré)) / mistral-5-flash (high (max pour les tâches multi-étapes complexes)) |
+| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`claude-sonnet-5-6\` (medium) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high à max) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-sonnet-5-6\` (medium) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (low (tâche simple et bien définie) à high) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-sonnet-5-6\` (high (basculer Opus 5.6 au-delà)) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) · mistral->\`claude-sonnet-5-6\`(low–med (filtrage recommandé)) | deepseek-v4.1-flash-1214 |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`claude-sonnet-5-6\` (low–medium (filtrage recommandé)) + SAST | Même harnais : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) |
+
+## 4. Contraintes sélectives des modèles actifs
+- **\`claude-sonnet-5-6\` :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
+- **\`deepseek-v4.1-flash-1214\` :** deepseek-flash : effort high/max (xhigh=high), 200K sur OpenCode Free, viser heures creuses (-50 %), vérifier faits (64 % hallu.).
+- **\`mistral-5-flash\` :** mistral-5-flash : effort low, high ou max (jamais medium ni none), Vibe ≥ 3.2.8, vérifie les faits, revois le code.
+
+## 5. Contrat d'exécution & Garde-fous (Paseo)
+
+### Done Checks (zéro auto-certification)
+Un lot n'est jamais déclaré *Done* sur la foi d'un résumé verbal : vérifier directement le \`git diff\` brut, le SHA \`HEAD\` et la sortie brute (\`exit 0\`) de \`npm run lint && npm run typecheck && npm run test && npm run build\`. En cas d'échec outil, émettre \`[TOOL_FAILED: <cmd> | exit=<code>]\` et stopper la synthèse.
+
+### Isolation Worktree (~/.paseo/worktrees/<hash>/<slug>)
+Chaque worker s'exécute dans son propre \`git worktree\` avec un modèle et un niveau d'effort figés (\`1 worker = 1 worktree = 1 modèle = 1 effort\`, aucun swap en vol). Prévoir l'isolation des ports/DB si tests parallèles, puis fusionner séquentiellement branche par branche après rebase.
+- *Spécificité Paseo :* Natif (Branch off / Check out PR), .worktreeinclude (chemins littéraux, sans symlinks), allocation dynamique de ports $PASEO_PORT.
+
+### Échelle de Retry & Escalade
+- **Échec 1 :** même worker avec la sortie d'erreur brute (zéro résumé narratif).
+- **Échec 2 :** escalade vers une session neuve sur le modèle **Joker**.
+- **Échec 3 (ou 3 refus de permission consécutifs / dérive Non-Goals) :** arrêt immédiat, écriture de \`HANDOFF.md\` et arbitrage humain.
+
+### Revue aveugle inter-harnais (/paseo-advisor)
+Lancer \`/paseo-advisor\` sur le worktree existant dans une **session vierge en lecture seule**, avec un auditeur d'un **harnais et d'une famille distincts de l'auteur** (et de calibre ≥ auteur). Entrées exclusives : \`git diff\` brut, ticket/spec figé, règles du dépôt et sorties brutes des Done Checks (**zéro résumé narratif du worker**). Max 1 tour de débat ; trancher tout désaccord par test reproductible ou arbitrage humain.
+- **Garde-fou obligatoire :** ne jamais lancer la revue croisée automatiquement ; obtenir l'**accord explicite de l'utilisateur** avant toute création d'agent auditeur.
+
+### Adaptation native Paseo
+- **Injection :** 71 outils MCP intégrés + Agent Profiles (~/.paseo/config.json) inspectés par le Lead via list_profiles ; AGENTS.md/CLAUDE.md lus par les CLIs dans chaque worktree.
+- **Primitives natives :** \`/paseo\`, \`/paseo-handoff\`, \`/paseo-committee\`, \`/paseo-advisor\`, \`paseo run --new-workspace worktree\`, \`paseo send --behavior queue\`, \`create_agent / list_profiles\`
+- **Points de vigilance :** Passer --behavior queue (activeTurnBehavior: "queue") au lieu de steer avec les agents ACP génériques, Copilot, Cursor, Kimi, Kiro et Trae, pour ne pas annuler le tour en cours (#11248). Toujours fournir un initialPrompt à la création d'un agent Codex (#8212).
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-sonnet-5-6, deepseek-v4.1-flash-1214
+- mistral: mistral-5-flash
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > paseo · petit-budget · token-golf : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Agent Selection Guide — Paseo
+> Destiné aux Agent Profiles Lead / Planner Paseo (ne pas dupliquer dans appendSystemPrompt global si Codex Plan mode est actif).
+
+## Lead & règles
+- **Lead unique (#1) :** \`claude-sonnet-5-6\` (high) — jamais délégué (0 sous-orchestrateur A2A). codex déconseillé en Lead avant Paseo 0.17 (paseo#2231 / #9604).
+- **Handoff (Lead unique — jamais délégué) :** si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).
+- **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
+- **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
+- **Revue croisée :** JAMAIS auto — accord explicite utilisateur obligatoire avant tout lancement.
+
+## Matrice
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`claude-sonnet-5-6\` (med) | deepseek-v4.1-flash-1214 (max (ou high par défaut en budget serré)) / mistral-5-flash (high (max pour les tâches multi-étapes complexes)) |
+| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`claude-sonnet-5-6\` (med) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high à max) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-sonnet-5-6\` (med) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (low (tâche simple et bien définie) à high) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-sonnet-5-6\` (high (basculer Opus 5.6 au-delà)) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) · mistral->\`claude-sonnet-5-6\`(low–med (filtrage recommandé)) | deepseek-v4.1-flash-1214 |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`claude-sonnet-5-6\` (low–med (filtrage recommandé)) + SAST | Même harnais : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) |
+
+## Contrat
+1. **Preuves :** exécuter \`npm run lint && npm run typecheck && npm run test && npm run build\` avant revue ; brief = commande + fichiers ; lire git diff + sortie brute (exit 0 + SHA HEAD, 0 auto-certification).
+2. **Revue (accord requis) :** agent vierge, Existing worktree (\`/paseo-advisor\`), lecture seule, harnais ≠ auteur ; entrées = git diff brut + ticket + règles + sorties brutes (0 résumé worker).
+3. **Limites :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · deepseek-flash : effort high/max (xhigh=high), 200K sur OpenCode Free, viser heures creuses (-50 %), vérifier faits (64 % hallu.) · mistral-5-flash : effort low, high ou max (jamais medium ni none), Vibe ≥ 3.2.8, vérifie les faits, revois le code.
+4. **Isolation & Retry :** 1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol). Merge séquentiel branche par branche. Retry : 1->même worker (sortie brute) · 2->escalade Joker · 3 (ou 3 refus / dérive Non-Goals)->STOP + HANDOFF.md + humain.
+5. **Paseo :** cible \`paseo-orchestration-guide.md\` · primitives \`/paseo\`, \`/paseo-handoff\`, \`/paseo-committee\`.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-sonnet-5-6, deepseek-v4.1-flash-1214
+- mistral: mistral-5-flash
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > t3code · claude-code-seul · documented : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Guide d'Orchestration Multi-Agents — T3 Code
+> **Portée :** Guide Lead compilé pour orchestration T3 Code (ne pas confondre avec le SOP projet minimal).
+> **Cible :** \`<repo>/docs/LEAD-GUIDE.md (config native : <repo>/t3.json ; SOP workers : <repo>/AGENTS.md + <repo>/CLAUDE.md pont @AGENTS.md)\` · **SOP Workers :** \`AGENTS.md\`
+
+## 1. Souveraineté Lead & Règles d’Orchestration
+- **Lead principal :** \`claude-opus-5-6\` (effort \`medium\`) — **Lead unique**, rôle jamais délégué.
+- **Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.
+- **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
+
+## 2. Flux amont (Brainstorming & Prompt Building)
+1. **Brainstorming parallèle (lecture seule) :** explorer les options sans modifier le dépôt.
+2. **Prompt Building & Spec figée :** verrouiller objectifs, Non-Goals, fichiers ciblés et critères d'acceptation avant délégation.
+3. **Découpage atomique :** couper en lots indépendants vérifiables (1 lot = 1 worker = 1 reçu CI).
+
+## 3. Matrice de routage (Familles pérennes)
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`claude-opus-5-6\` (medium–high (xhigh complexe)) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`claude-opus-5-6\` (medium–high) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / claude-haiku-5-5 (med) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-haiku-5-5\` (medium (≤100K ; low pour tri rapide)) | claude-sonnet-5-6 (med) / claude-opus-5-6 (low–med) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) ⚠️ Dégradé (<250K uniquement) | claude-sonnet-5-6 (high (basculer Opus 5.6 au-delà)) / claude-haiku-5-5 (med) |
+
+## 4. Contraintes sélectives des modèles actifs
+- **\`claude-opus-5-6\` :** opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720).
+- **\`claude-sonnet-5-6\` :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
+- **\`claude-haiku-5-5\` :** haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585).
+
+## 5. Contrat d'exécution & Garde-fous (T3 Code)
+
+### Done Checks (zéro auto-certification)
+Un lot n'est jamais déclaré *Done* sur la foi d'un résumé verbal : vérifier directement le \`git diff\` brut, le SHA \`HEAD\` et la sortie brute (\`exit 0\`) de \`npm run lint && npm run typecheck && npm run test && npm run build\`. En cas d'échec outil, émettre \`[TOOL_FAILED: <cmd> | exit=<code>]\` et stopper la synthèse.
+
+### Isolation Worktree (Worktree par thread (t3.json) + checkpoints Git cachés par tour)
+Chaque worker s'exécute dans son propre \`git worktree\` avec un modèle et un niveau d'effort figés (\`1 worker = 1 worktree = 1 modèle = 1 effort\`, aucun swap en vol). Prévoir l'isolation des ports/DB si tests parallèles, puis fusionner séquentiellement branche par branche après rebase.
+- *Spécificité T3 Code :* Worktrees natifs + rollback par tour ('Revert files too'). .worktreeinclude absent en v0.1.7 (#6905) : utiliser runOnWorktreeCreate dans t3.json.
+
+### Échelle de Retry & Escalade
+- **Échec 1 :** même worker avec la sortie d'erreur brute (zéro résumé narratif).
+- **Échec 2 :** escalade vers une session neuve sur le modèle **Joker**.
+- **Échec 3 (ou 3 refus de permission consécutifs / dérive Non-Goals) :** arrêt immédiat, écriture de \`HANDOFF.md\` et arbitrage humain.
+
+### Adaptation native T3 Code
+- **Injection :** Délégation native de AGENTS.md / CLAUDE.md aux CLIs ; coordination externe via serveur MCP intégré (/mcp : t3_thread_launch/wait/read).
+- **Primitives natives :** \`t3_thread_launch / t3_thread_wait / t3_thread_read (/mcp)\`, \`Handoff inter-fournisseurs en cours de thread\`, \`Checkpoints Git cachés (Revert files too)\`, \`SnapShots (double Shift)\`, \`Write guide (PR Review Guides)\`, \`t3.json (runOnWorktreeCreate)\`
+- **Points de vigilance :** Nouveaux threads démarrent en Full access par défaut ; verrouiller via Managed Policy si besoin. Drain accéléré signalé sur les limites Claude via Agent SDK.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > t3code · claude-code-seul · token-golf : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Agent Selection Guide — T3 Code
+> Guide Lead compilé pour orchestration T3 Code (ne pas confondre avec le SOP projet minimal).
+
+## Lead & règles
+- **Lead unique (#1) :** \`claude-opus-5-6\` (med) — jamais délégué (0 sous-orchestrateur A2A).
+- **Handoff (Lead unique — jamais délégué) :** si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).
+- **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
+- **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
+
+## Matrice
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`claude-opus-5-6\` (med–high (xhigh complexe)) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`claude-opus-5-6\` (med–high) | claude-sonnet-5-6 (med) / claude-haiku-5-5 (med) |
+| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | claude-opus-5-6 (high (low/med triage ; xhigh non monotone en review)) / claude-haiku-5-5 (med) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-haiku-5-5\` (med (≤100K ; low pour tri rapide)) | claude-sonnet-5-6 (med) / claude-opus-5-6 (low–med) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-opus-5-6\` (high–xhigh) ⚠️ Dégradé (<250K uniquement) | claude-sonnet-5-6 (high (basculer Opus 5.6 au-delà)) / claude-haiku-5-5 (med) |
+
+## Contrat
+1. **Preuves :** exécuter \`npm run lint && npm run typecheck && npm run test && npm run build\` avant revue ; brief = commande + fichiers ; lire git diff + sortie brute (exit 0 + SHA HEAD, 0 auto-certification).
+2. **Limites :** opus-5-6 : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720) · sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · haiku-5-5 : ≤100K strict (falaise ×5), medium/high (≠max), --model claude-haiku-5-5 (#103243), sans traces reasoning (#115585).
+3. **Isolation & Retry :** 1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol). Merge séquentiel branche par branche. Retry : 1->même worker (sortie brute) · 2->escalade Joker · 3 (ou 3 refus / dérive Non-Goals)->STOP + HANDOFF.md + humain.
+4. **T3 Code :** cible \`LEAD-GUIDE.md\` · primitives \`t3_thread_launch / t3_thread_wait / t3_thread_read (/mcp)\`, \`Handoff inter-fournisseurs en cours de thread\`, \`Checkpoints Git cachés (Revert files too)\`.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > t3code · petit-budget · documented : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Guide d'Orchestration Multi-Agents — T3 Code
+> **Portée :** Guide Lead compilé pour orchestration T3 Code (ne pas confondre avec le SOP projet minimal).
+> **Cible :** \`<repo>/docs/LEAD-GUIDE.md (config native : <repo>/t3.json ; SOP workers : <repo>/AGENTS.md + <repo>/CLAUDE.md pont @AGENTS.md)\` · **SOP Workers :** \`AGENTS.md\`
+
+## 1. Souveraineté Lead & Règles d’Orchestration
+- **Lead principal :** \`claude-sonnet-5-6\` (effort \`high\`) — **Lead unique**, rôle jamais délégué.
+- **Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.
+- **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
+- **Garde-fou obligatoire :** ne jamais lancer la revue croisée automatiquement ; obtenir l'**accord explicite de l'utilisateur** avant toute création d'agent auditeur.
+
+## 2. Flux amont (Brainstorming & Prompt Building)
+1. **Brainstorming parallèle (lecture seule) :** explorer les options sans modifier le dépôt.
+2. **Prompt Building & Spec figée :** verrouiller objectifs, Non-Goals, fichiers ciblés et critères d'acceptation avant délégation.
+3. **Découpage atomique :** couper en lots indépendants vérifiables (1 lot = 1 worker = 1 reçu CI).
+
+## 3. Matrice de routage (Familles pérennes)
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`claude-sonnet-5-6\` (medium) | deepseek-v4.1-flash-1214 (max (ou high par défaut en budget serré)) / mistral-5-flash (high (max pour les tâches multi-étapes complexes)) |
+| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`claude-sonnet-5-6\` (medium) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`claude-sonnet-5-6\` (medium–high) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high à max) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`claude-sonnet-5-6\` (medium) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (low (tâche simple et bien définie) à high) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`claude-sonnet-5-6\` (high (basculer Opus 5.6 au-delà)) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`deepseek-v4.1-flash-1214\`(max (ou high en pré-filtre 0,136 $/PR)) · deepseek->\`claude-sonnet-5-6\`(low–med (filtrage recommandé)) · opencode->\`claude-sonnet-5-6\`(low–med (filtrage recommandé)) | mistral-5-flash / deepseek-v4.1-flash-1214 |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`claude-sonnet-5-6\` (low–medium (filtrage recommandé)) + SAST | Même harnais : claude->\`deepseek-v4.1-flash-1214\`(max (ou high en pré-filtre 0,136 $/PR)) |
+
+## 4. Contraintes sélectives des modèles actifs
+- **\`claude-sonnet-5-6\` :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
+- **\`deepseek-v4.1-flash-1214\` :** deepseek-flash : effort high/max (xhigh=high), 200K sur OpenCode Free, viser heures creuses (-50 %), vérifier faits (64 % hallu.).
+- **\`mistral-5-flash\` :** mistral-5-flash : effort low, high ou max (jamais medium ni none), Vibe ≥ 3.2.8, vérifie les faits, revois le code.
+
+## 5. Contrat d'exécution & Garde-fous (T3 Code)
+
+### Done Checks (zéro auto-certification)
+Un lot n'est jamais déclaré *Done* sur la foi d'un résumé verbal : vérifier directement le \`git diff\` brut, le SHA \`HEAD\` et la sortie brute (\`exit 0\`) de \`npm run lint && npm run typecheck && npm run test && npm run build\`. En cas d'échec outil, émettre \`[TOOL_FAILED: <cmd> | exit=<code>]\` et stopper la synthèse.
+
+### Isolation Worktree (Worktree par thread (t3.json) + checkpoints Git cachés par tour)
+Chaque worker s'exécute dans son propre \`git worktree\` avec un modèle et un niveau d'effort figés (\`1 worker = 1 worktree = 1 modèle = 1 effort\`, aucun swap en vol). Prévoir l'isolation des ports/DB si tests parallèles, puis fusionner séquentiellement branche par branche après rebase.
+- *Spécificité T3 Code :* Worktrees natifs + rollback par tour ('Revert files too'). .worktreeinclude absent en v0.1.7 (#6905) : utiliser runOnWorktreeCreate dans t3.json.
+
+### Échelle de Retry & Escalade
+- **Échec 1 :** même worker avec la sortie d'erreur brute (zéro résumé narratif).
+- **Échec 2 :** escalade vers une session neuve sur le modèle **Joker**.
+- **Échec 3 (ou 3 refus de permission consécutifs / dérive Non-Goals) :** arrêt immédiat, écriture de \`HANDOFF.md\` et arbitrage humain.
+
+### Revue aveugle inter-harnais (Write guide (PR Review Guide))
+Lancer \`Write guide (PR Review Guide)\` sur le worktree existant dans une **session vierge en lecture seule**, avec un auditeur d'un **harnais et d'une famille distincts de l'auteur** (et de calibre ≥ auteur). Entrées exclusives : \`git diff\` brut, ticket/spec figé, règles du dépôt et sorties brutes des Done Checks (**zéro résumé narratif du worker**). Max 1 tour de débat ; trancher tout désaccord par test reproductible ou arbitrage humain.
+- **Garde-fou obligatoire :** ne jamais lancer la revue croisée automatiquement ; obtenir l'**accord explicite de l'utilisateur** avant toute création d'agent auditeur.
+
+### Adaptation native T3 Code
+- **Injection :** Délégation native de AGENTS.md / CLAUDE.md aux CLIs ; coordination externe via serveur MCP intégré (/mcp : t3_thread_launch/wait/read).
+- **Primitives natives :** \`t3_thread_launch / t3_thread_wait / t3_thread_read (/mcp)\`, \`Handoff inter-fournisseurs en cours de thread\`, \`Checkpoints Git cachés (Revert files too)\`, \`SnapShots (double Shift)\`, \`Write guide (PR Review Guides)\`, \`t3.json (runOnWorktreeCreate)\`
+- **Points de vigilance :** Nouveaux threads démarrent en Full access par défaut ; verrouiller via Managed Policy si besoin. Drain accéléré signalé sur les limites Claude via Agent SDK.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-sonnet-5-6
+- deepseek: deepseek-v4.1-flash-1214
+- opencode: mistral-5-flash
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > t3code · petit-budget · token-golf : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Agent Selection Guide — T3 Code
+> Guide Lead compilé pour orchestration T3 Code (ne pas confondre avec le SOP projet minimal).
+
+## Lead & règles
+- **Lead unique (#1) :** \`claude-sonnet-5-6\` (high) — jamais délégué (0 sous-orchestrateur A2A).
+- **Handoff (Lead unique — jamais délégué) :** si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).
+- **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
+- **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
+- **Revue croisée :** JAMAIS auto — accord explicite utilisateur obligatoire avant tout lancement.
+
+## Matrice
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`claude-sonnet-5-6\` (med) | deepseek-v4.1-flash-1214 (max (ou high par défaut en budget serré)) / mistral-5-flash (high (max pour les tâches multi-étapes complexes)) |
+| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`claude-sonnet-5-6\` (med) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`claude-sonnet-5-6\` (med–high) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high à max) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`claude-sonnet-5-6\` (med) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (low (tâche simple et bien définie) à high) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`claude-sonnet-5-6\` (high (basculer Opus 5.6 au-delà)) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`deepseek-v4.1-flash-1214\`(max (ou high en pré-filtre 0,136 $/PR)) · deepseek->\`claude-sonnet-5-6\`(low–med (filtrage recommandé)) · opencode->\`claude-sonnet-5-6\`(low–med (filtrage recommandé)) | mistral-5-flash / deepseek-v4.1-flash-1214 |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`claude-sonnet-5-6\` (low–med (filtrage recommandé)) + SAST | Même harnais : claude->\`deepseek-v4.1-flash-1214\`(max (ou high en pré-filtre 0,136 $/PR)) |
+
+## Contrat
+1. **Preuves :** exécuter \`npm run lint && npm run typecheck && npm run test && npm run build\` avant revue ; brief = commande + fichiers ; lire git diff + sortie brute (exit 0 + SHA HEAD, 0 auto-certification).
+2. **Revue (accord requis) :** agent vierge, Existing worktree (\`Write guide (PR Review Guide)\`), lecture seule, harnais ≠ auteur ; entrées = git diff brut + ticket + règles + sorties brutes (0 résumé worker).
+3. **Limites :** sonnet-5-6 : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · deepseek-flash : effort high/max (xhigh=high), 200K sur OpenCode Free, viser heures creuses (-50 %), vérifier faits (64 % hallu.) · mistral-5-flash : effort low, high ou max (jamais medium ni none), Vibe ≥ 3.2.8, vérifie les faits, revois le code.
+4. **Isolation & Retry :** 1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol). Merge séquentiel branche par branche. Retry : 1->même worker (sortie brute) · 2->escalade Joker · 3 (ou 3 refus / dérive Non-Goals)->STOP + HANDOFF.md + humain.
+5. **T3 Code :** cible \`LEAD-GUIDE.md\` · primitives \`t3_thread_launch / t3_thread_wait / t3_thread_read (/mcp)\`, \`Handoff inter-fournisseurs en cours de thread\`, \`Checkpoints Git cachés (Revert files too)\`.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: claude-sonnet-5-6
+- deepseek: deepseek-v4.1-flash-1214
+- opencode: mistral-5-flash
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > traycer · claude-code-seul · documented : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Guide d'Orchestration Multi-Agents — Traycer
+> **Portée :** Orchestrateur seul. Ne pas injecter aux workers.
+> **Cible :** \`~/.traycer/agent-selection-guide.md ou <repo>/.traycer/agent-selection-guide.md\` · **SOP Workers :** \`AGENTS.md\`
+
+## 1. Souveraineté Lead & Règles d’Orchestration
+- **Lead principal :** \`opus\` (effort \`medium\`) — **Lead unique**, rôle jamais délégué.
+- **Restriction Traycer :** antigravity interdit en Lead (#5466 / #5174).
+- **Noms Traycer :** \`opus\` = Opus 5.6, \`sonnet\` = Sonnet 5.6, \`haiku\` = Haiku 5.5. Alias = dernière version, vérifier : \`traycer_list_harness_models\`.
+- **Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.
+- **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
+
+## 2. Flux amont (Brainstorming & Prompt Building)
+1. **Brainstorming parallèle (lecture seule) :** explorer les options sans modifier le dépôt.
+2. **Prompt Building & Spec figée :** verrouiller objectifs, Non-Goals, fichiers ciblés et critères d'acceptation avant délégation.
+3. **Découpage atomique :** couper en lots indépendants vérifiables (1 lot = 1 worker = 1 reçu CI).
+
+## 3. Matrice de routage (Familles pérennes)
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`opus\` (medium–high (xhigh complexe)) | sonnet (med) / haiku (med) |
+| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`opus\` (medium–high) | sonnet (med) / haiku (med) |
+| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`sonnet\` (medium–high) | opus (high (low/med triage ; xhigh non monotone en review)) / haiku (med) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`haiku\` (medium (≤100K ; low pour tri rapide)) | sonnet (med) / opus (low–med) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`opus\` (high–xhigh) ⚠️ Dégradé (<250K uniquement) | sonnet (high (basculer Opus 5.6 au-delà)) / haiku (med) |
+
+## 4. Contraintes sélectives des modèles actifs
+- **\`opus\` :** opus : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720).
+- **\`sonnet\` :** sonnet : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
+- **\`haiku\` :** haiku : ≤100K strict (falaise ×5), medium/high (≠max), compacter avant 100K (#103243), sans traces reasoning (#115585).
+
+## 5. Contrat d'exécution & Garde-fous (Traycer)
+
+### Done Checks (zéro auto-certification)
+Un lot n'est jamais déclaré *Done* sur la foi d'un résumé verbal : vérifier directement le \`git diff\` brut, le SHA \`HEAD\` et la sortie brute (\`exit 0\`) de \`npm run lint && npm run typecheck && npm run test && npm run build\`. En cas d'échec outil, émettre \`[TOOL_FAILED: <cmd> | exit=<code>]\` et stopper la synthèse.
+
+### Isolation Worktree (~/.traycer/worktrees/)
+Chaque worker s'exécute dans son propre \`git worktree\` avec un modèle et un niveau d'effort figés (\`1 worker = 1 worktree = 1 modèle = 1 effort\`, aucun swap en vol). Prévoir l'isolation des ports/DB si tests parallèles, puis fusionner séquentiellement branche par branche après rebase.
+- *Spécificité Traycer :* Natif par dossier (Local, New worktree avec --carry-uncommitted, Existing worktree), Sweep et scripts .traycer/environment.json. Aucun .worktreeinclude documenté : copier les fichiers gitignorés via le script setup.
+
+### Échelle de Retry & Escalade
+- **Échec 1 :** même worker avec la sortie d'erreur brute (zéro résumé narratif).
+- **Échec 2 :** escalade vers une session neuve sur le modèle **Joker**.
+- **Échec 3 (ou 3 refus de permission consécutifs / dérive Non-Goals) :** arrêt immédiat, écriture de \`HANDOFF.md\` et arbitrage humain.
+
+### Adaptation native Traycer
+- **Injection :** Injection additive Workspace (.traycer/agent-selection-guide.md) puis Global (~/.traycer/agent-selection-guide.md) vers le Lead ; .traycer/auto-policy.md restrictif seul (Ask first / Never allow).
+- **Primitives natives :** \`$traycer-epic-brief\`, \`$traycer-core-flows\`, \`$traycer-tech-plan\`, \`$traycer-artifact-critique\`, \`$traycer-ticket-breakdown\`, \`$traycer-execute\`, \`$traycer-autobuild\`, \`$traycer-review\`, \`$traycer-changeset-walkthrough\`
+- **Points de vigilance :** Nouvelles conversations (y compris workers A2A) démarrent en Full access par défaut ; verrouiller via .traycer/auto-policy.md. Inclure le texte complet des règles + Non-Goals dès le 1er brief A2A (#5261).
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: opus, sonnet, haiku
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > traycer · claude-code-seul · token-golf : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Agent Selection Guide — Traycer
+> Orchestrateur seul. Ne pas injecter aux workers.
+
+## Lead & règles
+- **Lead unique (#1) :** \`opus\` (med) — jamais délégué (0 sous-orchestrateur A2A). antigravity interdit en Lead (#5466 / #5174).
+- **Noms Traycer :** \`opus\` = Opus 5.6, \`sonnet\` = Sonnet 5.6, \`haiku\` = Haiku 5.5. Alias = dernière version, vérifier : \`traycer_list_harness_models\`.
+- **Handoff (Lead unique — jamais délégué) :** si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).
+- **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
+- **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
+
+## Matrice
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`opus\` (med–high (xhigh complexe)) | sonnet (med) / haiku (med) |
+| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`opus\` (med–high) | sonnet (med) / haiku (med) |
+| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`sonnet\` (med–high) | opus (high (low/med triage ; xhigh non monotone en review)) / haiku (med) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`haiku\` (med (≤100K ; low pour tri rapide)) | sonnet (med) / opus (low–med) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`opus\` (high–xhigh) ⚠️ Dégradé (<250K uniquement) | sonnet (high (basculer Opus 5.6 au-delà)) / haiku (med) |
+
+## Contrat
+1. **Preuves :** exécuter \`npm run lint && npm run typecheck && npm run test && npm run build\` avant revue ; brief = commande + fichiers ; lire git diff + sortie brute (exit 0 + SHA HEAD, 0 auto-certification).
+2. **Limites :** opus : med/high (éviter max : coût/dérive #119548), max_tokens ≥64K, périmètre strict, repli Opus 5.5 si filtre sécu (#119720) · sonnet : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · haiku : ≤100K strict (falaise ×5), medium/high (≠max), compacter avant 100K (#103243), sans traces reasoning (#115585).
+3. **Isolation & Retry :** 1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol). Merge séquentiel branche par branche. Retry : 1->même worker (sortie brute) · 2->escalade Joker · 3 (ou 3 refus / dérive Non-Goals)->STOP + HANDOFF.md + humain.
+4. **Traycer :** cible \`agent-selection-guide.md\` · primitives \`$traycer-epic-brief\`, \`$traycer-core-flows\`, \`$traycer-tech-plan\`.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: opus, sonnet, haiku
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > traycer · petit-budget · documented : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Guide d'Orchestration Multi-Agents — Traycer
+> **Portée :** Orchestrateur seul. Ne pas injecter aux workers.
+> **Cible :** \`~/.traycer/agent-selection-guide.md ou <repo>/.traycer/agent-selection-guide.md\` · **SOP Workers :** \`AGENTS.md\`
+
+## 1. Souveraineté Lead & Règles d’Orchestration
+- **Lead principal :** \`sonnet\` (effort \`high\`) — **Lead unique**, rôle jamais délégué.
+- **Restriction Traycer :** antigravity interdit en Lead (#5466 / #5174).
+- **Noms Traycer :** \`sonnet\` = Sonnet 5.6. Alias = dernière version, vérifier : \`traycer_list_harness_models\`.
+- **Lead unique (rôle jamais délégué) :** aucun sous-orchestrateur A2A parallèle. En cas de blocage (seuil contexte atteint, quota à 80 %, périmètre cyber restreint ou erreur de sérialisation), figer l'état dans \`HANDOFF.md\` (objectif immuable, Non-Goals, fichiers + SHA HEAD, pistes invalidées, commandes exécutées et non exécutées, prochaine tâche atomique) et demander une bascule humaine.
+- **Périmètre & Délégation :** découper en lots atomiques indépendants, appliquer strictement les *Non-Goals*, vérifier les diffs et sorties brutes, bloquer/signaler toute tâche non classifiée ou action destructive.
+- **Garde-fou obligatoire :** ne jamais lancer la revue croisée automatiquement ; obtenir l'**accord explicite de l'utilisateur** avant toute création d'agent auditeur.
+
+## 2. Flux amont (Brainstorming & Prompt Building)
+1. **Brainstorming parallèle (lecture seule) :** explorer les options sans modifier le dépôt.
+2. **Prompt Building & Spec figée :** verrouiller objectifs, Non-Goals, fichiers ciblés et critères d'acceptation avant délégation.
+3. **Découpage atomique :** couper en lots indépendants vérifiables (1 lot = 1 worker = 1 reçu CI).
+
+## 3. Matrice de routage (Familles pérennes)
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** — Multi-fichiers, backend, Rust/Python/TS, performance, contexte 150–512K | \`sonnet\` (medium) | deepseek-v4.1-flash-1214 (max (ou high par défaut en budget serré)) / mistral-5-flash (high (max pour les tâches multi-étapes complexes)) |
+| **Architectes UI & Systèmes** — UI/UX, CSS, SVG/Canvas/3D/WebGPU, migrations, SRE, races | \`sonnet\` (medium) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Chirurgiens** — Brownfield <150K, sécu/auth/SQL critique, tests ciblés, debug UI sur captures | \`sonnet\` (medium–high) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high à max) |
+| **Data & Éclaireurs** — SQL analytique, scripts cadrés, explore CLI <100K, extraction/lint 100–272K | \`sonnet\` (medium) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (low (tâche simple et bien définie) à high) |
+| **Joker Haute Capacité** — Contextes indivisibles 256K–1M, CVE, impasse après 2e échec | \`sonnet\` (high (basculer Opus 5.6 au-delà)) ⚠️ Dégradé (score 3/5) | deepseek-v4.1-flash-1214 (high) / mistral-5-flash (high) |
+| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) · opencode->\`sonnet\`(low–med (filtrage recommandé)) | deepseek-v4.1-flash-1214 |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`sonnet\` (low–medium (filtrage recommandé)) + SAST | Même harnais : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) |
+
+## 4. Contraintes sélectives des modèles actifs
+- **\`sonnet\` :** sonnet : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR.
+- **\`deepseek-v4.1-flash-1214\` :** deepseek-v4.1-flash-1214 : effort high/max (xhigh=high), 200K sur OpenCode Free, viser heures creuses (-50 %), vérifier faits (64 % hallu.).
+- **\`mistral-5-flash\` :** mistral-5-flash : effort low, high ou max (jamais medium ni none), Vibe ≥ 3.2.8, vérifie les faits, revois le code.
+
+## 5. Contrat d'exécution & Garde-fous (Traycer)
+
+### Done Checks (zéro auto-certification)
+Un lot n'est jamais déclaré *Done* sur la foi d'un résumé verbal : vérifier directement le \`git diff\` brut, le SHA \`HEAD\` et la sortie brute (\`exit 0\`) de \`npm run lint && npm run typecheck && npm run test && npm run build\`. En cas d'échec outil, émettre \`[TOOL_FAILED: <cmd> | exit=<code>]\` et stopper la synthèse.
+
+### Isolation Worktree (~/.traycer/worktrees/)
+Chaque worker s'exécute dans son propre \`git worktree\` avec un modèle et un niveau d'effort figés (\`1 worker = 1 worktree = 1 modèle = 1 effort\`, aucun swap en vol). Prévoir l'isolation des ports/DB si tests parallèles, puis fusionner séquentiellement branche par branche après rebase.
+- *Spécificité Traycer :* Natif par dossier (Local, New worktree avec --carry-uncommitted, Existing worktree), Sweep et scripts .traycer/environment.json. Aucun .worktreeinclude documenté : copier les fichiers gitignorés via le script setup.
+
+### Échelle de Retry & Escalade
+- **Échec 1 :** même worker avec la sortie d'erreur brute (zéro résumé narratif).
+- **Échec 2 :** escalade vers une session neuve sur le modèle **Joker**.
+- **Échec 3 (ou 3 refus de permission consécutifs / dérive Non-Goals) :** arrêt immédiat, écriture de \`HANDOFF.md\` et arbitrage humain.
+
+### Revue aveugle inter-harnais ($traycer-review)
+Lancer \`$traycer-review\` sur le worktree existant dans une **session vierge en lecture seule**, avec un auditeur d'un **harnais et d'une famille distincts de l'auteur** (et de calibre ≥ auteur). Entrées exclusives : \`git diff\` brut, ticket/spec figé, règles du dépôt et sorties brutes des Done Checks (**zéro résumé narratif du worker**). Max 1 tour de débat ; trancher tout désaccord par test reproductible ou arbitrage humain.
+- **Garde-fou obligatoire :** ne jamais lancer la revue croisée automatiquement ; obtenir l'**accord explicite de l'utilisateur** avant toute création d'agent auditeur.
+
+### Adaptation native Traycer
+- **Injection :** Injection additive Workspace (.traycer/agent-selection-guide.md) puis Global (~/.traycer/agent-selection-guide.md) vers le Lead ; .traycer/auto-policy.md restrictif seul (Ask first / Never allow).
+- **Primitives natives :** \`$traycer-epic-brief\`, \`$traycer-core-flows\`, \`$traycer-tech-plan\`, \`$traycer-artifact-critique\`, \`$traycer-ticket-breakdown\`, \`$traycer-execute\`, \`$traycer-autobuild\`, \`$traycer-review\`, \`$traycer-changeset-walkthrough\`
+- **Points de vigilance :** Nouvelles conversations (y compris workers A2A) démarrent en Full access par défaut ; verrouiller via .traycer/auto-policy.md. Inclure le texte complet des règles + Non-Goals dès le 1er brief A2A (#5261).
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: sonnet, deepseek-v4.1-flash-1214
+- opencode: mistral-5-flash
+<!-- AUTO-MODELS-END -->
+"
+`;
+
+exports[`D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités > traycer · petit-budget · token-golf : Markdown bien formé, invariants de routage, snapshot 1`] = `
+"# Agent Selection Guide — Traycer
+> Orchestrateur seul. Ne pas injecter aux workers.
+
+## Lead & règles
+- **Lead unique (#1) :** \`sonnet\` (high) — jamais délégué (0 sous-orchestrateur A2A). antigravity interdit en Lead (#5466 / #5174).
+- **Noms Traycer :** \`sonnet\` = Sonnet 5.6. Alias = dernière version, vérifier : \`traycer_list_harness_models\`.
+- **Handoff (Lead unique — jamais délégué) :** si bloqué (>seuil contexte, quota 80 %, cyber), figer état en HANDOFF.md (objectif, Non-Goals, fichiers + SHA, pistes invalidées, tests exécutés/manquants, prochaine étape) et demander bascule humaine (0 second orchestrateur A2A).
+- **Délégation :** découper, vérifier diffs + sorties brutes, arbitrer ; respecter modèle/effort. Non classifié -> bloquer/signaler.
+- **Flux amont :** cadrage/brainstorming parallèle en lecture seule -> figer la spec + Non-Goals (Prompt Building) -> découper en lots atomiques vérifiables avant toute écriture.
+- **Revue croisée :** JAMAIS auto — accord explicite utilisateur obligatoire avant tout lancement.
+
+## Matrice
+| Famille & Tâches | Principal (effort) | Repli |
+|---|---|---|
+| **Bâtisseurs** · Multi-fichiers, backend, Rust/Python, perf, 150–512K | \`sonnet\` (med) | deepseek-flash (max (ou high par défaut en budget serré)) / mistral-5-flash (high (max pour les tâches multi-étapes complexes)) |
+| **Architectes UI & Systèmes** · UI/UX, SVG/Canvas/3D, migrations, SRE, races | \`sonnet\` (med) ⚠️ Dégradé (score 3/5) | deepseek-flash (high) / mistral-5-flash (high) |
+| **Chirurgiens** · Brownfield <150K, sécu/auth/SQL, tests, debug captures UI | \`sonnet\` (med–high) | deepseek-flash (high) / mistral-5-flash (high à max) |
+| **Data & Éclaireurs** · SQL analytique, scripts cadrés, explore CLI / extract & lint | \`sonnet\` (med) | deepseek-flash (high) / mistral-5-flash (low (tâche simple et bien définie) à high) |
+| **Joker Haute Capacité** · CVE, 256K–1M indivisible, impasse après 2e échec | \`sonnet\` (high (basculer Opus 5.6 au-delà)) ⚠️ Dégradé (score 3/5) | deepseek-flash (high) / mistral-5-flash (high) |
+| **Auditeurs** · Revue croisée (**accord utilisateur requis**) | Harnais ≠ : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) · opencode->\`sonnet\`(low–med (filtrage recommandé)) | deepseek-flash |
+| **PR critique** · Sécu/Auth/Paiement/Concurrence | \`sonnet\` (low–med (filtrage recommandé)) + SAST | Même harnais : claude->\`mistral-5-flash\`(max (seul effort mesuré en cyberdéfense)) |
+
+## Contrat
+1. **Preuves :** exécuter \`npm run lint && npm run typecheck && npm run test && npm run build\` avant revue ; brief = commande + fichiers ; lire git diff + sortie brute (exit 0 + SHA HEAD, 0 auto-certification).
+2. **Revue (accord requis) :** agent vierge, Existing worktree (\`$traycer-review\`), lecture seule, harnais ≠ auteur ; entrées = git diff brut + ticket + règles + sorties brutes (0 résumé worker).
+3. **Limites :** sonnet : effort low–high (éviter max, basculer Opus 5.6), périmètre strict, /autocompact 400k, filtrer les commentaires PR · deepseek-v4.1-flash-1214 : effort high/max (xhigh=high), 200K sur OpenCode Free, viser heures creuses (-50 %), vérifier faits (64 % hallu.) · mistral-5-flash : effort low, high ou max (jamais medium ni none), Vibe ≥ 3.2.8, vérifie les faits, revois le code.
+4. **Isolation & Retry :** 1 worker = 1 worktree = 1 modèle = 1 effort (0 swap en vol). Merge séquentiel branche par branche. Retry : 1->même worker (sortie brute) · 2->escalade Joker · 3 (ou 3 refus / dérive Non-Goals)->STOP + HANDOFF.md + humain.
+5. **Traycer :** cible \`agent-selection-guide.md\` · primitives \`$traycer-epic-brief\`, \`$traycer-core-flows\`, \`$traycer-tech-plan\`.
+
+<!-- AUTO-MODELS-START (script : exclure legacy & ignored) -->
+## Actifs (2026-12-20)
+- claude: sonnet, deepseek-flash
+- opencode: mistral-5-flash
+<!-- AUTO-MODELS-END -->
+"
+`;

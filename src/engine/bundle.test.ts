@@ -33,7 +33,7 @@ interface Combo {
   project: ProjectContextInput;
 }
 
-/** 8 orchestrateurs × 4 presets × 2 `sopTarget`. */
+/** 8 orchestrateurs × 6 presets × 2 `sopTarget`. */
 function allCombos(): Combo[] {
   return ORCHESTRATORS.flatMap((orch) =>
     CONFIG_PRESETS.flatMap((preset) =>
@@ -58,7 +58,7 @@ const forOrchestrator = (orchestratorId: string, extra: Partial<GeneratorConfig>
 
 const fileOf = (p: InstallPack, path: string) => p.files.find((f) => f.path === path)?.content;
 
-describe('buildInstallPack — contents on 8 orchestrators × 4 presets × 2 sopTarget', () => {
+describe('buildInstallPack — contents on 8 orchestrators × 6 presets × 2 sopTarget', () => {
   it('has unique, safe paths and the expected files, with no self-referencing SOP', () => {
     let count = 0;
     for (const { label, config, project } of allCombos()) {
@@ -94,7 +94,7 @@ describe('buildInstallPack — contents on 8 orchestrators × 4 presets × 2 sop
       expect(p.fileName.startsWith(`takt-${orch.id}-`), label).toBe(true);
       count += 1;
     }
-    expect(count).toBe(64);
+    expect(count).toBe(ORCHESTRATORS.length * CONFIG_PRESETS.length * SOP_TARGETS.length);
   });
 
   it('puts Paseo profiles in an explicit out-of-repo folder and nothing outside the documented layout', () => {

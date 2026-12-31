@@ -27,6 +27,9 @@ jobs:
       - name: Catalogue up to date
         run: node scripts/compile-catalog.mjs --check
 
+      - name: Notes conformes au calcul
+        run: npm run notation -- --check
+
       - name: Lint
         run: npm run lint
 
