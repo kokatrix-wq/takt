@@ -140,6 +140,21 @@ try {
   await until(`${address} === '/' && !document.querySelector('[role="alert"]')`);
   await load('/notation#config=invalide', `${address} === '/configurateur#config=invalide' && document.querySelector('[role="alert"]')`);
 
+  // Ouverture directe : le texte du HTML reste là jusqu'à la page interactive (`vite dev` ne sert pas ce texte).
+  await send('Page.enable');
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `document.addEventListener('readystatechange', () => {
+    if (document.querySelector('main .takt-prose-editorial')) new MutationObserver(() => {
+      window.textLost ||= !document.querySelector('main .takt-prose-editorial');
+    }).observe(document.querySelector('#root'), { childList: true, subtree: true });
+  }, { once: true })` });
+  await load('/dossiers/gpt-6.2-sol#ancre=source-1', `document.querySelector('#source-1[data-reader-target]') && scrollY > 0`);
+  assert(!await evaluate('window.textLost'), 'le texte du dossier a disparu pendant le chargement');
+  // Échec du chargement : un message, pas une page figée.
+  await send('Network.enable');
+  await send('Network.setBlockedURLs', { urls: ['*KnowledgeBaseTab*'] });
+  await load('/dossiers/gpt-6.2-sol', `document.querySelector('main [role="alert"]')`);
+  await send('Network.setBlockedURLs', { urls: [] });
+
   for (const width of [390, 768, 1024, 1440, 2560]) {
     await resize(width);
     await until(`!!document.querySelector('[aria-controls="main-links"]') === ${width < 1024}`);
