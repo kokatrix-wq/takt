@@ -185,7 +185,7 @@ export const CONFIG_PRESETS: readonly ConfigPreset[] = [
     name: 'Petit budget',
     shortLabel: 'Petit budget',
     description:
-      'Orca économique : le Lead reste un modèle bien noté (Sonnet 5.6, high) et l’exécution va aux modèles peu chers (DeepSeek, Mistral). DeepSeek et Mistral sont notés 2 en Lead : ils ne dirigent pas. Revue croisée sur accord explicite.',
+      'Orca économique : Sonnet 5.6 (high) dirige, DeepSeek et Mistral exécutent les tâches à bas coût. Revue croisée sur accord explicite.',
     config: {
       version: '1.0',
       orchestratorId: 'orca',
