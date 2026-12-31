@@ -9,7 +9,7 @@ import type { ModelScoreDetails } from '../../types/score-detail';
 import { ChunkErrorBoundary } from '../ChunkErrorBoundary';
 import { ConfigToggle, modelName, OpenBugsBadge, StatusBadge, VerifiedBadge } from '../catalog/ModelBadges';
 
-interface LoadedCard {
+export interface LoadedCard {
   card: ModelCard;
   scoreDetails: ModelScoreDetails | null;
   body: typeof import('./ModelCardBody');
@@ -27,14 +27,16 @@ export function loadCardPageData(
 
 interface ModelCardPageProps {
   meta: CardMeta;
+  /** Contenu déjà téléchargé, affiché dès le premier rendu. */
+  initial?: LoadedCard;
   enabled: boolean;
   onToggleModelInConfig: (modelId: string, harness: HarnessId) => void;
   onClose: () => void;
 }
 
 /** Fiche détaillée dans le flux du Répertoire. Le contenu (JSON et mise en page) est téléchargé à l'ouverture. */
-export function ModelCardPage({ meta, enabled, onToggleModelInConfig, onClose }: ModelCardPageProps) {
-  const [loaded, setLoaded] = useState<LoadedCard | null>(null);
+export function ModelCardPage({ meta, initial, enabled, onToggleModelInConfig, onClose }: ModelCardPageProps) {
+  const [loaded, setLoaded] = useState<LoadedCard | null>(initial ?? null);
   const [failed, setFailed] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const model = getModelById(meta.id);
@@ -47,6 +49,7 @@ export function ModelCardPage({ meta, enabled, onToggleModelInConfig, onClose }:
   }, [meta.id]);
 
   useEffect(() => {
+    if (initial) return;
     let active = true;
     loadCardPageData(meta.id).then(
       (data) => active && setLoaded(data),
@@ -55,7 +58,7 @@ export function ModelCardPage({ meta, enabled, onToggleModelInConfig, onClose }:
     return () => {
       active = false;
     };
-  }, [meta.id]);
+  }, [initial, meta.id]);
 
   const loading = (
     <p role="status" className="flex items-center gap-2 py-10 text-sm text-ink-muted">

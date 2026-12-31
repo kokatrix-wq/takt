@@ -1,24 +1,14 @@
-import { Suspense, lazy, useLayoutEffect, useRef } from 'react';
+import { Suspense, useLayoutEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { getCardMeta } from '../data/cards';
 import { getModelById } from '../data/ssot';
+import { firstTexts, views } from '../firstPage';
 import { NOTATION_PAGE, PITFALLS_PAGE } from '../navigation';
 import type { HarnessId } from '../types/schema';
 import { ModelCardPage } from './card/ModelCardPage';
 import { cardTriggerId } from './catalog/ModelBadges';
 import { ChunkErrorBoundary } from './ChunkErrorBoundary';
 import { ModelsCatalogTab } from './ModelsCatalogTab';
-
-const OrchestratorsTab = lazy(() =>
-  import('./OrchestratorsTab').then((m) => ({ default: m.OrchestratorsTab })),
-);
-const ChangelogTab = lazy(() =>
-  import('./ChangelogTab').then((m) => ({ default: m.ChangelogTab })),
-);
-// Les rapports Deep Research (plusieurs centaines de Ko) ne sont téléchargés qu'à l'ouverture des dossiers.
-const KnowledgeBaseTab = lazy(() =>
-  import('./KnowledgeBaseTab').then((m) => ({ default: m.KnowledgeBaseTab })),
-);
 
 export const ENCYCLOPEDIA_SECTIONS = ['models', 'orchestrators', 'changelog', 'reports'] as const;
 export type EncyclopediaSection = (typeof ENCYCLOPEDIA_SECTIONS)[number];
@@ -115,16 +105,17 @@ export function EncyclopediaTab({
               }
             >
               {section === 'orchestrators' ? (
-                <OrchestratorsTab />
+                <views.OrchestratorsTab />
               ) : section === 'changelog' ? (
-                <ChangelogTab />
+                <views.ChangelogTab />
               ) : (
-                <KnowledgeBaseTab
+                <views.KnowledgeBaseTab
                   key={href}
                   restoreScroll={restoreScroll}
                   reportId={reportId}
                   initialSubView={href === PITFALLS_PAGE ? 'pitfalls' : href === NOTATION_PAGE ? 'notation' : 'reports'}
                   initialDossierId={dossierId}
+                  initialDossierMarkdownById={firstTexts.dossiers}
                   onClearDossierHash={onClearDossierHash}
                 />
               )}
@@ -137,6 +128,7 @@ export function EncyclopediaTab({
         <ModelCardPage
           key={card.id}
           meta={card}
+          initial={firstTexts.cards[card.id]}
           enabled={enabledModelIds.includes(card.id)}
           onToggleModelInConfig={onToggleModelInConfig}
           onClose={onCloseCard}
