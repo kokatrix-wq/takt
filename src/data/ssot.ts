@@ -45,6 +45,11 @@ function withCardIssueUrls(governance: GovernanceData): GovernanceData {
 
 export const governanceData: GovernanceData = withCardIssueUrls(GovernanceDataSchema.parse(governanceRaw));
 
+/** Date ISO la plus récente parmi les données qui font les guides : modèles, règles, orchestrateurs, outils seuls. */
+export function latestDataDate(): string {
+  return [modelsData, governanceData, orchestratorsData, standaloneData].map((data) => data.updatedAt).sort().at(-1)!;
+}
+
 export const ORCHESTRATORS: readonly Orchestrator[] = orchestratorsData.orchestrators;
 export const MODELS: readonly ModelSpec[] = modelsData.models;
 /** Outils utilisés seuls, sans orchestrateur. */

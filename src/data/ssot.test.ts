@@ -5,12 +5,20 @@ import orchestratorsRaw from './orchestrators.json';
 import modelsRaw from './models.json';
 import governanceRaw from './governance.json';
 import manifestRaw from './reports/manifest.json';
-import { governanceData } from './ssot';
+import { governanceData, latestDataDate, modelsData, orchestratorsData, standaloneData } from './ssot';
 import {
   GovernanceDataSchema,
   ModelsDataSchema,
   OrchestratorsDataSchema,
 } from '../types/schema';
+
+describe('latestDataDate', () => {
+  it('rend la date la plus récente parmi les quatre jeux de données des guides', () => {
+    const dates = [modelsData, governanceData, orchestratorsData, standaloneData].map((data) => data.updatedAt);
+    expect(dates).toContain(latestDataDate());
+    for (const date of dates) expect(latestDataDate() >= date, date).toBe(true);
+  });
+});
 
 describe('SSOT JSON validation against Zod schemas', () => {
   it('validates orchestrators.json with all 8 A2A orchestrators', () => {

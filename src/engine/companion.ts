@@ -1,4 +1,4 @@
-import { governanceData } from '../data/ssot';
+import { governanceData, latestDataDate } from '../data/ssot';
 import { PROJECT_CONTEXT_LIMITS, type GeneratorConfig, type HarnessId } from '../types/schema';
 import { computeDocumentMetrics, sanitizeInlineLabel, type DocumentMetrics } from './analyzer';
 import { compileChantierDocuments, compileLargeSop } from './chantier';
@@ -408,7 +408,7 @@ export function buildClaudeGuardCommand(): string {
 
 /** Date SSOT (`YYYY-MM-DD`) -> epoch ms UTC, déterministe (Traycer `updatedAt`). */
 export function ssotUpdatedAtMs(): number {
-  const [y, m, d] = governanceData.updatedAt.split('-').map(Number);
+  const [y, m, d] = latestDataDate().split('-').map(Number);
   return Date.UTC(y!, (m ?? 1) - 1, d ?? 1);
 }
 

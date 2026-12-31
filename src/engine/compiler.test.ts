@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
-import { MODELS, ORCHESTRATORS, getModelById, getOrchestratorById, getTargetById, governanceData } from '../data/ssot';
+import { MODELS, ORCHESTRATORS, getModelById, getOrchestratorById, getTargetById, governanceData, latestDataDate } from '../data/ssot';
 import {
   DEFAULT_DONE_CHECKS_CMD,
   MAX_DONE_CHECKS_CMD_LENGTH,
@@ -49,6 +49,9 @@ import { assertMarkdownWellFormed, assertRoutingInvariants } from '../test/guide
 // Le catalogue réel est vérifié dans realCatalog.test.ts, les notes validées dans ssot.test.ts.
 // À recopier depuis src/data/models.json seulement si le schéma change ou si un preset ou governance.json cite un nouveau modèle.
 vi.mock('../data/models.json', () => import('../test/models.frozen.json'));
+
+/** La date des données change à chaque relevé : les instantanés ne la figent pas. */
+const withoutDate = (markdown: string) => markdown.replaceAll(latestDataDate(), 'AAAA-MM-JJ');
 
 describe('Takt deterministic compiler engine', () => {
   it('compiles a valid guide for every supported orchestrator with native filename and review command', () => {
@@ -278,7 +281,7 @@ describe('C3 — matrice 8 orchestrateurs × 4 presets × 2 densités', () => {
       assertMarkdownWellFormed(result.markdown, name);
       assertRoutingInvariants(config, name);
       expect(result.markdown).toContain('**PR critique**');
-      expect(result.markdown).toMatchSnapshot();
+      expect(withoutDate(result.markdown)).toMatchSnapshot();
     });
   }
 });
@@ -311,7 +314,7 @@ describe('D — matrice 8 orchestrateurs × 2 nouveaux presets × 2 densités', 
       } else {
         expect(result.markdown).not.toContain('**PR critique**');
       }
-      expect(result.markdown).toMatchSnapshot();
+      expect(withoutDate(result.markdown)).toMatchSnapshot();
     });
   }
 });
@@ -686,7 +689,7 @@ describe('C3 — corrections (efforts, updatedAt, métriques)', () => {
   });
 
   it('retire updatedAt de l’en-tête documenté et le place en pied de document', () => {
-    const date = governanceData.updatedAt;
+    const date = latestDataDate();
     const withBlock = compileGuide({ ...DEFAULT_CONFIG, density: 'documented' });
     const header = withBlock.markdown.split('\n').slice(0, 3).join('\n');
     expect(header).not.toContain(date);

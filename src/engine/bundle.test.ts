@@ -3,7 +3,7 @@ import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
 import { describe, expect, it } from 'vitest';
-import { ORCHESTRATORS, governanceData } from '../data/ssot';
+import { ORCHESTRATORS, latestDataDate } from '../data/ssot';
 import type { GeneratorConfig } from '../types/schema';
 import {
   assertSafePackPath,
@@ -182,7 +182,7 @@ describe('zipInstallPack — real archive', () => {
 
   it('writes the fixed SSOT date whatever the local time zone', () => {
     const p = pack(forOrchestrator('traycer'));
-    const [y, m, d] = governanceData.updatedAt.split('-').map(Number);
+    const [y, m, d] = latestDataDate().split('-').map(Number);
     const previousTz = process.env.TZ;
     const outputs: Uint8Array[] = [];
     const offsets = new Set<number>();
