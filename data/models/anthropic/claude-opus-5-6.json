@@ -44,7 +44,7 @@
     },
     "builders": {
       "score": 5,
-      "justification": "58,7 sur l'AA Coding Agent Index v2.1 à high : le meilleur des 20 modèles, chacun à son effort conseillé. Les tâches réussies sur Arena confirment (20,9 à high ; il faut 13) : 5.",
+      "justification": "58,7 sur l'AA Coding Agent Index v2.1 à high : le meilleur des modèles mesurés, chacun à son effort conseillé. Les tâches réussies sur Arena confirment (20,9 à high ; il faut 13) : 5.",
       "confidence": "high"
     },
     "ui_systems": {
@@ -54,7 +54,7 @@
     },
     "surgeons": {
       "score": 5,
-      "justification": "53,2 % sur FrontierCode-AA 2.0 à high : le meilleur des 20 modèles, chacun à son effort conseillé. CWE-bench v2 confirme en sécurité, avec 75,7 % à high (il faut 70 %) : 5.",
+      "justification": "53,2 % sur FrontierCode-AA 2.0 à high : le meilleur des modèles mesurés, chacun à son effort conseillé. CWE-bench v2 confirme en sécurité, avec 75,7 % à high (il faut 70 %) : 5.",
       "confidence": "high"
     },
     "data_scouts": {

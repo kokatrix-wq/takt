@@ -60,7 +60,7 @@
     },
     "data_scouts": {
       "score": 3,
-      "justification": "La meilleure lecture de code des 20 modèles : 68,8 % sur SWE-Atlas-QnA à max. Mais il n'a pas de prix public, donc la moitié du rôle n'est pas mesurée : 3 au maximum. Il faut un abonnement Muse Code, à 50 ou 200 $ par mois.",
+      "justification": "La meilleure lecture de code des modèles mesurés : 68,8 % sur SWE-Atlas-QnA à max. Mais il n'a pas de prix public, donc la moitié du rôle n'est pas mesurée : 3 au maximum. Il faut un abonnement Muse Code, à 50 ou 200 $ par mois.",
       "confidence": "low"
     },
     "joker": {

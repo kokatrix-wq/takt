@@ -35,7 +35,7 @@
   "roleScores": {
     "lead": {
       "score": 5,
-      "justification": "58,1 sur l'AA Intelligence Index v5.1.1 à high, l'effort conseillé, et 19,2 en suivi des consignes sur Arena, mesuré à max. Niveau moyen : 4,29, le meilleur des 20 modèles : 5. À max, l'index monte à 61,9, mais la tâche coûte 32,67 $ au lieu de 11,00 $ : à garder pour les plans difficiles.",
+      "justification": "58,1 sur l'AA Intelligence Index v5.1.1 à high, l'effort conseillé, et 19,2 en suivi des consignes sur Arena, mesuré à max. Niveau moyen : 4,29, le meilleur des modèles mesurés : 5. À max, l'index monte à 61,9, mais la tâche coûte 32,67 $ au lieu de 11,00 $ : à garder pour les plans difficiles.",
       "confidence": "medium"
     },
     "builders": {

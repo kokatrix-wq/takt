@@ -59,7 +59,7 @@
     },
     "data_scouts": {
       "score": 5,
-      "justification": "Il lit très bien le code, 62,9 % sur SWE-Atlas-QnA à max, pour 0,21 $ par million de tokens en entrée. Niveau moyen : 4,45, le meilleur des 20 modèles : 5. La lecture n'est mesurée qu'à max, plus haut que l'effort conseillé (high).",
+      "justification": "Il lit très bien le code, 62,9 % sur SWE-Atlas-QnA à max, pour 0,21 $ par million de tokens en entrée. Niveau moyen : 4,45, le meilleur des modèles mesurés : 5. La lecture n'est mesurée qu'à max, plus haut que l'effort conseillé (high).",
       "confidence": "medium"
     },
     "joker": {
