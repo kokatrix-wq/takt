@@ -1,6 +1,33 @@
 {
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2027-01-02",
   "entries": [
+    {
+      "date": "2027-01-02",
+      "type": "new_model",
+      "model": "mai-code-2.1",
+      "role": null,
+      "before": null,
+      "after": "watch_j7",
+      "summary": "MAI Code 2.1 ajouté au catalogue (suivi de lancement)."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "new_model",
+      "model": "muse-ember-1-1",
+      "role": null,
+      "before": null,
+      "after": "active",
+      "summary": "Muse Ember 1.1 ajouté au catalogue."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "score",
+      "model": "deepseek-v4.1-flash-1214",
+      "role": "data_scouts",
+      "before": "5",
+      "after": "4",
+      "summary": "DeepSeek V4.1 Flash 1214 — Data & Éclaireurs : 5/5 → 4/5."
+    },
     {
       "date": "2026-12-28",
       "type": "status",
