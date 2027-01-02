@@ -15,7 +15,7 @@ export const RegistryModelSchema = z
   .strictObject({
     id: z.string().min(1),
     provider: z.string().min(1),
-    tier: z.enum(['top20', 'backlog']),
+    tier: z.enum(['documented', 'backlog']),
     /** Vague d'enrichissement 1–5 ; `null` pour le backlog. */
     wave: z.number().int().min(1).max(5).nullable(),
     /** Chemin POSIX relatif à la racine du dépôt. */
@@ -31,9 +31,9 @@ export const RegistryModelSchema = z
     /** Revue programmée (UTC, jour inclus) d'un modèle du backlog ; la retirer une fois la décision prise. */
     reviewAt: IsoDateSchema.optional(),
   })
-  .refine((m) => (m.tier === 'top20') === m.path.startsWith('data/models/'), {
+  .refine((m) => (m.tier === 'documented') === m.path.startsWith('data/models/'), {
     path: ['path'],
-    message: 'top20 -> data/models/, backlog -> data/backlog/',
+    message: 'documented -> data/models/, backlog -> data/backlog/',
   });
 
 export const RegistryIssueSchema = z.strictObject({

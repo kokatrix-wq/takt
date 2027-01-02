@@ -1,4 +1,4 @@
-import { cpSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -14,29 +14,6 @@ const { compileCatalog, toModelSpec } = compilerModule as unknown as {
 };
 
 const ROOT = resolve(process.cwd());
-const TOP_20 = [
-  'anthropic/claude-opus-5-6',
-  'anthropic/claude-opus-5-5',
-  'anthropic/claude-fable-5-2',
-  'anthropic/claude-sonnet-5-6',
-  'anthropic/claude-sonnet-5-5',
-  'anthropic/claude-haiku-5-5',
-  'openai/gpt-6.3-astra',
-  'openai/gpt-6.2-sol',
-  'openai/gpt-6.1-terra',
-  'openai/gpt-6-luna',
-  'google/gemini-4-neon',
-  'google/gemini-4-carbon',
-  'google/gemini-helium',
-  'google/gemini-4-hydrogen',
-  'deepseek/deepseek-v4.1-flash-1214',
-  'moonshot/kimi-k3.1-pro',
-  'meta/muse-wonder-full-1.0',
-  'mistral/mistral-5-flash',
-  'alibaba/qwen4-max',
-  'xai/grok-4.7',
-];
-
 const URL_A = 'https://example.com/a';
 
 /** Fiche enquêtée minimale et valide, indépendante du contenu réel du catalogue. */
@@ -275,10 +252,14 @@ describe('catalogue réel', () => {
     expect(errors).toEqual([]);
   });
 
-  it('contient exactement le Top 20 figé', () => {
+  it('publie en liste principale tous les modèles documentés, sans limite de nombre', () => {
     const registry = RegistrySchema.parse(JSON.parse(outputs!['research/registry.json']!));
-    const top = registry.models.filter((m) => m.tier === 'top20').map((m) => m.path);
-    expect(top.sort()).toEqual(TOP_20.map((p) => `data/models/${p}.json`).sort());
+    const meta = JSON.parse(outputs!['src/data/catalog-meta.json']!) as { counts: { cards: number }; cards: { id: string }[] };
+    const files = readdirSync(join(ROOT, 'data/models'), { recursive: true }).map(String).filter((f) => f.endsWith('.json'));
+    const documented = registry.models.filter((m) => m.tier === 'documented');
+    expect(documented.map((m) => m.path).sort()).toEqual(files.map((f) => `data/models/${f.replace(/\\/g, '/')}`).sort());
+    expect(meta.cards.map((c) => c.id)).toEqual(documented.map((m) => m.id));
+    expect(meta.counts.cards).toBe(files.length);
   });
 
   it('a des sorties à jour dans le dépôt', () => {
@@ -339,7 +320,8 @@ describe('catalogue réel', () => {
 
   it('conserve les modèles du backlog dans l’Onglet 1', () => {
     const ids = ModelsDataSchema.parse(JSON.parse(outputs!['src/data/models.json']!)).models.map((m) => m.id);
-    expect(ids).toEqual(expect.arrayContaining(['muse-ember-1-1', 'mai-code-2.1']));
+    const registry = RegistrySchema.parse(JSON.parse(outputs!['research/registry.json']!));
+    expect(ids).toEqual(expect.arrayContaining(registry.models.filter((m) => m.tier === 'backlog').map((m) => m.id)));
   });
 });
 

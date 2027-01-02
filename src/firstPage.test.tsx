@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { TOP_MODELS } from './data/cards';
+import { DOCUMENTED_MODELS } from './data/cards';
 import { MODEL_DOSSIERS } from './data/modelReportsLoader';
 import { LOADED_REPORTS } from './data/reportsLoader';
 import { parseView } from './navigation';
@@ -25,7 +25,7 @@ describe('premier rendu d’une page ouverte directement', () => {
   beforeEach(() => { vi.resetModules(); });
 
   it.each([
-    `/dossiers/${MODEL_DOSSIERS[0]!.id}`, `/rapports/${LOADED_REPORTS[0]!.id}`, `/modeles/${TOP_MODELS[0]!.id}`,
+    `/dossiers/${MODEL_DOSSIERS[0]!.id}`, `/rapports/${LOADED_REPORTS[0]!.id}`, `/modeles/${DOCUMENTED_MODELS[0]!.id}`,
     '/pieges', '/notation', '/orchestrateurs', '/nouveautes',
   ])('%s : le contenu est là sans passer par « Chargement… »', async (path) => {
     const { load, render } = await openPage(path);

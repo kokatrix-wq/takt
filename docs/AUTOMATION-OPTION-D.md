@@ -8,7 +8,7 @@ Trois commandes, à la racine du dépôt. Entre la deuxième et la troisième, d
 npm run radar -- --update-issues
 ```
 
-Interroge les sources publiques (modèles et prix OpenRouter, issues GitHub des fiches, de `src/data/governance.json` et de `src/data/orchestrators.json`, versions des harnais/orchestrateurs), détecte les revues J+7 dues (`watch_j7` dès `releaseDate` + 7 jours UTC, ou sans `releaseDate`) et l'obsolescence (> 45 jours) des fiches Top 20 ainsi que de `governance.json` et `orchestrators.json`. Il écrit `research/delta.json` (`DeltaSchema` dans `research/registry.schema.ts`) sans jamais modifier `governance.json`, `orchestrators.json` ni les fiches (hors `--update-issues` explicite sur `harnessBugs`). Une vérification en échec apparaît dans `errors` : ce n'est pas « rien à signaler ».
+Interroge les sources publiques (modèles et prix OpenRouter, issues GitHub des fiches, de `src/data/governance.json` et de `src/data/orchestrators.json`, versions des harnais/orchestrateurs), détecte les revues J+7 dues (`watch_j7` dès `releaseDate` + 7 jours UTC, ou sans `releaseDate`) et l'obsolescence (> 45 jours) des fiches ainsi que de `governance.json` et `orchestrators.json`. Il écrit `research/delta.json` (`DeltaSchema` dans `research/registry.schema.ts`) sans jamais modifier `governance.json`, `orchestrators.json` ni les fiches (hors `--update-issues` explicite sur `harnessBugs`). Une vérification en échec apparaît dans `errors` : ce n'est pas « rien à signaler ».
 
 ### Passage hebdomadaire GitHub Actions
 
@@ -59,7 +59,7 @@ Valide toutes les fiches et régénère `src/data/models.json`, `src/data/catalo
 
 - **Revue J+7 (`watch_j7`)** : passer la fiche en `active`, prolonger `watch_j7`, ou corriger.
 - **Règles et outils suivis** (`governance.json`, `orchestrators.json` périmés ou issue citée fermée) : vérifier si une règle ou un piège doit être mis à jour ou retiré (aucun brief de fiche modèle).
-- **Nouveau modèle** : le Top 20 est figé ; choisir s'il en remplace un (fiche et registre à la main).
+- **Nouveau modèle** : pas de limite de nombre ; choisir s'il faut le documenter (dossier de fond, fiche et registre).
 - **Nouvelle version d'un harnais** : relancer ou non les modèles listés.
 - **Écarts signalés par un worker** (notes, statut, bugs retirés) : les relire avant de merger.
 - **Contre-audit** : le demander ou non.

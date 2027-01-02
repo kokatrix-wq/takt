@@ -6,7 +6,7 @@ import { ScoreCell } from './ScoreCell';
 
 export const backlogEntryId = (modelId: string) => `backlog-${modelId}`;
 
-/** Modèles hors Top 20 : utilisables dans le Configurateur, sans fiche détaillée. */
+/** Modèles pas encore documentés : utilisables dans le Configurateur, sans fiche détaillée. */
 export function BacklogSection({ enabledSet, onToggleModelInConfig, compareIds, onToggleCompare }: ModelListProps) {
   return (
     <section
@@ -14,10 +14,10 @@ export function BacklogSection({ enabledSet, onToggleModelInConfig, compareIds, 
       className="mt-8 rounded-xl border border-dashed border-border-strong p-4"
     >
       <h3 id="backlog-title" className="text-base font-semibold text-ink">
-        Hors Top 20 ({BACKLOG_MODELS.length})
+        Pas encore documentés ({BACKLOG_MODELS.length})
       </h3>
       <p className="mt-1 text-sm text-ink-muted">
-        Données du Rapport 02 ou notes provisoires, sans fiche détaillée. Les filtres ci-dessus ne s’y appliquent pas.
+        Notes provisoires, sans fiche détaillée : ces modèles rejoindront la liste principale après leur étude. Les filtres ci-dessus ne s’y appliquent pas.
       </p>
       <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
         {BACKLOG_MODELS.map((m) => {

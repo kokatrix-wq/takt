@@ -5,7 +5,7 @@
  * `origin` est l'origine du site, sans « / » final (ex. `https://exemple.test`).
  */
 import { cardHref } from '../cardLink';
-import { TOP_MODELS, getCardMeta } from '../data/cards';
+import { DOCUMENTED_MODELS, getCardMeta } from '../data/cards';
 import { TARGETS, modelsData, orchestratorsData, standaloneData } from '../data/ssot';
 import {
   PACK_DONE_CHECKS_CMD,
@@ -291,8 +291,8 @@ export function renderLlmsTxt(origin: string): string {
     '',
     '## Données',
     '',
-    `- [Catalogue en JSON](${origin}/catalog.json): les ${TOP_MODELS.length} modèles suivis, avec notes par rôle, efforts conseillés, contexte, prix API, vitesse et bugs ouverts`,
-    ...TOP_MODELS.map((model) => {
+    `- [Catalogue en JSON](${origin}/catalog.json): les ${DOCUMENTED_MODELS.length} modèles suivis, avec notes par rôle, efforts conseillés, contexte, prix API, vitesse et bugs ouverts`,
+    ...DOCUMENTED_MODELS.map((model) => {
       const { name, lastVerifiedAt } = getCardMeta(model.id)!;
       return `- [${name}](${origin}${cardHref(model.id)}.md): fiche complète et sourcée${lastVerifiedAt ? `, vérifiée le ${lastVerifiedAt}` : ''}`;
     }),

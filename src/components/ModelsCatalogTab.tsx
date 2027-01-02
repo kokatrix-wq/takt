@@ -1,6 +1,6 @@
 import { Suspense, lazy, useId, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Compass, GitCompareArrows, LayoutGrid, Layers, Table2 } from 'lucide-react';
-import { CATALOG_COUNTS, TOP_MODELS } from '../data/cards';
+import { CATALOG_COUNTS, DOCUMENTED_MODELS } from '../data/cards';
 import changelogLatest from '../data/changelog-latest.json';
 import { MODELS, getModelById } from '../data/ssot';
 import { CHANGELOG_PAGE } from '../navigation';
@@ -72,11 +72,11 @@ export function ModelsCatalogTab({
   );
 
   const matches = useMemo(() => {
-    const pool = onlyActiveFromConfig ? TOP_MODELS.filter((m) => enabledSet.has(m.id)) : TOP_MODELS;
+    const pool = onlyActiveFromConfig ? DOCUMENTED_MODELS.filter((m) => enabledSet.has(m.id)) : DOCUMENTED_MODELS;
     return sortModels(filterModels(pool, filters), sortKey, sortDir);
   }, [onlyActiveFromConfig, enabledSet, filters, sortKey, sortDir]);
 
-  const resultText = `${matches.length}/${TOP_MODELS.length} modèles`;
+  const resultText = `${matches.length}/${DOCUMENTED_MODELS.length} modèles`;
 
   // Le comparateur ne propose le retrait qu'à partir de 3 modèles : il ne descend jamais sous 2.
   const toggleCompare = (modelId: string) =>
@@ -337,7 +337,7 @@ export function ModelsCatalogTab({
         )}
       </div>
 
-      {MODELS.length > TOP_MODELS.length && <BacklogSection {...listProps} />}
+      {MODELS.length > DOCUMENTED_MODELS.length && <BacklogSection {...listProps} />}
 
       {comparedModels.length > 0 && (
         <CompareDock

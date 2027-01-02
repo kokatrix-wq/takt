@@ -1,4 +1,4 @@
-import { TOP_MODELS, getCardMeta } from '../../data/cards';
+import { DOCUMENTED_MODELS, getCardMeta } from '../../data/cards';
 import { governanceData } from '../../data/ssot';
 import { isUnmeasured, rankModelsForRole } from '../../engine/ranking';
 import type { ModelSpec, RoleId } from '../../types/schema';
@@ -88,7 +88,7 @@ export function computeQuickComparePresets(
   return result;
 }
 
-export const QUICK_COMPARE_PRESETS = computeQuickComparePresets(TOP_MODELS);
+export const QUICK_COMPARE_PRESETS = computeQuickComparePresets(DOCUMENTED_MODELS);
 
 export const ROLE_COLUMNS: RoleColumnMeta[] = (() => {
   const familyMap = new Map(governanceData.taskFamilies.map((f) => [f.id, f]));

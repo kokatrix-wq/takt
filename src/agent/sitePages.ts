@@ -1,6 +1,6 @@
 import { cardHref } from '../cardLink';
 import { formatDate } from '../components/catalog/format';
-import { CATALOG_UPDATED_AT, TOP_MODELS, getCardMeta } from '../data/cards';
+import { CATALOG_UPDATED_AT, DOCUMENTED_MODELS, getCardMeta } from '../data/cards';
 import changelogLatest from '../data/changelog-latest.json';
 import { MODEL_DOSSIERS } from '../data/modelReportsLoader';
 import reportsManifest from '../data/reports/manifest.json';
@@ -53,7 +53,7 @@ export function listSitePages(): SitePage[] {
       'Choisissez votre orchestrateur ou votre outil, vos abonnements et vos préférences : Takt écrit les guides .md de vos agents. Gratuit, sans compte.',
       latestDataDate(),
     ),
-    ...TOP_MODELS.map((model) => {
+    ...DOCUMENTED_MODELS.map((model) => {
       const { name, lastVerifiedAt } = getCardMeta(model.id)!;
       return page(
         cardHref(model.id),

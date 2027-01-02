@@ -1,7 +1,7 @@
 /**
  * Compile les fiches atomiques en données de l'application :
- *   data/models/<fournisseur>/<id>.json  (Top 20, schéma V2)
- *   data/backlog/<fournisseur>/<id>.json (modèles V1 hors Top 20)
+ *   data/models/<fournisseur>/<id>.json  (modèles documentés, schéma V2)
+ *   data/backlog/<fournisseur>/<id>.json (modèles V1 sans fiche)
  *   -> src/data/models.json, src/data/catalog-meta.json, et champs dérivés de research/registry.json
  *
  * Déterministe : aucune horloge, aucun réseau. `--check` échoue si une sortie n'est pas à jour.

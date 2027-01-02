@@ -4,7 +4,7 @@
  *   - lit les issues GitHub citées par `src/data/governance.json` (`issueUrls` / `pitfallsRegistry`) et `src/data/orchestrators.json` (`issueRef`)
  *   - lit les dernières releases des dépôts de `research/registry.json` via `gh api`
  *   - lit le catalogue public OpenRouter (sans clé ni en-tête identifiant)
- *   - détecte les fiches Top 20 obsolètes (> STALE_AFTER_DAYS jours ou jamais vérifiées)
+ *   - détecte les fiches obsolètes (> STALE_AFTER_DAYS jours ou jamais vérifiées)
  *   - détecte les revues J+7 dues (`watch_j7` dont `releaseDate` + 7 jours <= date du passage UTC, ou sans `releaseDate`)
  *   - détecte les revues programmées du backlog (`reviewAt` du registre)
  *   - détecte l'obsolescence de `src/data/governance.json` et `src/data/orchestrators.json` (> STALE_AFTER_DAYS jours)
@@ -377,7 +377,7 @@ export function renderAlertComment(delta, { owner } = {}) {
     ['Nouvelles releases harnais / orchestrateurs', delta.harness_releases.length],
     ['Nouveaux modèles OpenRouter', delta.new_models.length],
     ['Changements OpenRouter', delta.model_changes.length],
-    ['Fiches Top 20 obsolètes', delta.stale_cards.length],
+    ['Fiches obsolètes', delta.stale_cards.length],
     ['Règles et outils obsolètes', staleRules.length],
     ['Erreurs de vérification', delta.errors.length],
   ].filter(([, count]) => count > 0);
@@ -439,7 +439,7 @@ export function renderMarkdownSummary(delta, registry) {
   lines.push(`| Nouvelles releases harnais / orchestrateurs | ${delta.harness_releases.length} |`);
   lines.push(`| Nouveaux modèles OpenRouter | ${delta.new_models.length} |`);
   lines.push(`| Changements OpenRouter (modèles suivis) | ${delta.model_changes.length} |`);
-  lines.push(`| Fiches Top 20 obsolètes (> ${STALE_AFTER_DAYS} j ou jamais vérifiées) | ${delta.stale_cards.length} |`);
+  lines.push(`| Fiches obsolètes (> ${STALE_AFTER_DAYS} j ou jamais vérifiées) | ${delta.stale_cards.length} |`);
   lines.push(`| Règles et outils obsolètes (> ${STALE_AFTER_DAYS} j) | ${staleRules.length} |`);
   lines.push(`| Erreurs de vérification | ${delta.errors.length} |`);
   lines.push('');
@@ -549,7 +549,7 @@ export function renderMarkdownSummary(delta, registry) {
   }
 
   if (delta.stale_cards.length > 0) {
-    lines.push('## Fiches Top 20 obsolètes');
+    lines.push('## Fiches obsolètes');
     lines.push('');
     lines.push('| Fiche | Raison | Dernière vérification | Âge (jours) |');
     lines.push('| --- | --- | --- | ---: |');
@@ -878,11 +878,11 @@ export async function runRadar({
   const prevAlertsByKey = new Map(prevRegistry.alerts.map((alert) => [`${alert.type}:${alert.target}`, alert]));
   const sinceFor = (type, target) => prevAlertsByKey.get(`${type}:${target}`)?.since ?? todayIso;
 
-  // 2a. Obsolescence des fiches Top 20 et revues J+7 dues (en ligne ET hors-ligne)
+  // 2a. Obsolescence des fiches et revues J+7 dues (en ligne ET hors-ligne)
   const staleCards = [];
   const reviewsDue = [];
   for (const model of prevRegistry.models) {
-    if (model.tier !== 'top20') {
+    if (model.tier !== 'documented') {
       if (model.reviewAt && parseUtcDayMs(model.reviewAt) <= todayUtcMs) {
         reviewsDue.push({ modelId: model.id, releaseDate: null, dueAt: model.reviewAt, reason: 'scheduled' });
       }

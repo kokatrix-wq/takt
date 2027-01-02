@@ -27,12 +27,14 @@ export const CATALOG_UPDATED_AT = catalogMeta.updatedAt;
 
 const META_BY_ID = new Map((catalogMeta.cards as CardMeta[]).map((c) => [c.id, c]));
 
-/** `undefined` : aucune fiche (modèle hors Top 20 ou id inconnu). */
+/** `undefined` : aucune fiche (modèle pas encore documenté ou id inconnu). */
 export function getCardMeta(id: string): CardMeta | undefined {
   return META_BY_ID.get(id);
 }
 
-export const TOP_MODELS: readonly ModelSpec[] = MODELS.filter((m) => META_BY_ID.has(m.id));
+/** Modèles qui ont une fiche : la liste principale grandit avec `data/models/`, sans limite de nombre. */
+export const DOCUMENTED_MODELS: readonly ModelSpec[] = MODELS.filter((m) => META_BY_ID.has(m.id));
+/** Modèles sans fiche, listés à part. */
 export const BACKLOG_MODELS: readonly ModelSpec[] = MODELS.filter((m) => !META_BY_ID.has(m.id));
 
 // Sans `eager` : Vite crée un fichier par fiche, téléchargé seulement à l'appel de sa fonction.

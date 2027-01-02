@@ -39,7 +39,7 @@ try {
   const { renderPage } = await server.ssrLoadModule('/src/agent/renderPage.tsx');
   const { cardMarkdown } = await server.ssrLoadModule('/src/agent/cardMarkdown.ts');
   const { buildCatalogJson } = await server.ssrLoadModule('/src/agent/catalogJson.ts');
-  const { TOP_MODELS, loadCard } = await server.ssrLoadModule('/src/data/cards.ts');
+  const { DOCUMENTED_MODELS, loadCard } = await server.ssrLoadModule('/src/data/cards.ts');
   const { cardHref } = await server.ssrLoadModule('/src/cardLink.ts');
 
   rmSync(join(DIST, 'packs'), { recursive: true, force: true });
@@ -57,7 +57,7 @@ try {
   write('/robots.txt', renderRobotsTxt(origin));
   write('/sitemap.xml', renderSitemapXml(origin));
 
-  const cards = await Promise.all(TOP_MODELS.map((model) => loadCard(model.id)));
+  const cards = await Promise.all(DOCUMENTED_MODELS.map((model) => loadCard(model.id)));
   const cardFile = (id) => `${cardHref(id)}.md`;
   for (const folder of ['modeles', 'dossiers', 'rapports']) rmSync(join(DIST, folder), { recursive: true, force: true });
   for (const card of cards) write(cardFile(card.id), cardMarkdown(card, origin));

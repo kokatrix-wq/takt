@@ -65,7 +65,7 @@ Votre IA compare vos guides au catalogue, propose seulement les lignes à change
 
 Le Répertoire s’ouvre sur les **Modèles** (`/`). Il contient aussi les **Orchestrateurs** (`/orchestrateurs`) et les **Dossiers de fond**.
 
-- **Catalogue** : les 20 modèles du Top 20, en cartes ou en tableau, avec recherche, tri et filtres combinables : fournisseur, harnais (l’outil qui fait tourner le modèle, comme Claude Code ou Codex), famille de tâches, statut, contexte (la quantité de texte que le modèle peut lire), bugs ouverts, effort (le réglage de réflexion) et capacités. Quelques modèles hors Top 20 sont listés à part, sans fiche détaillée.
+- **Catalogue** : tous les modèles documentés, en cartes ou en tableau, avec recherche, tri et filtres combinables : fournisseur, harnais (l’outil qui fait tourner le modèle, comme Claude Code ou Codex), famille de tâches, statut, contexte (la quantité de texte que le modèle peut lire), bugs ouverts, effort (le réglage de réflexion) et capacités. Le nombre de modèles n’est pas limité : chaque nouveau modèle étudié rejoint la liste. Ceux qui attendent leur étude sont listés à part, sans fiche détaillée.
 - **Fiche de modèle** : une page entière par modèle, avec sa propre adresse (`/modeles/<id>`) et 7 onglets : Essentiel, Notes, Mesures, Coûts et limites, Bugs, Sources, Tout afficher. L’onglet Sources contient aussi une règle prête à copier dans vos guides.
 - **Comparateur** : 2 ou 3 modèles côte à côte, au choix ou par un duel déjà préparé.
 - **Assistant de choix** : indiquez la tâche. Takt propose un modèle, une alternative, l’effort conseillé et, si possible, un relecteur d’un autre outil et d’un autre fournisseur.
@@ -134,7 +134,7 @@ Le prix compte pour moitié en Data & Éclaireurs, et nulle part ailleurs.
 - **Des mesures manquent** pour une partie des modèles, et aucun test commun ne mesure directement la capacité à diriger d’autres agents.
 - **Les seuils ont été réglés en regardant les modèles qu’ils notent.** Un bon accord entre les deux ne prouve donc pas que l’échelle est juste.
 
-La liste à jour des modèles revus et les limites de la méthode sont sur la page [Notation](https://takt-rose.vercel.app/notation), section « Limites et état d’application » (source : [`src/data/notation.md`](./src/data/notation.md)).
+La liste à jour des modèles revus s’obtient avec le filtre « Statut » du Répertoire. Les limites de la méthode sont sur la page [Notation](https://takt-rose.vercel.app/notation), section « Limites et état d’application » (source : [`src/data/notation.md`](./src/data/notation.md)).
 
 Les mesures sont dans [`research/notation/mesures.json`](./research/notation/mesures.json). `npm run notation` refait le calcul et `npm run notation -- --check` le compare aux fiches.
 
@@ -147,8 +147,8 @@ Takt est une application **100 % statique** : le navigateur ne fait aucun traite
 La source de chaque modèle est sa fiche dans `data/models/`. `src/data/models.json` est généré : ne le modifiez pas à la main.
 
 ```text
-data/models/<éditeur>/<id>.json    fiches du Top 20 (source)
-data/backlog/<éditeur>/<id>.json   modèles hors Top 20 (source)
+data/models/<éditeur>/<id>.json    modèles documentés (source)
+data/backlog/<éditeur>/<id>.json   modèles en attente d’étude (source)
    └── npm run build:catalog (scripts/compile-catalog.mjs)
         ├── src/data/models.json        (généré, validé Zod)
         ├── src/data/catalog-meta.json  (généré)
@@ -198,7 +198,8 @@ npm run ingest:model -- <model-id> "<chemin-du-zip>" --date=AAAA-MM-JJ
 2. Lancez `npm run ingest:model -- <model-id> "<chemin-du-zip>" --date=AAAA-MM-JJ`.
 3. Vérifiez le rendu local avec `npm run dev` (menu **Dossiers de fond > Modèles étudiés**, ou adresse `/dossiers/<model-id>`).
 4. Contrôlez avec `npm run lint`, `npm run typecheck`, `npm run test` et `npm run build`.
-5. Committez les fichiers générés avec le ZIP archivé dans `sources/raw/modeles/<model-id>.zip`.
+5. Si le modèle est encore dans `data/backlog/`, créez sa fiche dans `data/models/`, retirez l’ancienne, passez son entrée de `research/registry.json` à `"tier": "documented"` et ajoutez ses mesures dans `research/notation/mesures.json`. Il rejoint alors la liste principale.
+6. Committez les fichiers générés avec le ZIP archivé dans `sources/raw/modeles/<model-id>.zip`.
 
 ### Corriger des prix transformés en images
 
@@ -221,7 +222,7 @@ Pour traiter ce qu’il signale, en 5 étapes :
 
 Lancez aussi `node scripts/changelog.mjs <réf-git>` après toute mise à jour manuelle d’une fiche de `data/models/` (nouveau modèle, note modifiée, bug passé à `fixed`, changement de statut). Relancé sans nouveau changement, le script n’ajoute rien. Pour reconstruire un historique commit par commit, utilisez `node scripts/changelog.mjs --depuis <réf-git>`. Le build ne lit pas Git : les fichiers JSON du journal doivent être commités.
 
-Pour programmer la revue d’un modèle hors Top 20, ajoutez `"reviewAt": "AAAA-MM-JJ"` à son entrée dans `research/registry.json` : le radar le signale à partir de cette date, jusqu’à ce que vous la retiriez ou la repoussiez.
+Pour programmer la revue d’un modèle en attente d’étude, ajoutez `"reviewAt": "AAAA-MM-JJ"` à son entrée dans `research/registry.json` : le radar le signale à partir de cette date, jusqu’à ce que vous la retiriez ou la repoussiez.
 
 Lancez l’étape 2 juste après la première : un second `npm run radar` avant publication ne signale plus les nouveaux modèles, les nouvelles versions ni les changements de prix.
 
@@ -229,7 +230,7 @@ Restent des décisions humaines :
 
 - le statut d’un modèle à la revue J+7 ;
 - la mise à jour ou le retrait d’une règle ou d’un piège suivi ;
-- l’entrée d’un nouveau modèle dans le Top 20, qui est figé ;
+- le choix des nouveaux modèles à étudier ;
 - la suite à donner à une nouvelle version d’un harnais ;
 - l’acceptation des écarts signalés par un agent ;
 - la demande d’un contre-audit ;

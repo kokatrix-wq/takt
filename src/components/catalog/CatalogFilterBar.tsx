@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import { ChevronDown, Filter, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
-import { TOP_MODELS } from '../../data/cards';
+import { DOCUMENTED_MODELS } from '../../data/cards';
 import { governanceData } from '../../data/ssot';
 import type { EffortLevel } from '../../types/schema';
 import {
@@ -14,7 +14,7 @@ import { STATUS_LABELS } from './ModelBadges';
 import { CAPABILITY_BADGES, ROLE_COLUMNS } from './roles';
 
 const EFFORTS: readonly EffortLevel[] = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'];
-const PROVIDERS = [...new Set(TOP_MODELS.map((m) => m.provider))];
+const PROVIDERS = [...new Set(DOCUMENTED_MODELS.map((m) => m.provider))];
 
 const CONTEXT_LABELS: Record<Exclude<ContextFilter, 'all'>, string> = {
   'reliable-documented': 'Seuil fiable documenté',

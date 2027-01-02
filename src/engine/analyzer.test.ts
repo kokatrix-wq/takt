@@ -172,7 +172,7 @@ describe('analyzeBlindSpots — bugs ouverts des couples harnais × modèle (HAR
     expect(alert!.cardLinks).toEqual([{ modelId: 'm-a', href: cardHref('m-a') }]);
   });
 
-  it('modèle sans fiche (hors Top 20) : pas de lien', () => {
+  it('modèle sans fiche (pas encore documenté) : pas de lien', () => {
     const [alert] = bugAlerts([makeModel('m-a', [makeBug(1)], { cardStatus: undefined })]);
     expect(alert!.cardLinks).toBeUndefined();
   });

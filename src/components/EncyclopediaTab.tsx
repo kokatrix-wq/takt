@@ -68,7 +68,7 @@ export function EncyclopediaTab({
         >
           <p className="min-w-0 [overflow-wrap:anywhere]">
             {getModelById(cardId)
-              ? `« ${cardId} » est hors Top 20 : il n’a pas de fiche détaillée. Ses données sont en bas de cette page.`
+              ? `« ${cardId} » n’est pas encore documenté : il n’a pas de fiche détaillée. Ses données sont en bas de cette page.`
               : `Aucune fiche « ${cardId.slice(0, 80)} » dans le Répertoire. Voici la liste complète.`}
           </p>
           <button

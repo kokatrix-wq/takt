@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cardHref } from '../cardLink';
-import { TOP_MODELS, loadCard } from '../data/cards';
+import { DOCUMENTED_MODELS, loadCard } from '../data/cards';
 import { TARGETS } from '../data/ssot';
 import { buildAgentPack } from '../engine/agentPack';
 import { PACK_DONE_CHECKS_CMD, PACK_PROJECT_CONTEXT, listPacks, packPath } from '../engine/agentPackPaths';
@@ -99,7 +99,7 @@ describe('mise-a-jour.md', () => {
   });
 
   it('ne cite que des champs présents dans catalog.json', async () => {
-    const catalog = buildCatalogJson([await loadCard(TOP_MODELS[0]!.id)], ORIGIN);
+    const catalog = buildCatalogJson([await loadCard(DOCUMENTED_MODELS[0]!.id)], ORIGIN);
     const model = catalog.models[0]!;
     const fields = new Set([
       ...Object.keys(catalog), ...Object.keys(model), ...Object.keys(model.roles.lead!),
@@ -138,7 +138,7 @@ describe('llms.txt', () => {
     for (const line of sections) expect(line).toMatch(/^## |^- \[[^\]]+\]\(https:\/\/[^)]+\): /);
     expect(sections[1]).toContain(`(${ORIGIN}/agent.md)`);
     expect(sections.some((l) => l.includes(`(${ORIGIN}/catalog.json)`))).toBe(true);
-    for (const m of TOP_MODELS) expect(sections.some((l) => l.includes(`(${ORIGIN}${cardHref(m.id)}.md)`)), m.id).toBe(true);
+    for (const m of DOCUMENTED_MODELS) expect(sections.some((l) => l.includes(`(${ORIGIN}${cardHref(m.id)}.md)`)), m.id).toBe(true);
   });
 });
 

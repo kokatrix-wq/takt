@@ -175,7 +175,7 @@ function baseRegistry(overrides: Partial<Registry> = {}): Registry {
       {
         id: 'claude-alpha',
         provider: 'Anthropic',
-        tier: 'top20',
+        tier: 'documented',
         wave: 1,
         path: 'data/models/anthropic/claude-alpha.json',
         status: 'active',
@@ -188,7 +188,7 @@ function baseRegistry(overrides: Partial<Registry> = {}): Registry {
       {
         id: 'claude-beta',
         provider: 'Anthropic',
-        tier: 'top20',
+        tier: 'documented',
         wave: 1,
         path: 'data/models/anthropic/claude-beta.json',
         status: 'active',
@@ -566,14 +566,14 @@ describe('radar déterministe', () => {
     expect(diskCard.economics.apiOutputPerM).toBe(15);
   });
 
-  it('détecte les fiches Top 20 obsolètes (> 45 jours ou jamais vérifiées), gère --offline et conserve alerts.since', async () => {
+  it('détecte les fiches obsolètes (> 45 jours ou jamais vérifiées), gère --offline et conserve alerts.since', async () => {
     const reg = baseRegistry({
       lastRadarAt: '2026-12-01T00:00:00.000Z',
       models: [
         {
           id: 'never-checked',
           provider: 'Anthropic',
-          tier: 'top20',
+          tier: 'documented',
           wave: 1,
           path: 'data/models/anthropic/never-checked.json',
           status: 'active',
@@ -586,7 +586,7 @@ describe('radar déterministe', () => {
         {
           id: 'exact-45',
           provider: 'Anthropic',
-          tier: 'top20',
+          tier: 'documented',
           wave: 1,
           path: 'data/models/anthropic/exact-45.json',
           status: 'active',
@@ -599,7 +599,7 @@ describe('radar déterministe', () => {
         {
           id: 'old-46',
           provider: 'Anthropic',
-          tier: 'top20',
+          tier: 'documented',
           wave: 1,
           path: 'data/models/anthropic/old-46.json',
           status: 'active',
@@ -966,7 +966,7 @@ describe('radar déterministe', () => {
         {
           id: 'watch-18',
           provider: 'Google',
-          tier: 'top20',
+          tier: 'documented',
           wave: 1,
           path: 'data/models/google/watch-18.json',
           status: 'watch_j7',
@@ -979,7 +979,7 @@ describe('radar déterministe', () => {
         {
           id: 'watch-21',
           provider: 'Anthropic',
-          tier: 'top20',
+          tier: 'documented',
           wave: 1,
           path: 'data/models/anthropic/watch-21.json',
           status: 'watch_j7',
@@ -992,7 +992,7 @@ describe('radar déterministe', () => {
         {
           id: 'watch-nodate',
           provider: 'Anthropic',
-          tier: 'top20',
+          tier: 'documented',
           wave: 1,
           path: 'data/models/anthropic/watch-nodate.json',
           status: 'watch_j7',
@@ -1005,7 +1005,7 @@ describe('radar déterministe', () => {
         {
           id: 'active-old',
           provider: 'Anthropic',
-          tier: 'top20',
+          tier: 'documented',
           wave: 1,
           path: 'data/models/anthropic/active-old.json',
           status: 'active',

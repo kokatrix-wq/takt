@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App, readInitialHashState } from '../App';
 import { CARD_TABS, cardHref, parseCardTab } from '../cardLink';
-import { BACKLOG_MODELS, TOP_MODELS, getCardMeta, loadCard, type CardMeta } from '../data/cards';
+import { BACKLOG_MODELS, CATALOG_COUNTS, DOCUMENTED_MODELS, getCardMeta, loadCard, type CardMeta } from '../data/cards';
 import { ORCHESTRATORS } from '../data/ssot';
 import { DEFAULT_CONFIG } from '../engine/presets';
 import { encodeConfigToHash } from '../engine/urlState';
@@ -54,28 +54,28 @@ function renderAppAt(address: string) {
 }
 
 describe('filtres du catalogue', () => {
-  const undocumented = TOP_MODELS.filter((m) => m.reliableContextK === null);
+  const undocumented = DOCUMENTED_MODELS.filter((m) => m.reliableContextK === null);
 
   it('filtre par chaque option du sélecteur Contexte sans inventer de valeur zéro', () => {
-    const all = filterModels(TOP_MODELS, { ...NO_FILTERS, context: 'all' });
-    expect(all).toHaveLength(TOP_MODELS.length);
+    const all = filterModels(DOCUMENTED_MODELS, { ...NO_FILTERS, context: 'all' });
+    expect(all).toHaveLength(DOCUMENTED_MODELS.length);
 
-    const documented = filterModels(TOP_MODELS, { ...NO_FILTERS, context: 'reliable-documented' });
+    const documented = filterModels(DOCUMENTED_MODELS, { ...NO_FILTERS, context: 'reliable-documented' });
     expect(documented.length).toBeGreaterThan(0);
-    expect(documented.length).toBeLessThan(TOP_MODELS.length);
+    expect(documented.length).toBeLessThan(DOCUMENTED_MODELS.length);
     expect(documented.every((m) => m.reliableContextK !== null)).toBe(true);
-    expect(ids(documented)).toEqual(ids(TOP_MODELS.filter((m) => m.reliableContextK !== null)));
+    expect(ids(documented)).toEqual(ids(DOCUMENTED_MODELS.filter((m) => m.reliableContextK !== null)));
 
-    const noCliff = filterModels(TOP_MODELS, { ...NO_FILTERS, context: 'no-pricing-cliff' });
+    const noCliff = filterModels(DOCUMENTED_MODELS, { ...NO_FILTERS, context: 'no-pricing-cliff' });
     expect(noCliff.length).toBeGreaterThan(0);
-    expect(noCliff.length).toBeLessThan(TOP_MODELS.length);
+    expect(noCliff.length).toBeLessThan(DOCUMENTED_MODELS.length);
     expect(noCliff.every((m) => m.pricingCliffK === null)).toBe(true);
-    expect(ids(noCliff)).toEqual(ids(TOP_MODELS.filter((m) => m.pricingCliffK === null)));
+    expect(ids(noCliff)).toEqual(ids(DOCUMENTED_MODELS.filter((m) => m.pricingCliffK === null)));
 
-    const announced1M = filterModels(TOP_MODELS, { ...NO_FILTERS, context: 'announced-1m-plus' });
+    const announced1M = filterModels(DOCUMENTED_MODELS, { ...NO_FILTERS, context: 'announced-1m-plus' });
     expect(announced1M.length).toBeGreaterThan(0);
     expect(announced1M.every((m) => m.announcedContextK >= 1000)).toBe(true);
-    expect(ids(announced1M)).toEqual(ids(TOP_MODELS.filter((m) => m.announcedContextK >= 1000)));
+    expect(ids(announced1M)).toEqual(ids(DOCUMENTED_MODELS.filter((m) => m.announcedContextK >= 1000)));
   });
 
   it('affiche les quatre options exactes du sélecteur « Contexte » dans la barre de filtres', () => {
@@ -100,7 +100,7 @@ describe('filtres du catalogue', () => {
 
   it('trie par contexte fiable en gardant les seuils non documentés à la fin dans les deux sens', () => {
     for (const dir of ['desc', 'asc'] as const) {
-      const sorted = sortModels(TOP_MODELS, 'reliableContext', dir);
+      const sorted = sortModels(DOCUMENTED_MODELS, 'reliableContext', dir);
       expect(sorted.slice(-undocumented.length).every((m) => m.reliableContextK === null)).toBe(true);
       const known = sorted.slice(0, -undocumented.length).map((m) => m.reliableContextK!);
       expect(known).toEqual([...known].sort((a, b) => (dir === 'desc' ? b - a : a - b)));
@@ -108,7 +108,7 @@ describe('filtres du catalogue', () => {
   });
 
   it('combine fournisseur, harnais compatible, famille, statut et bugs ouverts', () => {
-    const matches = filterModels(TOP_MODELS, {
+    const matches = filterModels(DOCUMENTED_MODELS, {
       ...NO_FILTERS,
       provider: 'Anthropic',
       harness: 'copilot',
@@ -124,16 +124,16 @@ describe('filtres du catalogue', () => {
       expect(m.scores.builders).toBeGreaterThanOrEqual(4);
       expect(getCardMeta(m.id)!.openBugs).toBeGreaterThan(0);
     }
-    const without = filterModels(TOP_MODELS, { ...NO_FILTERS, openBugs: 'without' });
+    const without = filterModels(DOCUMENTED_MODELS, { ...NO_FILTERS, openBugs: 'without' });
     expect(without.every((m) => getCardMeta(m.id)!.openBugs === 0)).toBe(true);
   });
 
   it('sépare les modèles revus des modèles en observation, avec un badge chacun', () => {
-    const reviewed = filterModels(TOP_MODELS, { ...NO_FILTERS, status: 'reviewed' });
-    const watch = filterModels(TOP_MODELS, { ...NO_FILTERS, status: 'watch' });
-    expect(ids([...reviewed, ...watch]).sort()).toEqual(ids([...TOP_MODELS]).sort());
+    const reviewed = filterModels(DOCUMENTED_MODELS, { ...NO_FILTERS, status: 'reviewed' });
+    const watch = filterModels(DOCUMENTED_MODELS, { ...NO_FILTERS, status: 'watch' });
+    expect(ids([...reviewed, ...watch]).sort()).toEqual(ids([...DOCUMENTED_MODELS]).sort());
 
-    const meta = getCardMeta(TOP_MODELS[0]!.id)!;
+    const meta = getCardMeta(DOCUMENTED_MODELS[0]!.id)!;
     const badge = (over: Partial<CardMeta>) =>
       renderToStaticMarkup(<StatusBadge meta={{ ...meta, status: 'active', ...over }} />);
     expect(badge({ reviewedAt: '2026-12-26' })).toContain('Revue croisée');
@@ -201,7 +201,7 @@ describe('filtres du catalogue', () => {
     expect(defaultSortDir('reliableContext')).toBe('desc');
     expect(defaultSortDir('lead')).toBe('desc');
 
-    const base = TOP_MODELS[0]!;
+    const base = DOCUMENTED_MODELS[0]!;
     const mk = (id: string): ModelSpec => ({ ...base, id, shortId: id });
     const sample = [mk('m-cher'), mk('m-null'), mk('m-gratuit'), mk('m-moyen-b'), mk('m-moyen-a'), mk('m-absent')];
     const meta = new Map<string, { apiInputPerM: number | null; speedTokPerSec: number | null }>([
@@ -220,7 +220,7 @@ describe('filtres du catalogue', () => {
   });
 
   it('calcule les duels Lead et UI & Systèmes sur données synthétiques sans legacy, sans n.m. ni doublons', () => {
-    const base = TOP_MODELS[0]!;
+    const base = DOCUMENTED_MODELS[0]!;
     const mk = (id: string, provider: string, lead: number, ui: number, extra: Partial<ModelSpec> = {}): ModelSpec => ({
       ...base,
       id,
@@ -270,7 +270,7 @@ describe('filtres du catalogue', () => {
     expect(homeHtml).toContain('Configurateur .md');
 
     const customHtml = renderToStaticMarkup(
-      <ModelsCatalogTab enabledModelIds={[TOP_MODELS[0]!.id, TOP_MODELS[1]!.id]} activePresetLabel={null} onToggleModelInConfig={() => undefined} />,
+      <ModelsCatalogTab enabledModelIds={[DOCUMENTED_MODELS[0]!.id, DOCUMENTED_MODELS[1]!.id]} activePresetLabel={null} onToggleModelInConfig={() => undefined} />,
     );
     expect(customHtml).toContain('Ma pile (2)');
     expect(customHtml).toContain('Sélection personnalisée');
@@ -279,7 +279,7 @@ describe('filtres du catalogue', () => {
 
     const tableHtml = renderToStaticMarkup(
       <ModelTableView
-        models={TOP_MODELS.slice(0, 2)} highlightedRole={null} sortKey="apiInput" sortDir="asc"
+        models={DOCUMENTED_MODELS.slice(0, 2)} highlightedRole={null} sortKey="apiInput" sortDir="asc"
         onSort={() => undefined} enabledSet={new Set()} onToggleModelInConfig={() => undefined}
         compareIds={[]} onToggleCompare={() => undefined}
       />,
@@ -290,7 +290,7 @@ describe('filtres du catalogue', () => {
   });
 
   it('cherche sans tenir compte des accents ni de l’ordre des mots, jusqu’aux issues', () => {
-    const search = (text: string) => ids(filterModels(TOP_MODELS, { ...NO_FILTERS, search: text }));
+    const search = (text: string) => ids(filterModels(DOCUMENTED_MODELS, { ...NO_FILTERS, search: text }));
     expect(search('ASTRA gpt')).toContain('gpt-6.3-astra');
     expect(search('antigravity-cli#2010')).toContain('gemini-4-hydrogen');
     expect(search('dépôt')).toEqual(search('depot'));
@@ -343,14 +343,14 @@ describe('fiches', () => {
     }
   });
 
-  it('chaque modèle du Top 20 a une fiche chargeable, les modèles du backlog n’en ont pas', async () => {
-    expect(TOP_MODELS).toHaveLength(20);
-    expect(BACKLOG_MODELS).toHaveLength(3);
-    for (const m of TOP_MODELS) expect((await loadCard(m.id)).id).toBe(m.id);
+  it('chaque modèle documenté a une fiche chargeable, les modèles du backlog n’en ont pas', async () => {
+    expect(DOCUMENTED_MODELS.length).toBe(CATALOG_COUNTS.cards);
+    expect(BACKLOG_MODELS.length).toBe(CATALOG_COUNTS.backlog);
+    for (const m of DOCUMENTED_MODELS) expect((await loadCard(m.id)).id).toBe(m.id);
     for (const m of BACKLOG_MODELS) await expect(loadCard(m.id)).rejects.toThrow();
   });
 
-  it.each(ids([...TOP_MODELS]))('%s : règle, bugs, mesures et sources affichés tels quels', async (id) => {
+  it.each(ids([...DOCUMENTED_MODELS]))('%s : règle, bugs, mesures et sources affichés tels quels', async (id) => {
     const card = await loadCard(id);
     vi.stubGlobal('window', { location: new URL(cardHref(card.id, 'tout'), 'https://takt.test') });
     const html = renderToStaticMarkup(<ModelCardBody card={card} />);
@@ -375,7 +375,7 @@ describe('fiches', () => {
   });
 
   it('un squelette affiche « Non documenté » et prévient qu’il n’est pas enquêté', () => {
-    // Tout le Top 20 est enquêté : ancienne fiche vide de qwen4-max, pour les futurs modèles entrants.
+    // Toutes les fiches sont enquêtées : ancienne fiche vide de qwen4-max, pour les futurs modèles entrants.
     const card = ModelCardSchema.parse(skeletonCard);
     vi.stubGlobal('window', { location: new URL(cardHref(card.id, 'tout'), 'https://takt.test') });
     const html = renderToStaticMarkup(<ModelCardBody card={card} />);
@@ -425,8 +425,8 @@ describe('fiches', () => {
 describe('cartes modèles et teintes par harnais', () => {
   const noop = () => undefined;
 
-  it('teinte chaque carte du Top 20 selon son harnais et passe en vert en comparaison', () => {
-    const sample = TOP_MODELS.slice(0, 3);
+  it('teinte chaque carte documentée selon son harnais et passe en vert en comparaison', () => {
+    const sample = DOCUMENTED_MODELS.slice(0, 3);
     const comparedId = sample[0]!.id;
     const html = renderToStaticMarkup(
       <ModelCardsView
@@ -450,7 +450,7 @@ describe('cartes modèles et teintes par harnais', () => {
     }
   });
 
-  it('teinte aussi les cartes Hors Top 20 selon leur harnais', () => {
+  it('teinte aussi les cartes sans fiche selon leur harnais', () => {
     const html = renderToStaticMarkup(
       <BacklogSection
         enabledSet={new Set()}
@@ -478,8 +478,8 @@ describe('adresse /modeles/<id>', () => {
     const trigger = '[id="card-trigger-gpt-6.3-astra"]';
     expect($(trigger).closest('[hidden]')).toHaveLength(1);
     expect(cheerio.load(renderAppAt(''))(trigger).closest('[hidden]')).toHaveLength(0);
-    const index = TOP_MODELS.findIndex((model) => model.id === 'gpt-6.3-astra');
-    expect($('[aria-label^="Modèle suivant"]').attr('href')).toBe(cardHref(TOP_MODELS[index + 1]!.id));
+    const index = DOCUMENTED_MODELS.findIndex((model) => model.id === 'gpt-6.3-astra');
+    expect($('[aria-label^="Modèle suivant"]').attr('href')).toBe(cardHref(DOCUMENTED_MODELS[index + 1]!.id));
     expect(html).toContain('GPT-6.3 Astra</h2>');
   });
 
@@ -499,13 +499,13 @@ describe('adresse /modeles/<id>', () => {
     expect(initial.href).toBe('/modeles/gpt-6.3-astra');
   });
 
-  it('un id inconnu ou hors Top 20 ouvre la liste avec un message', () => {
+  it('un id inconnu ou sans fiche ouvre la liste avec un message', () => {
     const unknown = renderAppAt('/modeles/modele-inconnu');
     expect(unknown).not.toContain('role="dialog"');
     expect(unknown).toContain('Aucune fiche « modele-inconnu »');
     const backlog = renderAppAt(cardHref(BACKLOG_MODELS[0]!.id));
     expect(backlog).not.toContain('role="dialog"');
-    expect(backlog).toContain('est hors Top 20');
+    expect(backlog).toContain('n’est pas encore documenté');
   });
 
   it('laisse la priorité à #config=', () => {

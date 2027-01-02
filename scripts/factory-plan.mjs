@@ -1,6 +1,6 @@
 /**
  * Transforme le delta du radar en plan de travail pour les agents :
- *   research/delta.json + research/registry.json + fiches du Top 20
+ *   research/delta.json + research/registry.json + fiches documentées
  *   -> research/runs/<date>/plan.md, un brief worker par modèle, un brief auditeur par lot (si --auditor)
  *
  * Aucun réseau, aucun agent lancé : le Lead copie les briefs lui-même.
@@ -118,7 +118,7 @@ function releaseLine(release, registry, cards) {
   const harness = REPO_HARNESS[release.repo.toLowerCase()];
   if (!harness) return `${head}\n  - Harnais inconnu du script : vérifier à la main les modèles concernés.`;
   const users = cards.filter((c) => c.card.harnesses.includes(harness)).map((c) => `\`${c.card.id}\``);
-  return `${head}\n  - Harnais \`${harness}\` : ${users.join(', ') || 'aucun modèle du Top 20'}.`;
+  return `${head}\n  - Harnais \`${harness}\` : ${users.join(', ') || 'aucun modèle documenté'}.`;
 }
 
 function planMarkdown({ delta, date, worker, auditor, lots, registry, cards, ignored }) {
@@ -159,7 +159,7 @@ function planMarkdown({ delta, date, worker, auditor, lots, registry, cards, ign
   if (delta.new_models.length > 0) {
     out.push(
       '## Nouveaux modèles : décision humaine',
-      'Le Top 20 est figé : aucun brief. Décider s’il faut en remplacer un.',
+      'Aucun brief : un modèle entre dans la liste principale quand il a une fiche documentée. Décider s’il faut en étudier un.',
       bullets(
         delta.new_models.map(
           (m) =>
@@ -172,7 +172,7 @@ function planMarkdown({ delta, date, worker, auditor, lots, registry, cards, ign
   if (scheduled.length > 0) {
     out.push(
       '## Revues programmées du backlog : décision humaine',
-      'Aucun brief : intégrer le modèle au Top 20, le garder ou le retirer, puis enlever ou repousser `reviewAt` dans `research/registry.json`.',
+      'Aucun brief : documenter le modèle (dossier de fond et fiche), le garder en attente ou le retirer, puis enlever ou repousser `reviewAt` dans `research/registry.json`.',
       bullets(scheduled.map((review) => `\`${oneLine(review.modelId)}\` : prévue le ${review.dueAt}.`)),
     );
   }
@@ -205,7 +205,7 @@ function planMarkdown({ delta, date, worker, auditor, lots, registry, cards, ign
     out.push(
       '## Signalé sans brief',
       bullets([
-        ...ignored.map((id) => `\`${oneLine(id)}\` : cité par le delta, absent du Top 20.`),
+        ...ignored.map((id) => `\`${oneLine(id)}\` : cité par le delta, sans fiche documentée.`),
         ...orphans.map((i) => `Issue fermée sans fiche liée : ${oneLine(i.key)} ${i.url}`),
       ]),
     );
@@ -246,11 +246,11 @@ export function buildPlan({ root = ROOT, worker = 'gemini', auditor = null, date
   if (sections.every((key) => delta[key].length === 0)) return { empty: true, date: day, delta };
 
   const cards = registry.models
-    .filter((m) => m.tier === 'top20')
+    .filter((m) => m.tier === 'documented')
     .map((entry) => ({ entry, card: readJson(root, entry.path, ModelCardSchema) }));
   const triggers = collectTriggers(delta);
-  const top20 = new Set(cards.map((c) => c.entry.id));
-  const ignored = [...triggers.keys()].filter((id) => !top20.has(id));
+  const documented = new Set(cards.map((c) => c.entry.id));
+  const ignored = [...triggers.keys()].filter((id) => !documented.has(id));
   const models = cards
     .filter((c) => triggers.has(c.entry.id))
     // Tri stable : vague, puis ordre du registre.

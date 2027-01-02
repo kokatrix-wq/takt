@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { App } from '../App';
 import { cardHref } from '../cardLink';
 import skeletonCard from '../components/__fixtures__/skeleton-card.json';
-import { TOP_MODELS, loadCard } from '../data/cards';
+import { DOCUMENTED_MODELS, loadCard } from '../data/cards';
 import { MODEL_DOSSIERS, loadModelDossierMarkdown } from '../data/modelReportsLoader';
 import { LOADED_REPORTS } from '../data/reportsLoader';
 import { dossierHref, reportHref } from '../dossierLink';
@@ -50,7 +50,7 @@ describe('pages du site', () => {
     expect(new Set(paths).size).toBe(paths.length);
     expect(paths).toEqual(expect.arrayContaining([
       '/', '/orchestrateurs', '/notation', '/pieges', '/configurateur',
-      ...TOP_MODELS.map((m) => cardHref(m.id)),
+      ...DOCUMENTED_MODELS.map((m) => cardHref(m.id)),
       ...MODEL_DOSSIERS.map((d) => dossierHref(d.id)),
       ...LOADED_REPORTS.map((r) => reportHref(r.id)),
     ]));
@@ -69,7 +69,7 @@ describe('pages du site', () => {
 
 describe('page HTML', () => {
   const dossier = MODEL_DOSSIERS[0]!;
-  it.each(['/', '/orchestrateurs', '/notation', '/pieges', '/configurateur', cardHref(TOP_MODELS[0]!.id), dossierHref(dossier.id), reportHref(LOADED_REPORTS[0]!.id)])(
+  it.each(['/', '/orchestrateurs', '/notation', '/pieges', '/configurateur', cardHref(DOCUMENTED_MODELS[0]!.id), dossierHref(dossier.id), reportHref(LOADED_REPORTS[0]!.id)])(
     '%s : métadonnées propres et contenu dans #root',
     async (path) => {
       const page = pageAt(path);
@@ -153,7 +153,7 @@ describe('fiche en Markdown', () => {
       if (value === null || typeof value !== 'object') return [];
       return Object.entries(value).flatMap(([k, v]) => texts(v, Array.isArray(value) ? key : k));
     };
-    for (const model of TOP_MODELS) {
+    for (const model of DOCUMENTED_MODELS) {
       const real = await loadCard(model.id);
       const shown = visible(cardMarkdown(real)).replace(/`/g, '');
       const missing = texts(real).filter((text) => !shown.includes(squash(text).replace(/`/g, '')));
@@ -175,11 +175,11 @@ describe('catalog.json', () => {
   });
 
   it('est un JSON complet : toutes les fiches, les 7 rôles et des adresses qui existent', async () => {
-    const cards = await Promise.all(TOP_MODELS.map((m) => loadCard(m.id)));
+    const cards = await Promise.all(DOCUMENTED_MODELS.map((m) => loadCard(m.id)));
     const catalog = JSON.parse(JSON.stringify(buildCatalogJson(cards, ORIGIN))) as ReturnType<typeof buildCatalogJson>;
     expect(catalog.version).toBe(CATALOG_JSON_VERSION);
     expect(catalog.updatedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(catalog.models.map((m) => m.id)).toEqual(TOP_MODELS.map((m) => m.id));
+    expect(catalog.models.map((m) => m.id)).toEqual(DOCUMENTED_MODELS.map((m) => m.id));
     const known = new Set(PAGES.map((p) => ORIGIN + p.path));
     for (const model of catalog.models) {
       expect(Object.keys(model.roles)).toEqual(Object.keys(catalog.roles));

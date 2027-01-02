@@ -79,7 +79,7 @@ export function ChangelogTab({ entries = DEFAULT_ENTRIES }: { entries?: readonly
           </span>
         </div>
         <p className="text-sm text-ink-secondary">
-          Nouveaux modèles, notes modifiées, bugs corrigés et changements de statut dans le Top 20.
+          Nouveaux modèles, notes modifiées, bugs corrigés et changements de statut des modèles documentés.
         </p>
 
         <div role="group" aria-label="Filtrer par type de mouvement" className="flex flex-wrap gap-1.5">

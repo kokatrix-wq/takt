@@ -280,7 +280,7 @@ export const ModelSchema = z.object({
   compactLimit: z.string().min(1),
   pitfalls: z.array(ModelPitfallSchema),
   uncertainFields: z.array(z.string()),
-  /** Statut de la fiche atomique ; absent pour les modèles du backlog. */
+  /** Statut de la fiche atomique ; absent pour les modèles sans fiche. */
   cardStatus: z.enum(['active', 'watch_j7', 'legacy']).optional(),
   harnessBugs: z.array(ModelHarnessBugSchema).optional(),
 });

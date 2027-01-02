@@ -60,12 +60,12 @@ function card(id: string, harnesses: ModelCard['harnesses'], overrides: Partial<
 }
 
 function registry(): Registry {
-  const entry = (id: string, tier: 'top20' | 'backlog') => ({
+  const entry = (id: string, tier: 'documented' | 'backlog') => ({
     id,
     provider: 'Anthropic',
     tier,
-    wave: tier === 'top20' ? 1 : null,
-    path: `data/${tier === 'top20' ? 'models' : 'backlog'}/anthropic/${id}.json`,
+    wave: tier === 'documented' ? 1 : null,
+    path: `data/${tier === 'documented' ? 'models' : 'backlog'}/anthropic/${id}.json`,
     status: null,
     enrichment: null,
     lastVerifiedAt: null,
@@ -76,7 +76,7 @@ function registry(): Registry {
   return RegistrySchema.parse({
     version: 1,
     lastRadarAt: null,
-    models: [...ALPHA_IDS.map((id) => entry(id, 'top20')), entry('old', 'backlog')],
+    models: [...ALPHA_IDS.map((id) => entry(id, 'documented')), entry('old', 'backlog')],
     issues: [],
     repos: [
       { repo: 'openai/codex', kind: 'harness', latestRelease: null, lastCheckedAt: null },
@@ -178,7 +178,7 @@ describe('factory:plan', () => {
     expect(plan.match(/worker-m1\.md/g)).toHaveLength(1);
     expect(plan).toContain('acme/brand-new');
     expect(plan).toContain('Harnais `codex` : `m2`.');
-    expect(plan).toContain('`old` : cité par le delta, absent du Top 20.');
+    expect(plan).toContain('`old` : cité par le delta, sans fiche documentée.');
   });
 
   it('avec --auditor : un brief auditeur par lot de 4 au plus', () => {

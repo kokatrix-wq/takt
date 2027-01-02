@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2027-01-02",
   "dossiers": [
     {
       "id": "claude-fable-5-2",
@@ -344,6 +344,67 @@
           "fileName": "image4.png",
           "publicPath": "/reports/modeles/kimi-k3.1-pro/image4.png",
           "bytes": 415205
+        }
+      ]
+    },
+    {
+      "id": "mai-code-2.1",
+      "title": "Mai Code 2.1 : dossier de fond",
+      "sourceFile": "mai-code-2.1.zip",
+      "researchedAt": "2027-01-02",
+      "releaseDate": null,
+      "lineCount": 535,
+      "wordCount": 10961,
+      "tableCount": 17,
+      "imageCount": 3,
+      "images": [
+        {
+          "fileName": "image1.png",
+          "publicPath": "/reports/modeles/mai-code-2.1/image1.png",
+          "bytes": 428941
+        },
+        {
+          "fileName": "image2.png",
+          "publicPath": "/reports/modeles/mai-code-2.1/image2.png",
+          "bytes": 406060
+        },
+        {
+          "fileName": "image3.png",
+          "publicPath": "/reports/modeles/mai-code-2.1/image3.png",
+          "bytes": 231091
+        }
+      ]
+    },
+    {
+      "id": "muse-ember-1-1",
+      "title": "Muse Ember 1.1 : dossier de fond",
+      "sourceFile": "muse-ember-1-1.zip",
+      "researchedAt": "2027-01-02",
+      "releaseDate": null,
+      "lineCount": 667,
+      "wordCount": 14126,
+      "tableCount": 17,
+      "imageCount": 4,
+      "images": [
+        {
+          "fileName": "image2.png",
+          "publicPath": "/reports/modeles/muse-ember-1-1/image2.png",
+          "bytes": 403697
+        },
+        {
+          "fileName": "image3.png",
+          "publicPath": "/reports/modeles/muse-ember-1-1/image3.png",
+          "bytes": 277480
+        },
+        {
+          "fileName": "image4.png",
+          "publicPath": "/reports/modeles/muse-ember-1-1/image4.png",
+          "bytes": 318870
+        },
+        {
+          "fileName": "image5.png",
+          "publicPath": "/reports/modeles/muse-ember-1-1/image5.png",
+          "bytes": 400184
         }
       ]
     },

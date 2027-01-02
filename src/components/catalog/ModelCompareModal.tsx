@@ -237,7 +237,7 @@ export function ModelCompareModal({
                             <OpenBugsBadge count={meta.openBugs} />
                           </div>
                         ) : (
-                          <span className="text-[13px] text-ink-muted">Hors Top 20, sans suivi</span>
+                          <span className="text-[13px] text-ink-muted">Pas encore documenté, sans suivi</span>
                         )}
                       </td>
                     );

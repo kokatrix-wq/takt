@@ -5,7 +5,7 @@
     {
       "id": "claude-opus-5-6",
       "provider": "Anthropic",
-      "tier": "top20",
+      "tier": "documented",
       "wave": 1,
       "path": "data/models/anthropic/claude-opus-5-6.json",
       "status": "active",
@@ -18,7 +18,7 @@
     {
       "id": "claude-opus-5-5",
       "provider": "Anthropic",
-      "tier": "top20",
+      "tier": "documented",
       "wave": 1,
       "path": "data/models/anthropic/claude-opus-5-5.json",
       "status": "active",
@@ -31,7 +31,7 @@
     {
       "id": "claude-sonnet-5-6",
       "provider": "Anthropic",
-      "tier": "top20",
+      "tier": "documented",
       "wave": 1,
       "path": "data/models/anthropic/claude-sonnet-5-6.json",
       "status": "active",
@@ -44,7 +44,7 @@
     {
       "id": "claude-sonnet-5-5",
       "provider": "Anthropic",
-      "tier": "top20",
+      "tier": "documented",
       "wave": 2,
       "path": "data/models/anthropic/claude-sonnet-5-5.json",
       "status": "active",
@@ -57,7 +57,7 @@
     {
       "id": "claude-haiku-5-5",
       "provider": "Anthropic",
-      "tier": "top20",
+      "tier": "documented",
       "wave": 2,
       "path": "data/models/anthropic/claude-haiku-5-5.json",
       "status": "active",
@@ -70,7 +70,7 @@
     {
       "id": "claude-fable-5-2",
       "provider": "Anthropic",
-      "tier": "top20",
+      "tier": "documented",
       "wave": 1,
       "path": "data/models/anthropic/claude-fable-5-2.json",
       "status": "active",
@@ -83,7 +83,7 @@
     {
       "id": "gpt-6.3-astra",
       "provider": "OpenAI",
-      "tier": "top20",
+      "tier": "documented",
       "wave": 2,
       "path": "data/models/openai/gpt-6.3-astra.json",
       "status": "active",
@@ -96,7 +96,7 @@
     {
       "id": "gpt-6.2-sol",
       "provider": "OpenAI",
-      "tier": "top20",
+      "tier": "documented",
       "wave": 2,
       "path": "data/models/openai/gpt-6.2-sol.json",
       "status": "active",
@@ -109,7 +109,7 @@
     {
       "id": "gpt-6.1-terra",
       "provider": "OpenAI",
-      "tier": "top20",
+      "tier": "documented",
       "wave": 3,
       "path": "data/models/openai/gpt-6.1-terra.json",
       "status": "active",
@@ -122,7 +122,7 @@
     {
       "id": "gpt-6-luna",
       "provider": "OpenAI",
-      "tier": "top20",
+      "tier": "documented",
       "wave": 3,
       "path": "data/models/openai/gpt-6-luna.json",
       "status": "active",
@@ -135,7 +135,7 @@
     {
       "id": "gemini-4-neon",
       "provider": "Google",
-      "tier": "top20",
+      "tier": "documented",
       "wave": 3,
       "path": "data/models/google/gemini-4-neon.json",
       "status": "active",
@@ -148,7 +148,7 @@
     {
       "id": "gemini-4-carbon",
       "provider": "Google",
-      "tier": "top20",
+      "tier": "documented",
       "wave": 3,
       "path": "data/models/google/gemini-4-carbon.json",
       "status": "active",
@@ -161,7 +161,7 @@
     {
       "id": "gemini-helium",
       "provider": "Google",
-      "tier": "top20",
+      "tier": "documented",
       "wave": 4,
       "path": "data/models/google/gemini-helium.json",
       "status": "active",
@@ -174,7 +174,7 @@
     {
       "id": "gemini-4-hydrogen",
       "provider": "Google",
-      "tier": "top20",
+      "tier": "documented",
       "wave": 4,
       "path": "data/models/google/gemini-4-hydrogen.json",
       "status": "active",
@@ -187,7 +187,7 @@
     {
       "id": "muse-wonder-full-1.0",
       "provider": "Meta",
-      "tier": "top20",
+      "tier": "documented",
       "wave": 5,
       "path": "data/models/meta/muse-wonder-full-1.0.json",
       "status": "active",
@@ -208,12 +208,12 @@
       "lastVerifiedAt": null,
       "lastCheckedAt": "2026-12-28T17:54:24.853Z",
       "openrouterId": "meta/muse-ember-1.1",
-      "note": "Hors Top 20 : données V1 conservées pour la rétrocompatibilité de l’Onglet 1."
+      "note": "Pas encore documenté : données V1 conservées pour la rétrocompatibilité de l’Onglet 1."
     },
     {
       "id": "kimi-k3.1-pro",
       "provider": "Moonshot AI",
-      "tier": "top20",
+      "tier": "documented",
       "wave": 4,
       "path": "data/models/moonshot/kimi-k3.1-pro.json",
       "status": "active",
@@ -226,7 +226,7 @@
     {
       "id": "deepseek-v4.1-flash-1214",
       "provider": "DeepSeek",
-      "tier": "top20",
+      "tier": "documented",
       "wave": 4,
       "path": "data/models/deepseek/deepseek-v4.1-flash-1214.json",
       "status": "active",
@@ -239,7 +239,7 @@
     {
       "id": "grok-4.7",
       "provider": "SpaceXAI (xAI)",
-      "tier": "top20",
+      "tier": "documented",
       "wave": 5,
       "path": "data/models/xai/grok-4.7.json",
       "status": "active",
@@ -252,7 +252,7 @@
     {
       "id": "mistral-5-flash",
       "provider": "Mistral AI",
-      "tier": "top20",
+      "tier": "documented",
       "wave": 5,
       "path": "data/models/mistral/mistral-5-flash.json",
       "status": "active",
@@ -265,7 +265,7 @@
     {
       "id": "qwen4-max",
       "provider": "Alibaba",
-      "tier": "top20",
+      "tier": "documented",
       "wave": 5,
       "path": "data/models/alibaba/qwen4-max.json",
       "status": "active",
@@ -286,7 +286,7 @@
       "lastVerifiedAt": null,
       "lastCheckedAt": null,
       "openrouterId": null,
-      "note": "Hors Top 20 : données V1 conservées pour la rétrocompatibilité de l’Onglet 1."
+      "note": "Pas encore documenté : données V1 conservées pour la rétrocompatibilité de l’Onglet 1."
     },
     {
       "id": "kimi-k3.2-flash",
@@ -299,7 +299,7 @@
       "lastVerifiedAt": null,
       "lastCheckedAt": "2026-12-28T17:54:24.853Z",
       "openrouterId": "moonshotai/kimi-k3.2-flash",
-      "note": "Hors Top 20 : sorti le 22 déc. 2026, notes provisoires.",
+      "note": "Pas encore documenté : sorti le 22 déc. 2026, notes provisoires.",
       "reviewAt": "2027-01-08"
     }
   ],

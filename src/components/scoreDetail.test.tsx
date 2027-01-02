@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 // @ts-expect-error -- Script ESM sans déclaration de types.
 import { construireDetailsNotation } from '../../scripts/notation.mjs';
 import { cardHref } from '../cardLink';
-import { TOP_MODELS, createDetailLoader, loadCard, loadScoreDetails } from '../data/cards';
+import { DOCUMENTED_MODELS, createDetailLoader, loadCard, loadScoreDetails } from '../data/cards';
 import type { ModelCard } from '../types/model-card.schema';
 import { RoleIdSchema, type RoleId } from '../types/schema';
 import type { ModelScoreDetails } from '../types/score-detail';
@@ -127,7 +127,7 @@ describe('détail de calcul (données synthétiques)', () => {
 describe('cohérence des 140 notes du catalogue', () => {
   it('chaque détail généré redonne exactement la note, le statut non mesuré et les cas limites de la fiche', async () => {
     let checked = 0;
-    for (const model of TOP_MODELS) {
+    for (const model of DOCUMENTED_MODELS) {
       const [card, detail] = await Promise.all([loadCard(model.id), loadScoreDetails(model.id)]);
       expect(detail, model.id).not.toBeNull();
       for (const role of ALL_ROLES) {
@@ -140,7 +140,7 @@ describe('cohérence des 140 notes du catalogue', () => {
         checked += 1;
       }
     }
-    expect(checked).toBe(TOP_MODELS.length * ALL_ROLES.length);
+    expect(checked).toBe(DOCUMENTED_MODELS.length * ALL_ROLES.length);
   });
 });
 

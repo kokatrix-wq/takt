@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cardHref } from '../../cardLink';
-import { TOP_MODELS, loadCard, loadScoreDetails, type CardMeta } from '../../data/cards';
+import { DOCUMENTED_MODELS, loadCard, loadScoreDetails, type CardMeta } from '../../data/cards';
 import { getModelById } from '../../data/ssot';
 import type { ModelCard } from '../../types/model-card.schema';
 import type { HarnessId } from '../../types/schema';
@@ -40,9 +40,9 @@ export function ModelCardPage({ meta, initial, enabled, onToggleModelInConfig, o
   const [failed, setFailed] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const model = getModelById(meta.id);
-  const index = TOP_MODELS.findIndex((m) => m.id === meta.id);
-  const previous = TOP_MODELS[index - 1];
-  const next = TOP_MODELS[index + 1];
+  const index = DOCUMENTED_MODELS.findIndex((m) => m.id === meta.id);
+  const previous = DOCUMENTED_MODELS[index - 1];
+  const next = DOCUMENTED_MODELS[index + 1];
 
   useLayoutEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -99,7 +99,7 @@ export function ModelCardPage({ meta, initial, enabled, onToggleModelInConfig, o
             </a>
           )}
           <span className="text-xs tabular-nums text-ink-muted">
-            {index + 1} / {TOP_MODELS.length}
+            {index + 1} / {DOCUMENTED_MODELS.length}
           </span>
           {next && (
             <a
