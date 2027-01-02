@@ -224,7 +224,7 @@ Pour traiter ce qu’il signale, en 5 étapes :
 5. `npm run lint`, `npm run typecheck`, `npm run test` et `npm run build`.
 6. Relisez, puis publiez (commit et push, avec `research/registry.json` et les fichiers de journal).
 
-Lancez aussi `node scripts/changelog.mjs <réf-git>` après toute mise à jour manuelle d’une fiche de `data/models/` (nouveau modèle, note modifiée, bug passé à `fixed`, changement de statut). Relancé sans nouveau changement, le script n’ajoute rien. Pour reconstruire un historique commit par commit, utilisez `node scripts/changelog.mjs --depuis <réf-git>`. Le build ne lit pas Git : les fichiers JSON du journal doivent être commités.
+Lancez aussi `node scripts/changelog.mjs <réf-git>` après toute mise à jour manuelle d’une fiche de `data/models/` (nouveau modèle, note modifiée, bug passé à `fixed`, changement de statut) ou après l’ajout d’un modèle dans `data/backlog/`. Relancé sans nouveau changement, le script n’ajoute rien. Pour reconstruire un historique commit par commit, utilisez `node scripts/changelog.mjs --depuis <réf-git>`. Le build ne lit pas Git : les fichiers JSON du journal doivent être commités.
 
 Pour programmer la revue d’un modèle en attente d’étude, ajoutez `"reviewAt": "AAAA-MM-JJ"` à son entrée dans `research/registry.json` : le radar le signale à partir de cette date, jusqu’à ce que vous la retiriez ou la repoussiez.
 

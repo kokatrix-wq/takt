@@ -8,7 +8,7 @@
       "role": null,
       "before": null,
       "after": "watch_j7",
-      "summary": "MAI Code 2.1 ajouté au catalogue (suivi de lancement)."
+      "summary": "MAI Code 2.1 ajouté au catalogue (en observation)."
     },
     {
       "date": "2027-01-02",
@@ -18,6 +18,87 @@
       "before": null,
       "after": "active",
       "summary": "Muse Ember 1.1 ajouté au catalogue."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "new_model",
+      "model": "agnes-3.1-flash",
+      "role": null,
+      "before": null,
+      "after": "backlog",
+      "summary": "Agnes 3.1 Flash ajouté au catalogue, pas encore documenté."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "new_model",
+      "model": "hy4.1-flash",
+      "role": null,
+      "before": null,
+      "after": "backlog",
+      "summary": "Hy4.1 flash ajouté au catalogue, pas encore documenté."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "new_model",
+      "model": "intellect-4",
+      "role": null,
+      "before": null,
+      "after": "backlog",
+      "summary": "INTELLECT-4 ajouté au catalogue, pas encore documenté."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "new_model",
+      "model": "ling-3.3-flash",
+      "role": null,
+      "before": null,
+      "after": "backlog",
+      "summary": "Ling-3.3-flash ajouté au catalogue, pas encore documenté."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "new_model",
+      "model": "mistral-5-nano",
+      "role": null,
+      "before": null,
+      "after": "backlog",
+      "summary": "Mistral 5 Nano ajouté au catalogue, pas encore documenté."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "new_model",
+      "model": "muse-glimmer-1.5",
+      "role": null,
+      "before": null,
+      "after": "backlog",
+      "summary": "Muse Glimmer 1.5 ajouté au catalogue, pas encore documenté."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "new_model",
+      "model": "nemotron-labs-cascade-3",
+      "role": null,
+      "before": null,
+      "after": "backlog",
+      "summary": "Nemotron-Labs Cascade-3 ajouté au catalogue, pas encore documenté."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "new_model",
+      "model": "subq-savant-1.5",
+      "role": null,
+      "before": null,
+      "after": "backlog",
+      "summary": "SubQ Savant 1.5 ajouté au catalogue, pas encore documenté."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "new_model",
+      "model": "xing4.1-flash",
+      "role": null,
+      "before": null,
+      "after": "backlog",
+      "summary": "Xing4.1-Flash ajouté au catalogue, pas encore documenté."
     },
     {
       "date": "2027-01-02",

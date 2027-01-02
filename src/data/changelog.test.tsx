@@ -22,8 +22,9 @@ interface NormalizedCard {
   bugs: Map<string, { id: string; ref: string; status: string }> | null;
 }
 
-const { diffSnapshots, mergeEntries, normalizeCard } = changelogModule as unknown as {
+const { diffSnapshots, mergeEntries, normalizeBacklog, normalizeCard } = changelogModule as unknown as {
   normalizeCard: (raw: unknown) => NormalizedCard | null;
+  normalizeBacklog: (raw: { id: string; name?: string }) => NormalizedCard;
   diffSnapshots: (
     beforeMap: Map<string, NormalizedCard>,
     afterMap: Map<string, NormalizedCard>,
@@ -139,6 +140,21 @@ describe('scripts/changelog.mjs — comparaison pure sur fiches synthétiques', 
       ['bug_fixed', 'open', 'fixed', 'Gamma 1 — bug corrigé : cli#10.'],
       ['score', '4', 'n.m.', 'Gamma 1 — Auditeurs : 4/5 → n.m.'],
     ]);
+  });
+
+  it('annonce un modèle sans fiche à son ajout, puis quand il reçoit sa fiche', () => {
+    const draft = new Map([['delta-1', normalizeBacklog({ id: 'delta-1', name: 'Delta 1' })]]);
+    const added = diffSnapshots(snap(), draft, '2027-01-02');
+    expect(added.map((e) => [e.type, e.after, e.summary])).toEqual([
+      ['new_model', 'backlog', 'Delta 1 ajouté au catalogue, pas encore documenté.'],
+    ]);
+    expect(diffSnapshots(draft, draft, '2027-01-03')).toEqual([]);
+
+    const documented = diffSnapshots(draft, snap(synthCard('delta-1', 'Delta 1')), '2027-02-15');
+    expect(documented.map((e) => e.summary)).toEqual(['Delta 1 ajouté au catalogue.']);
+    const merged = mergeEntries(added, documented, new Map(), { deduplicateAcrossDates: true });
+    expect(merged.map((e) => e.date)).toEqual(['2027-02-15', '2027-01-02']);
+    expect(mergeEntries(merged, documented, new Map(), { deduplicateAcrossDates: true })).toEqual(merged);
   });
 
   it('regroupe un changement d’échelle au-delà du seuil en une seule entrée', () => {

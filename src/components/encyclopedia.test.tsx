@@ -501,6 +501,11 @@ describe('adresse /modeles/<id>', () => {
     expect(initial.href).toBe('/modeles/gpt-6.3-astra');
   });
 
+  it('compte tous les modèles dans le menu, avec ou sans fiche', () => {
+    const nav = cheerio.load(renderAppAt(''))('nav, header').text();
+    expect(nav).toContain(`Modèles (${CATALOG_COUNTS.cards + CATALOG_COUNTS.backlog})`);
+  });
+
   it('un id inconnu ou sans fiche ouvre la liste avec un message', () => {
     const unknown = renderAppAt('/modeles/modele-inconnu');
     expect(unknown).not.toContain('role="dialog"');

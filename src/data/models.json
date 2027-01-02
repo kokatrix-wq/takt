@@ -4268,6 +4268,7 @@
     },
     {
       "id": "kimi-k3.2-flash",
+      "name": "Kimi K3.2 Flash",
       "shortId": "kimi-k3.2-flash",
       "aliases": [
         "kimi-flash"
@@ -4338,6 +4339,7 @@
     },
     {
       "id": "mistral-5-nano",
+      "name": "Mistral 5 Nano",
       "shortId": "mistral-5-nano",
       "aliases": [],
       "provider": "Mistral AI",
@@ -4411,6 +4413,7 @@
     },
     {
       "id": "muse-glimmer-1.5",
+      "name": "Muse Glimmer 1.5",
       "shortId": "muse-glimmer-1.5",
       "aliases": [],
       "provider": "Meta",
@@ -4484,6 +4487,7 @@
     },
     {
       "id": "intellect-4",
+      "name": "INTELLECT-4",
       "shortId": "intellect-4",
       "aliases": [],
       "provider": "Prime Intellect",
@@ -4556,6 +4560,7 @@
     },
     {
       "id": "nemotron-labs-cascade-3",
+      "name": "Nemotron-Labs Cascade-3",
       "shortId": "nemotron-labs-cascade-3",
       "aliases": [],
       "provider": "NVIDIA",
@@ -4629,6 +4634,7 @@
     },
     {
       "id": "subq-savant-1.5",
+      "name": "SubQ Savant 1.5",
       "shortId": "subq-savant-1.5",
       "aliases": [],
       "provider": "Subquadratic",
@@ -4704,6 +4710,7 @@
     },
     {
       "id": "hy4.1-flash",
+      "name": "Hy4.1 flash",
       "shortId": "hy4.1-flash",
       "aliases": [],
       "provider": "Tencent",
@@ -4775,6 +4782,7 @@
     },
     {
       "id": "ling-3.3-flash",
+      "name": "Ling-3.3-flash",
       "shortId": "ling-3.3-flash",
       "aliases": [],
       "provider": "Ant Group",
@@ -4847,6 +4855,7 @@
     },
     {
       "id": "xing4.1-flash",
+      "name": "Xing4.1-Flash",
       "shortId": "xing4.1-flash",
       "aliases": [],
       "provider": "China Telecom",
@@ -4919,6 +4928,7 @@
     },
     {
       "id": "agnes-3.1-flash",
+      "name": "Agnes 3.1 Flash",
       "shortId": "agnes-3.1-flash",
       "aliases": [],
       "provider": "Agnes AI",

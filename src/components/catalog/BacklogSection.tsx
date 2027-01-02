@@ -1,6 +1,6 @@
 import { BACKLOG_MODELS } from '../../data/cards';
 import { HARNESS_STYLES } from '../harnessStyles';
-import { CompareToggle, ConfigToggle, ContextSummary, HarnessTag, type ModelListProps } from './ModelBadges';
+import { CompareToggle, ConfigToggle, ContextSummary, HarnessTag, modelName, type ModelListProps } from './ModelBadges';
 import { ROLE_COLUMNS } from './roles';
 import { ScoreCell } from './ScoreCell';
 
@@ -34,8 +34,10 @@ export function BacklogSection({ enabledSet, onToggleModelInConfig, compareIds, 
               }`}
             >
               <div className="flex flex-wrap items-center gap-2">
-                <h4 className="font-mono text-sm font-semibold text-ink [overflow-wrap:anywhere]">{m.id}</h4>
-                <span className="text-[13px] text-ink-muted">{m.provider}</span>
+                <h4 className="text-sm font-semibold text-ink [overflow-wrap:anywhere]">{modelName(m)}</h4>
+                <span className="text-[13px] text-ink-muted [overflow-wrap:anywhere]">
+                  {m.provider} · <span className="font-mono">{m.id}</span>
+                </span>
                 <HarnessTag harness={m.harness} />
               </div>
               <dl className="grid grid-cols-4 gap-x-1 gap-y-2 sm:grid-cols-7">

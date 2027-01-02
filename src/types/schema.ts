@@ -228,6 +228,8 @@ export type ScoreFlags = z.infer<typeof ScoreFlagsSchema>;
 
 export const ModelSchema = z.object({
   id: z.string().min(1),
+  /** Nom affiché d'un modèle sans fiche ; sinon le nom vient de la fiche. */
+  name: z.string().min(1).optional(),
   shortId: z.string().min(1),
   aliases: z.array(z.string()),
   provider: z.string().min(1),

@@ -1,6 +1,6 @@
 /**
  * Génère et met à jour `src/data/changelog.json` (et son résumé `src/data/changelog-latest.json`)
- * en comparant les fiches de `data/models/` entre une référence Git et le dossier de travail,
+ * en comparant les fiches de `data/models/` et les modèles sans fiche de `data/backlog/` entre une référence Git et le dossier de travail,
  * ou commit par commit avec `--depuis <réf-git>`.
  *
  * Aucun accès à `research/delta.json`. Relancé sans nouveau changement, n'ajoute rien.
@@ -14,6 +14,9 @@ import { ChangelogDataSchema, ChangelogLatestSchema } from '../src/types/changel
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CHANGELOG_PATH = 'src/data/changelog.json';
 const LATEST_PATH = 'src/data/changelog-latest.json';
+const MODEL_DIRS = ['data/models', 'data/backlog'];
+/** Statut d'un modèle sans fiche (`data/backlog/`) : seul son ajout entre au journal. */
+const BACKLOG = 'backlog';
 
 export const SCALE_CHANGE_THRESHOLD = 20;
 
@@ -40,6 +43,11 @@ const stringify = (value) => `${JSON.stringify(value, null, 2)}\n`;
 const formatScore = (value) => (value === 'n.m.' ? 'n.m.' : `${value}/5`);
 const bugRef = (bug) => `${bug.repo.split('/')[1]}#${bug.issueNumber}`;
 
+/** Normalise un modèle sans fiche : ses notes provisoires ne sont pas suivies. */
+export function normalizeBacklog(raw) {
+  return { id: raw.id, name: raw.name ?? raw.id, status: BACKLOG, scores: {}, bugs: null };
+}
+
 /** Normalise une fiche V2 (`data/models/`) ou une entrée V1 (`src/data/models.json`). */
 export function normalizeCard(raw) {
   if (!raw || typeof raw !== 'object' || typeof raw.id !== 'string') return null;
@@ -59,6 +67,7 @@ export function normalizeCard(raw) {
       id: raw.id,
       name: raw.name ?? raw.id,
       status: raw.status ?? null,
+      observation: Boolean(raw.observation),
       scores,
       bugs,
     };
@@ -81,9 +90,11 @@ export function normalizeCard(raw) {
   return null;
 }
 
-export function buildSummary(entry, modelName) {
+export function buildSummary(entry, modelName, { observation = false } = {}) {
   switch (entry.type) {
     case 'new_model':
+      if (entry.after === BACKLOG) return `${modelName} ajouté au catalogue, pas encore documenté.`;
+      if (observation) return `${modelName} ajouté au catalogue (en observation).`;
       return entry.after === 'watch_j7'
         ? `${modelName} ajouté au catalogue (suivi de lancement).`
         : `${modelName} ajouté au catalogue.`;
@@ -113,9 +124,11 @@ export function diffSnapshots(beforeMap, afterMap, date, { scaleThreshold = SCAL
     if (!after || after.scores === null) continue;
     const before = beforeMap.get(id);
 
-    if (!before || before.scores === null) {
+    if (before && after.status === BACKLOG) continue;
+    // Un modèle sans fiche qui reçoit la sienne rejoint la liste principale : c'est un ajout.
+    if (!before || before.scores === null || before.status === BACKLOG) {
       const entry = { date, type: 'new_model', model: id, role: null, before: null, after: after.status, summary: '' };
-      entry.summary = buildSummary(entry, after.name);
+      entry.summary = buildSummary(entry, after.name, after);
       events.push(entry);
       continue;
     }
@@ -188,6 +201,7 @@ export function sortEntries(entries) {
     (a, b) =>
       b.date.localeCompare(a.date) ||
       TYPE_ORDER[a.type] - TYPE_ORDER[b.type] ||
+      Number(a.after === BACKLOG) - Number(b.after === BACKLOG) ||
       (a.model ?? '').localeCompare(b.model ?? '') ||
       ROLE_ORDER.indexOf(a.role ?? '') - ROLE_ORDER.indexOf(b.role ?? '') ||
       a.summary.localeCompare(b.summary),
@@ -203,7 +217,7 @@ export function filterKnownMovements(existing, incoming) {
   const latestScaleDate = ordered.find((e) => e.type === 'scale')?.date ?? null;
   const latestScoreAfter = new Map();
   const latestStatusAfter = new Map();
-  const knownNewModels = new Set();
+  const knownNewModels = new Map();
   const knownBugs = new Set();
   const knownScales = new Set();
 
@@ -215,7 +229,7 @@ export function filterKnownMovements(existing, incoming) {
     } else if (entry.type === 'status') {
       if (!latestStatusAfter.has(entry.model)) latestStatusAfter.set(entry.model, { date: entry.date, after: entry.after });
     } else if (entry.type === 'new_model') {
-      knownNewModels.add(entry.model);
+      if (!knownNewModels.has(entry.model)) knownNewModels.set(entry.model, entry);
     } else if (entry.type === 'bug_fixed') {
       knownBugs.add(`${entry.model}|${entry.summary}`);
     } else if (entry.type === 'scale') {
@@ -232,7 +246,10 @@ export function filterKnownMovements(existing, incoming) {
       const known = latestStatusAfter.get(next.model);
       return !(known && known.date !== next.date && known.after === next.after);
     }
-    if (next.type === 'new_model') return !knownNewModels.has(next.model);
+    if (next.type === 'new_model') {
+      const known = knownNewModels.get(next.model);
+      return !known || known.date === next.date || (known.after === BACKLOG && next.after !== BACKLOG);
+    }
     if (next.type === 'bug_fixed') return !knownBugs.has(`${next.model}|${next.summary}`);
     if (next.type === 'scale') return !knownScales.has(next.summary);
     return true;
@@ -275,8 +292,8 @@ export function mergeEntries(existing, incoming, namesById = new Map(), { dedupl
             byKey.delete(k);
           }
         }
-        byKey.set(key, next);
       }
+      byKey.set(key, next);
       continue;
     }
 
@@ -306,6 +323,8 @@ export function mergeEntries(existing, incoming, namesById = new Map(), { dedupl
   return sortEntries([...byKey.values()]);
 }
 
+const normalizeFile = (path, raw) => (path.startsWith('data/backlog/') ? normalizeBacklog(raw) : normalizeCard(raw));
+
 function git(args, { cwd = ROOT, input } = {}) {
   return execFileSync('git', args, { cwd, input, maxBuffer: 64 * 1024 * 1024 });
 }
@@ -328,17 +347,17 @@ function readGitBlobs(ref, paths, cwd = ROOT) {
   return results;
 }
 
-/** Charge l'instantané des fiches à une référence Git (`data/models/`, ou `src/data/models.json` en ancien format). */
+/** Charge l'instantané des modèles à une référence Git (`data/models/` et `data/backlog/`, ou `src/data/models.json` en ancien format). */
 function loadGitSnapshot(ref, cwd = ROOT) {
-  const files = git(['ls-tree', '-r', '--name-only', ref, '--', 'data/models'], { cwd })
+  const files = git(['ls-tree', '-r', '--name-only', ref, '--', ...MODEL_DIRS], { cwd })
     .toString('utf8')
     .trim()
     .split('\n')
     .filter((f) => f.endsWith('.json'));
   const map = new Map();
   if (files.length > 0) {
-    for (const { content } of readGitBlobs(ref, files, cwd)) {
-      const card = normalizeCard(JSON.parse(content));
+    for (const { path, content } of readGitBlobs(ref, files, cwd)) {
+      const card = normalizeFile(path, JSON.parse(content));
       if (card) map.set(card.id, card);
     }
     return map;
@@ -355,16 +374,18 @@ function loadGitSnapshot(ref, cwd = ROOT) {
 }
 
 function loadWorkingSnapshot(root = ROOT) {
-  const dir = join(root, 'data/models');
   const map = new Map();
-  if (!existsSync(dir)) return map;
-  const files = readdirSync(dir, { recursive: true })
-    .map(String)
-    .filter((f) => f.endsWith('.json'))
-    .sort();
-  for (const rel of files) {
-    const card = normalizeCard(JSON.parse(readFileSync(join(dir, rel), 'utf8')));
-    if (card) map.set(card.id, card);
+  for (const modelDir of MODEL_DIRS) {
+    const dir = join(root, modelDir);
+    if (!existsSync(dir)) continue;
+    const files = readdirSync(dir, { recursive: true })
+      .map(String)
+      .filter((f) => f.endsWith('.json'))
+      .sort();
+    for (const rel of files) {
+      const card = normalizeFile(`${modelDir}/`, JSON.parse(readFileSync(join(dir, rel), 'utf8')));
+      if (card) map.set(card.id, card);
+    }
   }
   return map;
 }
@@ -430,7 +451,7 @@ function main() {
       '--date=short',
       `${ref}..HEAD`,
       '--',
-      'data/models',
+      ...MODEL_DIRS,
       'src/data/models.json',
     ])
       .toString('utf8')

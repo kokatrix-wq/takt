@@ -18,7 +18,7 @@ export const STATUS_LABELS: Record<StatusFilter, string> = {
 export const cardTriggerId = (modelId: string) => `card-trigger-${modelId}`;
 
 export function modelName(model: ModelSpec): string {
-  return getCardMeta(model.id)?.name ?? model.id;
+  return getCardMeta(model.id)?.name ?? model.name ?? model.id;
 }
 
 export function HarnessTag({ harness, label }: { harness: HarnessId; label?: string }) {

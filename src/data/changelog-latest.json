@@ -1,6 +1,6 @@
 {
   "updatedAt": "2027-01-02",
-  "totalCount": 59,
+  "totalCount": 68,
   "latest": {
     "date": "2027-01-02",
     "type": "new_model",
@@ -8,6 +8,6 @@
     "role": null,
     "before": null,
     "after": "watch_j7",
-    "summary": "MAI Code 2.1 ajouté au catalogue (suivi de lancement)."
+    "summary": "MAI Code 2.1 ajouté au catalogue (en observation)."
   }
 }

@@ -30,7 +30,7 @@ function subscribeScroll(listener: () => void) {
 }
 
 const sections: readonly { href: string; label: string; count?: number }[] = [
-  { href: HOME, label: 'Modèles', count: CATALOG_COUNTS.cards },
+  { href: HOME, label: 'Modèles', count: CATALOG_COUNTS.cards + CATALOG_COUNTS.backlog },
   { href: ORCHESTRATORS_PAGE, label: 'Orchestrateurs', count: ORCHESTRATORS.length },
   { href: CHANGELOG_PAGE, label: 'Nouveautés' },
 ];
