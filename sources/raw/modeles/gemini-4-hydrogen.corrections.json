@@ -1,0 +1,40 @@
+{
+  "note": "Corrections factuelles vérifiées à la source (effort Vals AI, harnais TB 4.1 et ALE v1.1 éditeur, source/date CWE-bench v2, coût AA CAI v2.1, quotas Free/Plus).",
+  "textCorrections": [
+    {
+      "avant": "| Vals AI (déc. 2026) | Vals Index / Terminal-Bench 4.1 | 67,30 % / 53,54 % | Défaut high, gemini-4-hydrogen, API Google |",
+      "apres": "| Vals AI (déc. 2026) | Vals Index / Terminal-Bench 4.1 | 67,30 % / 53,54 % | xhigh, gemini-4-hydrogen, API Google |",
+      "source": "https://www.vals.ai/models/google_gemini-4-hydrogen"
+    },
+    {
+      "avant": "| Terminal-Bench 4.1 | 57,0 % (nov.) / 59,7 % (déc.) | high (nov.) / max (déc.), gemini-4-hydrogen, mini-swe vision |",
+      "apres": "| Terminal-Bench 4.1 | 57,0 % (mini-swe-agent) / 59,7 % (Antigravity CLI) | high (nov., mini-swe-agent) / max (déc., Antigravity CLI), gemini-4-hydrogen |",
+      "source": "https://deepmind.google/models/model-cards/gemini-helium/"
+    },
+    {
+      "avant": "| Agents' Last Exam v1.1 | 71,6 % (nov.) / 67,3 % (déc.) | Effort max, gemini-4-hydrogen, agy 1.4.8 (5 h) |",
+      "apres": "| Agents' Last Exam v1.1 | 71,6 % (Antigravity CLI agy 1.4.8) / 67,3 % (ALE-Claw, effort high) | Effort max (nov., agy 1.4.8) vs effort high (déc., ALE-Claw), gemini-4-hydrogen |",
+      "source": "https://deepmind.google/models/model-cards/gemini-helium/"
+    },
+    {
+      "avant": "| Agents' Last Exam v1.1 (Google) | 71,6 % — Annonce Hydrogen nov. 2026 (agy 1.4.8)[64](#source-64) | 67,3 % — Annonce Helium 18 déc. 2026[9](#source-9) | Changement probable de révision des tâches (jeu du 26 oct.) ou de harnais[75](#source-75) |",
+      "apres": "| Agents' Last Exam v1.1 (Google) | 71,6 % — Annonce Hydrogen nov. 2026 (Antigravity CLI agy 1.4.8)[64](#source-64) | 67,3 % — Annonce Helium 18 déc. 2026 (ALE-Claw, effort high)[9](#source-9) | Harnais et effort distincts : Antigravity CLI agy 1.4.8 vs ALE-Claw (effort high)[75](#source-75) |",
+      "source": "https://deepmind.google/models/model-cards/gemini-helium/"
+    },
+    {
+      "avant": "| CWE-bench v2 (défensif) | 68,1 % | Effort et outil non précisés, Safety Report | Nov. 2026 |",
+      "apres": "| CWE-bench v2 (défensif) | 68,1 % | Collinear avec Antigravity (billet introducing-gemini-helium/) | 18 déc. 2026 |",
+      "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/"
+    },
+    {
+      "avant": "-   Coût brut exact en USD par tâche d'Hydrogen sur Artificial Analysis Coding Agent Index v2.1 (seul le ratio de 2,6 fois face aux 1,72 USD d'Helium est publié)[8](#source-8).",
+      "apres": "-   *(Retiré des données non documentées : coût par tâche d'Hydrogen sur Artificial Analysis Coding Agent Index v2.1 = **2,25 $** en high et **4,42 $** en xhigh, source [artificialanalysis.ai/agents/coding-agents](https://artificialanalysis.ai/agents/coding-agents).)*",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "le quota se partage entre une fenêtre de 5 heures et un plafond hebdomadaire non publié par Google[73](#source-73).",
+      "apres": "sur Pro et Ultra, le quota se partage entre une fenêtre de 5 heures et un plafond hebdomadaire non publié par Google ; sur Free et Plus, il s'agit d'un quota hebdomadaire seul (pas de fenêtre de 5 h)[73](#source-73).",
+      "source": "https://antigravity.google/docs/plans/"
+    }
+  ]
+}

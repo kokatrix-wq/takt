@@ -98,6 +98,81 @@
       "avant": "API live OpenCode Go (#70857) : go.training: true[169](#source-169) | Désynchronisation non corrigée entre métadonnées API et documentation OpenCode[169](#source-169).",
       "apres": "API OpenCode Go (#70857) : go.training: true pendant environ 6 h le 14 décembre[169](#source-169) | Erreur temporaire de métadonnées, corrigée : l'API renvoie go.training: false[169](#source-169).",
       "source": "https://github.com/anomalyco/opencode/issues/70857"
+    },
+    {
+      "avant": "fin décembre (282 tokens/s, 115K tokens de sortie)",
+      "apres": "fin décembre (276 tokens/s, 115K tokens de sortie)",
+      "source": "https://artificialanalysis.ai/models/muse-ember-1-1"
+    },
+    {
+      "avant": "| 61,73 % / 76,59 % / 27,92 % (#1/59 sur HLAB) |",
+      "apres": "| 61,72 % / 76,59 % / 27,92 % (#1/59 sur HLAB) |",
+      "source": "https://www.vals.ai/models/meta_muse-ember-1-1"
+    },
+    {
+      "avant": "à 282 tokens/s (TTFA de 16,48 s) fin décembre",
+      "apres": "à 276 tokens/s (TTFA de 15,83 s à max) fin décembre",
+      "source": "https://artificialanalysis.ai/models/muse-ember-1-1"
+    },
+    {
+      "avant": "| max | **37,4** (0,093 USD / 6,8 min) |",
+      "apres": "| max | **37,4** (0,093 USD / 6,9 min) |",
+      "source": "https://artificialanalysis.ai/models/muse-ember-1-1"
+    },
+    {
+      "avant": "(16,5 s contre 9,2 à 9,7 s)",
+      "apres": "(15,83 s contre 7,91 s)",
+      "source": "https://artificialanalysis.ai/models/muse-ember-1-1"
+    },
+    {
+      "avant": "SessionRunner envoie tool\\_choice: \"none\"/\"required\" ;",
+      "apres": "Un agent OpenCode atteignant sa limite steps envoyait tool\\_choice: \"none\" au dernier tour ;",
+      "source": "https://github.com/anomalyco/opencode/issues/45953"
+    },
+    {
+      "avant": "| openbot-hub/openbot [#26812](https://github.com/openbot-hub/openbot/issues/26812) | OpenBot v0.85–0.86.1 (Muse 1.4.28) / corrigé par la PR #26858, fusionnée le 10 déc. 2026 | fixed / Élevée | HTTP 400 Recursive JSON schemas are not currently supported sur outils MCP récursifs (lents ou anchor/id), sans nommer l'app[166](#source-166). | Mettre à jour OpenBot ; sur une ancienne version, désactiver les serveurs MCP un par un dans les réglages de l'agent Muse[166](#source-166). |",
+      "apres": "| openbot-hub/openbot [#26812](https://github.com/openbot-hub/openbot/issues/26812) | OpenBot v0.85–0.86.1 (Muse 1.4.28) / corrigé par la PR #26858, fusionnée le 10 déc. 2026 | fixed / Élevée | HTTP 400 Recursive JSON schemas are not currently supported sur outils MCP récursifs (lents ou anchor/id), sans nommer l'app[166](#source-166) (ne clôt pas le bug amont Muse Code #157). | Mettre à jour OpenBot ; sur une ancienne version, désactiver les serveurs MCP un par un dans les réglages de l'agent Muse[166](#source-166). |\n| meta-models/muse-code-sdk [#157](https://github.com/meta-models/muse-code-sdk/issues/157) | Muse Code v1.4.25+ / non corrigé (non clos par OpenBot #26812) | open / Élevée | Un seul outil MCP dont le schéma contient un $ref récursif fait échouer chaque tour en HTTP 400 Recursive JSON schemas are not currently supported quand ≤128 outils sont chargés. | Retirer le serveur MCP portant un schéma $ref récursif avant d'ouvrir la session. |",
+      "source": "https://github.com/meta-models/muse-code-sdk/issues/157"
+    },
+    {
+      "avant": "| Retirer le serveur MCP portant un schéma $ref récursif avant d'ouvrir la session. |",
+      "apres": "| Retirer le serveur MCP portant un schéma $ref récursif avant d'ouvrir la session. |\n| meta-models/muse-code-sdk [#169](https://github.com/meta-models/muse-code-sdk/issues/169) | Muse Code v1.5.1 (muse acp, macOS, muse-ember-1.1) / non corrigé | open / Moyenne | Arrêt en plein tour avec write to the editor failed: Resource temporarily unavailable (os error 35) et fermeture de la connexion ACP (>13 cas depuis fin nov.). | Aucun contournement documenté dans l'issue. |",
+      "source": "https://github.com/meta-models/muse-code-sdk/issues/169"
+    },
+    {
+      "avant": "| Aucun contournement documenté dans l'issue. |",
+      "apres": "| Aucun contournement documenté dans l'issue. |\n| meta-models/muse-code-sdk [#146](https://github.com/meta-models/muse-code-sdk/issues/146) | Muse Code v1.4.15+ / non corrigé | open / Moyenne | Le filtre foreign-script-guard rejette et réécrit 2 à 5 fois par tour des réponses normales en français, consommant le quota (modèle non précisé). | Revenir à Muse Code v1.4.14 ou rédiger les prompts en anglais. |",
+      "source": "https://github.com/meta-models/muse-code-sdk/issues/146"
+    },
+    {
+      "avant": "délivre **282 tokens/s**, avec un temps au premier token (TTFT) de **1,67 s** (p95 Meta API sur 7 jours : 2,56 s) et un temps avant première réponse visible (TTFA) de **16,48 s** à max, **9,2 à 9,7 s** à xhigh et **5,81 s** à high[15](#source-15).",
+      "apres": "délivre **276 tokens/s**, avec un temps au premier token (TTFT) de **1,67 s** (p95 Meta API sur 7 jours : 2,56 s) et un temps avant première réponse visible (TTFA) de **15,83 s** à max, **7,91 s** à xhigh et **4,68 s** à high[15](#source-15).",
+      "source": "https://artificialanalysis.ai/models/muse-ember-1-1"
+    },
+    {
+      "avant": "| 282[15](#source-15) | Fermés / Hors UE / Pas de Batch[29](#source-29) |",
+      "apres": "| 276[15](#source-15) | Fermés / Hors UE / Pas de Batch[29](#source-29) |",
+      "source": "https://artificialanalysis.ai/models/muse-ember-1-1"
+    },
+    {
+      "avant": "(~408 tok/s contre 282 tok/s)",
+      "apres": "(~408 tok/s contre 276 tok/s)",
+      "source": "https://artificialanalysis.ai/models/muse-ember-1-1"
+    },
+    {
+      "avant": "(9,4 s contre 16,5 s)",
+      "apres": "(7,91 s contre 15,83 s)",
+      "source": "https://artificialanalysis.ai/models/muse-ember-1-1"
+    },
+    {
+      "avant": "| 282 tok/s, 16,48 s TTFA (AA fin déc.) ;",
+      "apres": "| 276 tok/s, 15,83 s TTFA à max (AA fin déc.) ;",
+      "source": "https://artificialanalysis.ai/models/muse-ember-1-1"
+    },
+    {
+      "avant": "11.  [unknown\\_url](http://docs.google.com/unknown_url)",
+      "apres": "11.  Muse Ember 1.1: Intelligence, Performance & Price Analysis, [https://artificialanalysis.ai/models/muse-ember-1-1](https://artificialanalysis.ai/models/muse-ember-1-1)",
+      "source": "https://artificialanalysis.ai/models/muse-ember-1-1"
     }
   ]
 }

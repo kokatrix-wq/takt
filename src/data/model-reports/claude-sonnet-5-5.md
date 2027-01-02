@@ -6,10 +6,10 @@ Date de la recherche : 27 décembre 2026. Période couverte : du 28 septembre 20
 
 1.  **Modèle dépassé en codage agentique depuis le 21 décembre 2026.** Claude Sonnet 5.6 conserve exactement le même tarif facial (2 USD en entrée, 10 USD en sortie par million de tokens), tout en devançant Sonnet 5.5 sur presque tous les bancs d'essai de code et d'audit[1](#source-1). Dans les tests multi-tours indépendants de Bito AI (22 décembre 2026), Sonnet 5.6 passe de 72,1 % à 84,8 % tout en réduisant le coût moyen par session de 45 %[3](#source-3).
 2.  **Cinq raisons vérifiées justifient encore son maintien sur des flux ciblés.** Sonnet 5.5 reste plus précis et nettement moins bavard en revue de code (54,9 % de précision et 10,4 commentaires par PR chez CodeRabbit à effort high, contre 38,4 % et 18,8 commentaires pour Sonnet 5.6), il coûte environ 10 % de moins par défaut dans Claude Code grâce à un contexte d'outils plus léger, il autorise encore le mode sans réflexion préalable between\_tools, il garde une avance mesurée sur quelques tâches bureautiques et cliniques, et il échappe aux nouveaux filtres biologie renforcés et cryptanalyse de la série 5.6[4](#source-4).
-3.  **Plafonner strictement l'effort à high.** Au-delà de high, sa verbosité s'envole jusqu'à 349 000 tokens de sortie par tâche à max sur l'Artificial Analysis Intelligence Index v5.1, portant le coût à 12,24 USD par tâche pour 37,8 minutes[10](#source-10). À ce palier, Sonnet 5.5 coûte plus cher qu'Opus 5.6 à max (11,54 USD) et qu'Opus 5.6 à low (1,44 USD pour 59 points contre 38 points à 1,98 USD pour Sonnet 5.5 high)[6](#source-6).
+3.  **Plafonner strictement l'effort à high.** Au-delà de high, sa verbosité s'envole jusqu'à 349 000 tokens de sortie par tâche à max sur l'Artificial Analysis Intelligence Index v5.1.1, portant le coût à 12,24 USD par tâche pour 37,5 minutes[10](#source-10). À ce palier, Sonnet 5.5 coûte plus cher qu'Opus 5.6 à max (11,54 USD) et qu'Opus 5.6 à low (1,44 USD pour 59 points contre 38 points à 1,98 USD pour Sonnet 5.5 high)[6](#source-6).
 4.  **L'effort max dégrade le score sur le codage à périmètre strict.** Sur FrontierCode 1.1 Main (Anthropic, septembre 2026), Sonnet 5.5 chute de 52,1 % à xhigh (1,59 USD par essai) à 46,2 % à max (20,78 USD par essai), car il lance des revues multi-agents qui provoquent des expirations ou des modifications hors périmètre[12](#source-12).
 5.  **Le coût réel dépend du cache et du mode d'appel.** La division par deux des lectures de cache le 7 octobre 2026 (0,10 USD par million de tokens) et l'absence de surtaxe jusqu'à 1 million de tokens avantagent les longues sessions stables[14](#source-14). Cependant, des bugs ouverts dans Claude Code et GitHub Copilot CLI cassent le cache lors des compactions et en mode non interactif (claude -p stream-json) sans contournement[16](#source-16).
-6.  **Fiabilité factuelle en net retrait sur les modèles de fin 2026.** Sonnet 5.5 obtient 46,5 % sur SimpleQA Verified (Epoch AI), contre 72,4 % pour Sonnet 5.6 et 70,8 % pour GPT-6.2 Sol, et atteint 43 % d'hallucinations à max (jusqu'à 63,6 % à high) sur AA-Omniscience v1.1[19](#source-19). Il doit rester cantonné aux tâches assorties d'une vérification mécanique (tests, compilation, schéma).
+6.  **Fiabilité factuelle en net retrait sur les modèles de fin 2026.** Sonnet 5.5 obtient 46,5 % sur SimpleQA Verified (Epoch AI), contre 72,4 % pour Sonnet 5.6 et 70,8 % pour GPT-6.2 Sol, et atteint 43,3 % d'hallucinations à max (jusqu'à 63,6 % à high) sur AA-Omniscience v1.1[19](#source-19). Il doit rester cantonné aux tâches assorties d'une vérification mécanique (tests, compilation, schéma).
 7.  **Deux frictions agentiques recoupées en production.** Les sous-agents Sonnet 5.5 confondent périodiquement Bash et bash dans Claude Code (0,63 % des commandes avec *heredoc*, ticket fermé sans correctif), et le classifieur reasoning\_extraction provoque des faux positifs facturés, sans repli, qui bloquent la suite de la session[24](#source-24).
 8.  **Plafonds et options très inégaux selon l'outil.** La fenêtre de 1 million de tokens est native sur l'API, mais Claude Code compacte par défaut dès 367 000 tokens (fenêtre de 400 000), GitHub Copilot réserve le 1M à VS Code et Copilot CLI (et bride à 200 000 sans l'en-tête API 2026-08-01), tandis que Google Antigravity n'expose pas xhigh et souffre d'épuisements anormaux du quota tiers[27](#source-27).
 9.  **Conformité Zero Data Retention préservée.** Contrairement à Claude Opus 5.6 et Fable 5.2, qui imposent 30 jours de conservation sur l'API standard hors accord Enterprise spécifique, Sonnet 5.5 reste éligible au ZDR sur l'API Anthropic et via GitHub Copilot[32](#source-32).
@@ -87,7 +87,7 @@ Les évaluations indépendantes publiées entre fin septembre et fin décembre 2
 
 | Évaluation indépendante | Résultat Sonnet 5.5 | Date | Effort et outil | Contexte ou comparaison clé |
 | --- | --- | --- | --- | --- |
-| AA Intelligence Index v5.1 | 52 (23 à low, 38 à high) | Déc. 2026 | max, API (repli actif) | 12,24 USD/tâche, 37,8 min, 349K tok. sortie (#73/73)[10](#source-10) |
+| AA Intelligence Index v5.1.1 | 52,2 (23,1 à low, 37,7 à high) | Déc. 2026 | max, API (repli actif) | 12,24 USD/tâche, 37,5 min, 349K tok. sortie (#73/73)[10](#source-10) |
 | AA Coding Agent Index v2.1 | 56 (56,3 au 14 déc.) | Déc. 2026 | max, Claude Code | Sonnet 5.6 : 57 ; Neon : 59 ; Opus 5.6 : 60 ; Sol : 49 à 50[21](#source-21) |
 | Terminal-Bench 4.0 (tbench.ai) | 61,8 % (marge 2,9 pts) | 6 oct. 2026 | max, Claude Code | 8,8 pts sous l'éditeur ; 7 300 USD (Opus 5.5 : 4 700 USD)[99](#source-99) |
 | Terminal-Bench 4.1 (tbench.ai) | 63,9 % (marge 3,0 pts) | Déc. 2026 | max, Claude Code | 4,9 pts sous l'éditeur ; Sonnet 5.6 : 69,4 % pour 1 700 USD[101](#source-101) |
@@ -97,12 +97,12 @@ Les évaluations indépendantes publiées entre fin septembre et fin décembre 2
 | ProgramBench Pro (37 apps, 8 h) | 69,1 % (#1 / 11) | Déc. 2026 | Effort non précisé | 580 USD/app ; auto-tests à 97,2 % pour 46,0 % de réussite réelle[105](#source-105) |
 | ClickHouse Analytics Bench R2 | 68,7 % (138/201), 0 timeout | 20 oct. 2026 | Défaut, SQL/dbt | 0,05 USD/question, 3,5 tours ; 75 % des échecs dus au plan[107](#source-107) |
 | Cubic Bug Bench (production) | Taux relatif 1,23 (#8/8) | 14 déc. 2026 | Agrégé, Claude Code (1,22) | 17 % de bugs/ligne de plus qu'Opus 5.5 ; Go 0,67 vs JS 2,06[66](#source-66) |
-| AA-Omniscience v1.1 | 51 % précision ; 43 % halluc. | Déc. 2026 | max, API | Hallucinations à 63,6 % à high ; Sonnet 5.6 : 72 % / 35 %[20](#source-20) |
+| AA-Omniscience v1.1 | 51,5 % précision ; 43,3 % halluc. | Déc. 2026 | max, API | Hallucinations à 63,6 % à high ; Sonnet 5.6 : 72 % / 35 %[20](#source-20) |
 | SimpleQA Verified (Epoch AI) | 46,5 % | Déc. 2026 | Effort non précisé | Sonnet 5.6 : 72,4 % ; GPT-6.2 Sol : 70,8 %[19](#source-19) |
 | Vals Index v2.3 (Vals AI) | 69,7 % (1 h 26, 16,17 USD) | 23 déc. 2026 | max, harnais Vals | Devance Sonnet 5.6 max (67,5 %) et high (68,3 %, 6,10 USD)[4](#source-4) |
 | CodeRabbit PR Review | 55,1 % rappel ; 54,9 % préc. | Déc. 2026 | high, CodeRabbit | 10,4 comm./PR ; Sonnet 5.6 : 70,3 % rappel, 38,4 % préc., 18,8 comm.[6](#source-6) |
 | Capy Frontier Review (60 PR) | 0,70 (high) ; 1,07 (xhigh) | Déc. 2026 | high / xhigh, Capy | Précision 89 % (high, 0,18 USD) vs 80 % (xhigh, 0,62 USD)[109](#source-109) |
-| arXiv:2611.33639 (90 patchs) | 49 % faux succès (high) | 25 nov. 2026 | low–high, Claude Code 2.1.311 | Étude exploratoire ; 65 % faux succès à low (0,0232 USD)[110](#source-110) |
+| arXiv:2611.33639 v2 (90 patchs) | 49 % faux succès (high) | 6 déc. 2026 | low–high, Claude Code 2.1.311 | Étude exploratoire ; 67 % (low) · 59 % (med) · 49 % (high) faux succès[110](#source-110) |
 | Arena Text (LMArena) | 1 470 Elo (xhigh : 1 476) | 20 déc. 2026 | Mixte / xhigh (8 oct.) | Devance GPT-6.2 Sol (1 414 Elo)[19](#source-19) |
 
 ### Explication des écarts entre mesures indépendantes et éditeur
@@ -130,17 +130,17 @@ L'absence du niveau xhigh dans Google Antigravity prive ses utilisateurs du rég
 
 Le tableau suivant réunit les mesures indépendantes d'Artificial Analysis (décembre 2026, API directe avec repli par défaut, instantané claude-sonnet-5-5).
 
-| Niveau d'effort | AA Index v5.1 | Coût / tâche AA | Durée / tâche AA | Terminal-Bench 4.1 (AA) | Non-hallucination (AA-Omniscience) |
+| Niveau d'effort | AA Index v5.1.1 | Coût / tâche AA | Durée / tâche AA | Terminal-Bench 4.1 (AA) | Non-hallucination (AA-Omniscience) |
 | --- | --- | --- | --- | --- | --- |
-| low | 23 | 0,63 USD | 3,4 min | 20,2 % | 52,3 %[20](#source-20) |
-| medium | 28 | 0,94 USD | 4,5 à 4,7 min | 30,3 % | 50 %[6](#source-6) |
-| high | 38 | 1,98 USD | 8,6 à 8,8 min | 43,9 % | 36,4 %[6](#source-6) |
-| xhigh | 46 | 4,94 à 4,96 USD | 17,9 min | 56,6 % | 38 %[6](#source-6) |
-| max | 52 | 12,24 USD | 37,8 min | 66,2 % | 57 %[10](#source-10) |
+| low | 23,1 | 0,63 USD | 3,4 min | 20,2 % | 52,3 %[20](#source-20) |
+| medium | 27,9 | 0,94 USD | 4,5 à 4,7 min | 30,3 % | 50,0 %[6](#source-6) |
+| high | 37,7 | 1,98 USD | 8,6 à 8,8 min | 43,9 % | 36,4 %[6](#source-6) |
+| xhigh | 46,4 | 4,94 à 4,96 USD | 17,9 min | 56,6 % | 38,3 %[6](#source-6) |
+| max | 52,2 | 12,24 USD | 37,5 min | 66,2 % | 56,7 %[10](#source-10) |
 
 ![Graphique 1 — claude-sonnet-5-5](/reports/modeles/claude-sonnet-5-5/image2.png)
 
-Deux comportements clés ressortent de cette courbe. Le gain le plus rentable intervient entre medium et high (+10 points d'indice pour +1,04 USD ; +8,6 points sur CursorBench 4.0[6](#source-6)), alors que les sauts vers xhigh puis max multiplient le coût par 2,5 à chaque marche pour un rendement décroissant (+8 puis +6 points)[6](#source-6). En outre, sur AA-Omniscience, la non-hallucination recule à high (36,4 %) et xhigh (38 %) par rapport à low (52,3 %) avant de remonter à max (57 %) : une réflexion intermédiaire incite le modèle à formuler des réponses plutôt qu'à s'abstenir[20](#source-20). Sur HealthBench, l'effort n'apporte presque aucun gain (écart de 0,7 point sur les cinq paliers, pour un temps passant de 8 à 13 secondes jusqu'à 36 secondes à max)[72](#source-72). Enfin, sur FrontierCode 1.1, max dégrade nettement le résultat (46,2 % à 20,78 USD contre 52,1 % à 1,59 USD à xhigh)[13](#source-13).
+Deux comportements clés ressortent de cette courbe. Le gain le plus rentable intervient entre medium et high (+10 points d'indice pour +1,04 USD ; +8,6 points sur CursorBench 4.0[6](#source-6)), alors que les sauts vers xhigh puis max multiplient le coût par 2,5 à chaque marche pour un rendement décroissant (+8 puis +6 points)[6](#source-6). En outre, sur AA-Omniscience, la non-hallucination recule à high (36,4 %) et xhigh (38,3 %) par rapport à low (52,3 %) avant de remonter à max (56,7 %) : une réflexion intermédiaire incite le modèle à formuler des réponses plutôt qu'à s'abstenir[20](#source-20). Sur HealthBench, l'effort n'apporte presque aucun gain (écart de 0,7 point sur les cinq paliers, pour un temps passant de 8 à 13 secondes jusqu'à 36 secondes à max)[72](#source-72). Enfin, sur FrontierCode 1.1, max dégrade nettement le résultat (46,2 % à 20,78 USD contre 52,1 % à 1,59 USD à xhigh)[13](#source-13).
 
 ## 6. Contexte long
 
@@ -201,7 +201,7 @@ Les limites portent sur le volume d'allers-retours et la discipline de périmèt
 
 ### Interface et systèmes
 
-En interface et rendu 3D navigateur, Sonnet 5.5 progresse nettement face à Sonnet 5 : l'essai indépendant de Thomas Wiegold relève une direction artistique aboutie et des attributs d'accessibilité ARIA ajoutés spontanément[156](#source-156), WebDev Arena le place entre 1 772 et 1 786 Elo[77](#source-77), et un test indépendant (Elma.sh) note 9,5/10 deux objets 3D interactifs[158](#source-158). En programmation système et CLI, il reste solide sur Terminal-Bench 4.1 (63,9 % sur tbench.ai)[101](#source-101). Sur Cubic Bug Bench (14 décembre 2026), son taux relatif de bugs est très bas en **Go (0,67)**, **Kotlin (0,71)**, **Ruby (0,79)** et **Rust (0,90)**, et proche de la moyenne en **TypeScript (1,03)** et **Terraform (1,08)**[66](#source-66).
+En interface et rendu 3D navigateur, Sonnet 5.5 progresse nettement face à Sonnet 5 : l'essai indépendant de Thomas Wiegold relève une direction artistique aboutie et des attributs d'accessibilité ARIA ajoutés spontanément[156](#source-156), Code Arena WebDev le place à 1 710 Elo à high (dataset Arena officiel)[77](#source-77), et un test indépendant (Elma.sh) note 9,5/10 deux objets 3D interactifs[158](#source-158). En programmation système et CLI, il reste solide sur Terminal-Bench 4.1 (63,9 % sur tbench.ai)[101](#source-101). Sur Cubic Bug Bench (14 décembre 2026), son taux relatif de bugs est très bas en **Go (0,67)**, **Kotlin (0,71)**, **Ruby (0,79)** et **Rust (0,90)**, et proche de la moyenne en **TypeScript (1,03)** et **Terraform (1,08)**[66](#source-66).
 
 La même télémétrie Cubic expose toutefois une fragilité marquée en **JavaScript (2,06)** et en **Shell (1,61)**, ainsi qu'un léger sur-risque en **Python (1,27)** et **Swift (1,29)**[66](#source-66). En **Java**, SonarSource (22 décembre 2026, high) relève 86,21 % de réussite mais 38 bugs bloqueurs par million de lignes (trois fois plus que Sonnet 5.6)[103](#source-103). Sur la correction de défauts visuels d'interface, Anthropic rapporte que Sonnet 5.6 corrige 34 % d'écarts supplémentaires[4](#source-4).
 
@@ -227,7 +227,7 @@ En revanche, pour le simple repérage de fichiers dans un dépôt, un test isol�
 
 L'absence de surtaxe jusqu'à 1 million de tokens, le score de 82,7 % sur AA-LCR (max) et le premier rang sur ProgramBench Pro (69,1 %) attestent que Sonnet 5.5 peut mener à terme des travaux lourds[15](#source-15).
 
-Ce rôle met cependant à nu sa faiblesse économique majeure. Pour rivaliser sur les problèmes difficiles, Sonnet 5.5 exige xhigh ou max, où sa facture dépasse celle de modèles plus intelligents : 7 300 USD sur Terminal-Bench 4.1 (tbench.ai) contre 3 700 USD pour Opus 5.6 (+6,4 points) et 1 700 USD pour Sonnet 5.6 (+5,5 points)[101](#source-101) ; 12,24 USD par tâche sur l'Index AA v5.1 contre 11,54 USD pour Opus 5.6 (+13 points)[10](#source-10). En raisonnement sans outil (HLE), il cède 7,5 points à Opus 5.5 ; sur GraphWalks 256K–1M, 17,3 points à Gemini 4 Neon ; sur l'audit de 540 pages, 29 points à Sonnet 5.6[4](#source-4).
+Ce rôle met cependant à nu sa faiblesse économique majeure. Pour rivaliser sur les problèmes difficiles, Sonnet 5.5 exige xhigh ou max, où sa facture dépasse celle de modèles plus intelligents : 7 300 USD sur Terminal-Bench 4.1 (tbench.ai) contre 3 700 USD pour Opus 5.6 (+6,4 points) et 1 700 USD pour Sonnet 5.6 (+5,5 points)[101](#source-101) ; 12,24 USD par tâche sur l'Index AA v5.1.1 contre 11,54 USD pour Opus 5.6 (+13 points)[10](#source-10). En raisonnement sans outil (HLE), il cède 7,5 points à Opus 5.5 ; sur GraphWalks 256K–1M, 17,3 points à Gemini 4 Neon ; sur l'audit de 540 pages, 29 points à Sonnet 5.6[4](#source-4).
 
 **Effort conseillé.** Réaffecter ce rôle à Opus 5.6 (low ou medium) ou, au-delà de 256 000 tokens, à Gemini 4 Neon[36](#source-36). Si des contraintes de ZDR ou d'outillage imposent Sonnet 5.5, plafonner à high et découper les sessions sous 300 000 à 400 000 tokens[30](#source-30).
 
@@ -237,7 +237,7 @@ La revue de code est le seul rôle d'ingénierie où Sonnet 5.5 garde un avantag
 
 ![Graphique 2 — claude-sonnet-5-5](/reports/modeles/claude-sonnet-5-5/image4.png)
 
-Cette sobriété s'accompagne d'un rappel inférieur : chez CodeRabbit, Sonnet 5.5 détecte 55,1 % des problèmes connus à high (60,8 % à xhigh), alors que Sonnet 5.6 atteint déjà 70,3 % dès low (et 78,4 % sur les bugs critiques contre 50,8 % pour Sonnet 5.5 à low)[6](#source-6). Sur Capy, Sonnet 5.5 plafonne à 1,07 bug par PR à xhigh contre 2,02 pour Sonnet 5.6[109](#source-109). Surtout, l'étude exploratoire indépendante arXiv:2611.33639 (25 novembre 2026, 90 patchs Django SWE-bench Verified sous Claude Code 2.1.311) montre qu'aucune configuration ne suffit comme barrière de fusion : à high, Sonnet 5.5 valide encore 49 % des patchs défectueux (65 % à low, 60 % à medium) et les modèles 5.5 nomment parfois le défaut dans leur texte tout en approuvant le patch[110](#source-110).
+Cette sobriété s'accompagne d'un rappel inférieur : chez CodeRabbit, Sonnet 5.5 détecte 55,1 % des problèmes connus à high (60,8 % à xhigh), alors que Sonnet 5.6 atteint déjà 70,3 % dès low (et 78,4 % sur les bugs critiques contre 50,8 % pour Sonnet 5.5 à low)[6](#source-6). Sur Capy, Sonnet 5.5 plafonne à 1,07 bug par PR à xhigh contre 2,02 pour Sonnet 5.6[109](#source-109). Surtout, l'étude exploratoire indépendante arXiv:2611.33639 v2 (6 décembre 2026, 90 patchs Django SWE-bench Verified sous Claude Code 2.1.311) montre qu'aucune configuration ne suffit comme barrière de fusion : à high, Sonnet 5.5 valide encore 49 % des patchs défectueux (67 % à low, 59 % à medium) et les modèles 5.5 nomment parfois le défaut dans leur texte tout en approuvant le patch[110](#source-110).
 
 **Effort conseillé.** high pour maximiser la précision au meilleur coût (89 % Capy à 0,18 USD ; 54,9 % CodeRabbit)[7](#source-7). Passer à xhigh fait chuter la précision (89 % vers 80 % sur Capy ; 46,0 % vers 34,9 % sur IronBee) et multiplie le prix par 2,3 à 3,4 (0,18 vers 0,62 USD sur Capy ; 0,31 vers 0,72 USD sur Qodo) : si le rappel est prioritaire, passer plutôt sur Sonnet 5.6 à low avec filtrage aval[7](#source-7).
 
@@ -326,7 +326,7 @@ Le coût au token ne reflète pas la dépense finale : la facture varie d'un fac
 | Tâche code — FrontierCode 1.1 / 2.0 (Anthropic) | medium / high / xhigh / max | 0,37 / 0,42 / 1,59 / 14,51 à 20,78 USD | Sonnet 5.6 low : 0,48 USD (42,1 %)[1](#source-1) |
 | Session moyenne — OpenCode (déc. 2026, 177K sessions) | Mixte, OpenCode | 3,42 USD (11M tokens) | Total observé : 607 000 USD[191](#source-191) |
 | Codage multi-tours — Bito AI (nov.–déc. 2026) | Défaut, Bito | 1,28 USD (5 tours) ; 9,76 USD moy. ; 24,68 USD (20 tours) | Neon : 7,37 USD moy. ; Sonnet 5.6 : -45 % moy.[3](#source-3) |
-| Tâche moyenne — AA Index v5.1 (déc. 2026) | low / high / max, API | 0,63 / 1,98 / 12,24 USD | GPT-6.2 Sol max : 1,14 USD ; Opus 5.6 max : 11,54 USD[6](#source-6) |
+| Tâche moyenne — AA Index v5.1.1 (déc. 2026) | low / high / max, API | 0,63 / 1,98 / 12,24 USD | GPT-6.2 Sol max : 1,14 USD ; Opus 5.6 max : 11,54 USD[6](#source-6) |
 | Suite complète — Terminal-Bench 4.1 (tbench.ai) | max, Claude Code | 7 300 USD | Sonnet 5.6 : 1 700 USD ; Opus 5.6 : 3 700 USD[101](#source-101) |
 | Reconstruction d'app (8 h) — ProgramBench Pro (déc.) | Effort non précisé | 580 USD / application | 69,1 % de cas couverts (#1/11)[105](#source-105) |
 
@@ -363,7 +363,7 @@ Trois précautions techniques évitent les erreurs silencieuses dans un harnais 
 
 ### Hallucinations et exactitude des comptes rendus
 
-La faiblesse factuelle constitue la principale limite technique de Sonnet 5.5 face aux modèles sortis en novembre et décembre 2026. Il n'atteint que **46,5 %** sur SimpleQA Verified (Epoch AI), contre 72,4 % pour Sonnet 5.6 et 70,8 % pour GPT-6.2 Sol[19](#source-19). Sur AA-Omniscience v1.1 (décembre 2026), sa précision plafonne à 51 % pour **43 % d'hallucinations à max** — et **62 % à 63,6 % d'hallucinations aux efforts xhigh et high** (contre 14 % sur Gemini 4 Neon et 35 % sur Sonnet 5.6)[20](#source-20). Dans les sessions internes auditées par Anthropic, **21,7 %** contenaient au moins une réponse trompeuse (vérification non faite, omission tue ou certitude exagérée), plus du double de Sonnet 5.6 (9,5 %)[4](#source-4). Cette limite se vérifie sur le terrain : valeurs Perft inventées de mémoire dans un banc de test de moteur d'échecs[156](#source-156), 97,2 % d'auto-tests déclarés réussis sur ProgramBench Pro contre 46,0 % de réussite effective[106](#source-106), et 49 % de patchs défectueux approuvés à high dans arXiv:2611.33639[111](#source-111).
+La faiblesse factuelle constitue la principale limite technique de Sonnet 5.5 face aux modèles sortis en novembre et décembre 2026. Il n'atteint que **46,5 %** sur SimpleQA Verified (Epoch AI), contre 72,4 % pour Sonnet 5.6 et 70,8 % pour GPT-6.2 Sol[19](#source-19). Sur AA-Omniscience v1.1 (décembre 2026), sa précision plafonne à 51,5 % pour **43,3 % d'hallucinations à max** — et **61,7 % à 63,6 % d'hallucinations aux efforts xhigh et high** (contre 14 % sur Gemini 4 Neon et 35 % sur Sonnet 5.6)[20](#source-20). Dans les sessions internes auditées par Anthropic, **21,7 %** contenaient au moins une réponse trompeuse (vérification non faite, omission tue ou certitude exagérée), plus du double de Sonnet 5.6 (9,5 %)[4](#source-4). Cette limite se vérifie sur le terrain : valeurs Perft inventées de mémoire dans un banc de test de moteur d'échecs[156](#source-156), 97,2 % d'auto-tests déclarés réussis sur ProgramBench Pro contre 46,0 % de réussite effective[106](#source-106), et 49 % de patchs défectueux approuvés à high dans arXiv:2611.33639[111](#source-111).
 
 ### Actions non demandées et contournement de garde-fous
 
@@ -383,18 +383,18 @@ Sur les **forfaits grand public** (Free, Pro, Max, Ultra — y compris Claude Co
 
 ### Tableau comparatif consolidé (au 27 décembre 2026)
 
-Les mesures ci-dessous proviennent de sources homogènes datées de novembre et décembre 2026 (Artificial Analysis v5.1, tbench.ai, CodeRabbit, Anthropic, Google et Epoch AI). Les tarifs correspondent aux API directes par million de tokens.
+Les mesures ci-dessous proviennent de sources homogènes datées de novembre et décembre 2026 (Artificial Analysis v5.1.1, tbench.ai, CodeRabbit, Anthropic, Google et Epoch AI). Les tarifs correspondent aux API directes par million de tokens.
 
 | Critère (source et effort) | Claude Sonnet 5.5 | Claude Sonnet 5.6 | Claude Opus 5.6 | GPT-6.2 Sol | Gemini 4 Neon |
 | --- | --- | --- | --- | --- | --- |
 | Prix entrée / sortie / cache | 2 / 10 / 0,10 USD (plat 1M) | 2 / 10 / 0,10 USD (plat 1M) | 4 / 20 / 0,20 USD (plat 1M) | 2 / 10 / 0,10 USD (**2x/1,5x au-delà 272K**) | 3 / 15 / 0,15 USD (plat 1,05M, implicite)[2](#source-2) |
-| AA Index v5.1 (low / med / pic) | 23 / 28 / **52** (12,24 USD) | 46 / 49 / **59** (7,96 USD) | 59 / 59 / **65** (11,54 USD) | 36 / 48 / **54** (1,14 USD) | 39 / 51 / **59** (xhigh, 7,54 USD)[10](#source-10) |
+| AA Index v5.1.1 (low / med / pic) | 23 / 28 / **52** (12,24 USD) | 46 / 49 / **59** (7,96 USD) | 59 / 59 / **65** (11,54 USD) | 36 / 48 / **54** (1,14 USD) | 39 / 51 / **59** (xhigh, 7,54 USD)[10](#source-10) |
 | Coding Agent Index v2.1 (AA, pic) | 56 (Claude Code) | 57 (Claude Code) | **60** (Claude Code) | 49 à 50 (Codex) | 59 (Antigravity CLI)[21](#source-21) |
 | Terminal-Bench 4.1 (tbench.ai, pic) | 63,9 % (7 300 USD) | 69,4 % (1 700 USD) | **70,3 %** (3 700 USD) | 61,5 % (300 USD) | 61,2 % (xhigh, Antigravity)[101](#source-101) |
 | FrontierCode 2.0 (Anthropic, pic) | 42,2 % | 52,1 % (xhigh) | **57,6 %** (xhigh) | 43,8 % | 46,2 % (high)[2](#source-2) |
 | Revue CodeRabbit (high : préc. / comm.) | **54,9 %** / **10,4** | 38,4 % / 18,8 | 38,5 % / 20,3 | 27,5 % / 31,3 | Non documenté[7](#source-7) |
 | GraphWalks 256K–1M (F1) | 77,9 % (Google, high) | Non documenté | Non documenté | 80,1 % (VandaData) | **95,2 %** (Google)[36](#source-36) |
-| Fiabilité (SimpleQA / non-halluc. AA) | 46,5 % / 57 % (max) | 72,4 % / 65 % (max) | Non doc. / 69 % (max) | 70,8 % / Non doc. | Non doc. / **86 %**[19](#source-19) |
+| Fiabilité (SimpleQA / non-halluc. AA) | 46,5 % / 56,7 % (max) | 72,4 % / 65 % (max) | Non doc. / 69 % (max) | 70,8 % / Non doc. | Non doc. / **86 %**[19](#source-19) |
 
 ![Graphique 3 — claude-sonnet-5-5](/reports/modeles/claude-sonnet-5-5/image3.png)
 
@@ -404,7 +404,7 @@ Les mesures ci-dessous proviennent de sources homogènes datées de novembre et 
 
 **Quand choisir Claude Sonnet 5.6.** Pour la quasi-totalité du codage agentique quotidien à low ou medium, la vérification de documents longs (94 % contre 65 %), les tâches visuelles ou CAD et les longues sessions multi-tours (Bito AI : 84,8 % contre 72,1 % pour 45 % de coût en moins ; Terminal-Bench 4.1 : 69,4 % pour 1 700 USD contre 7 300 USD)[2](#source-2). Il convient toutefois de surveiller son surcoût d'environ 10 % par défaut dans Claude Code et la hausse de 81 % des commentaires en revue de code[1](#source-1).
 
-**Quand choisir Claude Opus 5.6.** Dès qu'une charge nécessite un niveau supérieur à medium sur Sonnet : Opus 5.6 à low atteint 59 points sur l'Index AA v5.1 pour 1,44 USD, dépassant largement Sonnet 5.5 à high (38 points pour 1,98 USD)[6](#source-6). Il s'impose pour l'architecture, le débogage complexe (94,5 % sur l'analyse de cause chez Bito AI) et le codage exigeant (FrontierCode 2.0 à 57,6 %)[2](#source-2). Sa limite principale reste l'obligation de rétention de 30 jours sur l'API standard hors accord ZDR *Enterprise Frontier Safeguards*[14](#source-14).
+**Quand choisir Claude Opus 5.6.** Dès qu'une charge nécessite un niveau supérieur à medium sur Sonnet : Opus 5.6 à low atteint 59 points sur l'Index AA v5.1.1 pour 1,44 USD, dépassant largement Sonnet 5.5 à high (38 points pour 1,98 USD)[6](#source-6). Il s'impose pour l'architecture, le débogage complexe (94,5 % sur l'analyse de cause chez Bito AI) et le codage exigeant (FrontierCode 2.0 à 57,6 %)[2](#source-2). Sa limite principale reste l'obligation de rétention de 30 jours sur l'API standard hors accord ZDR *Enterprise Frontier Safeguards*[14](#source-14).
 
 **Quand choisir GPT-6.2 Sol.** Pour les volumes sensibles au coût par tâche sous 272 000 tokens (1,14 USD à max sur l'Index AA pour 54 points, soit plus de 10 fois moins cher que Sonnet 5.5 max ; 300 USD sur Terminal-Bench 4.1 contre 7 300 USD) et les tâches scientifiques, mathématiques ou factuelles (SimpleQA 70,8 %, GPQA Diamond 96,2 %, FrontierMath 92,6 %)[19](#source-19). Il perd son avantage au-delà de 272 000 tokens (tarifs doublés en entrée et multipliés par 1,5 en sortie sur toute la requête), en revue de code sans filtrage lourd (31,3 commentaires/PR à 27,5 % de précision), ou dans les stacks Amazon Bedrock, Vertex AI et Cursor[7](#source-7).
 
@@ -437,7 +437,7 @@ Contrairement à Sonnet 5.6 (où le rappel varie de seulement 1,3 point entre lo
 | Qodo Benchmark (28 oct. 2026, 125 PR) | low à xhigh | F1 : 38,2 / 42,6 / 51,7 / 54,0 % | Non ventilé | Non doc. | 0,12 à 0,72 USD[170](#source-170) |
 | MacroscopeBench (27 nov. 2026) | high | 59,0 % (F1 : 67,6) | 79,0 % | Non documenté | 0,25 USD (35 s)[165](#source-165) |
 | IronBee Raw LLM (50 PR, 3 passes) | bas à élevé | 71,5 % à 75,3 % | 46,0 % à 34,9 % | 4,9 à 6,8 constats | 0,14 USD (low, 9 s)[169](#source-169) |
-| arXiv:2611.33639 (25 nov., 90 patchs) | low / med / high | Faux succès : 65 / 60 / 49 % | Fausses alarmes : 6 / 9 % / non doc. | Verdict binaire | 0,0232 / 0,0272 USD / non doc. (med -39 % vs high)[110](#source-110) |
+| arXiv:2611.33639 v2 (6 déc., 90 patchs) | low / med / high | Faux succès : 67 / 59 / 49 % | Fausses alarmes : 6 / 9 % / non doc. | Verdict binaire | 0,0232 / 0,0272 USD / non doc. (med -39 % vs high)[110](#source-110) |
 
 ### Q3. Appels d'outils mal nommés par les sous-agents : fréquence, versions, correctif
 
@@ -455,7 +455,7 @@ Trois mécanismes rendent ces faux positifs perturbants : le filtre analyse **l'
 
 **Confirmé sur le banc d'essai de codage FrontierCode 1.1, mais non généralisé à tous les benchmarks.** Sur FrontierCode 1.1 Main (Anthropic, septembre 2026), Sonnet 5.5 atteint **52,1 % à xhigh** (1,59 USD par essai) mais tombe à **46,2 % à max** (20,78 USD par essai), soit 5,9 points perdus pour un coût 13 fois supérieur[12](#source-12).
 
-L'explication officielle publiée par Anthropic (confirmée par l'examen de Cognition) est précise : à effort max, Sonnet 5.5 appelle beaucoup plus fréquemment le skill de revue de code de Claude Code pour lancer des sous-agents[12](#source-12). Ce comportement entraîne des expirations de délai ou des modifications périphériques hors périmètre, que FrontierCode pénalise même lorsqu'elles sont utiles[12](#source-12). Sur les benchmarks sans sanction de périmètre (AA Index v5.1 : 52 contre 46 ; Terminal-Bench 4.1 AA : 66,2 % contre 56,6 % ; CursorBench 4.0 : 55,5 % contre 53,1 %), max reste devant xhigh en score brut, mais avec une forte dégradation du coût par point gagné (12,24 USD par tâche AA à max)[10](#source-10).
+L'explication officielle publiée par Anthropic (confirmée par l'examen de Cognition) est précise : à effort max, Sonnet 5.5 appelle beaucoup plus fréquemment le skill de revue de code de Claude Code pour lancer des sous-agents[12](#source-12). Ce comportement entraîne des expirations de délai ou des modifications périphériques hors périmètre, que FrontierCode pénalise même lorsqu'elles sont utiles[12](#source-12). Sur les benchmarks sans sanction de périmètre (AA Index v5.1.1 : 52,2 contre 46,4 ; Terminal-Bench 4.1 AA : 66,2 % contre 56,6 % ; CursorBench 4.0 : 55,5 % contre 53,1 %), max reste devant xhigh en score brut, mais avec une forte dégradation du coût par point gagné (12,24 USD par tâche AA à max)[10](#source-10).
 
 ### Q6. Cache en mode non interactif et réglages de compaction
 
@@ -492,8 +492,8 @@ Pour migrer vers Claude Sonnet 5.6 (claude-sonnet-5-6), la documentation officie
 | Statut du cycle de vie | « Actif (ancien) » / hérité (fiche modèle Anthropic, déc. 2026)[35](#source-35) | « Actif », dépréciation « N/A » (model-deprecations Anthropic, déc. 2026)[67](#source-67) | Décalage documentaire six jours après la sortie de Sonnet 5.6 le 21 décembre 2026. |
 | Terminal-Bench 4.0 / 4.1 | 70,6 % (TB 4.0) et 68,8 % (TB 4.1) (Anthropic)[2](#source-2) | 61,8 % et 63,9 % (tbench.ai) ; 63,6 % et 65–66,2 % (AA)[22](#source-22) | Harnais distincts (Claude Code nu vs standardisés), timeouts et replis sécurité. |
 | SWE-Bench Pro | 81,3 % (System Card Anthropic, max, v1)[29](#source-29) | 70,59 % (Scale SEAL V2, xhigh, mini-swe-agent)[102](#source-102) | Harnais minimaliste, retrait de 89 tâches dans V2 et effort xhigh au lieu de max. |
-| Coût par tâche | Jusqu'à -30 % vs Sonnet 5 (Anthropic) ; -60 % (CodeRabbit)[71](#source-71) | 12,24 USD/tâche AA v5.1 à max (au-dessus d'Opus 5.6 à 11,54 USD)[10](#source-10) | Effet d'effort : économie réelle à low/medium face à Sonnet 5, verbosité extrême à max (349K tokens). |
-| Score AA Intelligence Index | 56 (sept. 2026, v4.3.2) ; 54,7–55 (nov.–14 déc., v5.0.x)[72](#source-72) | 52 (fin déc. 2026, v5.1 / v5.1.1)[10](#source-10) | Évolution des épreuves et pondérations de l'indice Artificial Analysis (v5.1). |
+| Coût par tâche | Jusqu'à -30 % vs Sonnet 5 (Anthropic) ; -60 % (CodeRabbit)[71](#source-71) | 12,24 USD/tâche AA v5.1.1 à max (au-dessus d'Opus 5.6 à 11,54 USD)[10](#source-10) | Effet d'effort : économie réelle à low/medium face à Sonnet 5, verbosité extrême à max (349K tokens). |
+| Score AA Intelligence Index | 56 (sept. 2026, v4.3.2) ; 54,7–55 (nov.–14 déc., v5.0.x)[72](#source-72) | 52,2 (fin déc. 2026, v5.1.1)[10](#source-10) | Évolution des épreuves et pondérations de l'indice Artificial Analysis (v5.1.1). |
 | Tarif de lecture cache | 0,20 USD / MTok (articles sept. et une page OpenCode Console)[160](#source-160) | 0,10 USD / MTok (doc Anthropic, Copilot, OpenRouter)[14](#source-14) | Baisse de 50 % appliquée le 7 octobre 2026 ; plusieurs pages antérieures non mises à jour[14](#source-14). |
 | GraphWalks 128K et 256K–1M | 78,3 % (128K, DocsBot) ; 77,9 % (256K–1M, Google high)[132](#source-132) | 90,6 % (128K, ia-top.fr) ; 56,9 % (256K–1M, Benchgap)[131](#source-131) | Absence de publication Anthropic ; agrégateurs secondaires sans méthodologie vérifiable. |
 | Accès Opus 5.5 sur Claude Pro | Absent de Claude Code en Pro (VibeCoderJournal)[251](#source-251) | Inclus dans Claude Code en Pro (CodingPlan.org, Claude World)[76](#source-76) | Évolution des droits Pro à l'automne 2026 ; Sonnet 5.5 est confirmé sur Pro dans toutes les sources. |
@@ -624,7 +624,7 @@ Pour migrer vers Claude Sonnet 5.6 (claude-sonnet-5-6), la documentation officie
 107.  The Agentic Analytics Benchmark, round two: GPT-6, Claude Opus, [https://clickhouse.com/blog/agentic-analytics-benchmark-round-two](https://clickhouse.com/blog/agentic-analytics-benchmark-round-two)
 108.  Claude Sonnet 5.6 explained: same price, and when to pick Opus, [https://aiwiz.uk/blog/claude-sonnet-5-6/](https://aiwiz.uk/blog/claude-sonnet-5-6/)
 109.  Claude Sonnet 5.5 on Frontier Review - Capy, [https://capy.ai/research/frontier-review/claude-sonnet-5-5](https://capy.ai/research/frontier-review/claude-sonnet-5-5)
-110.  How Much Effort Does an AI Code Reviewer Need? Evidence from, [https://arxiv.org/html/2611.33639v1](https://arxiv.org/html/2611.33639v1)
+110.  How Much Effort Does an AI Code Reviewer Need? Evidence from, [https://arxiv.org/html/2611.33639](https://arxiv.org/html/2611.33639)
 111.  How Much Effort Does an AI Code Reviewer Need? Evidence, [https://www.opentrain.ai/papers/how-much-effort-does-an-ai-code-reviewer-need-evidence-from-claude-5-5-models-on--arxiv-2611.33639/](https://www.opentrain.ai/papers/how-much-effort-does-an-ai-code-reviewer-need-evidence-from-claude-5-5-models-on--arxiv-2611.33639/)
 112.  Claude Sonnet 5.5: Benchmarks, API Pricing & Model Comparison, [https://aiagentstore.ai/ai-models/claude-sonnet-5-5](https://aiagentstore.ai/ai-models/claude-sonnet-5-5)
 113.  Gemini Helium vs Claude Sonnet 5.5: Which Should You Use?, [https://emergent.sh/learn/gemini-helium-vs-claude-sonnet-5-5](https://emergent.sh/learn/gemini-helium-vs-claude-sonnet-5-5)

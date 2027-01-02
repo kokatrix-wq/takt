@@ -170,6 +170,41 @@
       "avant": "réservé sur approbation aux organisations Business et Enterprise éligibles)[55](#source-55).",
       "apres": "réservé sur approbation aux organisations Business et Enterprise éligibles)[55](#source-55). Les refus ne sont pas un risque mesuré : Artificial Analysis n'en relève aucun sur 966 essais[23](#source-23).",
       "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "| GitHub Copilot CLI | Mesuré (AA) / Accès interne uniquement | Seul harnais mesuré ; absent du changelog CLI jusqu'en v1.0.128[1](#source-1) |",
+      "apres": "| GitHub Copilot CLI | Mesuré (AA) / Accès interne uniquement | Seul harnais mesuré ; absent du changelog CLI jusqu'en v1.0.128[1](#source-1). Bug ouvert [github/copilot-cli#5822](https://github.com/github/copilot-cli/issues/5822) (high, open, CLI 1.0.129-5) : sous-agents en arrière-plan parfois lancés sans outil (availableToolCount: 0), 2 échecs de connexion sur MAI Code 2.1 ; contournement : mode synchrone et vérifier totalToolCalls != 0 |",
+      "source": "https://github.com/github/copilot-cli/issues/5822"
+    },
+    {
+      "avant": "Une seule issue GitHub publique documente directement un comportement de **MAI Code 2.1** : le fil de microsoft/waza#1553 (qui porte sur un bug de l'outil waza, mais où un relecteur appelé comme mai-code-2 se présente comme mai-code-2.1). Les quatre autres entrées ci-dessous concernent le harnais GitHub Copilot CLI, son pare-feu Actions et l'API Responses Copilot sur la **lignée MAI Code 2** ;",
+      "apres": "Deux issues GitHub publiques concernent **MAI Code 2.1** : le fil de microsoft/waza#1553 (bug de l'outil waza, où un relecteur appelé comme mai-code-2 se présente comme mai-code-2.1) et [github/copilot-cli#5822](https://github.com/github/copilot-cli/issues/5822) (high, open, Copilot CLI 1.0.129-5 : sous-agents en arrière-plan parfois lancés sans outil, availableToolCount: 0, 2 échecs de connexion sur MAI Code 2.1 ; contournement : mode synchrone et vérifier totalToolCalls != 0). Les quatre autres entrées ci-dessous concernent le harnais GitHub Copilot CLI, son pare-feu Actions et l'API Responses Copilot sur la **lignée MAI Code 2** ;",
+      "source": "https://github.com/github/copilot-cli/issues/5822"
+    },
+    {
+      "avant": "96.  [unknown\\_url](http://docs.google.com/unknown_url)",
+      "apres": "96.  [Artificial Analysis — Coding Agent Index](https://artificialanalysis.ai/agents/coding-agents)",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "L'écart de MAI Code 2.1 sur Terminal-Bench 4.1 est de +26,8 points, et non +26,5.*",
+      "apres": "L'écart de MAI Code 2.1 sur Terminal-Bench 4.1 est de +26,8 points d'après les valeurs non arrondies (+26,7 sur les valeurs arrondies du tableau, 53,5 − 26,8), et non +26,5.*",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "(+26,8 points sur Terminal-Bench 4.1) puis sur un renforcement notable de la lecture de code (+11,3 points sur SWE-Atlas-QnA-AA)",
+      "apres": "(+26,8 points non arrondis sur Terminal-Bench 4.1, soit +26,7 sur 53,5 − 26,8) puis sur un renforcement notable de la lecture de code (+11,3 points non arrondis sur SWE-Atlas-QnA-AA, soit +11,2 sur 67,7 − 56,5)",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "Règle injectable Takt proposée :\n\nmai-code-2.1 : privilégier Q&A dépôt/UI data, borner les tours (208/tâche), vérifier chaque commande terminal et l'ID modèle actif",
+      "apres": "Règle injectable Takt proposée :\n\nmai-code-2.1 : vérifie qu'il est proposé dans Copilot, réserve-le à la lecture de dépôt et aux lots bornés, contrôle chaque commande terminal",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "### Règle injectable Takt\n\nmai-code-2.1 : privilégier Q&A dépôt/UI data, borner les tours (208/tâche), vérifier chaque commande terminal et l'ID modèle actif",
+      "apres": "### Règle injectable Takt\n\nmai-code-2.1 : vérifie qu'il est proposé dans Copilot, réserve-le à la lecture de dépôt et aux lots bornés, contrôle chaque commande terminal",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
     }
   ]
 }

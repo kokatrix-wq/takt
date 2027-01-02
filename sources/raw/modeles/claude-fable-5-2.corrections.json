@@ -21,5 +21,147 @@
     "cdac4a9e2ea51cd3fc5f6998ea84c966f6d4fb2a540604dbca513b15e8c493c1": "$12,3 par 1 % contre ~$",
     "76d3cdd7594181ff1a1341950d904d7ea58c7b598f36e98766968c4a0ff3ff8c": "$2,89–$",
     "c9c950b5ac9093c504a067ed572fd14741a783bc5c840ff05d36a21ea80fe25f": "$12,50/$"
-  }
+  },
+  "textCorrections": [
+    {
+      "avant": "Fable 5.2 plafonne à 58 dès high (7,51 USD par tâche), stagne à xhigh (15,47 USD) puis recule à 56 à max (44,22 USD et 2,2 heures)",
+      "apres": "Fable 5.2 atteint 58,2 dès high (7,51 USD par tâche), culmine à 58,5 à xhigh (15,47 USD) puis recule à 55,7 à max (44,22 USD et 2,2 heures)",
+      "source": "https://artificialanalysis.ai/agents/coding-agents/comparisons/claude-code-vs-codex"
+    },
+    {
+      "avant": "| AA Intelligence Index v5.1[76](#source-76) | 62 (max) ; 59 (xhigh) ; 58 (high) |",
+      "apres": "| AA Intelligence Index v5.1.1[76](#source-76) | 61,9 (max) ; 59,0 (xhigh) ; 58,1 (high) |",
+      "source": "https://artificialanalysis.ai/models/claude-fable-5-2"
+    },
+    {
+      "avant": "| AA Coding Agent Index v2.1[10](#source-10) | 58 (high, xhigh) ; 56 (max) |",
+      "apres": "| AA Coding Agent Index v2.1[10](#source-10) | 58,2 (high) ; 58,5 (xhigh) ; 55,7 (max) |",
+      "source": "https://artificialanalysis.ai/agents/coding-agents/comparisons/claude-code-vs-codex"
+    },
+    {
+      "avant": "| Code Arena WebDev (arena.ai)[80](#source-80) | 1 815 (#4/178) | xHigh, votes humains, 5.2 | 12,24 USD par duel |",
+      "apres": "| Code Arena WebDev (arena.ai)[80](#source-80) | 1 815 (#4/178) | xHigh, votes humains, 5.2 | 12,33 USD par duel |",
+      "source": "https://arena.ai/leaderboard/code/webdev"
+    },
+    {
+      "avant": "| ARC-AGI-3 Standard (ARC Prize)[46](#source-46) | 79,3 % (high) ; 65,7 % (max) | API directe, 5.2 (identique publié) |",
+      "apres": "| ARC-AGI-3 Standard (ARC Prize)[46](#source-46) | 81,2 % (xhigh\\*) ; 79,3 % (high ; 97,7 % Provider Adapter) ; 65,7 % (max) | API directe, 5.2 (high/max identiques publié ; \\*xhigh pré-sortie) |",
+      "source": "https://arcprize.org/results/anthropic-claude-fable-5-2"
+    },
+    {
+      "avant": "Artificial Analysis Intelligence Index v5.1 (API directe, Default Fallback, décembre 2026)",
+      "apres": "Artificial Analysis Intelligence Index v5.1.1 (API directe, Default Fallback, décembre 2026)",
+      "source": "https://artificialanalysis.ai/models/claude-fable-5-2"
+    },
+    {
+      "avant": "Sur ARC-AGI-3, la mesure medium porte sur un checkpoint pré-sortie au réglage différent, tandis que high et max correspondent au modèle publié[46](#source-46).",
+      "apres": "Sur ARC-AGI-3, les mesures medium et xhigh portent sur un checkpoint pré-sortie au réglage différent, tandis que high et max correspondent au modèle publié[46](#source-46).",
+      "source": "https://arcprize.org/results/anthropic-claude-fable-5-2"
+    },
+    {
+      "avant": "| Niveau d'effort | AA Intel. Index v5.1 (coût / durée) |",
+      "apres": "| Niveau d'effort | AA Intel. Index v5.1.1 (coût / durée) |",
+      "source": "https://artificialanalysis.ai/models/claude-fable-5-2"
+    },
+    {
+      "avant": "| low | 51 (3,74 USD / 7,0 min)[6](#source-6) | 48 (2,49 USD / 13,4 min)[108](#source-108) |",
+      "apres": "| low | 50,6 (3,74 USD / 7,0 min)[6](#source-6) | 48,0 (2,49 USD / 13,4 min)[108](#source-108) |",
+      "source": "https://artificialanalysis.ai/agents/coding-agents/comparisons/claude-code-vs-codex"
+    },
+    {
+      "avant": "| medium | 54 (4,57 USD / 8,5 min)[77](#source-77) | 53 (2,89 USD / 15,1 min)[109](#source-109) |",
+      "apres": "| medium | 53,6 (4,57 USD / 8,5 min)[77](#source-77) | 53,0 (2,89 USD / 15,1 min)[109](#source-109) |",
+      "source": "https://artificialanalysis.ai/agents/coding-agents/comparisons/claude-code-vs-codex"
+    },
+    {
+      "avant": "| high | 58 (11,00 USD / 18,8 min)[77](#source-77) | 58 (7,51 USD / 31,3 min)[10](#source-10) |",
+      "apres": "| high | 58,1 (11,00 USD / 18,8 min)[77](#source-77) | 58,2 (7,51 USD / 31,3 min)[10](#source-10) |",
+      "source": "https://artificialanalysis.ai/agents/coding-agents/comparisons/claude-code-vs-codex"
+    },
+    {
+      "avant": "| 45,3 % (6,72 USD)[68](#source-68) | 79,3 %[46](#source-46) |",
+      "apres": "| 45,3 % (6,72 USD)[68](#source-68) | 79,3 % (97,7 % Adapter)[46](#source-46) |",
+      "source": "https://arcprize.org/results/anthropic-claude-fable-5-2"
+    },
+    {
+      "avant": "| xhigh | 59 (18,22 USD / 30,4 min)[77](#source-77) | 58 (15,47 USD / 53,3 min)[9](#source-9) |",
+      "apres": "| xhigh | 59,0 (18,22 USD / 30,4 min)[77](#source-77) | 58,5 (15,47 USD / 53,3 min)[9](#source-9) |",
+      "source": "https://artificialanalysis.ai/agents/coding-agents/comparisons/claude-code-vs-codex"
+    },
+    {
+      "avant": "| 49,1 % (14,19 USD)[68](#source-68) | ND |",
+      "apres": "| 49,1 % (14,19 USD)[68](#source-68) | 81,2 %\\*[46](#source-46) |",
+      "source": "https://arcprize.org/results/anthropic-claude-fable-5-2"
+    },
+    {
+      "avant": "| max | 62 (32,67 USD / 51,6 min)[76](#source-76) | 56 (44,22 USD / 2,2 h)[11](#source-11) |",
+      "apres": "| max | 61,9 (32,67 USD / 51,6 min)[76](#source-76) | 55,7 (44,22 USD / 2,2 h)[11](#source-11) |",
+      "source": "https://artificialanalysis.ai/agents/coding-agents/comparisons/claude-code-vs-codex"
+    },
+    {
+      "avant": "Sur ProgramBench (200 tâches de reconstruction logicielle depuis un binaire compilé",
+      "apres": "Sur ProgramBench (166 tâches de reconstruction logicielle depuis un binaire compilé",
+      "source": "https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card"
+    },
+    {
+      "avant": "et 85,8 % sur Vals Code Migration v1.1 (rapporté par OpenAI le 11 déc., effort non précisé)",
+      "apres": "et 83,27 % sur Vals Code Migration v1.1 (mesure directe Vals, high, 3e/36 ; 85,8 % cité par OpenAI le 11 déc.)",
+      "source": "https://www.vals.ai/models/anthropic_claude-fable-5-2"
+    },
+    {
+      "avant": "(xHigh, #4 à 1 815, 12,24 USD par duel)",
+      "apres": "(xHigh, #4 à 1 815, 12,33 USD par duel)",
+      "source": "https://arena.ai/leaderboard/code/webdev"
+    },
+    {
+      "avant": "| 1,05 M / 128 K[201](#source-201) | 1 M (1,05 M) / 65 K[14](#source-14) |",
+      "apres": "| 1,05 M / 128 K[201](#source-201) | 1 M / 65 K[14](#source-14) |",
+      "source": "https://aistudio.google.com/docs/models/gemini-4-carbon.md"
+    },
+    {
+      "avant": "| AA Intel. Index v5.1 (max) | 62 (32,67 USD ; 51,6 min)[76](#source-76) | ND sur v5.1 (49 sur v5.0)[14](#source-14) |",
+      "apres": "| AA Intel. Index v5.1.1 (max) | 61,9 (32,67 USD ; 51,6 min)[76](#source-76) | ND sur v5.1.1 (49 sur v5.0)[14](#source-14) |",
+      "source": "https://artificialanalysis.ai/models/claude-fable-5-2"
+    },
+    {
+      "avant": "| 65 (11,56 USD ; 26,0 min)[6](#source-6) |",
+      "apres": "| 65 (11,54 USD ; 26,0 min)[6](#source-6) |",
+      "source": "https://artificialanalysis.ai/models/claude-opus-5-6"
+    },
+    {
+      "avant": "| AA Coding Agent Index | 58 high (7,51 USD) ; 56 max (CC)[10](#source-10) |",
+      "apres": "| AA Coding Agent Index | 58,2 high (7,51 USD) ; 55,7 max (CC)[10](#source-10) |",
+      "source": "https://artificialanalysis.ai/agents/coding-agents/comparisons/claude-code-vs-codex"
+    },
+    {
+      "avant": "Sur la frontière coût-intelligence d'Artificial Analysis v5.1 (décembre 2026)",
+      "apres": "Sur la frontière coût-intelligence d'Artificial Analysis v5.1.1 (décembre 2026)",
+      "source": "https://artificialanalysis.ai/models/claude-fable-5-2"
+    },
+    {
+      "avant": "et 65 en max (11,56 USD et 26,0 à 26,5 minutes)",
+      "apres": "et 65 en max (11,54 USD et 26,0 à 26,5 minutes)",
+      "source": "https://artificialanalysis.ai/models/claude-opus-5-6"
+    },
+    {
+      "avant": "(Vals Code Migration à 89,6 % contre 85,8 % selon OpenAI)",
+      "apres": "(Vals Code Migration à 89,6 % contre 83,27 % mesuré directement par Vals à high, 3e/36 ; 85,8 % cité par OpenAI)",
+      "source": "https://www.vals.ai/models/anthropic_claude-fable-5-2"
+    },
+    {
+      "avant": "Dans les évaluations ProgramBench publiées par Anthropic (200 tâches de reconstruction depuis un binaire compilé",
+      "apres": "Dans les évaluations ProgramBench publiées par Anthropic (166 tâches de reconstruction depuis un binaire compilé",
+      "source": "https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card"
+    },
+    {
+      "avant": "Fable 5.2 plafonne à 58 en high (7,51 USD, 31,3 minutes) et en xhigh (15,47 USD, 53,3 minutes), puis tombe à 56 en max (44,22 USD, 2,2 heures)",
+      "apres": "Fable 5.2 atteint 58,2 en high (7,51 USD, 31,3 minutes) et 58,5 en xhigh (15,47 USD, 53,3 minutes), puis tombe à 55,7 en max (44,22 USD, 2,2 heures)",
+      "source": "https://artificialanalysis.ai/agents/coding-agents/comparisons/claude-code-vs-codex"
+    },
+    {
+      "avant": "Sur ARC-AGI-3 Standard (ARC Prize, novembre 2026), max perd 13,6 points par rapport à high (65,7 % contre 79,3 %)[46](#source-46).",
+      "apres": "Sur ARC-AGI-3 Standard (ARC Prize, novembre 2026), max perd 15,5 points par rapport à xhigh (réglage pré-sortie : 65,7 % contre 81,2 %) et 13,6 points par rapport à high (65,7 % contre 79,3 % ; 97,7 % en Provider Adapter à high)[46](#source-46).",
+      "source": "https://arcprize.org/results/anthropic-claude-fable-5-2"
+    }
+  ]
 }

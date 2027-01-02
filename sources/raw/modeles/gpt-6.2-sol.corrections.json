@@ -2,5 +2,92 @@
   "note": "Texte des petites images que l'export Google Docs a créées en prenant « $…$ » pour une formule. Clé : SHA-256 de l'image.",
   "inlineImages": {
     "334b732884d1d305a2e8ee72eb0c2d0f15ca15fecedc3d3f203425ac5dab860e": "$2/$"
-  }
+  },
+  "textCorrections": [
+    {
+      "avant": "(7,9 min contre 23,1 min ; 60,9 millions de tokens de sortie contre 63,7 millions)[49](#source-49).",
+      "apres": "(7,9 min contre 23,1 min ; 60,9 millions de tokens de sortie contre 63,7 millions sur l'ensemble de la suite AA)[49](#source-49).",
+      "source": "https://artificialanalysis.ai/models/gpt-6-2-sol"
+    },
+    {
+      "avant": "alors que **CodeRabbit** (19 novembre et décembre 2026, 1 essai/config sur 81 bugs connus / 42 PR) observe un rappel similaire (72,8 % en low, 74,1 % en high) mais une précision plancher faible (32,7 % en low, 25,9 % à 27,5 % en high)",
+      "apres": "alors que **CodeRabbit** (deux protocoles non comparables : 19 nov. à 74,1 % de rappel / 25,9 % de précision plancher en high, vs 21 déc. à 75,5 % / 27,5 % en high ; 1 essai/config sur 81 bugs connus / 42 PR) observe une précision plancher faible (32,7 % en low le 19 nov.)",
+      "source": "https://www.coderabbit.ai/blog/gpt-6-2-sol-and-astra-review"
+    },
+    {
+      "avant": "**1 755 Elo** sur Arena WebDev (#7/59),",
+      "apres": "**1 756 Elo** sur Arena WebDev (12e, dataset HF 23 déc.),",
+      "source": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+    },
+    {
+      "avant": "| low | 35,9 / 0,22 USD / 2,1 min[4](#source-4) | 41 / 0,18 USD / 1,4–1,6 min[46](#source-46) | 31,4 %[106](#source-106) | 0,36 USD / Non doc.[138](#source-138) |",
+      "apres": "| low | 35,9 / 0,22 USD / 2,1 min[4](#source-4) | 41 / 0,18 USD / 1,4–1,6 min[46](#source-46) | 31,4 %[106](#source-106) | 0,36 USD / 38,4 %[138](#source-138) |",
+      "source": "https://cursor.com/cursorbench"
+    },
+    {
+      "avant": "| medium | 47,9 / 0,47 USD / 4,3 min[4](#source-4) | 52–53 / 0,41 USD / 3,3 min[94](#source-94) | 41,4 %[106](#source-106) | 0,79 USD / Non doc.[138](#source-138) |",
+      "apres": "| medium | 47,9 / 0,47 USD / 4,3 min[4](#source-4) | 52–53 / 0,41 USD / 3,3 min[94](#source-94) | 41,4 %[106](#source-106) | 0,79 USD / 50,5 %[138](#source-138) |",
+      "source": "https://cursor.com/cursorbench"
+    },
+    {
+      "avant": "| high | 51,1 / 0,65 USD / 5,9 min[4](#source-4) | 55 / 0,56 USD / 4,2–4,7 min[46](#source-46) | 40,2 %[106](#source-106) | 1,06 USD / Non doc.[138](#source-138) |",
+      "apres": "| high | 51,1 / 0,65 USD / 5,9 min[4](#source-4) | 55 / 0,56 USD / 4,2–4,7 min[46](#source-46) | 40,2 %[106](#source-106) | 1,06 USD / 53,0 %[138](#source-138) |",
+      "source": "https://cursor.com/cursorbench"
+    },
+    {
+      "avant": "| xhigh | 51,8 / 0,73 USD / 7,0 min[4](#source-4) | 56 / 0,65 USD / 5,4 min[94](#source-94) | 42,8 %[106](#source-106) | 1,23 USD / Non doc.[138](#source-138) |",
+      "apres": "| xhigh | 51,8 / 0,73 USD / 7,0 min[4](#source-4) | 56 / 0,65 USD / 5,4 min[94](#source-94) | 42,8 %[106](#source-106) | 1,23 USD / 53,8 %[138](#source-138) |",
+      "source": "https://cursor.com/cursorbench"
+    },
+    {
+      "avant": "| max | 53,8 / 1,14 USD / 11,5 min[4](#source-4) | 57 / 1,01 USD / 7,9–8,9 min[94](#source-94) | 44,4 %[106](#source-106) | 1,13 USD / 45,2 %[138](#source-138) |",
+      "apres": "| max | 53,8 / 1,14 USD / 11,5 min[4](#source-4) | 57 / 1,01 USD / 7,9–8,9 min[94](#source-94) | 44,4 %[106](#source-106) | 1,67 USD / 57,3 %[138](#source-138) |",
+      "source": "https://cursor.com/cursorbench"
+    },
+    {
+      "avant": "sur AA v5.0.1, Sol passe de 14,6 millions de tokens de sortie en medium à 60,9 millions en max[103](#source-103).",
+      "apres": "sur AA v5.0.1, Sol passe de 14,6 millions de tokens de sortie en medium à 60,9 millions en max (sur l'ensemble de la suite AA)[103](#source-103).",
+      "source": "https://artificialanalysis.ai/models/gpt-6-2-sol"
+    },
+    {
+      "avant": "1 755 Elo (#7/59) sur Arena WebDev,",
+      "apres": "1 756 Elo (12e, dataset HF 23 déc.) sur Arena WebDev,",
+      "source": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+    },
+    {
+      "avant": "31,3 commentaires en high (précision plancher 25,9 % à 27,5 %, rappel 74,1 %, 33 nitpicks",
+      "apres": "31,3 commentaires en high (deux protocoles non comparables : 19 nov. à 74,1 % de rappel / 25,9 % de précision plancher vs 21 déc. à 75,5 % / 27,5 %, 33 nitpicks",
+      "source": "https://www.coderabbit.ai/blog/gpt-6-2-sol-and-astra-review"
+    },
+    {
+      "avant": "| Standard (> 272 000 entrée) | 4,00 USD (2×) | 0,20 USD (2×) | 5,00 USD / Non doc. |",
+      "apres": "| Standard (> 272 000 entrée) | 4,00 USD (2×) | 0,20 USD (2×) | 5,00 USD / 10,00 USD |",
+      "source": "https://developers.openai.com/api/docs/pricing.md"
+    },
+    {
+      "avant": "coûte 1 320 USD contre 280 USD à 100 000 tokens[188](#source-188).",
+      "apres": "coûte 1 320 USD contre 280 USD à 100 000 tokens (pour 1 000 requêtes)[188](#source-188).",
+      "source": "https://artificialanalysis.ai/models/gpt-6-2-sol"
+    },
+    {
+      "avant": "le rappel est de 72,8 % en low (0,83 USD) et 74,1 % en high (1,146 USD), avec une précision plancher de 32,7 % en low et 25,9 % à 27,5 % en high",
+      "apres": "le rappel est de 72,8 % en low (0,83 USD, précision plancher 32,7 %, 19 nov.) ; en high, deux protocoles non comparables donnent 74,1 % / 25,9 % (19 nov., 1,146 USD) vs 75,5 % / 27,5 % (21 déc.)",
+      "source": "https://www.coderabbit.ai/blog/gpt-6-2-sol-and-astra-review"
+    },
+    {
+      "avant": "| Précision en revue (high) | 91,6 % sur MacroscopeBench[11](#source-11) | 25,9 % à 27,5 % sur CodeRabbit[13](#source-13) |",
+      "apres": "| Précision en revue (high) | 91,6 % sur MacroscopeBench[11](#source-11) | 25,9 % (19 nov., rappel 74,1 %) / 27,5 % (21 déc., rappel 75,5 %) sur CodeRabbit — protocoles non comparables[13](#source-13) |",
+      "source": "https://www.coderabbit.ai/blog/gpt-6-2-sol-and-astra-review"
+    },
+    {
+      "avant": "| CursorBench 4.1 | 45,2 % à max (1,13 USD)[138](#source-138) | 57,3 % meilleur score sur la même fiche[138](#source-138) | Sous-version de banc ou effort non harmonisé dans l'agrégateur |",
+      "apres": "| CursorBench 4.1 | 57,3 % à max (1,67 USD)[138](#source-138) | 38,4 % (low) / 50,5 % (medium) / 53,0 % (high) / 53,8 % (xhigh)[138](#source-138) | Valeur antérieure 45,2 % / 1,13 USD corrigée d'après CursorBench 4.1 officiel |",
+      "source": "https://cursor.com/cursorbench"
+    },
+    {
+      "avant": "**Tarifs d'écriture en cache incomplets** : écriture 12 h au-delà de 272 000 tokens, et écritures cache en modes Batch, Background 2 h et Ultrafast après le 1er mars 2027.",
+      "apres": "**Tarifs d'écriture en cache incomplets** : écritures cache en modes Batch, Background 2 h et Ultrafast après le 1er mars 2027 (l'écriture 12 h > 272 000 tokens est vérifiée à 10,00 USD).",
+      "source": "https://developers.openai.com/api/docs/pricing.md"
+    }
+  ]
 }

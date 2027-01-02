@@ -2,5 +2,87 @@
   "note": "Texte des petites images que l'export Google Docs a créées en prenant « $…$ » pour une formule. Clé : SHA-256 de l'image.",
   "inlineImages": {
     "ac633992c79088062deacca4b3dd525e35a6ee869884ca8236f3d47813addb0a": "$1/$"
-  }
+  },
+  "textCorrections": [
+    {
+      "avant": "(CLI dès la version 0.159.0, application Desktop, extension IDE, Codex Cloud)",
+      "apres": "(CLI dès la version 0.159.0, application Desktop, Codex Cloud ; l'extension IDE VS Code n'est pas officiellement supportée — bug ouvert codex#62279)",
+      "source": "https://github.com/openai/codex/issues/62279"
+    },
+    {
+      "avant": "| AA Coding Agent Index v2.1 (Artificial Analysis)[90](#source-90) | max, Codex (vers. non préc.) | 48,6 % (49 arrondi) |",
+      "apres": "| AA Coding Agent Index v2.1 (Artificial Analysis)[90](#source-90) | max, Codex (vers. non préc.) | 48,6 (49 arrondi) |",
+      "source": "https://artificialanalysis.ai/agents/coding-agents/comparisons/codex-vs-grok-build"
+    },
+    {
+      "avant": "| Bug Hunt Bench (Pawel Huryn, 105 bugs)[100](#source-100) | max / xhigh / high, Codex CLI | 40,7 / 11,3 / 9,7 sur 105 | Non documenté |",
+      "apres": "| Bug Hunt Bench (Pawel Huryn, 105 bugs)[100](#source-100) | max / xhigh / high, Codex CLI | 40,7 / 11,3 / 9,7 sur 105 | 3,88 USD max / 0,75 USD xhigh / 0,56 USD high |",
+      "source": "https://github.com/phuryn/bug-hunt-bench"
+    },
+    {
+      "avant": "| Codex (CLI, Desktop, IDE)[9](#source-9) |",
+      "apres": "| Codex (CLI, Desktop ; extension IDE VS Code non officiellement supportée, bug ouvert codex#62279)[9](#source-9) |",
+      "source": "https://github.com/openai/codex/issues/62279"
+    },
+    {
+      "avant": "**Rendimento décroissant dès xhigh**",
+      "apres": "**Rendement décroissant dès xhigh**",
+      "source": "https://artificialanalysis.ai/agents/coding-agents/comparisons/codex-vs-grok-build"
+    },
+    {
+      "avant": "(décembre 2026, effort exact non précisé) un score de **76,0 %** pour GPT-6.1 Terra",
+      "apres": "(décembre 2026, effort maximal) un score de **76,0 %** pour GPT-6.1 Terra",
+      "source": "https://emergent.sh/learn/gemini-4-neon-benchmarks"
+    },
+    {
+      "avant": "| low–medium (none si schéma strict) | GPT-6 Luna (volume), Neon (très long ctx) |",
+      "apres": "| medium min (low est dans avoidEfforts sur la fiche AA ; none si schéma strict) | GPT-6 Luna (volume), Neon (très long ctx) |",
+      "source": "https://artificialanalysis.ai/models/gpt-6-1-terra"
+    },
+    {
+      "avant": "L'effort conseillé est low ou medium pour l'exploration et le RAG,",
+      "apres": "L'effort conseillé est medium minimum pour l'exploration et le RAG (low figure dans avoidEfforts sur la fiche AA),",
+      "source": "https://artificialanalysis.ai/models/gpt-6-1-terra"
+    },
+    {
+      "avant": "(Terminal-Bench-Science 57,6 % AA ;",
+      "apres": "(Terminal-Bench-Science 58,1 % AA ;",
+      "source": "https://artificialanalysis.ai/models/gpt-6-1-terra"
+    },
+    {
+      "avant": "Dans Codex (CLI, Desktop, IDE et Cloud), GPT-6.1 Terra exige codex-cli 0.159.0",
+      "apres": "Dans Codex (CLI, Desktop et Cloud ; extension IDE VS Code non officiellement supportée, bug ouvert codex#62279), GPT-6.1 Terra exige codex-cli 0.159.0",
+      "source": "https://github.com/openai/codex/issues/62279"
+    },
+    {
+      "avant": "| Aligner effort thread/tour (sauf régression 0.178.0 sur exec)[17](#source-17) |",
+      "apres": "| Aligner effort thread/tour ; en CLI ≥ 0.178.0, contournement : `codex --disable reasoning_effort_override exec`[17](#source-17) |",
+      "source": "https://github.com/openai/codex/issues/60133"
+    },
+    {
+      "avant": "mais les tarifs exacts d'écriture en cache pour Batch, Flex et Fast ne figurent pas explicitement dans les sources consultées[3](#source-3).",
+      "apres": "et les tarifs d'écriture en cache en mode Fast ≤ 272K sont de 2,50 USD (30 min) et 5,00 USD (12 h) ; ceux pour Batch, Flex et Fast > 272K ne figurent pas explicitement dans les sources consultées[3](#source-3).",
+      "source": "https://developers.openai.com/api/docs/pricing.md"
+    },
+    {
+      "avant": "| Écriture cache (rétention 30 min) | 1,25 USD | 2,50 USD | Non documenté | Non documenté |",
+      "apres": "| Écriture cache (rétention 30 min) | 1,25 USD | 2,50 USD | Non documenté | 2,50 USD (≤ 272K) |",
+      "source": "https://developers.openai.com/api/docs/pricing.md"
+    },
+    {
+      "avant": "| Écriture cache (rétention 12 h) | 2,50 USD | 5,00 USD | Non documenté | Non documenté |",
+      "apres": "| Écriture cache (rétention 12 h) | 2,50 USD | 5,00 USD | Non documenté | 5,00 USD (≤ 272K) |",
+      "source": "https://developers.openai.com/api/docs/pricing.md"
+    },
+    {
+      "avant": "contre 6 échecs sur 314 (1,9 %) en 0.177.3–0.177.4[17](#source-17).",
+      "apres": "contre 6 échecs sur 314 (1,9 %) en 0.177.3–0.177.4 (contournement vérifié en CLI ≥ 0.178.0 : `codex --disable reasoning_effort_override exec`)[17](#source-17).",
+      "source": "https://github.com/openai/codex/issues/60133"
+    },
+    {
+      "avant": "pour les modes Batch, Flex et Fast[3](#source-3).",
+      "apres": "pour les modes Batch, Flex et Fast > 272K (Fast ≤ 272K vérifié : 2,50 USD / 5,00 USD)[3](#source-3).",
+      "source": "https://developers.openai.com/api/docs/pricing.md"
+    }
+  ]
 }

@@ -2,5 +2,107 @@
   "note": "Texte des petites images que l'export Google Docs a créées en prenant « $…$ » pour une formule. Clé : SHA-256 de l'image.",
   "inlineImages": {
     "334b732884d1d305a2e8ee72eb0c2d0f15ca15fecedc3d3f203425ac5dab860e": "$2/$"
-  }
+  },
+  "textCorrections": [
+    {
+      "avant": "pour un score de 41,6 % (arrondi à 42), contre 0,90 USD",
+      "apres": "pour un score de 41,6 (arrondi à 42), contre 0,90 USD",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "par le ticket amont ouvert grok-build-plugin-cc#33 et recoupées par des retours d'usage[37](#source-37).",
+      "apres": "par le ticket amont ouvert grok-build-plugin-cc#33 (qui concerne grok-4.6 sur CLI 1.0.5, non confirmé sur grok-4.7) et recoupées par des retours d'usage[37](#source-37).",
+      "source": "https://github.com/xai-org/grok-build-plugin-cc/issues/33"
+    },
+    {
+      "avant": "Grok Build avec Grok 4.7 xhigh obtient 41,6 % (arrondi à 42, sous la médiane des agents à 52)",
+      "apres": "Grok Build avec Grok 4.7 xhigh obtient 41,6 (arrondi à 42, sous la médiane des agents à 52)",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "| Coding Agent Index v2.1[9](#source-9) | Artificial Analysis, déc. 2026 | Grok Build | xhigh | 41,6 % (42 ; 15,35 USD) |",
+      "apres": "| Coding Agent Index v2.1[9](#source-9) | Artificial Analysis, déc. 2026 | Grok Build | xhigh | 41,6 (42 ; 15,35 USD) |",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "24,2 % / 32,3 % (AA) ; 38,8 % (tbench)",
+      "apres": "25,3 % / 32,3 % (AA) ; 38,8 % (tbench)",
+      "source": "https://artificialanalysis.ai/models/grok-4-7"
+    },
+    {
+      "avant": "| SWE-Together (retest durci)[8](#source-8) | Togetherbench, sept. 2026 | Conteneur durci | high | 64,7–65 % (7,81 USD) |",
+      "apres": "| SWE-Together (retest durci)[8](#source-8) | Togetherbench, sept. 2026 | Conteneur durci | high | 64,7–65 % (7,81 USD) ; run officiel OpenRouter : 65,1 % / 13,25 USD |",
+      "source": "https://togetherbench.com/"
+    },
+    {
+      "avant": "| Honest Raw LLM Code Review[25](#source-25) | Ironbee, 2026 (date/effort N/D) | API directe (50 PR) | Non précisé | 61,9 (#3) |",
+      "apres": "| Honest Raw LLM Code Review[25](#source-25) | Ironbee, 19 oct. 2026 | API directe (50 PR) | low | 61,9 (#3) |",
+      "source": "https://ironbee.ai/blog/the-honest-raw-llm-code-review-benchmark"
+    },
+    {
+      "avant": "| WebDev Arena / Text Arena[109](#source-109) | LMArena, sept.–oct. 2026 | Code / Text Arena | xhigh / défaut | 1 629–1 637 / 1 442 Elo |",
+      "apres": "| WebDev Arena / Text Arena[109](#source-109) | LMArena, déc. 2026 / sept.–oct. 2026 | Code / Text Arena | xhigh / défaut | 1 641 (39e, 23 déc.) / 1 442 Elo |",
+      "source": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+    },
+    {
+      "avant": "passe de 24,2 % sous mini-swe-agent (Artificial Analysis) à 32,3 % dans Grok Build",
+      "apres": "passe de 25,3 % sous mini-swe-agent (Artificial Analysis) à 32,3 % dans Grok Build",
+      "source": "https://artificialanalysis.ai/models/grok-4-7"
+    },
+    {
+      "avant": "34 pts · 16,07 USD · 32,7 min |",
+      "apres": "34 pts · 16,07 USD · 32,6 min |",
+      "source": "https://artificialanalysis.ai/models/grok-4-7"
+    },
+    {
+      "avant": "(1 629 à 1 637 Elo sur WebDev Arena contre 1 616 ; 1 323 Elo sur DesignArena Full-Stack ; 86,2 % sur Vibe Code Bench v1.1)[110](#source-110).",
+      "apres": "(1 641 Elo sur WebDev Arena, 39e au 23 déc., contre 1 616 pour Grok 4.6 ; 1 323 Elo sur DesignArena Full-Stack ; 69,07 % #30/64 sur Vibe Code Bench v1.1.1, contre 86,2 % sur l'ancienne v1.1)[110](#source-110).",
+      "source": "https://www.vals.ai/models/grok_grok-4.7"
+    },
+    {
+      "avant": "il échoue toujours sur 68 à 76 % des tâches de Terminal-Bench 4.1 (32,3 % dans Grok Build, 24,2 % en API neutre)[12](#source-12).",
+      "apres": "il échoue toujours sur 68 à 75 % des tâches de Terminal-Bench 4.1 (32,3 % dans Grok Build, 25,3 % en API neutre)[12](#source-12).",
+      "source": "https://artificialanalysis.ai/models/grok-4-7"
+    },
+    {
+      "avant": "sur l'Intelligence Index v5.1 (34 points pour 32,4 minutes et 16,07 USD par tâche),",
+      "apres": "sur l'Intelligence Index v5.1 (34 points pour 32,6 minutes et 16,07 USD par tâche),",
+      "source": "https://artificialanalysis.ai/models/grok-4-7"
+    },
+    {
+      "avant": "*Honest Raw LLM Code Review* d'Ironbee (50 pull requests réelles ; date exacte et effort non précisés dans la source),",
+      "apres": "*Honest Raw LLM Code Review* d'Ironbee (19 oct. 2026, effort low, 50 pull requests réelles),",
+      "source": "https://ironbee.ai/blog/the-honest-raw-llm-code-review-benchmark"
+    },
+    {
+      "avant": "L'effort conseillé est medium ou high, en lecture seule stricte.",
+      "apres": "L'effort conseillé est low (conformément au réglage évalué sur Ironbee), en lecture seule stricte.",
+      "source": "https://ironbee.ai/blog/the-honest-raw-llm-code-review-benchmark"
+    },
+    {
+      "avant": "| Éditions affirmées sans appel edit (24 août, [plugin-cc#33](https://github.com/xai-org/grok-build-plugin-cc/issues/33))[37](#source-37) | Grok Build CLI | 1.0.x (exacte N/D) | Ouvert | Non documenté |",
+      "apres": "| Éditions affirmées sans appel edit (24 août, [plugin-cc#33](https://github.com/xai-org/grok-build-plugin-cc/issues/33))[37](#source-37) | Grok Build CLI | 1.0.5 (grok-4.6, non confirmé sur grok-4.7) | Ouvert | Non documenté |",
+      "source": "https://github.com/xai-org/grok-build-plugin-cc/issues/33"
+    },
+    {
+      "avant": "| FrontierCode 2.0 / TB 4.1 (AA)[32](#source-32) | 28,9 % / 24,2 % (xhigh) |",
+      "apres": "| FrontierCode 2.0 / TB 4.1 (AA)[32](#source-32) | 28,9 % / 25,3 % (xhigh) |",
+      "source": "https://artificialanalysis.ai/models/grok-4-7"
+    },
+    {
+      "avant": "(24 août 2026 : le modèle affirme avoir modifié un fichier sans avoir invoqué l'outil edit)[37](#source-37).",
+      "apres": "(24 août 2026, concerne grok-4.6 sur CLI 1.0.5, non confirmé sur grok-4.7 : le modèle affirme avoir modifié un fichier sans avoir invoqué l'outil edit)[37](#source-37).",
+      "source": "https://github.com/xai-org/grok-build-plugin-cc/issues/33"
+    },
+    {
+      "avant": "| 32,3 % (AA Grok Build) / 24,2 % (AA mini-swe-agent, déc.)[12](#source-12) |",
+      "apres": "| 32,3 % (AA Grok Build) / 25,3 % (AA mini-swe-agent, déc.)[12](#source-12) |",
+      "source": "https://artificialanalysis.ai/models/grok-4-7"
+    },
+    {
+      "avant": "95.  [unknown\\_url](http://docs.google.com/unknown_url)",
+      "apres": "95.  SpaceXSI Docs — Pricing, [https://docs.grok.com/developers/pricing](https://docs.grok.com/developers/pricing)",
+      "source": "https://docs.grok.com/developers/pricing"
+    }
+  ]
 }

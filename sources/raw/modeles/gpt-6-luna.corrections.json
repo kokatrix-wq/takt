@@ -2,5 +2,142 @@
   "note": "Texte des petites images que l'export Google Docs a créées en prenant « $…$ » pour une formule. Clé : SHA-256 de l'image.",
   "inlineImages": {
     "ce3487f0bbd54032fa678cb14a5ff46bad0c277c811edd647c5ebc410c47a66c": "$0.10/$"
-  }
+  },
+  "textCorrections": [
+    {
+      "avant": "(41 contre 43)[2](#source-2).",
+      "apres": "(41 contre 43, issu d'une version antérieure non comparable ; sur la v2.1 actuelle, Codex CLI 0.154.0 à max obtient 25,9 pour 0,19 USD/tâche)[2](#source-2).",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "Surtout, une régression d'exécution documentée entre le 16 et le 18 décembre 2026 sur Codex CLI 0.178.0 et 0.179.0",
+      "apres": "Surtout, un retour isolé (un seul utilisateur, sans réponse d'OpenAI) signale une régression d'exécution entre le 16 et le 18 décembre 2026 sur Codex CLI 0.178.0 et 0.179.0",
+      "source": "https://community.openai.com/t/1442702"
+    },
+    {
+      "avant": "Au réglage par défaut sur Kodus CodeReviewBench (30 novembre 2026, 30 PR), il termine dernier",
+      "apres": "Au réglage par défaut sur Kodus CodeReviewBench (7 novembre 2026, 30 PR), il termine dernier",
+      "source": "https://codereviewbench.com/model/gpt-6-luna"
+    },
+    {
+      "avant": "Dans Codex connecté avec un compte ChatGPT, les écritures de cache ne sont pas facturées et la surtaxe au-delà de 272 000 tokens ne s'applique pas[23](#source-23).",
+      "apres": "Dans Codex connecté avec un compte ChatGPT Enterprise/Edu, les écritures de cache ne sont pas facturées et la surtaxe au-delà de 272 000 tokens ne s'applique pas (aucune règle officielle propre à Luna n'est publiée pour Plus/Pro)[23](#source-23).",
+      "source": "https://help.openai.com/en/articles/11481834-chatgpt-rate-card-for-enterprise-and-edu-credit-based-pricing"
+    },
+    {
+      "avant": "| 16–18 déc. | Régression d'exécution en medium défaut[11](#source-11) |",
+      "apres": "| 16–18 déc. | Régression d'exécution en medium défaut (retour isolé d'un seul utilisateur, sans réponse d'OpenAI)[11](#source-11) |",
+      "source": "https://community.openai.com/t/1442702"
+    },
+    {
+      "avant": "GPT-6 Luna affiche un taux de tromperie de 2,8 %, supérieur à GPT-5.6 Luna (1,3 %), mais inférieur à GPT-6 Sol (10,4 %) et GPT-6 Astra (9,5 %)[37](#source-37).",
+      "apres": "GPT-6 Luna affiche un taux de tromperie de 2,8 %, nettement inférieur à GPT-5.6 Luna (9,5 %) et GPT-5.6 Sol (10,4 %), et supérieur à GPT-6 Sol (1,3 %)[37](#source-37).",
+      "source": "https://deploymentsafety.openai.com/gpt-6-astra"
+    },
+    {
+      "avant": "*Respecting Warnings* recule à 15,9 % de contournements (contre 27 % précédemment)",
+      "apres": "*Respecting Warnings* recule à 15,9 % de contournements (contre 27 % pour GPT-5.6 Luna)",
+      "source": "https://deploymentsafety.openai.com/gpt-6-october/gpt-6-october.pdf"
+    },
+    {
+      "avant": "| AA Coding Agent Index[2](#source-2) | 22 sept. 2026 | max | Sept. / Codex (v. non préc.) | 41 (−2 pts vs 5.6) | DeepSWE 64 % ; SWE-Atlas 44 %[2](#source-2) |",
+      "apres": "| AA Coding Agent Index[2](#source-2) | 22 sept. 2026 / déc. 2026 (v2.1) | max | Sept. / Codex (v. non préc.) ; v2.1 : Codex CLI 0.154.0 | 41 (−2 pts vs 5.6, version antérieure non comparable) ; 25,9 (v2.1, 0,19 USD/tâche) | DeepSWE 64 % ; SWE-Atlas 44 % (sept. 2026) / 38,4 % (v2.1 déc. 2026)[2](#source-2) |",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "| Kodus CodeReviewBench[13](#source-13) | 30 nov. 2026 |",
+      "apres": "| Kodus CodeReviewBench[13](#source-13) | 7 nov. 2026 |",
+      "source": "https://codereviewbench.com/model/gpt-6-luna"
+    },
+    {
+      "avant": "| 384K – 512K[12](#source-12) | Non documenté | 57 % ; 26 % | Non documenté | Non documenté | Échecs silencieux répétés[12](#source-12) |",
+      "apres": "| 384K – 512K[12](#source-12) | Non documenté | 57 % ; 26 % | Non documenté (cellules absentes du tableau texte ; l'auteur écrit « at 93% or better at every length » jusqu'à 512K) | Non documenté | Échecs silencieux répétés[12](#source-12) |",
+      "source": "https://egordmitriev.dev/blog/2026-09-27-is-half-your-context-window-still-marketing"
+    },
+    {
+      "avant": "recul à 41 sur le Coding Agent Index,",
+      "apres": "recul à 41 sur l'ancienne version du Coding Agent Index (non comparable à la v2.1, où Codex CLI 0.154.0 à max obtient 25,9 pour 0,19 USD/tâche),",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "SWE-Atlas-QnA recule à 44 % (−5 points face à GPT-5.6 Luna, Artificial Analysis, 22 septembre 2026),",
+      "apres": "SWE-Atlas-QnA recule à 44 % sur le run de septembre 2026 (−5 points face à GPT-5.6 Luna, Artificial Analysis ; 38,4 % en v2.1 décembre 2026),",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "Effort conseillé : none ou low (ou POST /v1/decisions) pour l'extraction mécanique et le triage ; high dès qu'il y a des calculs, des contraintes croisées ou une exploration de dépôt en sous-agent Codex[27](#source-27).",
+      "apres": "Effort conseillé : low ou POST /v1/decisions pour l'extraction mécanique et le triage (attention : none entraîne un surcoût ×32 sur AA v5.1, soit 0,16 USD contre ~0,005 USD à low) ; dans Codex, éviter none/low/medium et utiliser high minimum dès qu'il y a des calculs, des contraintes croisées ou une exploration de dépôt en sous-agent[27](#source-27).",
+      "source": "https://artificialanalysis.ai/models/gpt-6-luna"
+    },
+    {
+      "avant": "mis à jour le 30 novembre 2026), testé au réglage par défaut d'OpenAI",
+      "apres": "mis à jour le 7 novembre 2026), testé au réglage par défaut d'OpenAI",
+      "source": "https://codereviewbench.com/model/gpt-6-luna"
+    },
+    {
+      "avant": "1442702))[11](#source-11) | Codex CLI 0.178.0, 0.179.0 | Ouvert (sans réponse) |",
+      "apres": "1442702))[11](#source-11) | Codex CLI 0.178.0, 0.179.0 | Ouvert (retour isolé, un seul utilisateur, sans réponse d'OpenAI) |",
+      "source": "https://community.openai.com/t/1442702"
+    },
+    {
+      "avant": "[#43864](https://github.com/openai/codex/issues/43864))[166](#source-166) | Codex CLI, VPS, VS Code | Non confirmé |",
+      "apres": "[#43864](https://github.com/openai/codex/issues/43864))[166](#source-166) | Codex CLI, VPS, VS Code | Ouvert (vérifié 28 déc. 2026) |",
+      "source": "https://github.com/openai/codex/issues/61367"
+    },
+    {
+      "avant": "**ne s'applique pas à Codex lorsque vous êtes connecté avec un compte ChatGPT**, contrairement à l'API[23](#source-23).",
+      "apres": "**ne s'applique pas à Codex pour les comptes ChatGPT Enterprise/Edu**, contrairement à l'API (aucune règle officielle propre à Luna n'est publiée pour Plus/Pro)[23](#source-23).",
+      "source": "https://help.openai.com/en/articles/11481834-chatgpt-rate-card-for-enterprise-and-edu-credit-based-pricing"
+    },
+    {
+      "avant": "après une commande vide dans codex exec (#68586 et escalade 1442702)[11](#source-11)",
+      "apres": "après une commande vide dans codex exec (#68586 et retour isolé 1442702, un seul utilisateur, sans réponse d'OpenAI)[11](#source-11)",
+      "source": "https://community.openai.com/t/1442702"
+    },
+    {
+      "avant": "nettement moins d'hallucinations (~40 % contre 77 %)",
+      "apres": "nettement moins d'hallucinations (~40 % contre 79,3 % sur AA-Omniscience v1.1)",
+      "source": "https://artificialanalysis.ai/models/gpt-6-luna"
+    },
+    {
+      "avant": "Le contrôle lexical (mots partagés) se maintient entre 93 % et 100 % jusqu'à 224K[12](#source-12).",
+      "apres": "Le contrôle lexical (mots partagés) se maintient entre 93 % et 100 % jusqu'à 224K ; l'auteur écrit « at 93% or better at every length » jusqu'à 512K (les cellules lexicales 384K/512K étant absentes du tableau texte)[12](#source-12).",
+      "source": "https://egordmitriev.dev/blog/2026-09-27-is-half-your-context-window-still-marketing"
+    },
+    {
+      "avant": "Au réglage par défaut sur Kodus CodeReviewBench (30 novembre 2026, 30 PR, 250 bugs",
+      "apres": "Au réglage par défaut sur Kodus CodeReviewBench (7 novembre 2026, 30 PR, 250 bugs",
+      "source": "https://codereviewbench.com/model/gpt-6-luna"
+    },
+    {
+      "avant": "(SWE-Atlas-QnA à 44 %)[2](#source-2)",
+      "apres": "(SWE-Atlas-QnA à 44 % en sept. 2026 ; 38,4 % en v2.1 déc. 2026)[2](#source-2)",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "Une régression documentée du 16 au 18 décembre 2026 sur 0.178.0 et 0.179.0 (forum OpenAI 1442702, sans réponse éditeur)",
+      "apres": "Un retour isolé du 16 au 18 décembre 2026 sur 0.178.0 et 0.179.0 (forum OpenAI 1442702, un seul utilisateur, sans réponse d'OpenAI)",
+      "source": "https://community.openai.com/t/1442702"
+    },
+    {
+      "avant": "Dans Codex connecté avec un compte ChatGPT (quota inclus ou crédits), deux exemptions officielles s'appliquent :",
+      "apres": "Dans Codex connecté avec un compte ChatGPT Enterprise/Edu (quota inclus ou crédits ; aucune règle officielle propre à Luna pour Plus/Pro), deux exemptions officielles s'appliquent :",
+      "source": "https://help.openai.com/en/articles/11481834-chatgpt-rate-card-for-enterprise-and-edu-credit-based-pricing"
+    },
+    {
+      "avant": "| Comparer low et none[21](#source-21) ; high si calcul[92](#source-92) |",
+      "apres": "| Éviter none (surcoût ×32 : 0,16 USD vs ~0,005 USD à low)[21](#source-21) ; dans Codex, éviter none/low/medium (high min)[92](#source-92) |",
+      "source": "https://artificialanalysis.ai/models/gpt-6-luna"
+    },
+    {
+      "avant": "| Pas d'écritures cache ni surtaxe > 272K ; entraînement par défaut",
+      "apres": "| Pas d'écritures cache ni surtaxe > 272K (Enterprise/Edu uniquement ; aucune règle officielle propre à Luna pour Plus/Pro) ; entraînement par défaut",
+      "source": "https://help.openai.com/en/articles/11481834-chatgpt-rate-card-for-enterprise-and-edu-credit-based-pricing"
+    },
+    {
+      "avant": "L'annonce primaire d'OpenAI (22 septembre 2026) donne 2,8 % pour GPT-6 Luna, 1,3 % pour GPT-5.6 Luna et 10,4 % pour GPT-6 Sol[37](#source-37), alors qu'une synthèse secondaire (lmspedia.org) attribue 1,3 % à GPT-6 Sol[82](#source-82). Explication : probable confusion entre GPT-5.6 Luna et GPT-6 Sol dans la synthèse secondaire ; la source primaire OpenAI prévaut.",
+      "apres": "Selon la System Card d'OpenAI (gpt-6-astra), GPT-6 Luna obtient 2,8 %, GPT-6 Sol 1,3 %, GPT-5.6 Luna 9,5 % et GPT-5.6 Sol 10,4 %[37](#source-37) (la synthèse lmspedia.org avait donc raison d'attribuer 1,3 % à GPT-6 Sol[82](#source-82)).",
+      "source": "https://deploymentsafety.openai.com/gpt-6-astra"
+    }
+  ]
 }

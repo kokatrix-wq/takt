@@ -1,0 +1,145 @@
+{
+  "note": "Corrections factuelles vérifiées sur le dossier kimi-k3.1-pro, relues à chaque import.",
+  "textCorrections": [
+    {
+      "avant": "v5.1 avec 43,1 points au 22 décembre 2026",
+      "apres": "v5.1.1 avec 43,2 points au 22 décembre 2026",
+      "source": "https://artificialanalysis.ai/models/kimi-k3-1-pro"
+    },
+    {
+      "avant": "et 40,8 minutes par tâche sur Artificial Analysis",
+      "apres": "et 40,7 minutes par tâche sur Artificial Analysis",
+      "source": "https://artificialanalysis.ai/models/kimi-k3-1-pro"
+    },
+    {
+      "avant": "| AA Intelligence Index v5.1 (18–22 déc. 2026) | 43,1 (43) |",
+      "apres": "| AA Intelligence Index v5.1.1 (18–22 déc. 2026) | 43,2 (43) |",
+      "source": "https://artificialanalysis.ai/models/kimi-k3-1-pro"
+    },
+    {
+      "avant": "4,55 à 4,59 USD/tâche ; 40,8 min[1](#source-1)",
+      "apres": "4,55 à 4,59 USD/tâche ; 40,7 min[1](#source-1)",
+      "source": "https://artificialanalysis.ai/models/kimi-k3-1-pro"
+    },
+    {
+      "avant": "| 1 461–1 483 / 1 681 | WebDev 16e/61 (2e ouvert) |",
+      "apres": "| 1 461–1 483 / 1 682 Elo | WebDev 26e (23 déc.) |",
+      "source": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+    },
+    {
+      "avant": "### Comprendre la baisse de 55,1 à 43,1 sur Artificial Analysis",
+      "apres": "### Comprendre la baisse de 55,1 à 43,2 sur Artificial Analysis",
+      "source": "https://artificialanalysis.ai/models/kimi-k3-1-pro"
+    },
+    {
+      "avant": "et 43,1 sur v5.1 le 18 décembre",
+      "apres": "et 43,2 sur v5.1.1",
+      "source": "https://artificialanalysis.ai/models/kimi-k3-1-pro"
+    },
+    {
+      "avant": "84,9 % sur Vibe Code Bench v1.1 (devant Qwen4-Max à 74,05 % sur v1.1.1)",
+      "apres": "71,46 % sur Vibe Code Bench v1.1.1 (derrière Qwen4 Max à 74,05 %)",
+      "source": "https://www.vals.ai/models/kimi_kimi-k3.1-pro"
+    },
+    {
+      "avant": "1 681 à 1 683 Elo sur LMArena WebDev (2e ouvert en décembre 2026)",
+      "apres": "1 682 Elo (26e au 23 déc.) sur Code Arena WebDev",
+      "source": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+    },
+    {
+      "avant": "(40,8 minutes par tâche sur AA)",
+      "apres": "(40,7 minutes par tâche sur AA)",
+      "source": "https://artificialanalysis.ai/models/kimi-k3-1-pro"
+    },
+    {
+      "avant": "(un timeout serveur à 2 heures reste facturé)",
+      "apres": "(un timeout serveur à 900 s en non-streaming reste facturé)",
+      "source": "https://platform.kimi.ai/docs/pricing/chat"
+    },
+    {
+      "avant": "| Kimi Code CLI [#6573](https://github.com/MoonshotAI/kimi-code/issues/6573) | Non précisée (déc. 2026) |",
+      "apres": "| Kimi Code CLI [#6573](https://github.com/MoonshotAI/kimi-code/issues/6573) | 2.10.1 (déc. 2026) |",
+      "source": "https://github.com/MoonshotAI/kimi-code/issues/6573"
+    },
+    {
+      "avant": "| Aucune (#6738 améliore le diagnostic ACP ; faire /compact tôt)[34](#source-34) |",
+      "apres": "| Aucune (#6738 améliore le diagnostic ACP ; faire /compact tôt)[34](#source-34) |\n| Kimi Code CLI [#4984](https://github.com/MoonshotAI/kimi-code/issues/4984) | k3.1-pro (1M) | Critique : la compaction auto à 85 % (~890K tokens) dépasse le mur passerelle de 2 MiB (~400–600K) ; HTTP 400 non reconnu comme overflow (client ne teste que 413), session bloquée | Ouvert (Critique) | Fixer max_input_size = 262144 sous [models.\"kimi-code/k3.1-pro\"] dans config.toml ou compacter tôt |",
+      "source": "https://github.com/MoonshotAI/kimi-code/issues/4984"
+    },
+    {
+      "avant": "| Fixer max_input_size = 262144 sous [models.\"kimi-code/k3.1-pro\"] dans config.toml ou compacter tôt |",
+      "apres": "| Fixer max_input_size = 262144 sous [models.\"kimi-code/k3.1-pro\"] dans config.toml ou compacter tôt |\n| Kimi Code CLI [#5216](https://github.com/MoonshotAI/kimi-code/issues/5216) | k3.1-pro / highspeed | À l'approche de la fenêtre déclarée, legalOutputCap / fillKimiMaxOutputTokens borne max_completion_tokens à 1 (consommé par le raisonnement), causant APIEmptyResponseError sur 5 essais | Ouvert (Élevée) | Exécuter /compact tôt ou ouvrir une nouvelle session |",
+      "source": "https://github.com/MoonshotAI/kimi-code/issues/5216"
+    },
+    {
+      "avant": "| Exécuter /compact tôt ou ouvrir une nouvelle session |",
+      "apres": "| Exécuter /compact tôt ou ouvrir une nouvelle session |\n| Kimi Code / Claude Code [#5943](https://github.com/MoonshotAI/kimi-code/issues/5943) | Claude Code 2.1.322+ | L'endpoint Anthropic (api.kimi.com/coding/v1/messages) rejette les blocs tool_addition dans un message system en HTTP 400 opaque | Ouvert (Élevée) | Figer la liste d'outils dès le début de session |",
+      "source": "https://github.com/MoonshotAI/kimi-code/issues/5943"
+    },
+    {
+      "avant": "| Figer la liste d'outils dès le début de session |",
+      "apres": "| Figer la liste d'outils dès le début de session |\n| Kimi Code / Claude Code [#6020](https://github.com/MoonshotAI/kimi-code/issues/6020) | Sessions 160K–420K | k3.1-pro émet parfois un appel d'outil dispatcher avec le nom seul sans arguments et répète cette forme tronquée | Ouvert (Élevée) | Garder des sessions plus courtes ; compacter ou ouvrir une nouvelle session |",
+      "source": "https://github.com/MoonshotAI/kimi-code/issues/6020"
+    },
+    {
+      "avant": "| Garder des sessions plus courtes ; compacter ou ouvrir une nouvelle session |",
+      "apres": "| Garder des sessions plus courtes ; compacter ou ouvrir une nouvelle session |\n| Kimi Code / Codex [#5335](https://github.com/MoonshotAI/kimi-code/issues/5335) | Responses API (max, stream=true) | Sur /coding/v1/responses, un appel d'outil est découpé en plusieurs items function_call dont les suivants ont name/call_id vides ; HTTP 400 au tour suivant | Ouvert (Élevée) | Privilégier Kimi Code CLI ou Chat Completions pour les longues boucles d'outils |",
+      "source": "https://github.com/MoonshotAI/kimi-code/issues/5335"
+    },
+    {
+      "avant": "| Privilégier Kimi Code CLI ou Chat Completions pour les longues boucles d'outils |",
+      "apres": "| Privilégier Kimi Code CLI ou Chat Completions pour les longues boucles d'outils |\n| kimi-cli [#2661](https://github.com/MoonshotAI/kimi-cli/issues/2661) | PyPI kimi-cli 1.51.0 (final) | Dépôt historique MoonshotAI/kimi-cli archivé et non maintenu : les installations existantes cesseront de fonctionner | Ouvert (Archivé, Élevée) | Migrer vers le binaire natif MoonshotAI/kimi-code |",
+      "source": "https://github.com/MoonshotAI/kimi-cli/issues/2661"
+    },
+    {
+      "avant": "| Migrer vers le binaire natif MoonshotAI/kimi-code |",
+      "apres": "| Migrer vers le binaire natif MoonshotAI/kimi-code |\n| Kimi Code CLI [#4581](https://github.com/MoonshotAI/kimi-code/issues/4581) | managed:kimi-code, k3.1-pro | ReadMediaFile crée une pièce jointe video_url sans erreur mais le modèle ne perçoit aucun contenu visuel (échec silencieux) | Ouvert (Moyenne) | Extraire les images clés avec ffmpeg et fournir des captures image |",
+      "source": "https://github.com/MoonshotAI/kimi-code/issues/4581"
+    },
+    {
+      "avant": "| Aucune ; éviter les images locales dans une longue session[193](#source-193) |",
+      "apres": "| Coller ou glisser l'image dans le message au lieu d'utiliser ReadMediaFile[193](#source-193) |",
+      "source": "https://github.com/MoonshotAI/kimi-code/issues/5201"
+    },
+    {
+      "avant": "429 prématuré sur Plus après 68–91 appels (#6562)",
+      "apres": "429 prématuré sur Plus après 68–96 appels (#6562)",
+      "source": "https://github.com/MoonshotAI/kimi-code/issues/6562"
+    },
+    {
+      "avant": "Qwen4-Max : 3,72 USD ;",
+      "apres": "Qwen4-Max : 3,65 USD ;",
+      "source": "https://artificialanalysis.ai/models/kimi-k3-1-pro"
+    },
+    {
+      "avant": "| AA Intelligence Index v5.1 (max) | 43,1 (43)[3](#source-3) | Obsolète (v4.3.2 : 43,6)[109](#source-109) | 39,2 (39)[4](#source-4) |",
+      "apres": "| AA Intelligence Index v5.1.1 (max) | 43,2 (43)[3](#source-3) | Obsolète (v4.3.2 : 43,6)[109](#source-109) | 39,4 (39)[4](#source-4) |",
+      "source": "https://artificialanalysis.ai/models/kimi-k3-1-pro"
+    },
+    {
+      "avant": "| 26,5 % / 3,72 USD[12](#source-12) |",
+      "apres": "| 26,5 % / 3,65 USD[12](#source-12) |",
+      "source": "https://artificialanalysis.ai/models/kimi-k3-1-pro"
+    },
+    {
+      "avant": "; 3,72 USD par tâche AA contre 4,59 USD",
+      "apres": "; 3,65 USD par tâche AA contre 4,55 USD",
+      "source": "https://artificialanalysis.ai/models/kimi-k3-1-pro"
+    },
+    {
+      "avant": "AA Intelligence Index v5.1 à 43,1)[3](#source-3)",
+      "apres": "AA Intelligence Index v5.1.1 à 43,2)[3](#source-3)",
+      "source": "https://artificialanalysis.ai/models/kimi-k3-1-pro"
+    },
+    {
+      "avant": "-   Scores Artificial Analysis Intelligence Index v5.1 et Coding Agent Index v2.1 pour les niveaux d'effort low et high de Kimi K3.1 Pro[12](#source-12).",
+      "apres": "-   Scores Artificial Analysis Intelligence Index v5.1.1 pour les niveaux d'effort low et high de Kimi K3.1 Pro (et Coding Agent Index v2.1 à low ; à high, le Coding Agent Index v2.1 est mesuré à 39,1 pour 2,50 $ et 23,4 min, soit −9,5 pts vs max)[12](#source-12).",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "193.  \\[Bug\\] Literal \"",
+      "apres": "193.  kimi code 400 bug · Issue #5201 - GitHub, [https://github.com/MoonshotAI/kimi-code/issues/5201](https://github.com/MoonshotAI/kimi-code/issues/5201)",
+      "source": "https://github.com/MoonshotAI/kimi-code/issues/5201"
+    }
+  ]
+}

@@ -17,7 +17,7 @@ Date de la recherche : 2 janvier 2027. Période couverte : juin 2026 au 2 janvie
 
 Règle injectable Takt proposée :
 
-mai-code-2.1 : privilégier Q&A dépôt/UI data, borner les tours (208/tâche), vérifier chaque commande terminal et l'ID modèle actif
+mai-code-2.1 : vérifie qu'il est proposé dans Copilot, réserve-le à la lecture de dépôt et aux lots bornés, contrôle chaque commande terminal
 
 ## 2. Identité, variantes, harnais et cycle de vie
 
@@ -57,7 +57,7 @@ MAI Code 2.1 ne doit pas non plus être confondu avec **GitHub Copilot Fusion**,
 
 | Outil / Harnais | Statut MAI Code 2.1 (2 janv. 2027) | Remarque vérifiée |
 | --- | --- | --- |
-| GitHub Copilot CLI | Mesuré (AA) / Accès interne uniquement | Seul harnais mesuré ; absent du changelog CLI jusqu'en v1.0.128[1](#source-1) |
+| GitHub Copilot CLI | Mesuré (AA) / Accès interne uniquement | Seul harnais mesuré ; absent du changelog CLI jusqu'en v1.0.128[1](#source-1). Bug ouvert [github/copilot-cli#5822](https://github.com/github/copilot-cli/issues/5822) (high, open, CLI 1.0.129-5) : sous-agents en arrière-plan parfois lancés sans outil (availableToolCount: 0), 2 échecs de connexion sur MAI Code 2.1 ; contournement : mode synchrone et vérifier totalToolCalls != 0 |
 | GitHub Copilot (IDE, app, cloud) | Non GA (promis « très bientôt ») | Signaux isolés d'Early Access ; erreur « not supported » dans VS Code[3](#source-3) |
 | API directe / Microsoft Foundry | Indisponible (promis « très bientôt ») | 0 fournisseur sur AA ; seul MAI Code 2 Flash figure sur Foundry[15](#source-15) |
 | OpenCode / OpenRouter | Indisponible | Absent d'OpenRouter ; héritage via compte Copilot non vérifié[3](#source-3) |
@@ -142,9 +142,9 @@ En complément des mesures Takt, l'évaluation indépendante d'Artificial Analys
 
 ![Graphique 1 — mai-code-2.1](/reports/modeles/mai-code-2.1/image1.png)
 
-*Correction du graphique : il affiche des valeurs arrondies. Valeurs exactes, dans l'ordre QnA / Terminal-Bench / FrontierCode : MAI Code 2 à 56,5 % / 26,8 % / 33,7 %, Claude Opus 5.6 high à 57,8 % / 64,7 % / 53,7 %. L'écart de MAI Code 2.1 sur Terminal-Bench 4.1 est de +26,8 points, et non +26,5.*
+*Correction du graphique : il affiche des valeurs arrondies. Valeurs exactes, dans l'ordre QnA / Terminal-Bench / FrontierCode : MAI Code 2 à 56,5 % / 26,8 % / 33,7 %, Claude Opus 5.6 high à 57,8 % / 64,7 % / 53,7 %. L'écart de MAI Code 2.1 sur Terminal-Bench 4.1 est de +26,8 points d'après les valeurs non arrondies (+26,7 sur les valeurs arrondies du tableau, 53,5 − 26,8), et non +26,5.*
 
-La ventilation par sous-benchmark montre que le saut de MAI Code 2.1 par rapport à MAI Code 2 repose d'abord sur la correction de la faiblesse terminal (+26,8 points sur Terminal-Bench 4.1) puis sur un renforcement notable de la lecture de code (+11,3 points sur SWE-Atlas-QnA-AA), tandis que le gain sur l'ingénierie multi-fichiers reste plus modéré (+5,5 points sur FrontierCode-AA 2.0)[5](#source-5).
+La ventilation par sous-benchmark montre que le saut de MAI Code 2.1 par rapport à MAI Code 2 repose d'abord sur la correction de la faiblesse terminal (+26,8 points non arrondis sur Terminal-Bench 4.1, soit +26,7 sur 53,5 − 26,8) puis sur un renforcement notable de la lecture de code (+11,3 points non arrondis sur SWE-Atlas-QnA-AA, soit +11,2 sur 67,7 − 56,5), tandis que le gain sur l'ingénierie multi-fichiers reste plus modéré (+5,5 points sur FrontierCode-AA 2.0)[5](#source-5).
 
 ### Ventilation détaillée sur Code Arena WebDev
 
@@ -246,7 +246,7 @@ Le modèle n'étant pas ouvert en dehors de l'écosystème Microsoft et GitHub, 
 
 ### Tableau des issues GitHub vérifiables
 
-Une seule issue GitHub publique documente directement un comportement de **MAI Code 2.1** : le fil de microsoft/waza#1553 (qui porte sur un bug de l'outil waza, mais où un relecteur appelé comme mai-code-2 se présente comme mai-code-2.1). Les quatre autres entrées ci-dessous concernent le harnais GitHub Copilot CLI, son pare-feu Actions et l'API Responses Copilot sur la **lignée MAI Code 2** ; elles sont séparées explicitement afin de ne jamais imputer un défaut de la version 2.0 à la version 2.1, tout en documentant les contraintes du harnais hôte.
+Deux issues GitHub publiques concernent **MAI Code 2.1** : le fil de microsoft/waza#1553 (bug de l'outil waza, où un relecteur appelé comme mai-code-2 se présente comme mai-code-2.1) et [github/copilot-cli#5822](https://github.com/github/copilot-cli/issues/5822) (high, open, Copilot CLI 1.0.129-5 : sous-agents en arrière-plan parfois lancés sans outil, availableToolCount: 0, 2 échecs de connexion sur MAI Code 2.1 ; contournement : mode synchrone et vérifier totalToolCalls != 0). Les quatre autres entrées ci-dessous concernent le harnais GitHub Copilot CLI, son pare-feu Actions et l'API Responses Copilot sur la **lignée MAI Code 2** ; elles sont séparées explicitement afin de ne jamais imputer un défaut de la version 2.0 à la version 2.1, tout en documentant les contraintes du harnais hôte.
 
 | Dépôt, issue et lien | Modèle et harnais | Gravité / Statut (2 janv. 2027) | Versions (touchée / corrigée) | Symptôme exact | Contournement documenté |
 | --- | --- | --- | --- | --- | --- |
@@ -325,7 +325,7 @@ Rédigez les consignes en **anglais**, langue optimisée à la sortie sur la fam
 
 ### Règle injectable Takt
 
-mai-code-2.1 : privilégier Q&A dépôt/UI data, borner les tours (208/tâche), vérifier chaque commande terminal et l'ID modèle actif
+mai-code-2.1 : vérifie qu'il est proposé dans Copilot, réserve-le à la lecture de dépôt et aux lots bornés, contrôle chaque commande terminal
 
 ## 12. Limites intrinsèques, fiabilité et sécurité
 
@@ -501,7 +501,7 @@ Deux risques concrets ressortent du dossier : un doute sur le modèle réellemen
 93.  GitHub Copilot CLI, [https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-cli](https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-cli)
 94.  Microsoft Copilot context window in 2027: 128K to 1M tokens by, [https://www.datastudios.org/post/microsoft-copilot-context-window-explained-token-limits-memory-behavior](https://www.datastudios.org/post/microsoft-copilot-context-window-explained-token-limits-memory-behavior)
 95.  ChatGPT vs GitHub Copilot for Coding - What the tech, [https://whathetech.net/ai-compare/chatgpt-vs-github-copilot](https://whathetech.net/ai-compare/chatgpt-vs-github-copilot)
-96.  [unknown\_url](http://docs.google.com/unknown_url)
+96.  [Artificial Analysis — Coding Agent Index](https://artificialanalysis.ai/agents/coding-agents)
 97.  Option for 1-hour prompt cache TTL for Claude models (5-minute, [https://github.com/github/copilot-cli/issues/5220](https://github.com/github/copilot-cli/issues/5220)
 98.  Le code MAI 2.1 de Microsoft obtient un score de 53 sur l'Index des, [https://www.reddit.com/r/GithubCopilot/comments/1yhrsxh/microsofts\_mai\_code\_21\_scores\_53\_on\_the\_coding/?tl=fr](https://www.reddit.com/r/GithubCopilot/comments/1yhrsxh/microsofts_mai_code_21_scores_53_on_the_coding/?tl=fr)
 99.  GPT-6.3 Astra (Max) - Image-to-WebDev - Arena AI, [https://arena.ai/leaderboard/code/image-to-webdev/models/gpt-6.3-astra-max-4tlc](https://arena.ai/leaderboard/code/image-to-webdev/models/gpt-6.3-astra-max-4tlc)

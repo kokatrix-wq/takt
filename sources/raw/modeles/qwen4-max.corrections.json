@@ -2,5 +2,62 @@
   "note": "Texte des petites images que l'export Google Docs a créées en prenant « $…$ » pour une formule. Clé : SHA-256 de l'image.",
   "inlineImages": {
     "ac26161501c19aa865510da8188f505a1b42408ee6ac25ceed79ea4d5cf11b61": "$4/$"
-  }
+  },
+  "textCorrections": [
+    {
+      "avant": "45,2 % sur Terminal-Bench 4.1 (mini-swe-agent, xhigh)",
+      "apres": "45,2 % sur Terminal-Bench 4.1 (mini-swe-agent, xhigh ; 49,49 % ± 5,49 chez Vals AI avec aussi mini-SWE-agent, 49,5 % chez AA)",
+      "source": "https://www.vals.ai/benchmarks/terminal-bench-4-1"
+    },
+    {
+      "avant": "| 39 (39,2) | #47/73 (médiane 43) |",
+      "apres": "| 39 (39,4) | #47/73 (médiane 47) |",
+      "source": "https://artificialanalysis.ai/models/qwen4-max"
+    },
+    {
+      "avant": "| Terminal-Bench 4.1 officiel[1](#source-1) | 16 nov. | qwen4-max, xhigh, mini-swe-agent | 45,2 % (±3,5) | #20/58 (Opus 5.6 : 70,3 %) | 1 300 USD (run), 11,6 Md tok. |",
+      "apres": "| Terminal-Bench 4.1 officiel[1](#source-1) | 16 nov. | qwen4-max, xhigh, mini-swe-agent | 45,2 % (±3,5) | #20/58 (Opus 5.6 : 70,3 %) | 1 300 USD (run), 11,6 Md tok. (Vals AI utilise aussi mini-SWE-agent : 49,49 % ± 5,49, #18/51, 3,90 USD, 1 h 15) |",
+      "source": "https://www.vals.ai/benchmarks/terminal-bench-4-1"
+    },
+    {
+      "avant": "| Terminal-Bench 4.1 (AA / Vals)[2](#source-2) | Déc. | qwen4-max, xhigh (via OpenRouter) | 49,5 % | Écart harnais vs 45,2 % | Non documenté |",
+      "apres": "| Terminal-Bench 4.1 (AA / Vals)[2](#source-2) | Déc. | qwen4-max, xhigh (AA ; Vals : mini-SWE-agent) | 49,5 % (AA) / 49,49 % ± 5,49 (Vals) | #18/51 (Vals) — Vals utilise aussi mini-SWE-agent | 3,90 USD ; 1 h 15 (Vals) |",
+      "source": "https://www.vals.ai/benchmarks/terminal-bench-4-1"
+    },
+    {
+      "avant": "| Vals Index (Vals AI)[38](#source-38) | 8 déc. (17 nov.) | qwen4-max, xhigh, harnais Vals | 61,66 % (63,2 %) | #15/47 (1er chinois ex æquo) | 9,33 USD/test (nov.) |",
+      "apres": "| Vals Index (Vals AI)[38](#source-38) | Live (17 nov.) | qwen4-max, xhigh, harnais Vals | 62,50 % ± 1,26 (63,2 % nov.) | #16/43 | 9,17 USD/test (live ; 9,33 USD nov.) |",
+      "source": "https://www.vals.ai/models/alibaba_qwen4-max"
+    },
+    {
+      "avant": "| Vibe Code Bench v1.1.1 (Vals)[10](#source-10) | 8 déc. | qwen4-max, xhigh, harnais Vals | 74,05 % (v1.1 : 86,7 %) | #18/55 | 41,40 USD / ~70 min (v1.1) |",
+      "apres": "| Vibe Code Bench v1.1.1 (Vals)[10](#source-10) | 8 déc. | qwen4-max, xhigh, harnais Vals | 74,05 % (v1.1 : 86,7 %) | #23/65 | 41,40 USD / ~70 min (v1.1.1) |",
+      "source": "https://www.vals.ai/benchmarks/vibe-code"
+    },
+    {
+      "avant": "(45,2 % sous mini-swe-agent, 49,5 % sous les harnais AA/Vals)",
+      "apres": "(45,2 % sur tbench.ai, 49,5 % chez AA et 49,49 % ± 5,49 #18/51 chez Vals AI pour 3,90 USD et 1 h 15, qui utilise aussi mini-SWE-agent — l'écart ne s'explique donc pas par le seul harnais)",
+      "source": "https://www.vals.ai/benchmarks/terminal-bench-4-1"
+    },
+    {
+      "avant": "| Qwen Code [#17086](https://github.com/QwenLM/qwen-code/issues/17086) | Fuite serveur d'une règle interne chinoise routify dans le contexte[56](#source-56) | 0.27.2 (preview) | Fermé / corrigé | Corrigé côté serveur pendant la préversion[56](#source-56) |",
+      "apres": "| Qwen Code [#17086](https://github.com/QwenLM/qwen-code/issues/17086) | Fuite serveur d'une règle interne chinoise routify dans le contexte[56](#source-56) | 0.27.2 (preview) | Fermé / corrigé | Corrigé côté serveur pendant la préversion[56](#source-56) |\n| Qwen Code [#21121](https://github.com/QwenLM/qwen-code/issues/21121) | Au-delà de low, l'auto-compaction envoie thinking_budget avec sortie limitée à 20 000 tokens (HTTP 400 sans repli) ; seuil à 850 000 sur 1M | 0.30.5 (qwen4-max) | Corrigé (high) | PR #21131 fusionnée (18 déc. 2026) ; sinon autoCompactThreshold à 0.2, /compress-fast ou /effort low |",
+      "source": "https://github.com/QwenLM/qwen-code/issues/21121"
+    },
+    {
+      "avant": "| PR #21131 fusionnée (18 déc. 2026) ; sinon autoCompactThreshold à 0.2, /compress-fast ou /effort low |",
+      "apres": "| PR #21131 fusionnée (18 déc. 2026) ; sinon autoCompactThreshold à 0.2, /compress-fast ou /effort low |\n| Qwen Code [#21290](https://github.com/QwenLM/qwen-code/issues/21290) | HTTP 400 data_inspection_failed (modération serveur) répété empêchant de reprendre un Goal existant | 0.29.10 (qwen4-max) | **Ouvert** (medium) | Passer en 0.30.6+ puis /rewind avant le tour rejeté ou ouvrir une nouvelle session Goal |",
+      "source": "https://github.com/QwenLM/qwen-code/issues/21290"
+    },
+    {
+      "avant": "45,2 % (±3,5) sur le classement officiel Terminal-Bench 4.1 (mini-swe-agent, xhigh) et 49,5 % sur AA/Vals",
+      "apres": "45,2 % (±3,5) sur le classement officiel Terminal-Bench 4.1 (mini-swe-agent, xhigh), 49,5 % sur AA et 49,49 % ± 5,49 (#18/51, 3,90 USD, 1 h 15) chez Vals AI qui utilise aussi mini-SWE-agent",
+      "source": "https://www.vals.ai/benchmarks/terminal-bench-4-1"
+    },
+    {
+      "avant": "| Harnais (mini-swe-agent vs harnais AA/Vals), sous-ensembles et protocoles différents. |",
+      "apres": "| Vals AI (49,49 % ± 5,49, #18/51, 3,90 USD, 1 h 15) utilise aussi mini-SWE-agent : l'écart face à 45,2 % ne s'explique donc pas par le seul harnais (marges d'erreur et protocoles distincts). |",
+      "source": "https://www.vals.ai/benchmarks/terminal-bench-4-1"
+    }
+  ]
 }

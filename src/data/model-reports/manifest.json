@@ -8,7 +8,7 @@
       "researchedAt": "2026-12-26",
       "releaseDate": "2026-11-09",
       "lineCount": 662,
-      "wordCount": 15312,
+      "wordCount": 15371,
       "tableCount": 11,
       "imageCount": 3,
       "images": [
@@ -36,7 +36,7 @@
       "researchedAt": "2026-12-26",
       "releaseDate": "2026-10-07",
       "lineCount": 711,
-      "wordCount": 16962,
+      "wordCount": 17018,
       "tableCount": 15,
       "imageCount": 2,
       "images": [
@@ -59,7 +59,7 @@
       "researchedAt": "2026-12-27",
       "releaseDate": "2026-09-22",
       "lineCount": 734,
-      "wordCount": 17496,
+      "wordCount": 17543,
       "tableCount": 13,
       "imageCount": 4,
       "images": [
@@ -92,7 +92,7 @@
       "researchedAt": "2026-12-27",
       "releaseDate": "2026-09-28",
       "lineCount": 769,
-      "wordCount": 16451,
+      "wordCount": 16460,
       "tableCount": 14,
       "imageCount": 3,
       "images": [
@@ -120,7 +120,7 @@
       "researchedAt": "2026-12-25",
       "releaseDate": "2026-10-28",
       "lineCount": 606,
-      "wordCount": 14363,
+      "wordCount": 14452,
       "tableCount": 11,
       "imageCount": 3,
       "images": [
@@ -148,7 +148,7 @@
       "researchedAt": "2026-12-27",
       "releaseDate": "2026-11-12",
       "lineCount": 609,
-      "wordCount": 14803,
+      "wordCount": 14839,
       "tableCount": 9,
       "imageCount": 3,
       "images": [
@@ -175,8 +175,8 @@
       "sourceFile": "gemini-4-neon.zip",
       "researchedAt": "2026-12-26",
       "releaseDate": "2026-11-18",
-      "lineCount": 645,
-      "wordCount": 16645,
+      "lineCount": 646,
+      "wordCount": 16744,
       "tableCount": 10,
       "imageCount": 3,
       "images": [
@@ -204,7 +204,7 @@
       "researchedAt": "2026-12-26",
       "releaseDate": "2026-09-22",
       "lineCount": 693,
-      "wordCount": 15040,
+      "wordCount": 15264,
       "tableCount": 12,
       "imageCount": 4,
       "images": [
@@ -237,7 +237,7 @@
       "researchedAt": "2026-12-25",
       "releaseDate": "2026-10-26",
       "lineCount": 722,
-      "wordCount": 15769,
+      "wordCount": 15875,
       "tableCount": 10,
       "imageCount": 3,
       "images": [
@@ -265,7 +265,7 @@
       "researchedAt": "2026-12-26",
       "releaseDate": "2026-11-17",
       "lineCount": 686,
-      "wordCount": 15404,
+      "wordCount": 15490,
       "tableCount": 12,
       "imageCount": 3,
       "images": [
@@ -293,7 +293,7 @@
       "researchedAt": "2026-12-26",
       "releaseDate": "2026-09-21",
       "lineCount": 712,
-      "wordCount": 16821,
+      "wordCount": 16868,
       "tableCount": 10,
       "imageCount": 3,
       "images": [
@@ -320,8 +320,8 @@
       "sourceFile": "kimi-k3.1-pro.zip",
       "researchedAt": "2026-12-26",
       "releaseDate": "2026-10-24",
-      "lineCount": 792,
-      "wordCount": 18179,
+      "lineCount": 799,
+      "wordCount": 18526,
       "tableCount": 16,
       "imageCount": 4,
       "images": [
@@ -354,7 +354,7 @@
       "researchedAt": "2027-01-02",
       "releaseDate": null,
       "lineCount": 537,
-      "wordCount": 11071,
+      "wordCount": 11175,
       "tableCount": 17,
       "imageCount": 3,
       "images": [
@@ -381,8 +381,8 @@
       "sourceFile": "muse-ember-1-1.zip",
       "researchedAt": "2027-01-02",
       "releaseDate": "2026-12-08",
-      "lineCount": 667,
-      "wordCount": 14271,
+      "lineCount": 670,
+      "wordCount": 14466,
       "tableCount": 17,
       "imageCount": 4,
       "images": [
@@ -415,7 +415,7 @@
       "researchedAt": "2026-12-27",
       "releaseDate": "2026-10-12",
       "lineCount": 576,
-      "wordCount": 13168,
+      "wordCount": 13222,
       "tableCount": 9,
       "imageCount": 3,
       "images": [
@@ -442,8 +442,8 @@
       "sourceFile": "qwen4-max.zip",
       "researchedAt": "2026-12-26",
       "releaseDate": "2026-11-16",
-      "lineCount": 667,
-      "wordCount": 14164,
+      "lineCount": 669,
+      "wordCount": 14376,
       "tableCount": 15,
       "imageCount": 3,
       "images": [

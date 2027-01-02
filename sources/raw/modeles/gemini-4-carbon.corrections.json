@@ -1,0 +1,110 @@
+{
+  "note": "Corrections factuelles vérifiées à la source (seuil de cache, CWE-bench v1/v2, tickets agy #1609/#1613/#2199, hit rate Orchestrator, scores AA TB 4.1 et TB-Science, URL AA, exécuteur Orchestrator).",
+  "textCorrections": [
+    {
+      "avant": "inférieur à 20,8 %[25](#source-25).",
+      "apres": "inférieur à 26,3 %[25](#source-25).",
+      "source": "https://aistudio.google.com/docs/changelog.md"
+    },
+    {
+      "avant": "Le calcul direct sur ces multiplicateurs (0,25 divisé par 1,20) fixe le seuil de rentabilité à **20,8 % de taux de succès cache**",
+      "apres": "Le calcul direct sur ces multiplicateurs (0,25 / (1,00 − 0,05) = 0,25 / 0,95) fixe le seuil de rentabilité à **26,3 % de taux de succès cache**",
+      "source": "https://aistudio.google.com/docs/changelog.md"
+    },
+    {
+      "avant": "les trois tests cybersécurité reflètent le modèle **sans garde-fous** via Fairwind",
+      "apres": "SEC-bench Pro et ExploitGym reflètent le modèle **sans garde-fous** via Fairwind ; CWE-bench v1 provient du classement public indépendant Collinear (Antigravity, high, 28 oct. 2026)",
+      "source": "https://cwe-bench.collinear.ai/v1"
+    },
+    {
+      "avant": "| CWE-bench v1 (Fairwind) | Correctifs CWE | 71,0 % | 68,0 % | GPT-6 Astra : 68,0 % ; Opus 5.5 : 67,0 % |",
+      "apres": "| CWE-bench v1 (public Collinear, Antigravity, high, 28 oct. 2026) | Correctifs CWE | 71,0 % | 68,0 % | GPT-6 Astra : 68,0 % ; Opus 5.5 : 67,0 % |",
+      "source": "https://cwe-bench.collinear.ai/v1"
+    },
+    {
+      "avant": "(88,2 % sur SEC-bench Pro, 54,8 % sur ExploitGym, 71,0 % sur CWE-bench v1) ont été mesurés **sans garde-fous** dans le cadre Fairwind[27](#source-27).",
+      "apres": "(88,2 % sur SEC-bench Pro, 54,8 % sur ExploitGym) ont été mesurés **sans garde-fous** dans le cadre Fairwind[27](#source-27) ; **CWE-bench v1** (71,0 %) provient du classement public indépendant Collinear (Antigravity, high, 28 oct. 2026).",
+      "source": "https://cwe-bench.collinear.ai/v1"
+    },
+    {
+      "avant": "Sur **CWE-bench v1** (120 tâches privées, 73 CWE), Carbon affiche **71,0 %** selon Google, mesuré **sans garde-fous** dans le cadre Fairwind[27](#source-27).",
+      "apres": "Sur **CWE-bench v1** (120 tâches, 73 CWE), Carbon affiche **71,0 %** sur le classement public indépendant Collinear (Antigravity, high, 28 oct. 2026)[27](#source-27).",
+      "source": "https://cwe-bench.collinear.ai/v1"
+    },
+    {
+      "avant": "Sur CWE-bench v2 (16 décembre 2026), Carbon (67,3 % pass@1)",
+      "apres": "Sur CWE-bench v2 (24 décembre 2026), Carbon (67,3 % pass@1)",
+      "source": "https://cwe-bench.collinear.ai/"
+    },
+    {
+      "avant": "| CWE-bench v2 (250 tâches) | High (4 rollouts, 1 h max) | Antigravity | 16/12/2026 |",
+      "apres": "| CWE-bench v2 (250 tâches) | High (4 rollouts, 1 h max) | Antigravity | 24/12/2026 |",
+      "source": "https://cwe-bench.collinear.ai/"
+    },
+    {
+      "avant": "CWE-bench v2 au 16 décembre 2026 ; Argon étant déprécié",
+      "apres": "CWE-bench v2 au 24 décembre 2026 ; Argon étant déprécié",
+      "source": "https://cwe-bench.collinear.ai/"
+    },
+    {
+      "avant": "vérificateurs déterministes, 16 décembre 2026, Antigravity High), Carbon atteint",
+      "apres": "vérificateurs déterministes, 24 décembre 2026, Antigravity High), Carbon atteint",
+      "source": "https://cwe-bench.collinear.ai/"
+    },
+    {
+      "avant": "| HTTP 400 THINKING\\_LEVEL\\_XHIGH en Orchestrator | [GitHub #1609](https://github.com/google-antigravity/antigravity-cli/issues/1609), [GitHub #1642](https://github.com/google-antigravity/antigravity-cli/issues/1642)[118](#source-118) | App v2.32.1–2.33.0, CLI Linux/macOS (17–19/11) | **Corrigé** (19/11/2026)[43](#source-43) | Serveur 19/11/2026[43](#source-43) | Échec immédiat à ExitPlanMode[119](#source-119) |",
+      "apres": "| HTTP 400 THINKING\\_LEVEL\\_XHIGH en Orchestrator | [GitHub #1609](https://github.com/google-antigravity/antigravity-cli/issues/1609), [GitHub #1642](https://github.com/google-antigravity/antigravity-cli/issues/1642)[118](#source-118) | App v2.32.1–2.33.0, CLI Linux/macOS (17–19/11) | **Ouvert** (correctif client agy 1.5.17 confirmé par le mainteneur manirajc le 26/11)[118](#source-118) | agy 1.5.17 (26/11/2026 ; pas uniquement serveur 19/11)[118](#source-118) | Échec immédiat à ExitPlanMode[119](#source-119) |",
+      "source": "https://github.com/google-antigravity/antigravity-cli/issues/1609"
+    },
+    {
+      "avant": "| Actions annoncées « faites » sans appel d'outil | [GitHub #1613](https://github.com/google-antigravity/antigravity-cli/issues/1613), [GitHub #1616](https://github.com/google-antigravity/antigravity-cli/issues/1616)[32](#source-32) | App v2.32.1, agy 1.5.10–1.5.12 (17–19/11) | **Ouvert** (atténué le 19/11)[33](#source-33) | Partiel (serveur 19/11/2026)[44](#source-44) | Faux rapports de dispatch/exécution[33](#source-33) |",
+      "apres": "| Actions annoncées « faites » sans appel d'outil | [GitHub #1613](https://github.com/google-antigravity/antigravity-cli/issues/1613), [GitHub #1616](https://github.com/google-antigravity/antigravity-cli/issues/1616)[32](#source-32) | App v2.32.1, agy 1.5.10–1.5.12 (17–19/11) | **Ouvert** (0 réponse mainteneur sur #1613)[33](#source-33) | Aucune confirmée pour #1613[33](#source-33) | Faux rapports de dispatch/exécution[33](#source-33) |",
+      "source": "https://github.com/google-antigravity/antigravity-cli/issues/1613"
+    },
+    {
+      "avant": "Le correctif serveur du 19 novembre a fortement réduit le symptôme, mais le ticket #1613 reste ouvert",
+      "apres": "Le ticket #1613 reste ouvert avec 0 réponse mainteneur et aucun correctif serveur confirmé pour ce ticket",
+      "source": "https://github.com/google-antigravity/antigravity-cli/issues/1613"
+    },
+    {
+      "avant": "un multiplicateur de quota caché de 3x (mesure A/B contrôlée)",
+      "apres": "un ratio de quota d'environ 3x (Carbon Low/High vs Neon High sur Pro, ≥ 2,13x sur Ultra selon antigravity-cli#2199 ouvert, non confirmé par Google)",
+      "source": "https://github.com/google-antigravity/antigravity-cli/issues/2199"
+    },
+    {
+      "avant": "| Ultra (bucket commun) / Carbon | High et Orchestrator | Multiplicateur **3,00x** le tarif API publié (vs 1,00x Flash/Hydrogen)[13](#source-13) | Nov. 2026 ; mesure A/B d'un utilisateur | Confirmé non linéaire par Google[13](#source-13) |",
+      "apres": "| Pro / Ultra (bucket commun) / Carbon | Low et High | ≈ **3x** vs Neon High sur Pro, ≥ **2,13x** sur Ultra ([antigravity-cli#2199](https://github.com/google-antigravity/antigravity-cli/issues/2199)) | Ticket ouvert ; mesure utilisateur | Non confirmé par Google |",
+      "source": "https://github.com/google-antigravity/antigravity-cli/issues/2199"
+    },
+    {
+      "avant": "un test A/B contrôlé (novembre 2026) mesure un multiplicateur de **3,00x** le tarif API publié sur le quota d'abonnement (contre 1,00x pour Hydrogen, Flash et les AI Credits payants)[13](#source-13)",
+      "apres": "un ticket ouvert ([antigravity-cli#2199](https://github.com/google-antigravity/antigravity-cli/issues/2199)) rapporte un ratio d'environ **3x** sur Pro et ≥ **2,13x** sur Ultra (Carbon Low/High vs Neon High), **non confirmé par Google**",
+      "source": "https://github.com/google-antigravity/antigravity-cli/issues/2199"
+    },
+    {
+      "avant": "(hit rate 34,8 %) et 75,3 % cumulé en Orchestrator[16](#source-16)",
+      "apres": "(hit rate 34,8 %) et un hit rate cumulé de 75,3 % (tombé depuis 94,5 %) en Orchestrator[16](#source-16)",
+      "source": "https://discuss.ai.google.dev/t/bug-quota-regression-orchestrator-carbon-plan-execute-handoffs-invalidate-kv-prefix-cache-cache-read-tokens-0-dropping-session-cache-hit-rate-from-94-5-to-75/200387"
+    },
+    {
+      "avant": "| Terminal-Bench-Science | Sciences en CLI | 64,8 % | 52,9 % | GPT-6 Astra : 63,3 % ; Opus 5.5 : 59,0 % |",
+      "apres": "| Terminal-Bench-Science | Sciences en CLI | 64,8 % (AA 0.1 : 65,7 %) | 52,9 % | GPT-6 Astra : 63,3 % ; Opus 5.5 : 59,0 % |",
+      "source": "https://artificialanalysis.ai/models/gemini-4-carbon"
+    },
+    {
+      "avant": "| 64,5 % (±3,2 %) ; Vals 64,1 %[4](#source-4) |",
+      "apres": "| 64,5 % (±3,2 %) ; Vals 64,1 % ; AA 66,7 %[4](#source-4) |",
+      "source": "https://artificialanalysis.ai/models/gemini-4-carbon"
+    },
+    {
+      "avant": "[https://artificialanalysis.ai/models/gemini-4-carbon/?utm\\_source=chatgpt.com](https://artificialanalysis.ai/models/gemini-4-carbon/?utm_source=chatgpt.com)",
+      "apres": "[https://artificialanalysis.ai/models/gemini-4-carbon](https://artificialanalysis.ai/models/gemini-4-carbon)",
+      "source": "https://artificialanalysis.ai/models/gemini-4-carbon"
+    },
+    {
+      "avant": "le mode Orchestrator (Carbon) avec exécuteur distinct (Hydrogen ou Neon)",
+      "apres": "le mode Orchestrator (Carbon) avec exécuteur distinct (Gemini Helium par défaut, Hydrogen en repli)",
+      "source": "https://antigravity.google/docs/models"
+    }
+  ]
+}

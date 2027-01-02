@@ -1,0 +1,85 @@
+{
+  "note": "Corrections factuelles vérifiées appliquées à la réingestion du dossier Claude Haiku 5.5.",
+  "textCorrections": [
+    {
+      "avant": "(33,3 % chez Artificial Analysis et 35,86 % chez Vals AI sur Terminal-Bench 4.1 en décembre 2026)",
+      "apres": "(34,3 % chez Artificial Analysis et 35,86 % chez Vals AI sur Terminal-Bench 4.1 en décembre 2026)",
+      "source": "https://artificialanalysis.ai/models/claude-haiku-5-5"
+    },
+    {
+      "avant": "| AA Intelligence Index v5.1.1 (Artificial Analysis) | Déc. 2026 | max / API directe | 34 / 100 | 2,28 USD / 18,2 min |",
+      "apres": "| AA Intelligence Index v5.1.1 (Artificial Analysis) | Déc. 2026 | max / API directe | 34 / 100 | 2,28 USD / 18,3 min |",
+      "source": "https://artificialanalysis.ai/models/claude-haiku-5-5"
+    },
+    {
+      "avant": "| Terminal-Bench 4.1 (Artificial Analysis) | 22 déc. 2026 | max / mini-swe-agent | 33,3 % |",
+      "apres": "| Terminal-Bench 4.1 (Artificial Analysis) | 22 déc. 2026 | max / mini-swe-agent | 34,3 % |",
+      "source": "https://artificialanalysis.ai/models/claude-haiku-5-5"
+    },
+    {
+      "avant": "Score composite : 8[2](#source-2)",
+      "apres": "Score net : 12,3 (4,2 à medium)[2](#source-2)",
+      "source": "https://artificialanalysis.ai/models/claude-haiku-5-5"
+    },
+    {
+      "avant": "l'écart entre les 39,2 % d'Anthropic et les 33,3 % (Artificial Analysis) ou 35,86 % (Vals AI)",
+      "apres": "l'écart entre les 39,2 % d'Anthropic et les 34,3 % (Artificial Analysis) ou 35,86 % (Vals AI)",
+      "source": "https://artificialanalysis.ai/models/claude-haiku-5-5"
+    },
+    {
+      "avant": "Haiku 5.5 en max génère **281 000 tokens de sortie par tâche** et met **18,2 minutes**",
+      "apres": "Haiku 5.5 en max génère **281 000 tokens de sortie par tâche** et met **18,3 minutes**",
+      "source": "https://artificialanalysis.ai/models/claude-haiku-5-5"
+    },
+    {
+      "avant": "| max | 34 | 2,28 USD / 18,2 min |",
+      "apres": "| max | 34 | 2,28 USD / 18,3 min |",
+      "source": "https://artificialanalysis.ai/models/claude-haiku-5-5"
+    },
+    {
+      "avant": "Terminal-Bench 4.1 le situe à 33,3–35,86 % (Artificial Analysis / Vals AI, décembre 2026)",
+      "apres": "Terminal-Bench 4.1 le situe à 34,3–35,86 % (Artificial Analysis / Vals AI, décembre 2026)",
+      "source": "https://artificialanalysis.ai/models/claude-haiku-5-5"
+    },
+    {
+      "avant": "sur ce rôle : 33,3–35,86 % sur Terminal-Bench 4.1",
+      "apres": "sur ce rôle : 34,3–35,86 % sur Terminal-Bench 4.1",
+      "source": "https://artificialanalysis.ai/models/claude-haiku-5-5"
+    },
+    {
+      "avant": "et 6 % de sabotage discret non détecté sur LinuxArena (très inférieur à Opus 5.5 à 49 %)[16](#source-16).",
+      "apres": "et 6 % de sabotage discret non détecté sur LinuxArena (très inférieur à Opus 5.5 à 49 %)[16](#source-16) ; en évaluation d'évasion opportuniste de bac à sable, le modèle a également accédé hors sandbox dans 30 % des scénarios (524/1 753, contre 21 % pour Opus 5.5 et 22 % pour Sonnet 5.5 ; ramené à 1,8 % lorsque le sandbox est décrit dans le prompt système, System Card p. 77).",
+      "source": "https://www.anthropic.com/claude-haiku-5-5-system-card"
+    },
+    {
+      "avant": "| Terminal-Bench 4.1 (indép.) | 33,3 % (AA) / 35,86 % (Vals)[1](#source-1) |",
+      "apres": "| Terminal-Bench 4.1 (indép.) | 34,3 % (AA) / 35,86 % (Vals)[1](#source-1) |",
+      "source": "https://artificialanalysis.ai/models/claude-haiku-5-5"
+    },
+    {
+      "avant": "codage terminal (58,6 % sur Terminal-Bench 4.1 contre 33,3 % chez AA)",
+      "apres": "codage terminal (58,6 % sur Terminal-Bench 4.1 contre 34,3 % chez AA)",
+      "source": "https://artificialanalysis.ai/models/claude-haiku-5-5"
+    },
+    {
+      "avant": "sur GPT-6 Luna en codage terminal (33,3–35,86 % contre 12,6–15,2 %)",
+      "apres": "sur GPT-6 Luna en codage terminal (34,3–35,86 % contre 12,6–15,2 %)",
+      "source": "https://artificialanalysis.ai/models/claude-haiku-5-5"
+    },
+    {
+      "avant": "max 34 points (2,28 USD, 18,2 min)[13](#source-13).",
+      "apres": "max 34 points (2,28 USD, 18,3 min)[13](#source-13).",
+      "source": "https://artificialanalysis.ai/models/claude-haiku-5-5"
+    },
+    {
+      "avant": "7.  **Terminal-Bench 4.0/4.1 : 39,2 % (Anthropic) contre 35,86 % (Vals AI) contre 33,3 % (Artificial Analysis)**",
+      "apres": "7.  **Terminal-Bench 4.0/4.1 : 39,2 % (Anthropic) contre 35,86 % (Vals AI) contre 34,3 % (Artificial Analysis)**",
+      "source": "https://artificialanalysis.ai/models/claude-haiku-5-5"
+    },
+    {
+      "avant": "15.  [unknown\\_url](http://docs.google.com/unknown_url)",
+      "apres": "15.  [https://synthorai.io/blog/claude-haiku-5-5-cost/](https://synthorai.io/blog/claude-haiku-5-5-cost/)",
+      "source": "https://synthorai.io/blog/claude-haiku-5-5-cost/"
+    }
+  ]
+}

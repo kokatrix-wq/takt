@@ -2,5 +2,137 @@
   "note": "Texte des petites images que l'export Google Docs a créées en prenant « $…$ » pour une formule. Clé : SHA-256 de l'image.",
   "inlineImages": {
     "8db9ac3e59596c94d498ba4844874a67f6e2a7f39c9f28cc234a0f61249d7944": "$3/$"
-  }
+  },
+  "textCorrections": [
+    {
+      "avant": "Artificial Analysis Intelligence Index v5.1, portant le coût à 12,24 USD par tâche pour 37,8 minutes",
+      "apres": "Artificial Analysis Intelligence Index v5.1.1, portant le coût à 12,24 USD par tâche pour 37,5 minutes",
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "avant": "43 % d'hallucinations à max (jusqu'à 63,6 % à high) sur AA-Omniscience v1.1",
+      "apres": "43,3 % d'hallucinations à max (jusqu'à 63,6 % à high) sur AA-Omniscience v1.1",
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "avant": "| AA Intelligence Index v5.1 | 52 (23 à low, 38 à high) | Déc. 2026 | max, API (repli actif) | 12,24 USD/tâche, 37,8 min, 349K tok. sortie (#73/73)[10](#source-10) |",
+      "apres": "| AA Intelligence Index v5.1.1 | 52,2 (23,1 à low, 37,7 à high) | Déc. 2026 | max, API (repli actif) | 12,24 USD/tâche, 37,5 min, 349K tok. sortie (#73/73)[10](#source-10) |",
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "avant": "| AA-Omniscience v1.1 | 51 % précision ; 43 % halluc. |",
+      "apres": "| AA-Omniscience v1.1 | 51,5 % précision ; 43,3 % halluc. |",
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "avant": "| arXiv:2611.33639 (90 patchs) | 49 % faux succès (high) | 25 nov. 2026 | low–high, Claude Code 2.1.311 | Étude exploratoire ; 65 % faux succès à low (0,0232 USD)[110](#source-110) |",
+      "apres": "| arXiv:2611.33639 v2 (90 patchs) | 49 % faux succès (high) | 6 déc. 2026 | low–high, Claude Code 2.1.311 | Étude exploratoire ; 67 % (low) · 59 % (med) · 49 % (high) faux succès[110](#source-110) |",
+      "source": "https://arxiv.org/html/2611.33639"
+    },
+    {
+      "avant": "| Niveau d'effort | AA Index v5.1 |",
+      "apres": "| Niveau d'effort | AA Index v5.1.1 |",
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "avant": "| low | 23 | 0,63 USD |",
+      "apres": "| low | 23,1 | 0,63 USD |",
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "avant": "| medium | 28 | 0,94 USD | 4,5 à 4,7 min | 30,3 % | 50 %[6](#source-6) |",
+      "apres": "| medium | 27,9 | 0,94 USD | 4,5 à 4,7 min | 30,3 % | 50,0 %[6](#source-6) |",
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "avant": "| high | 38 | 1,98 USD |",
+      "apres": "| high | 37,7 | 1,98 USD |",
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "avant": "| xhigh | 46 | 4,94 à 4,96 USD | 17,9 min | 56,6 % | 38 %[6](#source-6) |",
+      "apres": "| xhigh | 46,4 | 4,94 à 4,96 USD | 17,9 min | 56,6 % | 38,3 %[6](#source-6) |",
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "avant": "| max | 52 | 12,24 USD | 37,8 min | 66,2 % | 57 %[10](#source-10) |",
+      "apres": "| max | 52,2 | 12,24 USD | 37,5 min | 66,2 % | 56,7 %[10](#source-10) |",
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "avant": "la non-hallucination recule à high (36,4 %) et xhigh (38 %) par rapport à low (52,3 %) avant de remonter à max (57 %) :",
+      "apres": "la non-hallucination recule à high (36,4 %) et xhigh (38,3 %) par rapport à low (52,3 %) avant de remonter à max (56,7 %) :",
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "avant": "WebDev Arena le place entre 1 772 et 1 786 Elo[77](#source-77)",
+      "apres": "Code Arena WebDev le place à 1 710 Elo à high (dataset Arena officiel)[77](#source-77)",
+      "source": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+    },
+    {
+      "avant": "sur l'Index AA v5.1 contre 11,54 USD pour Opus 5.6 (+13 points)",
+      "apres": "sur l'Index AA v5.1.1 contre 11,54 USD pour Opus 5.6 (+13 points)",
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "avant": "arXiv:2611.33639 (25 novembre 2026, 90 patchs Django SWE-bench Verified sous Claude Code 2.1.311) montre qu'aucune configuration ne suffit comme barrière de fusion : à high, Sonnet 5.5 valide encore 49 % des patchs défectueux (65 % à low, 60 % à medium)",
+      "apres": "arXiv:2611.33639 v2 (6 décembre 2026, 90 patchs Django SWE-bench Verified sous Claude Code 2.1.311) montre qu'aucune configuration ne suffit comme barrière de fusion : à high, Sonnet 5.5 valide encore 49 % des patchs défectueux (67 % à low, 59 % à medium)",
+      "source": "https://arxiv.org/html/2611.33639"
+    },
+    {
+      "avant": "AA Index v5.1 (déc. 2026)",
+      "apres": "AA Index v5.1.1 (déc. 2026)",
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "avant": "sa précision plafonne à 51 % pour **43 % d'hallucinations à max** — et **62 % à 63,6 % d'hallucinations aux efforts xhigh et high**",
+      "apres": "sa précision plafonne à 51,5 % pour **43,3 % d'hallucinations à max** — et **61,7 % à 63,6 % d'hallucinations aux efforts xhigh et high**",
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "avant": "(Artificial Analysis v5.1, tbench.ai,",
+      "apres": "(Artificial Analysis v5.1.1, tbench.ai,",
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "avant": "| AA Index v5.1 (low / med / pic) |",
+      "apres": "| AA Index v5.1.1 (low / med / pic) |",
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "avant": "| Fiabilité (SimpleQA / non-halluc. AA) | 46,5 % / 57 % (max) |",
+      "apres": "| Fiabilité (SimpleQA / non-halluc. AA) | 46,5 % / 56,7 % (max) |",
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "avant": "l'Index AA v5.1 pour 1,44 USD",
+      "apres": "l'Index AA v5.1.1 pour 1,44 USD",
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "avant": "| arXiv:2611.33639 (25 nov., 90 patchs) | low / med / high | Faux succès : 65 / 60 / 49 % |",
+      "apres": "| arXiv:2611.33639 v2 (6 déc., 90 patchs) | low / med / high | Faux succès : 67 / 59 / 49 % |",
+      "source": "https://arxiv.org/html/2611.33639"
+    },
+    {
+      "avant": "(AA Index v5.1 : 52 contre 46 ;",
+      "apres": "(AA Index v5.1.1 : 52,2 contre 46,4 ;",
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "avant": "AA v5.1 à max (au-dessus d'Opus 5.6 à 11,54 USD)",
+      "apres": "AA v5.1.1 à max (au-dessus d'Opus 5.6 à 11,54 USD)",
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "avant": "52 (fin déc. 2026, v5.1 / v5.1.1)[10](#source-10) | Évolution des épreuves et pondérations de l'indice Artificial Analysis (v5.1).",
+      "apres": "52,2 (fin déc. 2026, v5.1.1)[10](#source-10) | Évolution des épreuves et pondérations de l'indice Artificial Analysis (v5.1.1).",
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
+    },
+    {
+      "avant": "[https://arxiv.org/html/2611.33639v1](https://arxiv.org/html/2611.33639v1)",
+      "apres": "[https://arxiv.org/html/2611.33639](https://arxiv.org/html/2611.33639)",
+      "source": "https://arxiv.org/html/2611.33639"
+    }
+  ]
 }

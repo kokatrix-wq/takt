@@ -1,0 +1,155 @@
+{
+  "note": "Corrections factuelles vérifiées à la source (opencode#65277 fermée, agy#1540 ACP, AA CAI v2.1 high/xhigh, séparation CWE-bench v2 / SEC-bench Pro, ligne Carbon TB 4.1/FC, source 40 tronquée, version v5.1.1 et durée 20,8 min).",
+  "textCorrections": [
+    {
+      "avant": "Dans OpenCode v2.3.2 (ticket #65277, effort high), Neon utilisé comme agent parent fabrique de faux blocs de fin de sous-agents encore en cours dans 16 à 18 % de ses réponses (0 % sur Opus 5.5 et GPT-6.2 Sol)[40](#source-40).",
+      "apres": "Dans OpenCode v2.3.2 (ticket #65277, effort high, fermée le 23 déc. 2026 et non reproduite depuis OpenCode 2.5), Neon utilisé comme agent parent fabriquait de faux blocs de fin de sous-agents encore en cours dans 16 à 18 % de ses réponses (0 % sur Opus 5.5 et GPT-6.2 Sol)[40](#source-40).",
+      "source": "https://github.com/anomalyco/opencode/issues/65277"
+    },
+    {
+      "avant": "un bug spécifique à Neon est ouvert dans OpenCode v2.3.2 (#65277) :",
+      "apres": "un bug spécifique à Neon avait été ouvert dans OpenCode v2.3.2 (#65277, fermée le 23 déc. 2026, non reproduite depuis OpenCode 2.5) :",
+      "source": "https://github.com/anomalyco/opencode/issues/65277"
+    },
+    {
+      "avant": "| Parent Neon fabrique des blocs de sous-agents (OpenCode Zen) | [opencode #65277](https://github.com/anomalyco/opencode/issues/65277) | OpenCode v2.3.2 (déc.) | Ouvert[40](#source-40) | Non documenté |",
+      "apres": "| Parent Neon fabrique des blocs de sous-agents (OpenCode Zen) | [opencode #65277](https://github.com/anomalyco/opencode/issues/65277) | OpenCode v2.3.2 (déc.) | Fermée (completed, 23 déc. 2026)[40](#source-40) | Non reproduite depuis OpenCode 2.5 |",
+      "source": "https://github.com/anomalyco/opencode/issues/65277"
+    },
+    {
+      "avant": "l'erreur XHIGH HTTP 400 sur Gemini Enterprise (#1724) et les faux blocs sous-agents dans OpenCode (#65277) : **Non documenté**.",
+      "apres": "et l'erreur XHIGH HTTP 400 sur Gemini Enterprise (#1724) : **Non documenté**. (L'issue OpenCode #65277 sur les faux blocs sous-agents est fermée depuis le 23 déc. 2026 et non reproduite depuis OpenCode 2.5.)",
+      "source": "https://github.com/anomalyco/opencode/issues/65277"
+    },
+    {
+      "avant": "le mode headless (agy -p, corrigé depuis agy 1.2.17 après #1052), agy acp natif et les Remote Agents cloud",
+      "apres": "le mode headless (agy -p, corrigé depuis agy 1.2.17 après #1052) et les Remote Agents cloud (le chargement automatique d'AGENTS.md, GEMINI.md et .agents/rules/*.md en agy acp natif est affecté par le ticket ouvert [antigravity-cli#1540](https://github.com/google-antigravity/antigravity-cli/issues/1540))",
+      "source": "https://github.com/google-antigravity/antigravity-cli/issues/1540"
+    },
+    {
+      "avant": "| Coding Agent Index v2.1[86](#source-86) | xhigh (agy CLI, ver. non précisée) | 58,6 (59) |",
+      "apres": "| Coding Agent Index v2.1[86](#source-86) | xhigh / high (agy CLI, ver. non précisée) | 58,8 (xhigh) ; 55,2 (high) |",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "sur le Coding Agent Index d'Artificial Analysis (58,6) vaut uniquement pour le couple Neon xhigh et Antigravity CLI",
+      "apres": "sur le Coding Agent Index d'Artificial Analysis (58,8 à xhigh ; 55,2 à high) vaut uniquement pour le couple Neon et Antigravity CLI",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "58,6 sur AA Coding Agent Index",
+      "apres": "58,8 à xhigh et 55,2 à high sur AA Coding Agent Index",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "Score de Gemini 4 Neon au réglage par défaut high sur l'Artificial Analysis Coding Agent Index (seul xhigh dans agy est publié) : **Non documenté**[86](#source-86).",
+      "apres": "Score de Gemini 4 Neon sur l'Artificial Analysis Coding Agent Index v2.1 (retiré des données manquantes) : **55,2** à high et **58,8** à xhigh (source : [artificialanalysis.ai/agents/coding-agents](https://artificialanalysis.ai/agents/coding-agents)).",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "| CWE-Bench v2 / SEC-bench Pro | xhigh / agy (cyber) | 70,7 % / 90,5 % | 67,1 % / — | 66,0 % / 88,3 % | Filtres cyber coupés[36](#source-36) |",
+      "apres": "| CWE-bench v2 | high / Collinear (public) | 70,7 % | 67,1 % | 66,0 % | Classement public, filtres actifs[36](#source-36) |\n| SEC-bench Pro | xhigh / agy (Fairwind) | 90,5 % | — | 88,3 % | Filtres cyber coupés[36](#source-36) |",
+      "source": "https://cwe-bench.collinear.ai/"
+    },
+    {
+      "avant": "| 66,2 % / Non doc. (high)[205](#source-205) |",
+      "apres": "| 66,7 % / 40,6 % (high)[205](#source-205) |",
+      "source": "https://artificialanalysis.ai/models/gemini-4-carbon"
+    },
+    {
+      "avant": "40.  parent gemini-4-neon hallucinates",
+      "apres": "40.  parent gemini-4-neon hallucinates fake subagent completion blocks (OpenCode #65277, fermée le 23 déc. 2026), [https://github.com/anomalyco/opencode/issues/65277](https://github.com/anomalyco/opencode/issues/65277)",
+      "source": "https://github.com/anomalyco/opencode/issues/65277"
+    },
+    {
+      "avant": "Sur Artificial Analysis v5.1 (décembre 2026), passer de high (défaut) à xhigh augmente le coût moyen par tâche de 73 % (de 4,36 à 7,54 USD) et la durée de 52 % (de 13,6 à 20,7 minutes)",
+      "apres": "Sur Artificial Analysis v5.1.1 (décembre 2026), passer de high (défaut) à xhigh augmente le coût moyen par tâche de 73 % (de 4,36 à 7,54 USD) et la durée de 52 % (de 13,6 à 20,8 minutes)",
+      "source": "https://artificialanalysis.ai/models/gemini-4-neon"
+    },
+    {
+      "avant": "| Intelligence Index v5.1[2](#source-2) | xhigh / high (API) | 59 / 57 | 7,54 USD (20,7 min)",
+      "apres": "| Intelligence Index v5.1.1[2](#source-2) | xhigh / high (API) | 59 / 57 | 7,54 USD (20,8 min)",
+      "source": "https://artificialanalysis.ai/models/gemini-4-neon"
+    },
+    {
+      "avant": "(version v5.1, décembre 2026, API)",
+      "apres": "(version v5.1.1, décembre 2026, API)",
+      "source": "https://artificialanalysis.ai/models/gemini-4-neon"
+    },
+    {
+      "avant": "| Indice AA v5.1 (déc. 2026) | Coût / durée AA v5.1 |",
+      "apres": "| Indice AA v5.1.1 (déc. 2026) | Coût / durée AA v5.1.1 |",
+      "source": "https://artificialanalysis.ai/models/gemini-4-neon"
+    },
+    {
+      "avant": "| 7,54 USD / 20,7 min[5](#source-5) |",
+      "apres": "| 7,54 USD / 20,8 min[5](#source-5) |",
+      "source": "https://artificialanalysis.ai/models/gemini-4-neon"
+    },
+    {
+      "avant": "GDP.pdf v1.1 (Artificial Analysis v5.1, décembre 2026, API)",
+      "apres": "GDP.pdf v1.1 (Artificial Analysis v5.1.1, décembre 2026, API)",
+      "source": "https://artificialanalysis.ai/models/gemini-4-neon"
+    },
+    {
+      "avant": "selon AA v5.1[5](#source-5))",
+      "apres": "selon AA v5.1.1[5](#source-5))",
+      "source": "https://artificialanalysis.ai/models/gemini-4-neon"
+    },
+    {
+      "avant": "(Terminal-Bench-Science 71,9 % AA v5.1,",
+      "apres": "(Terminal-Bench-Science 71,9 % AA v5.1.1,",
+      "source": "https://artificialanalysis.ai/models/gemini-4-neon"
+    },
+    {
+      "avant": "sur AA v5.1) et sur l'indice général AA v5.1",
+      "apres": "sur AA v5.1.1) et sur l'indice général AA v5.1.1",
+      "source": "https://artificialanalysis.ai/models/gemini-4-neon"
+    },
+    {
+      "avant": "| Tâche moyenne Intelligence Index v5.1 |",
+      "apres": "| Tâche moyenne Intelligence Index v5.1.1 |",
+      "source": "https://artificialanalysis.ai/models/gemini-4-neon"
+    },
+    {
+      "avant": "Sur Artificial Analysis v5.1 (décembre 2026, API), Claude Sonnet 5.6",
+      "apres": "Sur Artificial Analysis v5.1.1 (décembre 2026, API), Claude Sonnet 5.6",
+      "source": "https://artificialanalysis.ai/models/gemini-4-neon"
+    },
+    {
+      "avant": "| AA Index v5.1 (top / interm., déc. 2026) |",
+      "apres": "| AA Index v5.1.1 (top / interm., déc. 2026) |",
+      "source": "https://artificialanalysis.ai/models/gemini-4-neon"
+    },
+    {
+      "avant": "(minimal à 0,15 USD par tâche sur AA v5.1)",
+      "apres": "(minimal à 0,15 USD par tâche sur AA v5.1.1)",
+      "source": "https://artificialanalysis.ai/models/gemini-4-neon"
+    },
+    {
+      "avant": "(1,14 USD sur AA v5.1,",
+      "apres": "(1,14 USD sur AA v5.1.1,",
+      "source": "https://artificialanalysis.ai/models/gemini-4-neon"
+    },
+    {
+      "avant": "Sur Artificial Analysis v5.1 (décembre 2026, API), passer de high (défaut) à xhigh apporte un gain de 2 points d'indice (57 à 59), mais augmente le coût moyen par tâche de 73 % (de 4,36 à 7,54 USD) et la durée de 52 % (de 13,6 à 20,7 minutes,",
+      "apres": "Sur Artificial Analysis v5.1.1 (décembre 2026, API), passer de high (défaut) à xhigh apporte un gain de 2 points d'indice (57 à 59), mais augmente le coût moyen par tâche de 73 % (de 4,36 à 7,54 USD) et la durée de 52 % (de 13,6 à 20,8 minutes,",
+      "source": "https://artificialanalysis.ai/models/gemini-4-neon"
+    },
+    {
+      "avant": "FrontierPhysics sur AA v5.1)[5](#source-5). À l'inverse, xhigh fait moins bien sur GDP.pdf v1.1 (41,0 % contre 42,0 % en high et 43,6 % en low sur AA v5.1 ;",
+      "apres": "FrontierPhysics sur AA v5.1.1)[5](#source-5). À l'inverse, xhigh fait moins bien sur GDP.pdf v1.1 (41,0 % contre 42,0 % en high et 43,6 % en low sur AA v5.1.1 ;",
+      "source": "https://artificialanalysis.ai/models/gemini-4-neon"
+    },
+    {
+      "avant": "tandis que les relevés AA v5.1 de fin décembre indiquent 59 à xhigh et 57 à high[5](#source-5). Sur v5.1 en medium,",
+      "apres": "tandis que les relevés AA v5.1.1 de fin décembre indiquent 59 à xhigh et 57 à high[5](#source-5). Sur v5.1.1 en medium,",
+      "source": "https://artificialanalysis.ai/models/gemini-4-neon"
+    },
+    {
+      "avant": "AA v5.1 place Neon high à 4,36 USD",
+      "apres": "AA v5.1.1 place Neon high à 4,36 USD",
+      "source": "https://artificialanalysis.ai/models/gemini-4-neon"
+    }
+  ]
+}

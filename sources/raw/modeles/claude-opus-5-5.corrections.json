@@ -1,0 +1,60 @@
+{
+  "note": "Corrections factuelles vérifiées appliquées à la réingestion du dossier Claude Opus 5.5.",
+  "textCorrections": [
+    {
+      "avant": "et il approuve encore au moins 45 % des patchs Django défectueux dans une étude contrôlée[41](#source-41).",
+      "apres": "et il approuve encore 41 % (high) · 45 % (medium) · 67 % (low) des patchs Django défectueux dans une étude contrôlée[41](#source-41).",
+      "source": "https://arxiv.org/html/2611.33639"
+    },
+    {
+      "avant": "| AA Coding Agent Index | 58,0 (max) / 47 (med) |",
+      "apres": "| AA Coding Agent Index | 58,2 (max) / 47 (med) |",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "| arXiv:2611.33639 (90 patchs Django) | 45 % (high) à 67 % (low) erreurs passées |",
+      "apres": "| arXiv:2611.33639 (90 patchs Django) | 41 % (high) · 45 % (medium) · 67 % (low) erreurs passées |",
+      "source": "https://arxiv.org/html/2611.33639"
+    },
+    {
+      "avant": "approuve 45–67 % de patchs faux (arXiv:2611.33639)",
+      "apres": "approuve 41 % (high) · 45 % (medium) · 67 % (low) de patchs faux (arXiv:2611.33639)",
+      "source": "https://arxiv.org/html/2611.33639"
+    },
+    {
+      "avant": "approuve entre 45 % (high) et 67 % (low) des patchs défectueux",
+      "apres": "approuve 41 % (high) · 45 % (medium) · 67 % (low) des patchs défectueux",
+      "source": "https://arxiv.org/html/2611.33639"
+    },
+    {
+      "avant": "| Ouvert (repro confirmée) | Aucune ; utiliser CLAUDE\\_CODE\\_DISABLE\\_REFUSAL\\_FALLBACK=1[32](#source-32) |",
+      "apres": "| Corrigé (Claude Desktop 4.23118.1, fermé le 20 nov. 2026) | Correctif livré ; sinon utiliser CLAUDE\\_CODE\\_DISABLE\\_REFUSAL\\_FALLBACK=1[32](#source-32) |",
+      "source": "https://github.com/anthropics/claude-code/issues/98387"
+    },
+    {
+      "avant": "| Oct.–déc. 2026 (v2.1.x) | Ouvert / Backlog |",
+      "apres": "| Oct.–déc. 2026 (v2.1.x) | Ouvert / Backlog (#105112 fermée `not_planned` le 24 déc. 2026) |",
+      "source": "https://github.com/anthropics/claude-code/issues/105112"
+    },
+    {
+      "avant": "| 11/12/2026 / 18/05/2026[103](#source-103) | 10/11/2026 / Mars 2026[221](#source-221) |",
+      "apres": "| 11/12/2026 / 18/05/2026[103](#source-103) | 28/10/2026 / Mars 2026[221](#source-221) |",
+      "source": "https://aistudio.google.com/docs/models/gemini-4-carbon.md"
+    },
+    {
+      "avant": "| 1,05 M (922 K in) / 128 K[103](#source-103) | 1,05 M unifié / 65 K (1 M *long decode*)[227](#source-227) |",
+      "apres": "| 1,05 M (922 K in) / 128 K[103](#source-103) | 1 M unifié / 65 K (1 M *long decode*)[227](#source-227) |",
+      "source": "https://aistudio.google.com/docs/models/gemini-4-carbon.md"
+    },
+    {
+      "avant": "| 65 / 11,56 USD (max) ; 59 / 1,44 USD (low)[4](#source-4) |",
+      "apres": "| 65 / 11,54 USD (max) ; 59 / 1,44 USD (low)[4](#source-4) |",
+      "source": "https://artificialanalysis.ai/models/claude-opus-5-6"
+    },
+    {
+      "avant": "(#98387, Ouvert)[31](#source-31)",
+      "apres": "(#98387, corrigé dans Claude Desktop 4.23118.1, fermé le 20 nov. 2026)[31](#source-31)",
+      "source": "https://github.com/anthropics/claude-code/issues/98387"
+    }
+  ]
+}

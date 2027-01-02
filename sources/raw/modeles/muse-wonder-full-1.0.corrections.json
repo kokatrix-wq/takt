@@ -1,0 +1,100 @@
+{
+  "note": "Corrections factuelles vérifiées sur le dossier muse-wonder-full-1.0, relues à chaque import.",
+  "textCorrections": [
+    {
+      "avant": "| SWE-Marathon (harnais mixtes) | 57,5 (xhigh) |",
+      "apres": "| SWE-Marathon (Abundant AI, harnais mixtes) | 57,5 (xhigh) |",
+      "source": "https://dev.meta.ai/models/muse-wonder"
+    },
+    {
+      "avant": "Sur SWE-Marathon, les harnais diffèrent entre familles (Muse Code face à Claude Code et Codex) et Wonder Full tourne en xhigh contre max pour les autres[3](#source-3).",
+      "apres": "Sur SWE-Marathon (évaluation tierce indépendante d'Abundant AI reprise sur dev.meta.ai), les harnais diffèrent entre familles (Muse Code face à Claude Code et Codex) et Wonder Full tourne en xhigh contre max pour les autres[3](#source-3).",
+      "source": "https://dev.meta.ai/models/muse-wonder"
+    },
+    {
+      "avant": "| Code Arena WebDev (Arena.ai, 2 024 votes)[16](#source-16) | 21 déc. 2026 | max / plateforme Arena | 1 722 ± 14 Elo (rang 17/176) |",
+      "apres": "| Code Arena WebDev (Arena.ai, 2 021 votes)[16](#source-16) | 23 déc. 2026 | max / plateforme Arena | 1 722 ± 14 Elo (rang 18) |",
+      "source": "https://arena.ai/leaderboard/code/webdev"
+    },
+    {
+      "avant": "| 64,57 % / 74,7 % | Sonnet 5.6 (Vals Index, déc.) : 68,28 % ; Wonder 1.0 : 61,06 % / 64,7 % |",
+      "apres": "| 64,57 % / 67,58 % ± 1,98 (#7/61) | Sonnet 5.6 (Vals Index, déc.) : 68,28 % ; Wonder 1.0 : 61,06 % / 64,7 % |",
+      "source": "https://www.vals.ai/models/meta_muse-wonder-full"
+    },
+    {
+      "avant": "Wonder 1.0 : 61,06 % / 64,7 % |",
+      "apres": "Wonder 1.0 : 63,27 % / 64,7 % |",
+      "source": "https://www.vals.ai/models/meta_muse-wonder"
+    },
+    {
+      "avant": "| 33,98 % / 68,6 % | Sonnet 5.6 (Vals, déc.) : 49,10 % / 83,29 % |",
+      "apres": "| 33,98 % (ancienne version ; absent de v1.1) / 68,64 % (v1.1.1) | Sonnet 5.6 (Vals, déc.) : 49,10 % (v1.1) / 83,29 % (v1.1.1) |",
+      "source": "https://www.vals.ai/benchmarks/vcb-1-100-v1-1"
+    },
+    {
+      "avant": "Sur SWE-Marathon, Meta publie 57,5 % en xhigh, tandis qu'Abundant AI mesure 53,1 % en max dans Muse Code[47](#source-47).",
+      "apres": "Sur SWE-Marathon, la fiche dev.meta.ai reprend l'évaluation tierce indépendante d'Abundant AI à 57,5 % en xhigh, tandis qu'un autre relevé d'Abundant AI (via DataCamp) indique 53,1 % en max dans Muse Code[47](#source-47).",
+      "source": "https://dev.meta.ai/models/muse-wonder"
+    },
+    {
+      "avant": "### Niveaux acceptés et contradiction sur la valeur par défaut",
+      "apres": "### Niveaux acceptés et valeur par défaut",
+      "source": "https://dev.meta.ai/docs/muse-code/changelog"
+    },
+    {
+      "avant": "Une contradiction existe dans la documentation officielle de Meta concernant la valeur par défaut. La fiche modèle de Muse Wonder (dev.meta.ai/docs/muse-wonder) et la fiche Artificial Analysis indiquent max par défaut[5](#source-5), alors que le guide de configuration CLI (dev.meta.ai/docs/muse-code/configuration) indique high par défaut[94](#source-94).",
+      "apres": "max est bien la valeur par défaut depuis Muse Code v1.4.14, en accord avec la fiche modèle de Muse Wonder (dev.meta.ai/docs/muse-wonder) et Artificial Analysis[5](#source-5) ; la page de configuration CLI (dev.meta.ai/docs/muse-code/configuration), qui mentionne encore high, est obsolète[94](#source-94).",
+      "source": "https://dev.meta.ai/docs/muse-code/changelog"
+    },
+    {
+      "avant": "SWE-Marathon (53,1 % Abundant AI en max, 57,5 % Meta en xhigh)",
+      "apres": "SWE-Marathon (57,5 % en xhigh, évaluation tierce indépendante Abundant AI reprise sur dev.meta.ai ; 53,1 % en max selon DataCamp)",
+      "source": "https://dev.meta.ai/models/muse-wonder"
+    },
+    {
+      "avant": "Sur Code Arena WebDev (21 déc. 2026, 2 024 votes, max), Wonder Full occupe le 17e rang sur 176 (1 722 Elo)",
+      "apres": "Sur Code Arena WebDev (23 déc. 2026, 2 021 votes, max), Wonder Full occupe le 18e rang (1 722 Elo)",
+      "source": "https://arena.ai/leaderboard/code/webdev"
+    },
+    {
+      "avant": "74,7 % sur Vals Finance Agent v2.1 (5 nov. 2026)[82](#source-82)",
+      "apres": "67,58 % ± 1,98 (#7/61) sur Vals Finance Agent v2.1[82](#source-82)",
+      "source": "https://www.vals.ai/models/meta_muse-wonder-full"
+    },
+    {
+      "avant": "1,92 USD d'écritures de cache sur 4,52 USD par tâche[12](#source-12)",
+      "apres": "1,92 USD d'écritures de cache (octobre ; coût actuel mesuré par AA à 8,32 USD par tâche[12](#source-12))",
+      "source": "https://artificialanalysis.ai/models/muse-wonder"
+    },
+    {
+      "avant": "| 1 722 Elo (rang 17)[16](#source-16) |",
+      "apres": "| 1 722 Elo (rang 18, 23 déc.)[16](#source-16) |",
+      "source": "https://arena.ai/leaderboard/code/webdev"
+    },
+    {
+      "avant": "Vals Finance Agent v2.1 (74,7 % contre 64,7 %, 5 nov. 2026)[82](#source-82)",
+      "apres": "Vals Finance Agent v2.1 (67,58 % ± 1,98, #7/61 contre 64,7 %)[82](#source-82)",
+      "source": "https://www.vals.ai/models/meta_muse-wonder-full"
+    },
+    {
+      "avant": "SWE-Marathon Abundant AI (53,1 % contre 52,5 % en max, mais 57,5 % en xhigh contre 53,1 % chez Meta)[3](#source-3)",
+      "apres": "SWE-Marathon Abundant AI (57,5 % en xhigh contre 53,1 %, évaluation tierce reprise sur dev.meta.ai ; 53,1 % contre 52,5 % en max selon DataCamp)[3](#source-3)",
+      "source": "https://dev.meta.ai/models/muse-wonder"
+    },
+    {
+      "avant": "Code Migration (61,03 % contre 62,55 %, MindStudio oct. 2026)[19](#source-19)",
+      "apres": "Code Migration v1.1 (62,79 % contre 72,36 %, Vals AI)[19](#source-19)",
+      "source": "https://www.vals.ai/models/meta_muse-wonder"
+    },
+    {
+      "avant": "| Score SWE-Marathon (Wonder Full) | 57,5 % en xhigh (Meta, 12 oct. 2026)[3](#source-3) |",
+      "apres": "| Score SWE-Marathon (Wonder Full) | 57,5 % en xhigh (Abundant AI, évaluation tierce reprise sur dev.meta.ai)[3](#source-3) |",
+      "source": "https://dev.meta.ai/models/muse-wonder"
+    },
+    {
+      "avant": "| Effort par défaut de Muse Wonder Full | max (fiche dev.meta.ai/docs/muse-wonder et AA)[5](#source-5) | high (doc CLI dev.meta.ai/docs/muse-code/configuration)[94](#source-94) | Écart entre le défaut côté serveur du modèle et le défaut documenté pour le drapeau CLI. |",
+      "apres": "| Effort par défaut de Muse Wonder Full | max (changelog Muse Code depuis v1.4.14, fiche modèle et AA)[5](#source-5) | high (doc CLI dev.meta.ai/docs/muse-code/configuration)[94](#source-94) | La page Configuration est obsolète ; max est bien le défaut depuis Muse Code v1.4.14. |",
+      "source": "https://dev.meta.ai/docs/muse-code/changelog"
+    }
+  ]
+}
