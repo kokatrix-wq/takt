@@ -209,6 +209,8 @@ export const ModelCardSchema = z
     provider: TextSchema,
     harnesses: z.array(CardHarnessIdSchema).min(1),
     status: CardStatusSchema,
+    /** Raison de garder « En observation » un modèle qui a pourtant un dossier de fond. */
+    observation: z.string().min(1).optional(),
     releaseDate: IsoDateSchema.nullable(),
     lastVerifiedAt: IsoDateSchema.nullable(),
     verifiedBy: z.strictObject({ workerModel: TextSchema.nullable(), auditorModel: TextSchema.nullable() }),

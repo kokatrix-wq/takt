@@ -99,6 +99,7 @@ export function cardMarkdown(card: ModelCard, origin = ''): string {
 
     '## Identité, accès et notes',
     list([
+      ...(card.observation ? [`**En observation** : ${t(card.observation)}`] : []),
       `**Date de sortie** : ${formatDate(card.releaseDate)}`,
       `**Dernière vérification** : ${formatDate(card.lastVerifiedAt)}`,
       `**Vérifiée par** : ${t(card.verifiedBy.workerModel ?? UNDOCUMENTED)}${

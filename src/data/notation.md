@@ -255,7 +255,7 @@ Si le Joker principal n'est pas apte, Takt ajoute le meilleur modèle apte de vo
 
 ## Limites et état d'application
 
-- **La revue croisée avance modèle par modèle.** Une fiche confrontée à un dossier de recherche porte le badge « Revue croisée ». Les autres sont « En observation » : leurs notes suivent le même calcul, mais leur fiche n'a pas encore eu cette revue. Elles restent provisoires. Le filtre « Statut » du Répertoire donne la liste à jour de chaque groupe.
+- **La revue croisée avance modèle par modèle.** Une fiche confrontée à un dossier de recherche porte le badge « Revue croisée ». Les autres sont « En observation » : leurs notes suivent le même calcul, mais leur fiche n'a pas encore eu cette revue. Elles restent provisoires. Un modèle étudié mais pas encore ouvert au public reste aussi « En observation » jusqu'à sa sortie. Le filtre « Statut » du Répertoire donne la liste à jour de chaque groupe.
 - **Des seuils réglés sur ces mêmes modèles.** Les seuils ont été choisis en regardant les modèles qu'ils notent. Un bon accord entre les grilles et les notes ne prouve donc pas que l'échelle est juste. Aucun contrôle indépendant n'a encore eu lieu.
 - **Pas de test direct pour le Lead.** Aucun test commun ne mesure la capacité à diriger d'autres agents. Le raisonnement et le suivi des consignes s'en approchent seulement.
 - **La partie « systèmes » n'est pas mesurée** en Architectes UI & Systèmes : la note juge surtout la création d'interfaces.

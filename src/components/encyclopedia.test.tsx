@@ -139,6 +139,7 @@ describe('filtres du catalogue', () => {
     expect(badge({ reviewedAt: '2026-12-26' })).toContain('Revue croisée');
     expect(badge({ reviewedAt: '2026-12-26' })).not.toContain('En observation');
     expect(badge({ reviewedAt: null })).toContain('En observation');
+    expect(badge({ reviewedAt: null, observation: 'Pas encore public' })).toContain('title="Pas encore public"');
     // Le suivi J+7 du radar ne masque pas une revue déjà faite.
     expect(badge({ reviewedAt: '2026-12-26', status: 'watch_j7' })).toContain('Revue croisée');
     expect(badge({ reviewedAt: null, status: 'legacy' })).toContain('Ancienne génération');

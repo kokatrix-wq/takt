@@ -298,16 +298,19 @@ describe('catalogue réel', () => {
     }
   });
 
-  it('marque comme revues exactement les fiches qui ont un dossier de fond', () => {
+  it('marque comme revues les fiches qui ont un dossier de fond, sauf celles gardées en observation', () => {
     const { counts, cards } = JSON.parse(outputs!['src/data/catalog-meta.json']!) as {
       counts: { reviewed: number };
-      cards: { id: string; reviewedAt: string | null }[];
+      cards: { id: string; reviewedAt: string | null; observation?: string }[];
     };
     const { dossiers } = JSON.parse(readFileSync(join(ROOT, 'src/data/model-reports/manifest.json'), 'utf8')) as {
       dossiers: { id: string; researchedAt: string }[];
     };
     const expected = new Map(dossiers.map((d) => [d.id, d.researchedAt]));
-    for (const card of cards) expect(card.reviewedAt, card.id).toBe(expected.get(card.id) ?? null);
+    for (const card of cards) {
+      expect(card.reviewedAt, card.id).toBe(card.observation ? null : (expected.get(card.id) ?? null));
+    }
+    expect(cards.find((c) => c.id === 'mai-code-2.1')?.observation).toBeTruthy();
     expect(counts.reviewed).toBe(cards.filter((c) => c.reviewedAt !== null).length);
   });
 

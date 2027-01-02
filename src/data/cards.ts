@@ -13,6 +13,8 @@ export interface CardMeta {
   lastVerifiedAt: string | null;
   /** Date de la recherche dédiée (dossier de fond) ; `null` : notes sans revue croisée, « En observation ». */
   reviewedAt: string | null;
+  /** Raison du maintien en observation malgré un dossier de fond. */
+  observation?: string;
   openBugs: number;
   /** Prix API standard (USD par million de tokens) ; `null` si absent. */
   apiInputPerM: number | null;

@@ -222,6 +222,7 @@ export function compileCatalog(root = ROOT) {
   }
 
   const reviewDates = readReviewDates(root);
+  const reviewedAt = (card) => (card.observation ? null : (reviewDates.get(card.id) ?? null));
   const issues = new Map();
   for (const card of orderedCards) for (const bug of card.harnessBugs) issues.set(bug.url, bug.status);
   const count = (predicate) => orderedCards.filter(predicate).length;
@@ -232,7 +233,7 @@ export function compileCatalog(root = ROOT) {
       cards: orderedCards.length,
       verified: count((c) => c.enrichment !== 'skeleton'),
       audited: count((c) => c.enrichment === 'audited'),
-      reviewed: count((c) => reviewDates.has(c.id)),
+      reviewed: count((c) => reviewedAt(c) !== null),
       watch: count((c) => c.status === 'watch_j7'),
       backlog: backlog.length,
       issuesTracked: issues.size,
@@ -244,7 +245,8 @@ export function compileCatalog(root = ROOT) {
       status: c.status,
       enrichment: c.enrichment,
       lastVerifiedAt: c.lastVerifiedAt,
-      reviewedAt: reviewDates.get(c.id) ?? null,
+      reviewedAt: reviewedAt(c),
+      ...(c.observation ? { observation: c.observation } : {}),
       openBugs: c.harnessBugs.filter((b) => b.status === 'open').length,
       apiInputPerM: c.economics.apiInputPerM,
       apiOutputPerM: c.economics.apiOutputPerM,

@@ -129,7 +129,7 @@ Le prix compte pour moitié en Data & Éclaireurs, et nulle part ailleurs.
 
 ### Ce qu’il faut savoir avant de s’y fier
 
-- **La revue croisée des notes est en cours.** Les modèles revus portent le badge « Revue croisée » dans la liste. Les autres sont « En observation » : leurs notes suivent le même calcul, mais restent provisoires.
+- **La revue croisée des notes est en cours.** Les modèles revus portent le badge « Revue croisée » dans la liste. Les autres sont « En observation » : leurs notes suivent le même calcul, mais restent provisoires. Un modèle étudié mais pas encore ouvert au public, comme MAI Code 2.1, reste aussi « En observation » (champ `observation` de sa fiche).
 - **Aucun contre-audit indépendant n’a encore eu lieu.**
 - **Des mesures manquent** pour une partie des modèles, et aucun test commun ne mesure directement la capacité à diriger d’autres agents.
 - **Les seuils ont été réglés en regardant les modèles qu’ils notent.** Un bon accord entre les deux ne prouve donc pas que l’échelle est juste.
@@ -204,6 +204,10 @@ npm run ingest:model -- <model-id> "<chemin-du-zip>" --date=AAAA-MM-JJ
 ### Corriger des prix transformés en images
 
 L’export Google Docs transforme parfois « $8/$40 » en petite image. L’import le signale par `[ATTENTION]`. Pour corriger, créez `sources/raw/modeles/<model-id>.corrections.json` avec le SHA-256 de chaque image et son texte (exemple : `claude-fable-5-2.corrections.json`), puis relancez l’import. Le fichier est relu à chaque import.
+
+### Corriger une erreur dans un dossier
+
+Ne modifiez pas le fichier `.md` : le prochain import écraserait la correction. Ajoutez-la dans le même fichier `<model-id>.corrections.json`, sous `textCorrections`, avec `avant` (le passage exact, présent une seule fois), `apres` et `source` (la page qui prouve la correction), puis relancez l’import (exemple : `mai-code-2.1.corrections.json`). L’import s’arrête si un passage est introuvable ou présent plusieurs fois. Le ZIP d’origine n’est jamais modifié.
 
 `npm run ingest` reste dédié aux 4 rapports globaux et ne touche pas aux dossiers de modèles.
 

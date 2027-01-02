@@ -70,7 +70,7 @@ export function StatusBadge({ meta }: { meta: CardMeta | undefined }) {
         </span>
       ) : (
         <span
-          title="Notes provisoires : pas encore de recherche dédiée ni de revue croisée"
+          title={meta.observation ?? 'Notes provisoires : pas encore de recherche dédiée ni de revue croisée'}
           className={`${BADGE} border-info/35 bg-info/15 text-info-text`}
         >
           <Eye className="h-3 w-3 shrink-0" aria-hidden="true" />

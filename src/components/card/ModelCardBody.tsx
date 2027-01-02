@@ -263,6 +263,7 @@ function Identity({ card, scoreDetails }: { card: ModelCard; scoreDetails?: Mode
         </ul>
       )}
       <dl className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+        {card.observation && <Fact label="En observation">{card.observation}</Fact>}
         <Fact label="Date de sortie">{formatDate(card.releaseDate)}</Fact>
         <Fact label="Dernière vérification">{formatDate(card.lastVerifiedAt)}</Fact>
         <Fact label="Vérifiée par">

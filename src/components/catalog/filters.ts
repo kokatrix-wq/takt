@@ -10,7 +10,7 @@ export type SortDir = 'desc' | 'asc';
 export function defaultSortDir(key: SortKey): SortDir {
   return key === 'apiInput' ? 'asc' : 'desc';
 }
-/** `reviewed` et `watch` se déduisent du dossier de fond, pas du statut `watch_j7`, réservé au radar. */
+/** `reviewed` et `watch` se déduisent du dossier de fond et du champ `observation`, pas du statut `watch_j7`, réservé au radar. */
 export type StatusFilter = 'reviewed' | 'watch' | 'legacy';
 export type ContextFilter = 'all' | 'reliable-documented' | 'no-pricing-cliff' | 'announced-1m-plus';
 
