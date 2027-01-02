@@ -88,7 +88,7 @@
           "sourceUrl": "https://dev.meta.ai/docs/pricing-rate-limits"
         },
         {
-          "claim": "Supporte les mêmes efforts (minimal à max, HTTP 400 sur none) mais applique max par défaut sur l'API lorsqu'il est omis (contre high par défaut dans Muse Code CLI) ; passer reasoning_effort=\"max\" sur muse-wonder-1.0 n'invoque pas muse-wonder-full-1.0.",
+          "claim": "Supporte les mêmes efforts (minimal à max, HTTP 400 sur none) mais applique max par défaut lorsqu'il est omis, sur l'API comme dans Muse Code (depuis la version 1.4.14) ; passer reasoning_effort=\"max\" sur muse-wonder-1.0 n'invoque pas muse-wonder-full-1.0.",
           "sourceUrl": "https://dev.meta.ai/docs/reasoning"
         },
         {
@@ -313,8 +313,8 @@
     {
       "effort": "max",
       "kind": "other",
-      "claim": "Divergence de défaut entre surfaces : Muse Code CLI applique high par défaut (avec une option client ultra), alors que l'API Model (muse-wonder-1.0) applique max par défaut quand le paramètre est omis ; passer max sur muse-wonder-1.0 ne donne pas accès à muse-wonder-full-1.0.",
-      "sourceUrl": "https://dev.meta.ai/docs/muse-code/configuration"
+      "claim": "Max s'applique par défaut si aucun effort n'est choisi : dans Muse Code depuis la version 1.4.14 (la page Configuration indique encore high) et sur l'API Model (muse-wonder-1.0). Choisir l'effort explicitement : Meta conseille de commencer par high pour le code agentique. Passer max sur muse-wonder-1.0 ne donne pas accès à muse-wonder-full-1.0.",
+      "sourceUrl": "https://dev.meta.ai/docs/muse-code/changelog"
     },
     {
       "effort": "max",
@@ -475,10 +475,16 @@
       "accessedAt": "2026-12-27"
     },
     {
-      "title": "Meta Developer Docs — Muse Code Configuration (effort CLI par défaut)",
+      "title": "Meta Developer Docs — Muse Code Configuration",
       "url": "https://dev.meta.ai/docs/muse-code/configuration",
       "type": "official_doc",
       "accessedAt": "2026-12-27"
+    },
+    {
+      "title": "Meta Developer Docs — Muse Code Changelog (effort max par défaut depuis 1.4.14)",
+      "url": "https://dev.meta.ai/docs/muse-code/changelog",
+      "type": "official_doc",
+      "accessedAt": "2027-01-02"
     },
     {
       "title": "Artificial Analysis — Muse Wonder Full (Intelligence Index v5.1.1)",
