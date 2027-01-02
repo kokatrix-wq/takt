@@ -50,7 +50,7 @@
     },
     "data_scouts": {
       "score": 3,
-      "justification": "Le prix le plus bas des 20 modèles, à égalité avec GPT-6 Luna : 0,10 $ par million de tokens en entrée. Mais il comprend mal un dépôt : 33,9 % sur SWE-Atlas-QnA, même à max. Niveau moyen : 3,11, donc 3. Pour du tri simple, sous 100K tokens : au-delà, le prix passe à 0,50 $.",
+      "justification": "Le prix le plus bas des modèles mesurés, à égalité avec GPT-6 Luna : 0,10 $ par million de tokens en entrée. Mais il comprend mal un dépôt : 33,9 % sur SWE-Atlas-QnA, même à max. Niveau moyen : 3,11, donc 3. Pour du tri simple, sous 100K tokens : au-delà, le prix passe à 0,50 $.",
       "confidence": "medium"
     },
     "joker": {

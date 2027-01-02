@@ -65,7 +65,7 @@
     },
     "joker": {
       "score": 5,
-      "justification": "79,0 % sur Terminal-Bench-Science 0.1 à xhigh : le meilleur des 20 modèles, chacun à son effort conseillé. HLE-Diamond confirme avec 69,1 % (il faut 60 %) : 5. À éviter au-delà de 272K tokens, où le prix en entrée double.",
+      "justification": "79,0 % sur Terminal-Bench-Science 0.1 à xhigh : le meilleur des modèles mesurés, chacun à son effort conseillé. HLE-Diamond confirme avec 69,1 % (il faut 60 %) : 5. À éviter au-delà de 272K tokens, où le prix en entrée double.",
       "confidence": "high"
     },
     "auditor": {
