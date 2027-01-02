@@ -178,7 +178,7 @@
       {
         "metric": "Artificial Analysis Intelligence Index v5.1.1",
         "score": "55,1 (max) · 53,6 (xhigh) · 47,6 (high) · 44,7 (medium) · 31,8 (low)",
-        "context": "Repli par défaut ; par tâche : 12,22 $ et 27,9 min (max), 7,40 $ (xhigh), 4,17 $ (high), 2,91 $ et 7,8 min (medium), 1,16 $ (low)",
+        "context": "Repli par défaut ; par tâche : 12,22 $ et 28,0 min (max), 7,40 $ (xhigh), 4,17 $ (high), 2,91 $ et 7,8 min (medium), 1,16 $ (low)",
         "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-5",
         "date": "2026-12-27"
       },
@@ -333,7 +333,7 @@
     "priceSourceUrl": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
     "realCostPerTask": {
       "value": "12,22 $/tâche",
-      "context": "Artificial Analysis Intelligence Index v5.1.1 à max, effort déconseillé (27,9 min/tâche) ; 2,91 $ à medium, 4,17 $ à high, 7,40 $ à xhigh",
+      "context": "Artificial Analysis Intelligence Index v5.1.1 à max, effort déconseillé (28,0 min/tâche) ; 2,91 $ à medium, 4,17 $ à high, 7,40 $ à xhigh",
       "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-5"
     },
     "speedTokPerSec": {
@@ -378,7 +378,7 @@
     {
       "effort": "max",
       "kind": "cost",
-      "claim": "À effort max sur l'Intelligence Index v5.1.1, génère 202k tokens de sortie/tâche (médiane 62,8k) pour 12,22 $/tâche et 27,9 min/tâche (TTFT 270,64 s sur Anthropic).",
+      "claim": "À effort max sur l'Intelligence Index v5.1.1, génère 202k tokens de sortie/tâche (médiane 62,8k) pour 12,22 $/tâche et 28,0 min/tâche (TTFA 371,82 s sur Anthropic, relevé AA du 2 janv. 2027).",
       "sourceUrl": "https://artificialanalysis.ai/models/claude-opus-5-5"
     },
     {

@@ -202,6 +202,13 @@
         "date": "2026-09-28"
       },
       {
+        "metric": "Terminal-Bench 4.1 (Artificial Analysis)",
+        "score": "66,2 % (max)",
+        "context": "Artificial Analysis, relevé live (Terminal-Bench 4.0 AA : 63,6 %)",
+        "sourceUrl": "https://artificialanalysis.ai/models/claude-sonnet-5-5",
+        "date": "2027-01-02"
+      },
+      {
         "metric": "SWE-bench Multimodal (Vals AI)",
         "score": "58.33%",
         "context": "évaluation Vals AI (IOI : 83,06 % ; ProofBench v1.1 : 100,00 % ; BioMysteryBench : 81,11 % ; MedScribe : 91,10 % #3/113)",

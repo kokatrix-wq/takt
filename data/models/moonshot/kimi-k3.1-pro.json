@@ -919,7 +919,7 @@
     "capabilities": {
       "visualUiDebug": false,
       "uiGreenfield": true,
-      "massiveContext250kPlus": true,
+      "massiveContext250kPlus": false,
       "cveSecurity": false,
       "lowHallucination": false
     },

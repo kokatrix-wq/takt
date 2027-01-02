@@ -146,11 +146,11 @@
         "date": null
       },
       {
-        "metric": "Vals Index v2.2",
-        "score": "63,20 % (#11/38)",
-        "context": "Vals AI, effort xhigh, température 1.0.",
+        "metric": "Vals Index",
+        "score": "62,50 % ± 1,26 (#16/43)",
+        "context": "Vals AI, relevé live (9,17 $ et 60 min 37 s par test, effort xhigh, température 1.0 ; 63,20 % #11/38 sur v2.2 au lancement du 15 nov. 2026).",
         "sourceUrl": "https://www.vals.ai/models/alibaba_qwen4-max",
-        "date": "2026-11-15"
+        "date": "2027-01-02"
       },
       {
         "metric": "Code Arena WebDev (Elo)",
