@@ -2,14 +2,14 @@
   "updatedAt": "2027-01-02",
   "lastRadarAt": "2026-12-28T17:54:24.853Z",
   "counts": {
-    "cards": 21,
-    "verified": 21,
+    "cards": 22,
+    "verified": 22,
     "audited": 0,
-    "reviewed": 15,
+    "reviewed": 16,
     "watch": 1,
-    "backlog": 2,
-    "issuesTracked": 141,
-    "issuesOpen": 131
+    "backlog": 1,
+    "issuesTracked": 144,
+    "issuesOpen": 133
   },
   "cards": [
     {
@@ -191,6 +191,18 @@
       "apiInputPerM": null,
       "apiOutputPerM": null,
       "speedTokPerSec": null
+    },
+    {
+      "id": "muse-ember-1-1",
+      "name": "Muse Ember 1.1",
+      "status": "active",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2027-01-02",
+      "reviewedAt": "2027-01-02",
+      "openBugs": 4,
+      "apiInputPerM": 0.07,
+      "apiOutputPerM": 0.35,
+      "speedTokPerSec": 276
     },
     {
       "id": "kimi-k3.1-pro",

@@ -54,11 +54,11 @@
       ]
     },
     "data_scouts": {
-      "score": 5,
-      "justification": "Il lit bien le code, 59,4 % sur SWE-Atlas-QnA à high, pour 0,30 $ par million de tokens en entrée. Niveau moyen : 4,22, dans le groupe de tête : 5. Mistral 5 Flash est devant à 4,45 et il faut être à 0,25 : il y est de peu.",
+      "score": 4,
+      "justification": "Il lit bien le code, 59,4 % sur SWE-Atlas-QnA à high, pour 0,30 $ par million de tokens en entrée. Niveau moyen : 4,22, donc 4. Muse Ember 1.1 est premier à 4,53, et il faut être à 0,25 de lui pour un 5 : il le manque de peu.",
       "confidence": "medium",
       "borderlineWith": [
-        4
+        5
       ]
     },
     "joker": {
