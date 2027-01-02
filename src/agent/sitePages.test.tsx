@@ -146,7 +146,7 @@ describe('fiche en Markdown', () => {
 
   it('reprend chaque texte de chaque fiche, sans rien perdre au rendu', async () => {
     // Codes traduits en libellés, dates mises en forme, et `costlyEfforts`, que la fiche du site n'affiche pas.
-    const skip = new Set(['costlyEfforts', 'id', 'effort', 'defaultEffort', 'shortId', 'issueRef', 'category', 'harness', 'status', 'severity', 'type', 'kind', 'surface', 'taskFamily', 'origin', 'repo', 'enrichment', 'date', 'aliases', 'compatibleHarnesses', 'harnesses']);
+    const skip = new Set(['costlyEfforts', 'id', 'effort', 'defaultEffort', 'shortId', 'issueRef', 'category', 'harness', 'status', 'severity', 'type', 'kind', 'surface', 'taskFamily', 'origin', 'repo', 'enrichment', 'date', 'aliases', 'confidence', 'compatibleHarnesses', 'harnesses']);
     const texts = (value: unknown, key = ''): string[] => {
       if (skip.has(key) || /url$/i.test(key) || /(At|Date)$/.test(key)) return [];
       if (typeof value === 'string') return [value];
