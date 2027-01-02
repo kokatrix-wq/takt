@@ -1,0 +1,73 @@
+{
+  "id": "agnes-3.1-flash",
+  "shortId": "agnes-3.1-flash",
+  "aliases": [],
+  "provider": "Agnes AI",
+  "harness": "opencode",
+  "compatibleHarnesses": [
+    "opencode"
+  ],
+  "supportedEfforts": [
+    "none",
+    "low",
+    "medium",
+    "xhigh"
+  ],
+  "defaultEffort": "xhigh",
+  "recommendedEfforts": {},
+  "avoidEfforts": [],
+  "announcedContextK": 1000,
+  "announcedContextLabel": "1M (annoncé)",
+  "reliableContextK": null,
+  "reliableContextLabel": "Non documenté",
+  "pricingCliffK": null,
+  "status": "preview",
+  "inReferencePreset": false,
+  "scores": {
+    "lead": 3,
+    "builders": 3,
+    "ui_systems": 3,
+    "surgeons": 3,
+    "data_scouts": 3,
+    "joker": 3,
+    "auditor": 2
+  },
+  "scoreFlags": {
+    "lead": {
+      "unmeasured": true
+    },
+    "builders": {
+      "unmeasured": true
+    },
+    "ui_systems": {
+      "unmeasured": true
+    },
+    "surgeons": {
+      "unmeasured": true
+    },
+    "data_scouts": {
+      "unmeasured": true
+    },
+    "joker": {
+      "unmeasured": true
+    },
+    "auditor": {
+      "unmeasured": true
+    }
+  },
+  "capabilities": {
+    "visualUiDebug": false,
+    "uiGreenfield": false,
+    "massiveContext250kPlus": false,
+    "cveSecurity": false,
+    "lowHallucination": false
+  },
+  "rationale": "Pas encore étudié. Sorti le 31 déc. 2026, avec une version Pro. Modèle ouvert (licence Apache 2.0) orienté code agentique, moins central pour Takt. Accepte texte, images et vidéo. Absent d'OpenRouter au 2 janv. 2027.",
+  "compactLimit": "agnes-3.1-flash : pas encore étudié, aucune note mesurée ; tâches bornées et relues",
+  "pitfalls": [],
+  "uncertainFields": [
+    "Aucune note mesurée : modèle pas encore étudié",
+    "Contexte fiable non documenté",
+    "Harnais compatibles à confirmer"
+  ]
+}

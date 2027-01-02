@@ -1,0 +1,73 @@
+{
+  "id": "nemotron-labs-cascade-3",
+  "shortId": "nemotron-labs-cascade-3",
+  "aliases": [],
+  "provider": "NVIDIA",
+  "harness": "opencode",
+  "compatibleHarnesses": [
+    "opencode",
+    "claude"
+  ],
+  "supportedEfforts": [
+    "none",
+    "high"
+  ],
+  "defaultEffort": "high",
+  "recommendedEfforts": {},
+  "avoidEfforts": [],
+  "announcedContextK": 1000,
+  "announcedContextLabel": "1M (annoncé)",
+  "reliableContextK": null,
+  "reliableContextLabel": "Non documenté",
+  "pricingCliffK": null,
+  "status": "preview",
+  "inReferencePreset": false,
+  "scores": {
+    "lead": 3,
+    "builders": 3,
+    "ui_systems": 3,
+    "surgeons": 3,
+    "data_scouts": 3,
+    "joker": 3,
+    "auditor": 2
+  },
+  "scoreFlags": {
+    "lead": {
+      "unmeasured": true
+    },
+    "builders": {
+      "unmeasured": true
+    },
+    "ui_systems": {
+      "unmeasured": true
+    },
+    "surgeons": {
+      "unmeasured": true
+    },
+    "data_scouts": {
+      "unmeasured": true
+    },
+    "joker": {
+      "unmeasured": true
+    },
+    "auditor": {
+      "unmeasured": true
+    }
+  },
+  "capabilities": {
+    "visualUiDebug": false,
+    "uiGreenfield": false,
+    "massiveContext250kPlus": false,
+    "cveSecurity": false,
+    "lowHallucination": false
+  },
+  "rationale": "Pas encore étudié. Sorti le 18 déc. 2026. Petit modèle ouvert pour le code agentique : 30 milliards de paramètres, dont 3 actifs. NVIDIA indique qu'il fonctionne dans OpenCode et Claude Code. Absent d'OpenRouter au 2 janv. 2027.",
+  "compactLimit": "nemotron-labs-cascade-3 : pas encore étudié, aucune note mesurée ; tâches bornées et relues",
+  "pitfalls": [],
+  "uncertainFields": [
+    "Aucune note mesurée : modèle pas encore étudié",
+    "Contexte fiable non documenté",
+    "Harnais compatibles à confirmer",
+    "Réflexion activée ou coupée, sans niveaux : « high » veut dire activée"
+  ]
+}

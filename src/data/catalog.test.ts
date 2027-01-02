@@ -314,6 +314,13 @@ describe('catalogue réel', () => {
     expect(counts.reviewed).toBe(cards.filter((c) => c.reviewedAt !== null).length);
   });
 
+  it('compte les modèles sans fiche du catalogue', () => {
+    const { models } = ModelsDataSchema.parse(JSON.parse(outputs!['src/data/models.json']!));
+    const { counts } = JSON.parse(outputs!['src/data/catalog-meta.json']!) as { counts: { cards: number; backlog: number } };
+    expect(models.length).toBe(counts.cards + counts.backlog);
+    expect(models.filter((m) => m.cardStatus === undefined).length).toBe(counts.backlog);
+  });
+
   it('projette statut et bugs des fiches dans l’Onglet 1', () => {
     const { models } = ModelsDataSchema.parse(JSON.parse(outputs!['src/data/models.json']!));
     const luna = models.find((m) => m.id === 'gpt-6-luna')!;

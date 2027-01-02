@@ -56,6 +56,13 @@ export const PROVIDER_DIRS: Record<string, string> = {
   Alibaba: 'alibaba',
   'SpaceXAI (xAI)': 'xai',
   Microsoft: 'microsoft',
+  'Prime Intellect': 'prime-intellect',
+  NVIDIA: 'nvidia',
+  Subquadratic: 'subquadratic',
+  Tencent: 'tencent',
+  'Ant Group': 'ant-group',
+  'China Telecom': 'china-telecom',
+  'Agnes AI': 'agnes',
 };
 
 export const CardStatusSchema = z.enum(['active', 'watch_j7', 'legacy']);

@@ -1,0 +1,72 @@
+{
+  "id": "ling-3.3-flash",
+  "shortId": "ling-3.3-flash",
+  "aliases": [],
+  "provider": "Ant Group",
+  "harness": "opencode",
+  "compatibleHarnesses": [
+    "opencode"
+  ],
+  "supportedEfforts": [
+    "none",
+    "high"
+  ],
+  "defaultEffort": "high",
+  "recommendedEfforts": {},
+  "avoidEfforts": [],
+  "announcedContextK": 1000,
+  "announcedContextLabel": "1M (annoncé)",
+  "reliableContextK": null,
+  "reliableContextLabel": "Non documenté",
+  "pricingCliffK": null,
+  "status": "preview",
+  "inReferencePreset": false,
+  "scores": {
+    "lead": 3,
+    "builders": 3,
+    "ui_systems": 3,
+    "surgeons": 3,
+    "data_scouts": 3,
+    "joker": 3,
+    "auditor": 2
+  },
+  "scoreFlags": {
+    "lead": {
+      "unmeasured": true
+    },
+    "builders": {
+      "unmeasured": true
+    },
+    "ui_systems": {
+      "unmeasured": true
+    },
+    "surgeons": {
+      "unmeasured": true
+    },
+    "data_scouts": {
+      "unmeasured": true
+    },
+    "joker": {
+      "unmeasured": true
+    },
+    "auditor": {
+      "unmeasured": true
+    }
+  },
+  "capabilities": {
+    "visualUiDebug": false,
+    "uiGreenfield": false,
+    "massiveContext250kPlus": false,
+    "cveSecurity": false,
+    "lowHallucination": false
+  },
+  "rationale": "Pas encore étudié. Sorti le 25 déc. 2026. Modèle ouvert (licence MIT) pour le code agentique, concurrent de DeepSeek Flash et Kimi Flash. Accepte texte, images et vidéo. Absent d'OpenRouter au 2 janv. 2027.",
+  "compactLimit": "ling-3.3-flash : pas encore étudié, aucune note mesurée ; tâches bornées et relues",
+  "pitfalls": [],
+  "uncertainFields": [
+    "Aucune note mesurée : modèle pas encore étudié",
+    "Contexte fiable non documenté",
+    "Harnais compatibles à confirmer",
+    "Réflexion activée ou coupée, sans niveaux : « high » veut dire activée"
+  ]
+}

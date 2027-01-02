@@ -1,0 +1,75 @@
+{
+  "id": "subq-savant-1.5",
+  "shortId": "subq-savant-1.5",
+  "aliases": [],
+  "provider": "Subquadratic",
+  "harness": "opencode",
+  "compatibleHarnesses": [
+    "opencode"
+  ],
+  "supportedEfforts": [
+    "minimal",
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+  ],
+  "defaultEffort": "high",
+  "recommendedEfforts": {},
+  "avoidEfforts": [],
+  "announcedContextK": 4000,
+  "announcedContextLabel": "4M (annoncé)",
+  "reliableContextK": null,
+  "reliableContextLabel": "Non documenté",
+  "pricingCliffK": null,
+  "status": "preview",
+  "inReferencePreset": false,
+  "scores": {
+    "lead": 3,
+    "builders": 3,
+    "ui_systems": 3,
+    "surgeons": 3,
+    "data_scouts": 3,
+    "joker": 3,
+    "auditor": 2
+  },
+  "scoreFlags": {
+    "lead": {
+      "unmeasured": true
+    },
+    "builders": {
+      "unmeasured": true
+    },
+    "ui_systems": {
+      "unmeasured": true
+    },
+    "surgeons": {
+      "unmeasured": true
+    },
+    "data_scouts": {
+      "unmeasured": true
+    },
+    "joker": {
+      "unmeasured": true
+    },
+    "auditor": {
+      "unmeasured": true
+    }
+  },
+  "capabilities": {
+    "visualUiDebug": false,
+    "uiGreenfield": false,
+    "massiveContext250kPlus": false,
+    "cveSecurity": false,
+    "lowHallucination": false
+  },
+  "rationale": "Pas encore étudié. Sorti le 21 déc. 2026. Contexte annoncé de 4 millions de tokens, à vérifier pour le rôle Joker. 0,05 $ / 0,25 $ par million de tokens sur OpenRouter (2 janv. 2027). Accepte texte, images et fichiers.",
+  "compactLimit": "subq-savant-1.5 : pas encore étudié, aucune note mesurée ; tâches bornées et relues",
+  "pitfalls": [],
+  "uncertainFields": [
+    "Aucune note mesurée : modèle pas encore étudié",
+    "Contexte fiable non documenté",
+    "Harnais compatibles à confirmer"
+  ]
+}

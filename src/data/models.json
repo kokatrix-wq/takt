@@ -4335,6 +4335,660 @@
         "Notes par rôle provisoires : très peu de mesures indépendantes",
         "API officielle pas encore en libre accès (Kimi Code et OpenRouter seulement au 25 déc. 2026)"
       ]
+    },
+    {
+      "id": "mistral-5-nano",
+      "shortId": "mistral-5-nano",
+      "aliases": [],
+      "provider": "Mistral AI",
+      "harness": "mistral",
+      "compatibleHarnesses": [
+        "mistral",
+        "opencode"
+      ],
+      "supportedEfforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "defaultEffort": "high",
+      "recommendedEfforts": {},
+      "avoidEfforts": [],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M (annoncé)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté",
+      "pricingCliffK": null,
+      "status": "preview",
+      "inReferencePreset": false,
+      "scores": {
+        "lead": 3,
+        "builders": 3,
+        "ui_systems": 3,
+        "surgeons": 3,
+        "data_scouts": 3,
+        "joker": 3,
+        "auditor": 2
+      },
+      "scoreFlags": {
+        "lead": {
+          "unmeasured": true
+        },
+        "builders": {
+          "unmeasured": true
+        },
+        "ui_systems": {
+          "unmeasured": true
+        },
+        "surgeons": {
+          "unmeasured": true
+        },
+        "data_scouts": {
+          "unmeasured": true
+        },
+        "joker": {
+          "unmeasured": true
+        },
+        "auditor": {
+          "unmeasured": true
+        }
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": false,
+        "cveSecurity": false,
+        "lowHallucination": false
+      },
+      "rationale": "Pas encore étudié. Sorti le 17 déc. 2026, en préversion ouverte. Plus petit et moins cher que Mistral 5 Flash : 0,084 $ / 0,24 $ par million de tokens sur OpenRouter (2 janv. 2027). Accepte texte et images.",
+      "compactLimit": "mistral-5-nano : pas encore étudié, aucune note mesurée ; tâches bornées et relues",
+      "pitfalls": [],
+      "uncertainFields": [
+        "Aucune note mesurée : modèle pas encore étudié",
+        "Contexte fiable non documenté",
+        "Harnais compatibles à confirmer"
+      ]
+    },
+    {
+      "id": "muse-glimmer-1.5",
+      "shortId": "muse-glimmer-1.5",
+      "aliases": [],
+      "provider": "Meta",
+      "harness": "opencode",
+      "compatibleHarnesses": [
+        "opencode"
+      ],
+      "supportedEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "defaultEffort": "medium",
+      "recommendedEfforts": {},
+      "avoidEfforts": [],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M (annoncé)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté",
+      "pricingCliffK": null,
+      "status": "preview",
+      "inReferencePreset": false,
+      "scores": {
+        "lead": 3,
+        "builders": 3,
+        "ui_systems": 3,
+        "surgeons": 3,
+        "data_scouts": 3,
+        "joker": 3,
+        "auditor": 2
+      },
+      "scoreFlags": {
+        "lead": {
+          "unmeasured": true
+        },
+        "builders": {
+          "unmeasured": true
+        },
+        "ui_systems": {
+          "unmeasured": true
+        },
+        "surgeons": {
+          "unmeasured": true
+        },
+        "data_scouts": {
+          "unmeasured": true
+        },
+        "joker": {
+          "unmeasured": true
+        },
+        "auditor": {
+          "unmeasured": true
+        }
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": false,
+        "cveSecurity": false,
+        "lowHallucination": false
+      },
+      "rationale": "Pas encore étudié. Sorti le 18 déc. 2026. Modèle ouvert de 30 milliards de paramètres, pour le code et les agents, utilisable en local sur une seule carte graphique. 0,30 $ / 1,20 $ par million de tokens sur OpenRouter (2 janv. 2027).",
+      "compactLimit": "muse-glimmer-1.5 : pas encore étudié, aucune note mesurée ; tâches bornées et relues",
+      "pitfalls": [],
+      "uncertainFields": [
+        "Aucune note mesurée : modèle pas encore étudié",
+        "Contexte fiable non documenté",
+        "Harnais compatibles à confirmer"
+      ]
+    },
+    {
+      "id": "intellect-4",
+      "shortId": "intellect-4",
+      "aliases": [],
+      "provider": "Prime Intellect",
+      "harness": "opencode",
+      "compatibleHarnesses": [
+        "opencode"
+      ],
+      "supportedEfforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "defaultEffort": "max",
+      "recommendedEfforts": {},
+      "avoidEfforts": [],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M (annoncé)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté",
+      "pricingCliffK": null,
+      "status": "preview",
+      "inReferencePreset": false,
+      "scores": {
+        "lead": 3,
+        "builders": 3,
+        "ui_systems": 3,
+        "surgeons": 3,
+        "data_scouts": 3,
+        "joker": 3,
+        "auditor": 2
+      },
+      "scoreFlags": {
+        "lead": {
+          "unmeasured": true
+        },
+        "builders": {
+          "unmeasured": true
+        },
+        "ui_systems": {
+          "unmeasured": true
+        },
+        "surgeons": {
+          "unmeasured": true
+        },
+        "data_scouts": {
+          "unmeasured": true
+        },
+        "joker": {
+          "unmeasured": true
+        },
+        "auditor": {
+          "unmeasured": true
+        }
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": false,
+        "cveSecurity": false,
+        "lowHallucination": false
+      },
+      "rationale": "Pas encore étudié. Sorti le 18 déc. 2026. Modèle ouvert pensé pour les longues tâches d'agent, entraîné à partir de DeepSeek V4 Flash Base. 0,10 $ / 0,40 $ par million de tokens sur OpenRouter (2 janv. 2027). Texte seulement.",
+      "compactLimit": "intellect-4 : pas encore étudié, aucune note mesurée ; tâches bornées et relues",
+      "pitfalls": [],
+      "uncertainFields": [
+        "Aucune note mesurée : modèle pas encore étudié",
+        "Contexte fiable non documenté",
+        "Harnais compatibles à confirmer"
+      ]
+    },
+    {
+      "id": "nemotron-labs-cascade-3",
+      "shortId": "nemotron-labs-cascade-3",
+      "aliases": [],
+      "provider": "NVIDIA",
+      "harness": "opencode",
+      "compatibleHarnesses": [
+        "opencode",
+        "claude"
+      ],
+      "supportedEfforts": [
+        "none",
+        "high"
+      ],
+      "defaultEffort": "high",
+      "recommendedEfforts": {},
+      "avoidEfforts": [],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M (annoncé)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté",
+      "pricingCliffK": null,
+      "status": "preview",
+      "inReferencePreset": false,
+      "scores": {
+        "lead": 3,
+        "builders": 3,
+        "ui_systems": 3,
+        "surgeons": 3,
+        "data_scouts": 3,
+        "joker": 3,
+        "auditor": 2
+      },
+      "scoreFlags": {
+        "lead": {
+          "unmeasured": true
+        },
+        "builders": {
+          "unmeasured": true
+        },
+        "ui_systems": {
+          "unmeasured": true
+        },
+        "surgeons": {
+          "unmeasured": true
+        },
+        "data_scouts": {
+          "unmeasured": true
+        },
+        "joker": {
+          "unmeasured": true
+        },
+        "auditor": {
+          "unmeasured": true
+        }
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": false,
+        "cveSecurity": false,
+        "lowHallucination": false
+      },
+      "rationale": "Pas encore étudié. Sorti le 18 déc. 2026. Petit modèle ouvert pour le code agentique : 30 milliards de paramètres, dont 3 actifs. NVIDIA indique qu'il fonctionne dans OpenCode et Claude Code. Absent d'OpenRouter au 2 janv. 2027.",
+      "compactLimit": "nemotron-labs-cascade-3 : pas encore étudié, aucune note mesurée ; tâches bornées et relues",
+      "pitfalls": [],
+      "uncertainFields": [
+        "Aucune note mesurée : modèle pas encore étudié",
+        "Contexte fiable non documenté",
+        "Harnais compatibles à confirmer",
+        "Réflexion activée ou coupée, sans niveaux : « high » veut dire activée"
+      ]
+    },
+    {
+      "id": "subq-savant-1.5",
+      "shortId": "subq-savant-1.5",
+      "aliases": [],
+      "provider": "Subquadratic",
+      "harness": "opencode",
+      "compatibleHarnesses": [
+        "opencode"
+      ],
+      "supportedEfforts": [
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "defaultEffort": "high",
+      "recommendedEfforts": {},
+      "avoidEfforts": [],
+      "announcedContextK": 4000,
+      "announcedContextLabel": "4M (annoncé)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté",
+      "pricingCliffK": null,
+      "status": "preview",
+      "inReferencePreset": false,
+      "scores": {
+        "lead": 3,
+        "builders": 3,
+        "ui_systems": 3,
+        "surgeons": 3,
+        "data_scouts": 3,
+        "joker": 3,
+        "auditor": 2
+      },
+      "scoreFlags": {
+        "lead": {
+          "unmeasured": true
+        },
+        "builders": {
+          "unmeasured": true
+        },
+        "ui_systems": {
+          "unmeasured": true
+        },
+        "surgeons": {
+          "unmeasured": true
+        },
+        "data_scouts": {
+          "unmeasured": true
+        },
+        "joker": {
+          "unmeasured": true
+        },
+        "auditor": {
+          "unmeasured": true
+        }
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": false,
+        "cveSecurity": false,
+        "lowHallucination": false
+      },
+      "rationale": "Pas encore étudié. Sorti le 21 déc. 2026. Contexte annoncé de 4 millions de tokens, à vérifier pour le rôle Joker. 0,05 $ / 0,25 $ par million de tokens sur OpenRouter (2 janv. 2027). Accepte texte, images et fichiers.",
+      "compactLimit": "subq-savant-1.5 : pas encore étudié, aucune note mesurée ; tâches bornées et relues",
+      "pitfalls": [],
+      "uncertainFields": [
+        "Aucune note mesurée : modèle pas encore étudié",
+        "Contexte fiable non documenté",
+        "Harnais compatibles à confirmer"
+      ]
+    },
+    {
+      "id": "hy4.1-flash",
+      "shortId": "hy4.1-flash",
+      "aliases": [],
+      "provider": "Tencent",
+      "harness": "opencode",
+      "compatibleHarnesses": [
+        "opencode"
+      ],
+      "supportedEfforts": [
+        "none",
+        "high"
+      ],
+      "defaultEffort": "high",
+      "recommendedEfforts": {},
+      "avoidEfforts": [],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M (annoncé)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté",
+      "pricingCliffK": null,
+      "status": "preview",
+      "inReferencePreset": false,
+      "scores": {
+        "lead": 3,
+        "builders": 3,
+        "ui_systems": 3,
+        "surgeons": 3,
+        "data_scouts": 3,
+        "joker": 3,
+        "auditor": 2
+      },
+      "scoreFlags": {
+        "lead": {
+          "unmeasured": true
+        },
+        "builders": {
+          "unmeasured": true
+        },
+        "ui_systems": {
+          "unmeasured": true
+        },
+        "surgeons": {
+          "unmeasured": true
+        },
+        "data_scouts": {
+          "unmeasured": true
+        },
+        "joker": {
+          "unmeasured": true
+        },
+        "auditor": {
+          "unmeasured": true
+        }
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": false,
+        "cveSecurity": false,
+        "lowHallucination": false
+      },
+      "rationale": "Pas encore étudié. Sorti le 24 déc. 2026. Modèle ouvert et multimodal, mis en avant pour le frontend. 0,035 $ / 0,14 $ par million de tokens sur OpenRouter (2 janv. 2027).",
+      "compactLimit": "hy4.1-flash : pas encore étudié, aucune note mesurée ; tâches bornées et relues",
+      "pitfalls": [],
+      "uncertainFields": [
+        "Aucune note mesurée : modèle pas encore étudié",
+        "Contexte fiable non documenté",
+        "Harnais compatibles à confirmer"
+      ]
+    },
+    {
+      "id": "ling-3.3-flash",
+      "shortId": "ling-3.3-flash",
+      "aliases": [],
+      "provider": "Ant Group",
+      "harness": "opencode",
+      "compatibleHarnesses": [
+        "opencode"
+      ],
+      "supportedEfforts": [
+        "none",
+        "high"
+      ],
+      "defaultEffort": "high",
+      "recommendedEfforts": {},
+      "avoidEfforts": [],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M (annoncé)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté",
+      "pricingCliffK": null,
+      "status": "preview",
+      "inReferencePreset": false,
+      "scores": {
+        "lead": 3,
+        "builders": 3,
+        "ui_systems": 3,
+        "surgeons": 3,
+        "data_scouts": 3,
+        "joker": 3,
+        "auditor": 2
+      },
+      "scoreFlags": {
+        "lead": {
+          "unmeasured": true
+        },
+        "builders": {
+          "unmeasured": true
+        },
+        "ui_systems": {
+          "unmeasured": true
+        },
+        "surgeons": {
+          "unmeasured": true
+        },
+        "data_scouts": {
+          "unmeasured": true
+        },
+        "joker": {
+          "unmeasured": true
+        },
+        "auditor": {
+          "unmeasured": true
+        }
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": false,
+        "cveSecurity": false,
+        "lowHallucination": false
+      },
+      "rationale": "Pas encore étudié. Sorti le 25 déc. 2026. Modèle ouvert (licence MIT) pour le code agentique, concurrent de DeepSeek Flash et Kimi Flash. Accepte texte, images et vidéo. Absent d'OpenRouter au 2 janv. 2027.",
+      "compactLimit": "ling-3.3-flash : pas encore étudié, aucune note mesurée ; tâches bornées et relues",
+      "pitfalls": [],
+      "uncertainFields": [
+        "Aucune note mesurée : modèle pas encore étudié",
+        "Contexte fiable non documenté",
+        "Harnais compatibles à confirmer",
+        "Réflexion activée ou coupée, sans niveaux : « high » veut dire activée"
+      ]
+    },
+    {
+      "id": "xing4.1-flash",
+      "shortId": "xing4.1-flash",
+      "aliases": [],
+      "provider": "China Telecom",
+      "harness": "opencode",
+      "compatibleHarnesses": [
+        "opencode"
+      ],
+      "supportedEfforts": [
+        "none",
+        "high"
+      ],
+      "defaultEffort": "high",
+      "recommendedEfforts": {},
+      "avoidEfforts": [],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M (annoncé)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté",
+      "pricingCliffK": null,
+      "status": "preview",
+      "inReferencePreset": false,
+      "scores": {
+        "lead": 3,
+        "builders": 3,
+        "ui_systems": 3,
+        "surgeons": 3,
+        "data_scouts": 3,
+        "joker": 3,
+        "auditor": 2
+      },
+      "scoreFlags": {
+        "lead": {
+          "unmeasured": true
+        },
+        "builders": {
+          "unmeasured": true
+        },
+        "ui_systems": {
+          "unmeasured": true
+        },
+        "surgeons": {
+          "unmeasured": true
+        },
+        "data_scouts": {
+          "unmeasured": true
+        },
+        "joker": {
+          "unmeasured": true
+        },
+        "auditor": {
+          "unmeasured": true
+        }
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": false,
+        "cveSecurity": false,
+        "lowHallucination": false
+      },
+      "rationale": "Pas encore étudié. Sorti le 30 déc. 2026. Modèle ouvert (licence Apache 2.0) pour le code agentique et les longues tâches d'agent. Absent d'OpenRouter au 2 janv. 2027.",
+      "compactLimit": "xing4.1-flash : pas encore étudié, aucune note mesurée ; tâches bornées et relues",
+      "pitfalls": [],
+      "uncertainFields": [
+        "Aucune note mesurée : modèle pas encore étudié",
+        "Contexte fiable non documenté",
+        "Harnais compatibles à confirmer",
+        "Réflexion activée ou coupée, sans niveaux : « high » veut dire activée"
+      ]
+    },
+    {
+      "id": "agnes-3.1-flash",
+      "shortId": "agnes-3.1-flash",
+      "aliases": [],
+      "provider": "Agnes AI",
+      "harness": "opencode",
+      "compatibleHarnesses": [
+        "opencode"
+      ],
+      "supportedEfforts": [
+        "none",
+        "low",
+        "medium",
+        "xhigh"
+      ],
+      "defaultEffort": "xhigh",
+      "recommendedEfforts": {},
+      "avoidEfforts": [],
+      "announcedContextK": 1000,
+      "announcedContextLabel": "1M (annoncé)",
+      "reliableContextK": null,
+      "reliableContextLabel": "Non documenté",
+      "pricingCliffK": null,
+      "status": "preview",
+      "inReferencePreset": false,
+      "scores": {
+        "lead": 3,
+        "builders": 3,
+        "ui_systems": 3,
+        "surgeons": 3,
+        "data_scouts": 3,
+        "joker": 3,
+        "auditor": 2
+      },
+      "scoreFlags": {
+        "lead": {
+          "unmeasured": true
+        },
+        "builders": {
+          "unmeasured": true
+        },
+        "ui_systems": {
+          "unmeasured": true
+        },
+        "surgeons": {
+          "unmeasured": true
+        },
+        "data_scouts": {
+          "unmeasured": true
+        },
+        "joker": {
+          "unmeasured": true
+        },
+        "auditor": {
+          "unmeasured": true
+        }
+      },
+      "capabilities": {
+        "visualUiDebug": false,
+        "uiGreenfield": false,
+        "massiveContext250kPlus": false,
+        "cveSecurity": false,
+        "lowHallucination": false
+      },
+      "rationale": "Pas encore étudié. Sorti le 31 déc. 2026, avec une version Pro. Modèle ouvert (licence Apache 2.0) orienté code agentique, moins central pour Takt. Accepte texte, images et vidéo. Absent d'OpenRouter au 2 janv. 2027.",
+      "compactLimit": "agnes-3.1-flash : pas encore étudié, aucune note mesurée ; tâches bornées et relues",
+      "pitfalls": [],
+      "uncertainFields": [
+        "Aucune note mesurée : modèle pas encore étudié",
+        "Contexte fiable non documenté",
+        "Harnais compatibles à confirmer"
+      ]
     }
   ]
 }
