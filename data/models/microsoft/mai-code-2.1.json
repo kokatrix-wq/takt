@@ -1,0 +1,320 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "enriched",
+  "id": "mai-code-2.1",
+  "name": "MAI Code 2.1",
+  "provider": "Microsoft",
+  "harnesses": [
+    "copilot"
+  ],
+  "status": "watch_j7",
+  "releaseDate": null,
+  "lastVerifiedAt": "2027-01-02",
+  "verifiedBy": {
+    "workerModel": "claude-opus-5-6",
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "max"
+  ],
+  "recommendedEffortByRole": {
+    "builders": "max (seul niveau mesuré)",
+    "data_scouts": "max (seul niveau mesuré)"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 3,
+      "justification": "Aucun test du rôle ne le couvre : pas de score à l'AA Intelligence Index v5.1.1, absent du suivi des consignes sur Arena (relevé du 28 décembre 2026). Le 3 ne sert qu'au moteur.",
+      "unmeasured": true
+    },
+    "builders": {
+      "score": 4,
+      "justification": "53,5 sur l'AA Coding Agent Index v2.1 dans GitHub Copilot CLI, à max : 4 (seuil à 52). Une seule mesure, car il est absent des tâches réussies sur Arena : la preuve est faible. Lent : 208 étapes et 37,2 min par tâche.",
+      "confidence": "low"
+    },
+    "ui_systems": {
+      "score": 3,
+      "justification": "1742 Elo sur Code Arena WebDev (± 17, 1 562 votes, effort non précisé) : 3, entre 1720 et 1800. Il est absent de Vibe Code Bench v1.1.1, donc ni bonus ni malus, et la preuve est faible.",
+      "confidence": "low"
+    },
+    "surgeons": {
+      "score": 3,
+      "justification": "Aucune mesure retenue : il est absent du classement AA Models, de CWE-bench v2 et de SWE-bench Multimodal. AA publie 39,2 % sur FrontierCode-AA 2.0 à max, mais dans Copilot CLI, une autre source que celle de la grille. Le 3 ne sert qu'au moteur.",
+      "unmeasured": true
+    },
+    "data_scouts": {
+      "score": 3,
+      "justification": "67,7 % sur SWE-Atlas-QnA à max, dans Copilot CLI : très bonne lecture de code. Mais Microsoft n'a publié aucun prix pour ce modèle, donc la moitié du rôle n'est pas mesurée : 3 au maximum, avec une preuve faible.",
+      "confidence": "low"
+    },
+    "joker": {
+      "score": 3,
+      "justification": "Aucun test du rôle ne le couvre : ni Terminal-Bench-Science 0.1, ni HLE-Diamond. Le 3 ne sert qu'au moteur.",
+      "unmeasured": true
+    },
+    "auditor": {
+      "score": 2,
+      "justification": "Aucun test de relecture de code retenu par Takt ne le couvre : ni Kodus, ni MacroscopeBench, ni Ironbee. Takt ne le propose donc pas comme relecteur.",
+      "unmeasured": true
+    }
+  },
+  "strengths": [
+    {
+      "taskFamily": "data_scouts",
+      "claim": "67,7 % sur SWE-Atlas-QnA (372 essais) dans GitHub Copilot CLI à max : à égalité avec Gemini 4 Neon (xhigh) et devant GPT-6.2 Astra dans Codex (max, 55,1 %). Muse Wonder Full fait mieux, à 68,8 %.",
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "taskFamily": "builders",
+      "claim": "53,5 sur l'AA Coding Agent Index v2.1, contre 39,0 pour MAI Code 2 dans le même outil. Même score que GPT-6.2 Astra (max), mesuré lui dans Codex.",
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "taskFamily": "ui_systems",
+      "claim": "3e sur 179 en Consumer Product (1711 Elo) et en Data & Analytics (1693 Elo) sur Code Arena WebDev, alors qu'il est 15e sur 180 au général.",
+      "sourceUrl": "https://arena.ai/leaderboard/code/webdev/models/mai-code-2.1-rn8b"
+    }
+  ],
+  "benchmarks": {
+    "independent": [
+      {
+        "metric": "Artificial Analysis Coding Agent Index v2.1",
+        "score": "53,5 · FrontierCode-AA 2.0 : 39,2 % · SWE-Atlas-QnA : 67,7 % · Terminal-Bench 4.1 : 53,5 %",
+        "context": "GitHub Copilot CLI, effort max, 966 essais (396, 372 et 198) ; 208 étapes, 37,2 min et 10,4 M tokens par tâche en moyenne ; aucun refus de sécurité relevé. AA marque le modèle comme non disponible.",
+        "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents",
+        "date": "2026-12-10"
+      },
+      {
+        "metric": "Code Arena WebDev",
+        "score": "1742 Elo (#15 sur 180 ; ± 17, 1 562 votes)",
+        "context": "Arena, effort non précisé ; React 1760 (#18), HTML 1719 (#17), Reference-Based Design 1791 (#12), Content Creation Tools 1658 (#26 sur 173)",
+        "sourceUrl": "https://arena.ai/leaderboard/code/webdev/models/mai-code-2.1-rn8b",
+        "date": "2026-12-29"
+      }
+    ],
+    "vendor": [
+      {
+        "metric": "AA Coding Agent Index (repris par Microsoft AI)",
+        "score": "6e position",
+        "context": "Message de Microsoft AI, qui reprend le chiffre d'Artificial Analysis et annonce « 1/10th the cost per task » face à GPT-6.2 Astra ; effort non précisé, aucun tarif propre au modèle publié",
+        "sourceUrl": "https://x.com/MicrosoftAI/status/2131059553689280603",
+        "date": "2026-12-10"
+      }
+    ]
+  },
+  "economics": {
+    "apiInputPerM": null,
+    "apiOutputPerM": null,
+    "apiCacheReadPerM": null,
+    "priceSourceUrl": null,
+    "realCostPerTask": null,
+    "speedTokPerSec": null,
+    "verbosityNote": {
+      "claim": "10,4 M tokens par tâche en moyenne sur l'AA Coding Agent Index v2.1 (dont 63,8k en sortie ; 95,5 % de l'entrée lue en cache), contre 4,7 M pour GPT-6.2 Astra (max) dans Codex, au même score.",
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+    }
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 922,
+      "label": "922K (selon Artificial Analysis, non confirmé par Microsoft)",
+      "sourceUrl": "https://artificialanalysis.ai/models/mai-code-2-1"
+    },
+    "reliableThreshold": {
+      "tokensK": null,
+      "label": "Non documenté",
+      "sourceUrl": null
+    },
+    "rotBehavior": null
+  },
+  "effortPitfalls": [
+    {
+      "effort": "max",
+      "kind": "other",
+      "claim": "Seul max est mesuré, et Microsoft ne publie pas la liste des efforts acceptés. Rien ne dit ce que valent les niveaux plus bas. À max, une tâche prend 37,2 min en moyenne.",
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+    }
+  ],
+  "intrinsicLimits": [
+    {
+      "category": "latency",
+      "claim": "208 étapes et 37,2 min par tâche en moyenne dans GitHub Copilot CLI à max, contre 51 étapes et 25,1 min pour GPT-6.2 Astra (max) dans Codex, au même score.",
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "category": "tooling",
+      "claim": "En retrait dans le terminal : 53,5 % sur Terminal-Bench 4.1 à max, contre 63,6 % pour GPT-6.2 Astra (max) et 66,2 % pour GPT-6.3 Astra (max), tous deux dans Codex.",
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "category": "brownfield",
+      "claim": "39,2 % sur FrontierCode-AA 2.0 dans Copilot CLI à max, contre 44,6 % pour GPT-6.3 Astra (max) dans Codex.",
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+    }
+  ],
+  "pricingCliffs": [],
+  "subscriptionConstraints": [
+    {
+      "surface": "all",
+      "claim": "Pas encore ouvert au public : Microsoft AI annonce une arrivée « very soon » dans GitHub Copilot et Microsoft Foundry, sans date (messages des 10 et 11 décembre 2026).",
+      "sourceUrl": "https://x.com/MicrosoftAI/status/2131437727187099911"
+    },
+    {
+      "surface": "subscription",
+      "claim": "Absent de la liste des modèles pris en charge par GitHub Copilot au 2 janvier 2027 : seuls MAI Code 2 et MAI Code 2 Flash y figurent.",
+      "sourceUrl": "https://docs.github.com/en/copilot/reference/ai-models/supported-models"
+    },
+    {
+      "surface": "api",
+      "claim": "Aucun fournisseur d'API recensé par Artificial Analysis, et aucun prix publié pour ce modèle.",
+      "sourceUrl": "https://artificialanalysis.ai/models/mai-code-2-1/providers"
+    }
+  ],
+  "harnessBugs": [
+    {
+      "id": "copilot-cli-5822",
+      "repo": "github/copilot-cli",
+      "issueNumber": 5822,
+      "url": "https://github.com/github/copilot-cli/issues/5822",
+      "harness": "copilot",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Copilot CLI 1.0.129-5 : des sous-agents lancés en arrière-plan partent parfois sans aucun outil (availableToolCount: 0) et répondent d'après le seul prompt, sans alerte. Constaté 9 fois sur 49, dont 2 sur MAI Code 2. Un sous-agent MAI Code 2.1 lancé au même moment a échoué deux fois (connexion coupée après environ 631 s) ; le lien avec le bug n'est pas établi.",
+      "workaround": "Aucun correctif documenté. Les sous-agents lancés en mode synchrone n'ont pas été touchés ; vérifier que totalToolCalls n'est pas à 0 avant d'accepter un résultat.",
+      "lastCheckedAt": "2027-01-02"
+    }
+  ],
+  "injectableRule": "mai-code-2.1 : vérifie qu'il est proposé dans Copilot, réserve-le à la lecture de dépôt et aux lots bornés, contrôle chaque commande terminal",
+  "fieldNotes": [
+    {
+      "origin": "community",
+      "note": "Une relecture demandée à mai-code-2 dans Copilot a été signée mai-code-2.1 par le relecteur. C'est le nom que le modèle se donne, pas un journal de routage.",
+      "date": "2026-12",
+      "sourceUrl": "https://github.com/microsoft/waza/issues/1553"
+    },
+    {
+      "origin": "community",
+      "note": "Le README de Solstice compte 6 341 appels et 23,71 h de MAI Code 2.1 dans GitHub Copilot CLI entre le 4 et le 31 décembre 2026 : certains comptes y ont donc eu accès avant l'ouverture publique.",
+      "date": "2026-12-31",
+      "sourceUrl": "https://github.com/sabbour/solstice/blob/main/README.md"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Artificial Analysis — Coding Agent Index v2.1",
+      "url": "https://artificialanalysis.ai/agents/coding-agents",
+      "type": "benchmark",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Artificial Analysis — MAI Code 2.1",
+      "url": "https://artificialanalysis.ai/models/mai-code-2-1",
+      "type": "benchmark",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Artificial Analysis — fournisseurs d'API de MAI Code 2.1",
+      "url": "https://artificialanalysis.ai/models/mai-code-2-1/providers",
+      "type": "benchmark",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Arena — MAI-Code-2.1 sur Code Arena WebDev",
+      "url": "https://arena.ai/leaderboard/code/webdev/models/mai-code-2.1-rn8b",
+      "type": "benchmark",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Microsoft AI — annonce du 10 décembre 2026 (X)",
+      "url": "https://x.com/MicrosoftAI/status/2131059553689280603",
+      "type": "official_doc",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Microsoft AI — message du 11 décembre 2026 (X)",
+      "url": "https://x.com/MicrosoftAI/status/2131437727187099911",
+      "type": "official_doc",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "GitHub Docs — modèles pris en charge par GitHub Copilot",
+      "url": "https://docs.github.com/en/copilot/reference/ai-models/supported-models",
+      "type": "official_doc",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "github/copilot-cli#5822 — sous-agents sans outils",
+      "url": "https://github.com/github/copilot-cli/issues/5822",
+      "type": "github_issue",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "microsoft/waza#1553 — relecture signée mai-code-2.1",
+      "url": "https://github.com/microsoft/waza/issues/1553",
+      "type": "github_issue",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "sabbour/solstice — usage des modèles dans Copilot CLI",
+      "url": "https://github.com/sabbour/solstice/blob/main/README.md",
+      "type": "field_report",
+      "accessedAt": "2027-01-02"
+    }
+  ],
+  "engine": {
+    "shortId": "mai-code-2.1",
+    "aliases": [
+      "mai-code"
+    ],
+    "harness": "copilot",
+    "compatibleHarnesses": [
+      "copilot"
+    ],
+    "defaultEffort": "max",
+    "avoidEfforts": [],
+    "pricingCliffK": null,
+    "status": "preview",
+    "inReferencePreset": false,
+    "capabilities": {
+      "visualUiDebug": false,
+      "uiGreenfield": false,
+      "massiveContext250kPlus": false,
+      "cveSecurity": false,
+      "lowHallucination": false
+    },
+    "rationale": "53,5 sur l'AA Coding Agent Index v2.1 et 67,7 % sur SWE-Atlas-QnA dans Copilot CLI à max, 1742 Elo sur Code Arena WebDev. Mais il n'est pas encore ouvert au public, n'a ni API ni prix publié, et prend 208 étapes et 37,2 min par tâche.",
+    "pitfalls": [
+      {
+        "id": "mai-code-not-released",
+        "severity": "high",
+        "category": "api",
+        "summary": "Annoncé le 10 décembre 2026, pas encore ouvert au public : ni API, ni prix, ni date",
+        "impact": "Le modèle peut manquer dans votre Copilot, et son coût réel est inconnu.",
+        "rule": "Vérifier qu'il est proposé dans Copilot avant de lui confier une tâche, et prévoir un repli."
+      },
+      {
+        "id": "mai-code-slow-terminal",
+        "severity": "medium",
+        "category": "model",
+        "summary": "Lent (208 étapes, 37,2 min par tâche) et en retrait dans le terminal (53,5 % sur Terminal-Bench 4.1)",
+        "impact": "Peu adapté au travail interactif et aux longues suites de commandes.",
+        "rule": "Lui donner des lots bornés et contrôler chaque commande terminal."
+      },
+      {
+        "id": "mai-code-copilot-subagents",
+        "severity": "high",
+        "category": "bug",
+        "summary": "Copilot CLI lance parfois un sous-agent d'arrière-plan sans ses outils",
+        "impact": "La réponse semble complète alors que rien n'a été lu. Constaté sur MAI Code 2, pas confirmé sur 2.1.",
+        "rule": "Préférer les sous-agents synchrones et vérifier qu'ils ont bien appelé des outils.",
+        "issueRef": "copilot-cli#5822"
+      }
+    ],
+    "uncertainFields": [
+      "Date d'ouverture, prix et API : non publiés",
+      "Efforts acceptés : seul max est mesuré",
+      "Contexte de 922K donné par Artificial Analysis, non confirmé par Microsoft ; contexte fiable non documenté",
+      "Aucun test de relecture de code"
+    ]
+  }
+}

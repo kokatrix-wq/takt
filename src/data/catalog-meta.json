@@ -1,15 +1,15 @@
 {
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2027-01-02",
   "lastRadarAt": "2026-12-28T17:54:24.853Z",
   "counts": {
-    "cards": 20,
-    "verified": 20,
+    "cards": 21,
+    "verified": 21,
     "audited": 0,
-    "reviewed": 14,
-    "watch": 0,
-    "backlog": 3,
-    "issuesTracked": 140,
-    "issuesOpen": 130
+    "reviewed": 15,
+    "watch": 1,
+    "backlog": 2,
+    "issuesTracked": 141,
+    "issuesOpen": 131
   },
   "cards": [
     {
@@ -251,6 +251,18 @@
       "apiInputPerM": 1.5,
       "apiOutputPerM": 4.5,
       "speedTokPerSec": 81
+    },
+    {
+      "id": "mai-code-2.1",
+      "name": "MAI Code 2.1",
+      "status": "watch_j7",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2027-01-02",
+      "reviewedAt": "2027-01-02",
+      "openBugs": 1,
+      "apiInputPerM": null,
+      "apiOutputPerM": null,
+      "speedTokPerSec": null
     }
   ]
 }

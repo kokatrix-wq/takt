@@ -278,15 +278,15 @@
     {
       "id": "mai-code-2.1",
       "provider": "Microsoft",
-      "tier": "backlog",
+      "tier": "documented",
       "wave": null,
-      "path": "data/backlog/microsoft/mai-code-2.1.json",
-      "status": null,
-      "enrichment": null,
-      "lastVerifiedAt": null,
+      "path": "data/models/microsoft/mai-code-2.1.json",
+      "status": "watch_j7",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2027-01-02",
       "lastCheckedAt": null,
       "openrouterId": null,
-      "note": "Pas encore documenté : données V1 conservées pour la rétrocompatibilité de l’Onglet 1."
+      "note": null
     },
     {
       "id": "kimi-k3.2-flash",

@@ -696,6 +696,23 @@
         "kodus": { "nc": 60.3 },
         "macro": { "high": 76.28687598825388, "medium": 71.48222424794895, "low": 66.6549213060841 }
       }
+    },
+    "mai-code-2.1": {
+      "sourceAA": "https://artificialanalysis.ai/models/mai-code-2-1",
+      "effortsConseilles": {
+        "lead": "max",
+        "builders": "max",
+        "ui_systems": "max",
+        "surgeons": "max",
+        "data_scouts": "max",
+        "joker": "max",
+        "auditor": "max"
+      },
+      "valeurs": {
+        "cai": { "max": 53.5 },
+        "elo": { "nc": 1742.011812380113 },
+        "atlas": { "max": 67.7 }
+      }
     }
   }
 }

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2027-01-02",
   "sourceReportId": "02-modeles-capacites",
   "models": [
     {
@@ -4069,25 +4069,39 @@
       ],
       "defaultEffort": "max",
       "recommendedEfforts": {
-        "builders": "max (piloté par Copilot CLI)",
-        "data_scouts": "max"
+        "builders": "max (seul niveau mesuré)",
+        "data_scouts": "max (seul niveau mesuré)"
       },
       "avoidEfforts": [],
       "announcedContextK": 922,
-      "announcedContextLabel": "922K (fermé, Copilot CLI seul)",
+      "announcedContextLabel": "922K (selon Artificial Analysis, non confirmé par Microsoft)",
       "reliableContextK": null,
       "reliableContextLabel": "Non documenté",
       "pricingCliffK": null,
-      "status": "specialized",
+      "status": "preview",
       "inReferencePreset": false,
       "scores": {
-        "lead": 2,
+        "lead": 3,
         "builders": 4,
         "ui_systems": 3,
         "surgeons": 3,
-        "data_scouts": 4,
-        "joker": 2,
-        "auditor": 3
+        "data_scouts": 3,
+        "joker": 3,
+        "auditor": 2
+      },
+      "scoreFlags": {
+        "lead": {
+          "unmeasured": true
+        },
+        "surgeons": {
+          "unmeasured": true
+        },
+        "joker": {
+          "unmeasured": true
+        },
+        "auditor": {
+          "unmeasured": true
+        }
       },
       "capabilities": {
         "visualUiDebug": false,
@@ -4096,21 +4110,54 @@
         "cveSecurity": false,
         "lowHallucination": false
       },
-      "rationale": "53 AA Coding Agent Index à 0,52 $/tâche (922K ctx, 208 tours/tâche, optimisé terminal) ; strictement cantonné à GitHub Copilot CLI, sans API ni benchmark indépendant de revue ou d'UI.",
-      "compactLimit": "mai-code-2.1 : Copilot CLI uniquement, contexte fiable & revue/UI non documentés",
+      "rationale": "53,5 sur l'AA Coding Agent Index v2.1 et 67,7 % sur SWE-Atlas-QnA dans Copilot CLI à max, 1742 Elo sur Code Arena WebDev. Mais il n'est pas encore ouvert au public, n'a ni API ni prix publié, et prend 208 étapes et 37,2 min par tâche.",
+      "compactLimit": "mai-code-2.1 : vérifie qu'il est proposé dans Copilot, réserve-le à la lecture de dépôt et aux lots bornés, contrôle chaque commande terminal",
       "pitfalls": [
         {
-          "id": "mai-code-closed",
-          "severity": "medium",
+          "id": "mai-code-not-released",
+          "severity": "high",
           "category": "api",
-          "summary": "Cantonné à GitHub Copilot CLI sans API publique ni benchmark indépendant de revue/UI",
-          "impact": "Non portable hors Copilot CLI ; fiabilité long contexte non documentée.",
-          "rule": "Utiliser comme worker terminal sous Copilot CLI ; auditer par un autre harnais."
+          "summary": "Annoncé le 10 décembre 2026, pas encore ouvert au public : ni API, ni prix, ni date",
+          "impact": "Le modèle peut manquer dans votre Copilot, et son coût réel est inconnu.",
+          "rule": "Vérifier qu'il est proposé dans Copilot avant de lui confier une tâche, et prévoir un repli."
+        },
+        {
+          "id": "mai-code-slow-terminal",
+          "severity": "medium",
+          "category": "model",
+          "summary": "Lent (208 étapes, 37,2 min par tâche) et en retrait dans le terminal (53,5 % sur Terminal-Bench 4.1)",
+          "impact": "Peu adapté au travail interactif et aux longues suites de commandes.",
+          "rule": "Lui donner des lots bornés et contrôler chaque commande terminal."
+        },
+        {
+          "id": "mai-code-copilot-subagents",
+          "severity": "high",
+          "category": "bug",
+          "summary": "Copilot CLI lance parfois un sous-agent d'arrière-plan sans ses outils",
+          "impact": "La réponse semble complète alors que rien n'a été lu. Constaté sur MAI Code 2, pas confirmé sur 2.1.",
+          "rule": "Préférer les sous-agents synchrones et vérifier qu'ils ont bien appelé des outils.",
+          "issueRef": "copilot-cli#5822"
         }
       ],
       "uncertainFields": [
-        "Contexte fiable non documenté",
-        "Aucun benchmark indépendant de revue ou d'UI"
+        "Date d'ouverture, prix et API : non publiés",
+        "Efforts acceptés : seul max est mesuré",
+        "Contexte de 922K donné par Artificial Analysis, non confirmé par Microsoft ; contexte fiable non documenté",
+        "Aucun test de relecture de code"
+      ],
+      "cardStatus": "watch_j7",
+      "harnessBugs": [
+        {
+          "id": "copilot-cli-5822",
+          "ref": "github/copilot-cli#5822",
+          "url": "https://github.com/github/copilot-cli/issues/5822",
+          "harness": "copilot",
+          "severity": "high",
+          "status": "open",
+          "symptom": "Copilot CLI 1.0.129-5 : des sous-agents lancés en arrière-plan partent parfois sans aucun outil (availableToolCount: 0) et répondent d'après le seul prompt, sans alerte. Constaté 9 fois sur 49, dont 2 sur MAI Code 2. Un sous-agent MAI Code 2.1 lancé au même moment a échoué deux fois (connexion coupée après environ 631 s) ; le lien avec le bug n'est pas établi.",
+          "workaround": "Aucun correctif documenté. Les sous-agents lancés en mode synchrone n'ont pas été touchés ; vérifier que totalToolCalls n'est pas à 0 avant d'accepter un résultat.",
+          "lastCheckedAt": "2027-01-02"
+        }
       ]
     },
     {
