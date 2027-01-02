@@ -7,12 +7,12 @@ Date de la recherche : 2 janvier 2027. Période couverte : juin 2026 au 2 janvie
 1.  **Modèle annoncé, non disponible au public.** Microsoft AI a annoncé MAI Code 2.1 le 10 décembre 2026 après une apparition sur Code Arena WebDev le 25 novembre 2026, mais le modèle n'est ni en disponibilité générale (GA) dans GitHub Copilot, ni ouvert sur une API publique (Microsoft Foundry ou OpenRouter) au 2 janvier 2027[1](#source-1). Ne bâtissez aucun pipeline de production dessus avant sa sortie GA et la publication de sa grille tarifaire[4](#source-4).
 2.  **Progrès réel de 14,5 points sans inflation de tokens.** Sur l'Artificial Analysis Coding Agent Index v2.1 dans GitHub Copilot CLI (effort max), MAI Code 2.1 passe à 53,5 points contre 39,0 pour MAI Code 2, tout en consommant légèrement moins de tokens par tâche (environ 10,4 millions contre environ 11 millions)[4](#source-4).
 3.  **Égalité trompeuse avec GPT-6.2 Astra.** Les deux configurations atteignent 53,5 points en moyenne composite dans des harnais différents (Copilot CLI contre Codex), mais leurs profils s'opposent : MAI Code 2.1 domine la compréhension de dépôt (+12,6 points sur SWE-Atlas-QnA-AA, à 67,7 % contre 55,1 %) et accuse un retard net sur le terminal (-10,1 points sur Terminal-Bench 4.1, à 53,5 % contre 63,6 %)[7](#source-7).
-4.  **Rôle prioritaire : Data et Éclaireurs.** Avec 67,7 % sur SWE-Atlas-QnA-AA (premier ex aequo avec Gemini 4 Neon) et un rang 3 sur 179 en Data & Analytics sur Code Arena WebDev (1 693 Elo), l'exploration de dépôts, la documentation de passation et les interfaces analytiques forment son meilleur emploi[7](#source-7).
+4.  **Rôle prioritaire : Data et Éclaireurs.** Avec 67,7 % sur SWE-Atlas-QnA-AA (à égalité avec Gemini 4 Neon, derrière Muse Wonder Full à 68,8 %) et un rang 3 sur 179 en Data & Analytics sur Code Arena WebDev (1 693 Elo), l'exploration de dépôts, la documentation de passation et les interfaces analytiques forment son meilleur emploi[7](#source-7).
 5.  **Lent et bavard en tours : inadapté à l'interactif pressé.** Il demande en moyenne 208,1 tours et 37 minutes 13 secondes par tâche (0,86 réussite par heure), soit quatre fois plus d'étapes que GPT-6.2 Astra (51 tours, 25,1 minutes) et trois fois et demie plus de temps que GPT-6.3 Astra en effort high (10,5 minutes)[4](#source-4). Réservez-le aux tâches asynchrones ou en lot.
 6.  **Avantage de coût provisoire et non contractualisé.** Le coût estimé à 0,52 USD par tâche (0,97 USD par tâche réussie) extrapole le tarif promotionnel de MAI Code 2 (0,50 USD en entrée et 2,50 USD en sortie par million de tokens), qui double le 17 mai 2027 ; Microsoft n'a publié aucun barème propre à MAI Code 2.1[5](#source-5).
 7.  **Couverture Takt très incomplète (4 lignes renseignées sur 18).** Faute d'API publique, MAI Code 2.1 est absent de 13 des 17 évaluations indépendantes Takt (Intelligence Index, Steerability, Vibe Code Bench, CWE-bench v2, SWE-bench Multimodal, HLE-Diamond et les cinq tests de revue de code), et son tarif API standard officiel reste non documenté[15](#source-15).
 8.  **Boîte noire documentaire.** Aucune model card, system card, data card ni note de version n'existe pour MAI Code 2.1 au 2 janvier 2027 : architecture exacte, nombre de paramètres, niveaux d'effort officiels et évaluations de sécurité propres à cette révision restent non documentés[1](#source-1).
-9.  **Signal de routage silencieux et taux de refus notable.** Une revue interne Microsoft (microsoft/waza#1553) documente un appel adressé à mai-code-2 servi par mai-code-2.1, et Artificial Analysis relève 5,43 % de refus de sécurité sur sa suite de codage agentique[23](#source-23). Contrôlez systématiquement l'identifiant du modèle effectivement exécuté.
+9.  **Identité du modèle à vérifier, aucun refus mesuré.** Dans une revue interne Microsoft (microsoft/waza#1553), un relecteur appelé comme mai-code-2 s'est présenté comme mai-code-2.1 : c'est une auto-déclaration, pas une preuve de routage[24](#source-24). Artificial Analysis ne relève aucun refus de sécurité sur 966 essais[23](#source-23). Contrôlez systématiquement l'identifiant du modèle effectivement exécuté.
 10.  **Alternatives disponibles immédiatement.** Pour une API publique économique dès aujourd'hui, choisissez DeepSeek V4.1 Flash 1214 (49,0 points sur AA Coding Index, 0,43 USD par tâche, 19,4 minutes) ; pour la qualité maximale en production, privilégiez Claude Opus 5.6 (effort high ou xhigh) ou GPT-6.3 Astra (high)[13](#source-13).
 
 Règle injectable Takt proposée :
@@ -29,7 +29,7 @@ Son cycle de vie présente un écart inhabituel entre la publication de classeme
 
 | Élément | Valeur vérifiée au 2 janvier 2027 | Source primaire ou tiers |
 | --- | --- | --- |
-| Nom officiel | MAI Code 2.1 (MAI-Code-2.1 sur Arena) | [Microsoft AI](https://microsoft.ai/news/mai-2026-year-in-review/)[10](#source-10) |
+| Nom officiel | MAI Code 2.1 (MAI-Code-2.1 sur Arena) | [Microsoft AI sur X](https://x.com/MicrosoftAI/status/2131059553689280603) |
 | Première apparition publique | 25 novembre 2026 (Code Arena WebDev, AutoEval) | [AICoder / Arena](https://aicoder.com/news/news-20261125-arena-mai-code-2-1-webdev-autoeval-1717-debut-13th-microsoft-ai-sixth-lab)[2](#source-2) |
 | Annonce officielle éditeur | 10 décembre 2026 (X Microsoft AI et M. Suleyman) | [Artificial Analysis](https://artificialanalysis.ai/models/mai-code-2-1)[3](#source-3) |
 | Statut au 2 janvier 2027 | Pré-déploiement / accès interne (non GA) | [Layer3Labs](https://www.layer3labs.io/guides/mai-code-2-explained)[3](#source-3) |
@@ -74,7 +74,7 @@ Cinq modèles servent de repères au 2 janvier 2027 : **MAI Code 2** (prédéces
 
 ### Architecture, entraînement et sécurité
 
-Pour MAI Code 2.1, Microsoft n'a publié ni model card, ni system card, ni data card, ni billet technique détaillé au 2 janvier 2027[1](#source-1). Les déclarations de l'éditeur se limitent aux annonces sur X du 10 décembre 2026 (Microsoft AI et Mustafa Suleyman) et au bilan annuel *MAI 2026 Year in Review*, qui présentent MAI Code 2.1 comme un modèle maison propriétaire atteignant 53 sur l'Artificial Analysis Coding Agent Index (en hausse de 14 points sur MAI Code 2), au niveau de GPT-6.2 Astra pour environ un dixième du coût par tâche, avec un déploiement annoncé « très bientôt » sur GitHub Copilot et Microsoft Foundry[29](#source-29).
+Pour MAI Code 2.1, Microsoft n'a publié ni model card, ni system card, ni data card, ni billet technique détaillé au 2 janvier 2027[1](#source-1). Les déclarations de l'éditeur se limitent aux annonces sur X des 10 et 11 décembre 2026, qui présentent MAI Code 2.1 comme un modèle maison propriétaire atteignant 53 sur l'Artificial Analysis Coding Agent Index (en hausse de 14 points sur MAI Code 2), au niveau de GPT-6.2 Astra pour environ un dixième du coût par tâche, avec un déploiement annoncé « très bientôt » sur GitHub Copilot et Microsoft Foundry ([10 décembre](https://x.com/MicrosoftAI/status/2131059553689280603), [11 décembre](https://x.com/MicrosoftAI/status/2131437727187099911)). Le bilan annuel *MAI 2026 Year in Review* ne mentionne pas MAI Code 2.1.
 
 Sur son site personnel, le responsable technique Kaizhao Liang précise avoir piloté MAI Code 2.1 « de la conception architecturale au post-entraînement », ce qui suggère des ajustements architecturaux potentiels en plus du post-entraînement, sans détail vérifiable[27](#source-27). Les fiches tierces d'Artificial Analysis et d'Arena décrivent pour leur part MAI Code 2.1 comme un modèle multimodal de raisonnement (entrée texte et image, sortie texte) doté d'une fenêtre de 922K tokens[10](#source-10).
 
@@ -88,11 +88,11 @@ Le nombre de paramètres totaux et actifs, l'architecture exacte, le volume et l
 
 ### Scores publiés par l'éditeur (séparés des mesures Takt)
 
-Microsoft n'a publié aucun résultat issu de son harnais interne MSBench pour MAI Code 2.1. Les seules affirmations chiffrées de l'éditeur pour 2.1 reprennent des classements tiers accompagnés d'un ratio de coût promotionnel[29](#source-29). Le tableau ci-dessous sépare strictement ces déclarations éditeur de celles du prédécesseur MAI Code 2.
+Microsoft n'a publié aucun résultat issu de son harnais interne MSBench pour MAI Code 2.1. Les seules affirmations chiffrées de l'éditeur pour 2.1 reprennent des classements tiers accompagnés d'un ratio de coût promotionnel ([annonce sur X](https://x.com/MicrosoftAI/status/2131059553689280603)). Le tableau ci-dessous sépare strictement ces déclarations éditeur de celles du prédécesseur MAI Code 2.
 
 | Modèle concerné | Métrique annoncée par Microsoft | Valeur éditeur | Conditions et limites |
 | --- | --- | --- | --- |
-| MAI Code 2.1 | AA Coding Agent Index (relais X et bilan) | 53 pts (6e rang) | Chiffre repris d'Artificial Analysis (max, Copilot CLI)[29](#source-29) |
+| MAI Code 2.1 | AA Coding Agent Index (relais X) | 53 pts (6e rang) | Chiffre repris d'Artificial Analysis (max, Copilot CLI), [annonce sur X](https://x.com/MicrosoftAI/status/2131059553689280603) |
 | MAI Code 2.1 | Coût relatif face à GPT-6.2 Astra | Environ un dixième du coût | Revendication fondée sur le tarif promo de MAI Code 2[9](#source-9) |
 | MAI Code 2.1 (profil lead) | Code Arena WebDev (capture déc. 2026) | 1 746 Elo (4e labo) | Relevé intermédiaire publié sur le profil du responsable[27](#source-27) |
 | MAI Code 2 (hors 2.1) | Moyenne 4 tests MSBench et AA | 63,2 % (0,309 USD promo) | DeepSWE 1.1 (73,2 %), TB 2.1 (84,6 %), SWE Atlas (43,1 %), FC 1.1 (52,0 %)[43](#source-43) |
@@ -127,22 +127,24 @@ Sur la mesure 3, l'Artificial Analysis Coding Agent Index v2.1 calcule la moyenn
 
 ## 5. Autres mesures indépendantes et écarts avec l'éditeur
 
-### Terminal-Bench 4.1, refus de sécurité et profil asymétrique
+### Terminal-Bench 4.1, absence de refus et profil asymétrique
 
-En complément des mesures Takt, l'évaluation indépendante d'Artificial Analysis sur GitHub Copilot CLI (max, 10 décembre 2026) apporte deux mesures essentielles[7](#source-7). Sur **Terminal-Bench 4.1** (66 tâches de terminal agentique), MAI Code 2.1 atteint **53,5 %** (54 % arrondi), doublant le score de MAI Code 2 (27,0 %)[5](#source-5). Ce progrès ne suffit toutefois pas à rattraper le peloton de tête : il reste derrière GPT-6.2 Astra dans Codex (max, 63,6 %), Claude Opus 5.5 dans Claude Code (max, 65 %), Claude Opus 5.6 dans Claude Code (high, 65,0 % ; jusqu'à 73,2 % sur la mesure modèle AA en max avec mini-swe-agent) et GPT-6.3 Astra dans Codex (max, 66,2 %)[7](#source-7). Par ailleurs, Artificial Analysis mesure un **taux de refus de sécurité de 5,43 %** sur MAI Code 2.1 contre 6,66 % sur MAI Code 2, soit environ une tâche légitime sur dix-huit interrompue pour motif de sécurité[23](#source-23).
+En complément des mesures Takt, l'évaluation indépendante d'Artificial Analysis sur GitHub Copilot CLI (max, 10 décembre 2026) apporte deux mesures essentielles[7](#source-7). Sur **Terminal-Bench 4.1** (66 tâches de terminal agentique), MAI Code 2.1 atteint **53,5 %** (54 % arrondi), doublant le score de MAI Code 2 (26,8 %)[5](#source-5). Ce progrès ne suffit toutefois pas à rattraper le peloton de tête : il reste derrière GPT-6.2 Astra dans Codex (max, 63,6 %), Claude Opus 5.5 dans Claude Code (max, 65 %), Claude Opus 5.6 dans Claude Code (high, 64,7 % ; jusqu'à 73,2 % sur la mesure modèle AA en max avec mini-swe-agent) et GPT-6.3 Astra dans Codex (max, 66,2 %)[7](#source-7). Par ailleurs, Artificial Analysis ne relève **aucun refus de sécurité** sur les 966 essais de MAI Code 2.1, ni sur MAI Code 2[23](#source-23). Les taux de 5,43 % et 6,66 % affichés sur la même page sont ceux de Claude Sonnet 5.6 (max) et de Claude Opus 5.6 (max) dans Claude Code.
 
 | Modèle (effort, harnais) | Index AA v2.1 | SWE-Atlas-QnA-AA | Terminal-Bench 4.1 | FrontierCode-AA 2.0 | Source / Date |
 | --- | --- | --- | --- | --- | --- |
 | MAI Code 2.1 (max, Copilot CLI) | 53,5 | 67,7 % | 53,5 % | 39,2 % | AA / 10 déc. 2026[7](#source-7) |
-| MAI Code 2 (défaut, Copilot CLI) | 39,0 | 56,0 % | 27,0 % | 34,0 % | AA / 10 déc. 2026[4](#source-4) |
+| MAI Code 2 (défaut, Copilot CLI) | 39,0 | 56,5 % | 26,8 % | 33,7 % | AA / 10 déc. 2026[4](#source-4) |
 | GPT-6.2 Astra (max, Codex) | 53,5 | 55,1 % | 63,6 % | 41,7 % | AA / 10 déc. 2026[7](#source-7) |
 | GPT-6.3 Astra (max, Codex) | 55,3 | 55,1 % | 66,2 % | 44,6 % | AA / 12 déc. 2026[77](#source-77) |
-| Claude Opus 5.6 (high, Claude Code) | 58,7 | 58,0 % | 65,0 % | 54,0 % | AA / RepoSpend déc. 2026[13](#source-13) |
+| Claude Opus 5.6 (high, Claude Code) | 58,7 | 57,8 % | 64,7 % | 53,7 % | AA / RepoSpend déc. 2026[13](#source-13) |
 | DeepSeek V4.1 Flash 1214 (max, DSH) | 49,0 | 63,4 % | 54,0 % | 29,5 % | AA / 23 déc. 2026[81](#source-81) |
 
 ![Graphique 1 — mai-code-2.1](/reports/modeles/mai-code-2.1/image1.png)
 
-La ventilation par sous-benchmark montre que le saut de MAI Code 2.1 par rapport à MAI Code 2 repose d'abord sur la correction de la faiblesse terminal (+26,5 points sur Terminal-Bench 4.1) puis sur un renforcement notable de la lecture de code (+11,7 points sur SWE-Atlas-QnA-AA), tandis que le gain sur l'ingénierie multi-fichiers reste plus modéré (+5,2 points sur FrontierCode-AA 2.0)[5](#source-5).
+*Correction du graphique : il affiche des valeurs arrondies. Valeurs exactes, dans l'ordre QnA / Terminal-Bench / FrontierCode : MAI Code 2 à 56,5 % / 26,8 % / 33,7 %, Claude Opus 5.6 high à 57,8 % / 64,7 % / 53,7 %. L'écart de MAI Code 2.1 sur Terminal-Bench 4.1 est de +26,8 points, et non +26,5.*
+
+La ventilation par sous-benchmark montre que le saut de MAI Code 2.1 par rapport à MAI Code 2 repose d'abord sur la correction de la faiblesse terminal (+26,8 points sur Terminal-Bench 4.1) puis sur un renforcement notable de la lecture de code (+11,3 points sur SWE-Atlas-QnA-AA), tandis que le gain sur l'ingénierie multi-fichiers reste plus modéré (+5,5 points sur FrontierCode-AA 2.0)[5](#source-5).
 
 ### Ventilation détaillée sur Code Arena WebDev
 
@@ -220,7 +222,7 @@ La model card de la lignée MAI Code 2 (limitation n°4) reconnaît explicitemen
 | Bâtisseurs | Pertinent en batch asynchrone | AA Coding Index 53,5 pts à 0,52 USD promo[7](#source-7) | 208 tours / 37,2 min ; non GA ; Arena task outcome absent[4](#source-4) | max (seul mesuré) |
 | Architectes UI & Systèmes | Fort sur UI data et produit | Arena WebDev 1 742 ± 17 (#15) ; #3 Consumer Product et #3 Data & Analytics[10](#source-10) | #18 Frontend/React ; absent de Vals Vibe Code Bench v1.1.1[10](#source-10) | Effort unique Arena / max |
 | Chirurgiens | Insuffisant | FrontierCode-AA 2.0 : 39,2 %[7](#source-7) | Retard terminal (53,5 %) ; absent CWE-bench v2 et SWE-bench Multimodal[7](#source-7) | max (cas simples uniquement) |
-| Data & Éclaireurs | Meilleur rôle du modèle | SWE-Atlas-QnA-AA 67,7 % (#1 ex aequo) ; #3 Data & Analytics WebDev[7](#source-7) | Pas d'API publique ; tarif standard post-promo non publié pour 2.1[6](#source-6) | max (tester high dès GA) |
+| Data & Éclaireurs | Meilleur rôle du modèle | SWE-Atlas-QnA-AA 67,7 % (à égalité avec Gemini 4 Neon, derrière Muse Wonder Full à 68,8 %) ; #3 Data & Analytics WebDev[7](#source-7) | Pas d'API publique ; tarif standard post-promo non publié pour 2.1[6](#source-6) | max (tester high dès GA) |
 | Joker | Inapte | 0/2 mesures Takt ; seuil contexte non mesuré | Absent TB-Science et HLE-Diamond ; famille non conçue pour la science[4](#source-4) | Non applicable |
 | Auditeurs | Non validé | 0/5 mesures revue de code | Aucune mesure F2 ni précision PR (seuil 40 % non vérifié)[20](#source-20) | Non applicable |
 
@@ -231,7 +233,7 @@ Pour un développeur répartissant le travail entre plusieurs modèles, MAI Code
 | Capacité binaire Takt | Statut | Justification factuelle sourcée |
 | --- | --- | --- |
 | Débogage visuel sur captures | Non documenté | Entrée image listée sur AA[16](#source-16), mais absent de SWE-bench Multimodal (31 déc. 2026) et d'Arena Image-to-WebDev[18](#source-18) |
-| Création d'interface from scratch | Oui | Validé sur Code Arena WebDev : 1 742 ± 17 Elo (#15/180, 1 562 votes), #3 Consumer Product, #3 Data & Analytics et #12 Reference-Based Design[10](#source-10) (réserve : absent de Vibe Code Bench v1.1.1[64](#source-64)) |
+| Création d'interface from scratch | Non confirmé | Une seule source, Code Arena WebDev : 1 742 ± 17 Elo (#15/180, 1 562 votes), #3 Consumer Product, #3 Data & Analytics et #12 Reference-Based Design[10](#source-10) (réserve : absent de Vibe Code Bench v1.1.1[64](#source-64)) |
 | Très grands contextes (plus de 250K tokens) | Non documenté | Fenêtre 922K en entrée listée sur AA[16](#source-16) et environ 204K moyens observés sur solstice[35](#source-35), mais aucune mesure de qualité aux paliers 256K à 1M[6](#source-6) |
 | Audit / correction de failles CVE | Non documenté | Absent de Collinear CWE-bench v2 et de CWE-Bench-AA ; segment couvert séparément par MAI Cyber[17](#source-17) |
 | Faible hallucination factuelle | Non documenté | Absent d'AA-Omniscience v1.1[16](#source-16) ; la model card de la lignée MAI Code 2 signale des erreurs exprimées avec forte confiance[41](#source-41) |
@@ -244,11 +246,11 @@ Le modèle n'étant pas ouvert en dehors de l'écosystème Microsoft et GitHub, 
 
 ### Tableau des issues GitHub vérifiables
 
-Une seule issue GitHub publique documente directement un comportement de **MAI Code 2.1** : le fil de microsoft/waza#1553 (qui porte sur un bug de l'outil waza, mais consigne un routage silencieux de mai-code-2 vers mai-code-2.1). Les quatre autres entrées ci-dessous concernent le harnais GitHub Copilot CLI, son pare-feu Actions et l'API Responses Copilot sur la **lignée MAI Code 2** ; elles sont séparées explicitement afin de ne jamais imputer un défaut de la version 2.0 à la version 2.1, tout en documentant les contraintes du harnais hôte.
+Une seule issue GitHub publique documente directement un comportement de **MAI Code 2.1** : le fil de microsoft/waza#1553 (qui porte sur un bug de l'outil waza, mais où un relecteur appelé comme mai-code-2 se présente comme mai-code-2.1). Les quatre autres entrées ci-dessous concernent le harnais GitHub Copilot CLI, son pare-feu Actions et l'API Responses Copilot sur la **lignée MAI Code 2** ; elles sont séparées explicitement afin de ne jamais imputer un défaut de la version 2.0 à la version 2.1, tout en documentant les contraintes du harnais hôte.
 
 | Dépôt, issue et lien | Modèle et harnais | Gravité / Statut (2 janv. 2027) | Versions (touchée / corrigée) | Symptôme exact | Contournement documenté |
 | --- | --- | --- | --- | --- | --- |
-| [microsoft/waza#1553](https://github.com/microsoft/waza/issues/1553) | **MAI Code 2.1** / Copilot dogfooding | Moyenne / Observation dans issue open (attente v0.43.0) | waza v0.42.9 / Non applicable (politique checkpoints) | Une revue demandée sur mai-code-2 est exécutée et signée par mai-code-2.1[24](#source-24) | Journaliser l'ID modèle retourné et rejouer un jeu de tests local après mise à jour[24](#source-24) |
+| [microsoft/waza#1553](https://github.com/microsoft/waza/issues/1553) | **MAI Code 2.1** / Copilot dogfooding | Moyenne / Observation dans une issue fermée le 29 décembre 2026 | waza v0.42.9 / Non applicable (politique checkpoints) | Une revue demandée sur mai-code-2 est signée mai-code-2.1 (auto-déclaration, sans journal de routage)[24](#source-24) | Journaliser l'ID modèle retourné et rejouer un jeu de tests local après mise à jour[24](#source-24) |
 | [github/copilot-cli#5844](https://github.com/github/copilot-cli/issues/5844) | Lignée MAI Code 2 (gh-aw#83441) / Copilot CLI et SDK | Élevée / open | CLI 1.0.127, SDK 2.0.16 / Aucune | Jetons GitHub App et Actions rejetés en 400 model\_not\_supported si le modèle n'est activé que par défaut[101](#source-101) | Activer explicitement chaque modèle dans la politique Enterprise[101](#source-101) |
 | [github/gh-aw-firewall#12546](https://github.com/github/gh-aw-firewall/issues/12546) | Lignée MAI Code 2 (gh-aw#83441) / Copilot Business et Enterprise | Élevée / fixed | Antérieur à v0.29.23 / v0.29.23 | Rejet HTTP 400 sur l'en-tête Authorization lorsque le jeton Actions emploie le schéma token[102](#source-102) | Mettre à jour vers v0.29.23 (passage au schéma Bearer)[102](#source-102) |
 | [github/copilot-cli changelog](https://github.com/github/copilot-cli/blob/main/changelog.md) | Lignée MAI-Code-2 / Copilot CLI | Élevée / fixed | Antérieur à 1.0.126 / 1.0.126 et 1.0.128 | Seuils de compaction ignorés sur nouvelle fenêtre MAI-Code-2 ; effort perdu sur /model et /agent ; compactions à vide[53](#source-53) | Mettre à jour Copilot CLI en version 1.0.128 ou ultérieure[53](#source-53) |
@@ -327,11 +329,11 @@ mai-code-2.1 : privilégier Q&A dépôt/UI data, borner les tours (208/tâche), 
 
 ## 12. Limites intrinsèques, fiabilité et sécurité
 
-Les limites prouvées de MAI Code 2.1 proviennent toutes d'un seul organisme indépendant (Artificial Analysis, dans GitHub Copilot CLI à l'effort max)[7](#source-7). Le modèle accuse un déficit net en exécution terminal et DevOps (53,5 % sur Terminal-Bench 4.1, soit 10,1 points derrière GPT-6.2 Astra dans Codex, 11,5 points derrière Claude Opus 5.6 high dans Claude Code et 19,7 points derrière Claude Opus 5.6 max sur l'évaluation modèle AA)[7](#source-7). Son taux de réussite sur les modifications multi-fichiers complexes reste en retrait (39,2 % sur FrontierCode-AA 2.0 contre 50,9 % à 54,0 % pour Claude Opus 5.6)[7](#source-7). Sa lenteur et sa verbosité en étapes (208,1 tours et 37,2 minutes par tâche) imposent une supervision prolongée et un coût de blocage élevé en usage interactif[4](#source-4). Enfin, son taux de refus de sécurité de 5,43 % sur la suite Coding Agent Index signale des faux positifs non négligeables, cohérents avec le système de filtrage bio/cyber à deux niveaux documenté sur la lignée MAI Code 2[23](#source-23).
+Les limites prouvées de MAI Code 2.1 proviennent toutes d'un seul organisme indépendant (Artificial Analysis, dans GitHub Copilot CLI à l'effort max)[7](#source-7). Le modèle accuse un déficit net en exécution terminal et DevOps (53,5 % sur Terminal-Bench 4.1, soit 10,1 points derrière GPT-6.2 Astra dans Codex, 11,1 points derrière Claude Opus 5.6 high dans Claude Code et 19,7 points derrière Claude Opus 5.6 max sur l'évaluation modèle AA)[7](#source-7). Son taux de réussite sur les modifications multi-fichiers complexes reste en retrait (39,2 % sur FrontierCode-AA 2.0 contre 53,0 % à 54,5 % pour Claude Opus 5.6 selon l'effort)[7](#source-7). Sa lenteur et sa verbosité en étapes (208,1 tours et 37,2 minutes par tâche) imposent une supervision prolongée et un coût de blocage élevé en usage interactif[4](#source-4). En revanche, aucun refus de sécurité n'a été relevé sur les 966 essais de la suite Coding Agent Index[23](#source-23).
 
 De nombreux domaines restent totalement **Non documentés** pour MAI Code 2.1 : SQL, programmation système et Rust, débogage visuel sur captures UI, hallucinations factuelles (absent d'AA-Omniscience v1.1), dépassement de périmètre, actions non demandées et fiabilité des appels d'outils hors Copilot CLI. Un commentaire isolé sur un blog français évoque de très bons résultats sur du refactoring legacy C#[120](#source-120), mais il s'agit d'un témoignage unique non recoupé. Sur le prédécesseur MAI Code 2 (non confirmé pour 2.1), la model card mentionne par ailleurs une forte assurance même sur des réponses fausses, une vulnérabilité résiduelle aux injections indirectes, un alignement global inférieur à GPT-6 et une évaluation limitée hors anglais et sur les langages rares[41](#source-41).
 
-Au regard de la règle de malus de Takt — qui exige une mesure par au moins deux organismes distincts ou une confirmation par au moins trois sources indépendantes dans la tâche du rôle sans contournement — **aucun défaut de MAI Code 2.1 ne justifie de malus formel** à ce stade, un seul organisme ayant mesuré ses défaillances agentiques et ses refus[23](#source-23). En pratique, c'est son indisponibilité en GA et l'absence de 14 des 18 données du relevé Takt qui bloquent son adoption.
+Au regard de la règle de malus de Takt — qui exige une mesure par au moins deux organismes distincts ou une confirmation par au moins trois sources indépendantes dans la tâche du rôle sans contournement — **aucun défaut de MAI Code 2.1 ne justifie de malus formel** à ce stade, un seul organisme ayant mesuré ses défaillances agentiques[23](#source-23). En pratique, c'est son indisponibilité en GA et l'absence de 14 des 18 données du relevé Takt qui bloquent son adoption.
 
 ## 13. Comparaison et choix
 
@@ -340,10 +342,10 @@ Au regard de la règle de malus de Takt — qui exige une mesure par au moins de
 | Modèle | Index AA v2.1 (effort / harnais) | SWE-Atlas / TB 4.1 / FC 2.0 | Code Arena WebDev | Coût / tâche réussie (temps) | Accès API / GA (2 janv. 2027) |
 | --- | --- | --- | --- | --- | --- |
 | MAI Code 2.1 | 53,5 (max, Copilot CLI) | 67,7 % / 53,5 % / 39,2 % | 1 742 ± 17 (#15) | 0,97 USD promo ; 1,94 USD proj. (37,2 min) | Non GA ; aucune API[7](#source-7) |
-| MAI Code 2 | 39,0 (défaut, Copilot CLI) | 56,0 % / 27,0 % / 34,0 % | Absent du classement | 1,28 USD promo (35,3 min) | GA Copilot ; pas d'API[4](#source-4) |
+| MAI Code 2 | 39,0 (défaut, Copilot CLI) | 56,5 % / 26,8 % / 33,7 % | Absent du classement | 1,28 USD promo (35,3 min) | GA Copilot ; pas d'API[4](#source-4) |
 | GPT-6.2 Astra | 53,5 (max, Codex) | 55,1 % / 63,6 % / 41,7 % | 1 778 ± 10 (#6) | 9,57 USD (25,1 min) | GA API et Copilot[7](#source-7) |
 | GPT-6.3 Astra | 55,3 (max) / 53,6 (high, Codex) | 55,1 % / 66,2 % / 44,6 % (max) | 1 933 ± 18 (#1) | 4,01 USD high (10,5 min) / 11,21 USD max | GA API et Codex[13](#source-13) |
-| Claude Opus 5.6 | 59,8 (max) / 58,7 (high, Claude Code) | 58,0 % / 65,0 % / 54,0 % (high) | 1 914 ± 20 (#2) | 3,51 USD high (18 min) / 5,21 USD xhigh | GA API, Claude Code, Foundry[13](#source-13) |
+| Claude Opus 5.6 | 59,8 (max) / 58,7 (high, Claude Code) | 57,8 % / 64,7 % / 53,7 % (high) | 1 914 ± 20 (#2) | 3,51 USD high (18 min) / 5,21 USD xhigh | GA API, Claude Code, Foundry[13](#source-13) |
 | DeepSeek V4.1 Flash 1214 | 49,0 (max, DSH) | 63,4 % / 54,0 % / 29,5 % | 1 695 (#22) | 0,88 USD (19,4 min) | GA API et poids MIT[10](#source-10) |
 
 ### Quand préférer MAI Code 2.1
@@ -354,7 +356,7 @@ Une fois sa disponibilité générale confirmée dans GitHub Copilot ou Microsof
 
 Choisissez **MAI Code 2** aujourd'hui si vous travaillez exclusivement dans GitHub Copilot et avez besoin d'un modèle MAI disponible immédiatement sur des modifications bien bornées ; dès la sortie GA de 2.1 à tarif comparable, MAI Code 2 perdra son intérêt sur toute tâche touchant au terminal[4](#source-4). Choisissez **DeepSeek V4.1 Flash 1214** si vous avez besoin d'une API publique ou d'un déploiement souverain (poids MIT) au meilleur coût dès maintenant : il coûte moins cher par tâche réussie que MAI Code 2.1 même en tarif promotionnel (0,88 USD contre 0,97 USD), termine près de deux fois plus vite (19,4 minutes contre 37,2 minutes) et fait jeu égal sur le terminal (54,0 % contre 53,5 %)[13](#source-13).
 
-Choisissez **GPT-6.3 Astra** (en effort high) pour le dépannage terminal, les migrations de code, la création WebDev de pointe (#1 à 1 933 Elo) et les boucles rapides en équipe : il délivre 3,06 réussites par heure en 10,5 minutes pour 53,6 points (4,01 USD par réussite) et rend GPT-6.2 Astra obsolète au même prix unitaire de 8 USD et 40 USD[13](#source-13). Enfin, privilégiez **Claude Opus 5.6** (en effort high ou xhigh) comme standard polyvalent de production couvrant les rôles Lead, Bâtisseurs, Chirurgiens et Auditeurs, avec une avance décisive sur FrontierCode-AA 2.0 (+14,8 points), Terminal-Bench 4.1 (+11,5 points dans Claude Code high), Code Arena WebDev (+172 Elo) et une disponibilité API immédiate à 4 USD et 20 USD par million de tokens[79](#source-79).
+Choisissez **GPT-6.3 Astra** (en effort high) pour le dépannage terminal, les migrations de code, la création WebDev de pointe (#1 à 1 933 Elo) et les boucles rapides en équipe : il délivre 3,06 réussites par heure en 10,5 minutes pour 53,6 points (4,01 USD par réussite) et rend GPT-6.2 Astra obsolète au même prix unitaire de 8 USD et 40 USD[13](#source-13). Enfin, privilégiez **Claude Opus 5.6** (en effort high ou xhigh) comme standard polyvalent de production couvrant les rôles Lead, Bâtisseurs, Chirurgiens et Auditeurs, avec une avance décisive sur FrontierCode-AA 2.0 (+14,5 points), Terminal-Bench 4.1 (+11,1 points dans Claude Code high), Code Arena WebDev (+172 Elo) et une disponibilité API immédiate à 4 USD et 20 USD par million de tokens[79](#source-79).
 
 ## 14. Réponses aux questions prioritaires
 
@@ -364,7 +366,7 @@ Non. Au 2 janvier 2027, MAI Code 2.1 n'est ni en disponibilité générale dans 
 
 ### Q2. Le gain de 14,5 points sur MAI Code 2 provient-il d'une vraie amélioration ou d'un gonflage de tokens ?
 
-Il provient d'une amélioration qualitative réelle, mais sans corriger la longueur des boucles. Entre MAI Code 2 et MAI Code 2.1 sur AA Coding Agent Index v2.1, le score grimpe de 39,0 à 53,5 points pour un volume de tokens légèrement inférieur (environ 10,4 millions contre environ 11 millions) et un nombre d'étapes voisin (208 contre 197)[5](#source-5). Le modèle reste toutefois deux fois plus gourmand en tokens et quatre fois plus long en tours que GPT-6.2 Astra (5 millions de tokens, 51 tours)[7](#source-7).
+Il provient d'une amélioration qualitative réelle, mais sans corriger la longueur des boucles. Entre MAI Code 2 et MAI Code 2.1 sur AA Coding Agent Index v2.1, le score grimpe de 39,0 à 53,5 points pour un volume de tokens légèrement inférieur (environ 10,4 millions contre environ 11 millions) et un nombre d'étapes voisin (208 contre 197)[5](#source-5). Le modèle reste toutefois deux fois plus gourmand en tokens et quatre fois plus long en tours que GPT-6.2 Astra (environ 4,7 millions de tokens, 51 tours)[7](#source-7).
 
 ### Q3. L'affirmation « niveau GPT-6.2 Astra au dixième du coût » tient-elle en usage réel ?
 
@@ -378,9 +380,9 @@ Elle ne tient que sous quatre réserves majeures. L'égalité à 53,5 compare de
 
 **Non documenté.** Aucun benchmark de rappel ou de raisonnement en contexte long (RULER, MRCR v2) n'existe pour MAI Code 2.1[6](#source-6). Dans Copilot, le contexte étendu 1M n'est accessible que dans VS Code et Copilot CLI[3](#source-3) ; le relevé isolé sabbour/solstice observe un régime soutenu autour de 204K tokens par appel[35](#source-35), et la mise à jour Copilot CLI 1.0.126 est requise pour corriger l'oubli des seuils de compaction sur la famille MAI-Code-2[53](#source-53).
 
-### Q6. Quels sont les risques cachés de gouvernance (routage silencieux, refus, confidentialité) ?
+### Q6. Quels sont les risques cachés de gouvernance (identité du modèle, refus, confidentialité) ?
 
-Trois risques concrets ressortent du dossier : un routage silencieux observé dans microsoft/waza#1553 (requête mai-code-2 servie par mai-code-2.1, en cohérence avec la note GitHub sur les checkpoints glissants)[24](#source-24), un taux de refus de sécurité de 5,43 % mesuré par AA sur des tâches de code[23](#source-23), ainsi que la politique de données GitHub Copilot (entraînement activé par défaut sur les plans individuels depuis le 24 avril 2026 sauf désactivation manuelle, et ZDR réservé sur approbation aux organisations Business et Enterprise éligibles)[55](#source-55).
+Deux risques concrets ressortent du dossier : un doute sur le modèle réellement servi (dans microsoft/waza#1553, un relecteur appelé comme mai-code-2 s'est présenté comme mai-code-2.1, sans journal de routage pour le prouver ; GitHub prévient par ailleurs que ses checkpoints MAI évoluent)[24](#source-24), ainsi que la politique de données GitHub Copilot (entraînement activé par défaut sur les plans individuels depuis le 24 avril 2026 sauf désactivation manuelle, et ZDR réservé sur approbation aux organisations Business et Enterprise éligibles)[55](#source-55). Les refus ne sont pas un risque mesuré : Artificial Analysis n'en relève aucun sur 966 essais[23](#source-23).
 
 ## 15. Contradictions et données manquantes
 

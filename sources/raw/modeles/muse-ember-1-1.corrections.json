@@ -2,5 +2,102 @@
   "note": "Texte des petites images que l'export Google Docs a créées en prenant « $…$ » pour une formule. Clé : SHA-256 de l'image.",
   "inlineImages": {
     "cd59872a9f28111ab23d7fc8a176c41a4f84d182d6e8d3b7c44b665c6e3d1a20": "$0.07/$"
-  }
+  },
+  "textCorrections": [
+    {
+      "avant": "et \"strict\": true sur un schéma d'outil tronque les arguments texte dès le premier caractère < (HTML, SVG, SQL)[18](#source-18).",
+      "apres": "et, selon Pydantic AI (source unique, non documenté par Meta), \"strict\": true sur un schéma d'outil tronque les arguments texte dès le premier caractère < (HTML, SVG, SQL)[19](#source-19).",
+      "source": "https://pydantic.dev/models/list/muse-ember-1.1/"
+    },
+    {
+      "avant": "Confirmed success 0,0 brut (MyPriors) ; split agent -0,01029 IPS",
+      "apres": "agent\\_task\\_outcome\\_explicit 0,0028, soit 0,3 (IC -0,7 à 1,3 ; 45 571 sess. ; 52e)",
+      "source": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+    },
+    {
+      "avant": "tandis que le split agent sur Hugging Face indique -0,01029 IPS (IC -0,0194 à -0,0012), la valeur IPS dédiée du seul fichier agent\\_task\\_outcome\\_explicit n'ayant pas pu être extraite directement[97](#source-97).",
+      "apres": "et le fichier agent\\_task\\_outcome\\_explicit d'Arena sur Hugging Face donne 0,0028, soit 0,3 sur l'échelle ×100 (IC -0,7 à 1,3 ; 45 571 sessions ; 52e), au 28 décembre 2026, contre 0,0 (57e) au 23 décembre. La valeur -0,01029 (IC -0,0194 à -0,0012) vient d'un autre tableau, agent, et ne doit pas être importée ici[97](#source-97).",
+      "source": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+    },
+    {
+      "avant": "84,58 (18/23, 0,136 USD) /",
+      "apres": "84,58 (18/23, 0,099 USD) /",
+      "source": "https://vulcanbench.com/benchmarks/swe-v4-muse-ember11-v336.html"
+    },
+    {
+      "avant": "0,136 USD sur VulcanBench,",
+      "apres": "0,099 USD sur VulcanBench,",
+      "source": "https://vulcanbench.com/benchmarks/swe-v4-muse-ember11-v336.html"
+    },
+    {
+      "avant": "la compaction native échoue en HTTP 400 passé 270K tokens et le résumé local bloque sur les items agent\\_message[66](#source-66).",
+      "apres": "la compaction native échouait en HTTP 400 passé 270K tokens (corrigé en v0.1.6854), mais le blocage du résumé local sur les items agent\\_message était encore signalé du 21 au 24 décembre 2026[66](#source-66).",
+      "source": "https://github.com/yetone/magpie/issues/10561"
+    },
+    {
+      "avant": "| Création d'interface from scratch | Oui | Confirmé par 3 sources indépendantes : Code Arena",
+      "apres": "| Création d'interface from scratch | Non retenu | Mesuré par plusieurs sources, mais à un niveau trop bas pour valider la capacité : Code Arena",
+      "source": "https://www.vals.ai/benchmarks/vibe-code-v1-1-1"
+    },
+    {
+      "avant": "forçant tool\\_choice à \"required\" ou \"none\", activant \"strict\": true ou exposant des schémas MCP récursifs rencontrent des rejets HTTP 400 ou des fins de tour prématurées[17](#source-17).",
+      "apres": "forçant tool\\_choice à \"required\" ou \"none\" ou exposant des schémas MCP récursifs rencontrent des rejets HTTP 400 ou des fins de tour prématurées[17](#source-17).",
+      "source": "https://pydantic.dev/models/list/muse-ember-1.1/"
+    },
+    {
+      "avant": "OpenCode Go/Zen dev 6eb263b / non corrigé | open / Élevée | L'API renvoie go.training: true et go.zdr: false pour Muse Ember 1.1 Free, contredisant la doc « No data training »[169](#source-169). | Éviter la route gratuite sur code privé ; utiliser Meta API Standard ou ZDR[28](#source-28).",
+      "apres": "OpenCode Go/Zen dev 6eb263b / corrigé côté serveur | fixed (22 déc. 2026) / Faible | Pendant environ 6 h le 14 décembre, l'API a renvoyé go.training: true par erreur pour Muse Ember 1.1 Free ; elle renvoie de nouveau go.training: false, conforme à la doc « No data training »[169](#source-169). | Aucune action requise ; pour du code privé, Meta API Standard ou ZDR reste le choix le plus sûr[28](#source-28).",
+      "source": "https://github.com/anomalyco/opencode/issues/70857"
+    },
+    {
+      "avant": "fix déployé (#1215, #1220), #1216 ouvert | mitigated / Élevée | Annonce une étape puis clôt le tour",
+      "apres": "les 4 issues fermées le 10 déc. 2026 | fixed / Élevée | Annonçait une étape puis clôturait le tour",
+      "source": "https://github.com/CommandCodeAI/command-code/issues/1216"
+    },
+    {
+      "avant": "couche 1 fix v0.1.6854 | mitigated / Élevée | Compaction native >270K rejetée HTTP 400 ; fallback résumé local échoue aussi HTTP 400 sur items agent\\_message[66](#source-66).",
+      "apres": "fermée le 20 déc. 2026 (v0.1.6854) | mitigated / Élevée | Compaction native >270K rejetée HTTP 400 (corrigé) ; échec HTTP 400 du résumé local sur items agent\\_message encore signalé du 21 au 24 déc.[66](#source-66).",
+      "source": "https://github.com/yetone/magpie/issues/10561"
+    },
+    {
+      "avant": "(Muse 1.4.28) / PR #26858 non mergée | open / Élevée |",
+      "apres": "(Muse 1.4.28) / corrigé par la PR #26858, fusionnée le 10 déc. 2026 | fixed / Élevée |",
+      "source": "https://github.com/openbot-hub/openbot/issues/26812"
+    },
+    {
+      "avant": "| Désactiver les serveurs MCP un par un dans les réglages de l'agent Muse[166]",
+      "apres": "| Mettre à jour OpenBot ; sur une ancienne version, désactiver les serveurs MCP un par un dans les réglages de l'agent Muse[166]",
+      "source": "https://github.com/openbot-hub/openbot/issues/26812"
+    },
+    {
+      "avant": "Gratuit : bug API go.training: true (#70857)[169](#source-169).",
+      "apres": "Gratuit : pas d'entraînement non plus (erreur d'affichage de l'API corrigée, #70857)[169](#source-169).",
+      "source": "https://github.com/anomalyco/opencode/issues/70857"
+    },
+    {
+      "avant": "(évite la troncature au caractère <)[12](#source-12)",
+      "apres": "(évite la troncature au caractère < signalée par Pydantic AI)[19](#source-19)",
+      "source": "https://pydantic.dev/models/list/muse-ember-1.1/"
+    },
+    {
+      "avant": "| **Recoupé (4 sources)** | tool\\_choice figé sur auto, schémas JSON récursifs refusés (400), \"strict\": true tronque < en HTML/SVG/SQL[18](#source-18).",
+      "apres": "| **Recoupé, sauf la troncature (1 source)** | tool\\_choice figé sur auto, schémas JSON récursifs refusés (400)[18](#source-18) ; \"strict\": true tronque < en HTML/SVG/SQL selon Pydantic AI seul[19](#source-19).",
+      "source": "https://pydantic.dev/models/list/muse-ember-1.1/"
+    },
+    {
+      "avant": "échoue en HTTP 400 au-delà de 270K (yetone/magpie#10561)[66](#source-66).",
+      "apres": "a échoué en HTTP 400 au-delà de 270K (yetone/magpie#10561, corrigé en partie le 20 décembre)[66](#source-66).",
+      "source": "https://github.com/yetone/magpie/issues/10561"
+    },
+    {
+      "avant": "Deux pièges doivent être verrouillés : les abonnements Muse Code activent le **Contributor mode par défaut** (entraînement autorisé tant qu'il n'est pas coupé)[27](#source-27) et la route gratuite OpenCode expose go.training: true (#70857)[169](#source-169).",
+      "apres": "Un piège doit être verrouillé : les abonnements Muse Code activent le **Contributor mode par défaut** (entraînement autorisé tant qu'il n'est pas coupé)[27](#source-27). L'alerte go.training: true sur la route gratuite OpenCode (#70857) était une erreur temporaire, corrigée depuis[169](#source-169).",
+      "source": "https://github.com/anomalyco/opencode/issues/70857"
+    },
+    {
+      "avant": "API live OpenCode Go (#70857) : go.training: true[169](#source-169) | Désynchronisation non corrigée entre métadonnées API et documentation OpenCode[169](#source-169).",
+      "apres": "API OpenCode Go (#70857) : go.training: true pendant environ 6 h le 14 décembre[169](#source-169) | Erreur temporaire de métadonnées, corrigée : l'API renvoie go.training: false[169](#source-169).",
+      "source": "https://github.com/anomalyco/opencode/issues/70857"
+    }
+  ]
 }

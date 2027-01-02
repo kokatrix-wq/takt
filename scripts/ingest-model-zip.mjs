@@ -171,10 +171,11 @@ function extractModelDossierTitle(markdown, htmlTitle, modelName) {
 
 /**
  * Corrections manuelles d'un dossier (`sources/raw/modeles/<id>.corrections.json`), relues à chaque
- * import. Clé = SHA-256 de l'image : un nouvel export qui renumérote les images reste corrigé.
+ * import. `inlineImages` : clé = SHA-256 de l'image, un nouvel export qui renumérote les images reste
+ * corrigé. `textCorrections` : erreurs du dossier, chacune avec la source qui la corrige.
  */
-function loadInlineImageTexts(filePath) {
-  if (!fs.existsSync(filePath)) return new Map();
+function loadCorrections(filePath) {
+  if (!fs.existsSync(filePath)) return { inlineImages: new Map(), textCorrections: [] };
   let parsed;
   try {
     parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
@@ -190,7 +191,26 @@ function loadInlineImageTexts(filePath) {
       throw new Error(`Correction invalide dans ${filePath} : "${hash}".`);
     }
   }
-  return new Map(entries);
+  const textCorrections = parsed?.textCorrections ?? [];
+  const isText = (value) => typeof value === 'string' && value.trim() !== '';
+  if (
+    !Array.isArray(textCorrections) ||
+    !textCorrections.every((c) => isText(c?.avant) && typeof c.apres === 'string' && isText(c.source))
+  ) {
+    throw new Error(`textCorrections invalide dans ${filePath} : avant, apres et source sont requis.`);
+  }
+  return { inlineImages: new Map(entries), textCorrections };
+}
+
+/** Un passage absent ou ambigu arrête l'import : une correction ne doit jamais se perdre en silence. */
+function applyTextCorrections(markdown, textCorrections) {
+  return textCorrections.reduce((text, { avant, apres }) => {
+    const count = text.split(avant).length - 1;
+    if (count !== 1) {
+      throw new Error(`Correction de texte trouvée ${count} fois au lieu d'une : "${avant}".`);
+    }
+    return text.replace(avant, () => apres);
+  }, markdown);
 }
 
 /** Remplace les symboles inline transcrits par leur texte, collé à la suite de la phrase. */
@@ -276,7 +296,9 @@ function ingestModelZip(argv = process.argv.slice(2), options = {}) {
   });
 
   const allPayloads = [...imagePayloads].sort((a, b) => a.baseName.localeCompare(b.baseName));
-  const inlineTexts = loadInlineImageTexts(path.join(rawModelesDir, `${modelId}.corrections.json`));
+  const { inlineImages: inlineTexts, textCorrections } = loadCorrections(
+    path.join(rawModelesDir, `${modelId}.corrections.json`),
+  );
   const textByFileName = new Map();
   for (const { baseName, buf } of allPayloads) {
     const text = inlineTexts.get(crypto.createHash('sha256').update(buf).digest('hex'));
@@ -303,7 +325,10 @@ function ingestModelZip(argv = process.argv.slice(2), options = {}) {
   );
   const turndown = createTurndown();
   const rawMarkdown = turndown.turndown(cleanedHtml);
-  const markdown = applyInlineImageTexts(postProcessMarkdown(rawMarkdown), textByFileName);
+  const markdown = applyTextCorrections(
+    applyInlineImageTexts(postProcessMarkdown(rawMarkdown), textByFileName),
+    textCorrections,
+  );
   // Une image transcrite n'est plus citée : elle n'est pas publiée.
   const sortedPayloads = allPayloads.filter(({ baseName }) => !textByFileName.has(baseName));
   const remainingGlyphs = (markdown.match(/!\[symbole-inline-/g) ?? []).length;
@@ -419,6 +444,9 @@ function ingestModelZip(argv = process.argv.slice(2), options = {}) {
     if (textByFileName.size > 0) {
       console.log(`  [corrections] ${modelId}: ${textByFileName.size} image(s) remplacée(s) par leur texte`);
     }
+    if (textCorrections.length > 0) {
+      console.log(`  [corrections] ${modelId}: ${textCorrections.length} passage(s) corrigé(s)`);
+    }
     if (remainingGlyphs > 0) {
       console.warn(
         `  [ATTENTION] ${modelId}: ${remainingGlyphs} petite(s) image(s) dans le texte (souvent un prix en $). Voir « Corriger » dans le README.`,
@@ -435,7 +463,7 @@ function ingestModelZip(argv = process.argv.slice(2), options = {}) {
   }
 }
 
-export { applyInlineImageTexts, extractModelDossierTitle, ingestModelZip, loadCatalogModels };
+export { applyInlineImageTexts, applyTextCorrections, extractModelDossierTitle, ingestModelZip, loadCatalogModels };
 
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   try {

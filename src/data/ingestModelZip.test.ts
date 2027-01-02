@@ -482,6 +482,36 @@ describe('ingestion de dossiers modèles (scripts/ingest-model-zip.mjs)', () => 
     expect(apply(`reste ${img('c')} 5`)).toBe(`reste ${img('c')} 5`);
   });
 
+  it('corrige les erreurs du dossier à chaque import, et refuse une correction introuvable', () => {
+    const root = setupCatalogRoot();
+    const sourceZip = createGdocsZip(path.join(makeTempDir('takt-ext-zip-'), 'dossier.zip'), {
+      html: SAMPLE_HTML,
+      images: { 'chart1.png': FAKE_CHART_PNG, 'badge.png': FAKE_GLYPH_PNG },
+    });
+    const correctionsPath = path.join(root, 'sources', 'raw', 'modeles', 'gpt-6.2-sol.corrections.json');
+    const cleanPath = path.join(root, 'sources', 'clean', 'modeles', 'gpt-6.2-sol.md');
+    const run = () =>
+      ingestModelZip(['gpt-6.2-sol', sourceZip, '--date=2026-12-20', `--root=${root}`], {
+        today: '2026-12-25',
+      });
+    const correction = { avant: '61,5 %', apres: '58,0 % ($1)', source: 'https://example.com/bench' };
+
+    writeJson(correctionsPath, { textCorrections: [correction] });
+    run();
+    run();
+    const corrected = fs.readFileSync(cleanPath, 'utf8');
+    expect(corrected).toContain('58,0 % ($1)');
+    expect(corrected).not.toContain('61,5 %');
+
+    writeJson(correctionsPath, { textCorrections: [{ ...correction, avant: 'passage absent' }] });
+    expect(run).toThrow(/trouvée 0 fois/);
+    writeJson(correctionsPath, { textCorrections: [{ ...correction, avant: 'e' }] });
+    expect(run).toThrow(/trouvée \d+ fois/);
+    writeJson(correctionsPath, { textCorrections: [{ avant: '61,5 %', apres: '58,0 %' }] });
+    expect(run).toThrow(/source sont requis/);
+    expect(fs.readFileSync(cleanPath, 'utf8')).toBe(corrected);
+  });
+
   it('le manifeste commité correspond aux fichiers publiés, et n’est pas exclu par .gitignore', () => {
     const manifestPath = path.resolve(process.cwd(), 'src', 'data', 'model-reports', 'manifest.json');
     const parsed = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));

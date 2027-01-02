@@ -1,0 +1,175 @@
+{
+  "note": "Erreurs du dossier corrigées après vérification à la source.",
+  "textCorrections": [
+    {
+      "avant": "(premier ex aequo avec Gemini 4 Neon)",
+      "apres": "(à égalité avec Gemini 4 Neon, derrière Muse Wonder Full à 68,8 %)",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "67,7 % (#1 ex aequo)",
+      "apres": "67,7 % (à égalité avec Gemini 4 Neon, derrière Muse Wonder Full à 68,8 %)",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "**Signal de routage silencieux et taux de refus notable.** Une revue interne Microsoft (microsoft/waza#1553) documente un appel adressé à mai-code-2 servi par mai-code-2.1, et Artificial Analysis relève 5,43 % de refus de sécurité sur sa suite de codage agentique[23](#source-23).",
+      "apres": "**Identité du modèle à vérifier, aucun refus mesuré.** Dans une revue interne Microsoft (microsoft/waza#1553), un relecteur appelé comme mai-code-2 s'est présenté comme mai-code-2.1 : c'est une auto-déclaration, pas une preuve de routage[24](#source-24). Artificial Analysis ne relève aucun refus de sécurité sur 966 essais[23](#source-23).",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "[Microsoft AI](https://microsoft.ai/news/mai-2026-year-in-review/)[10](#source-10)",
+      "apres": "[Microsoft AI sur X](https://x.com/MicrosoftAI/status/2131059553689280603)",
+      "source": "https://x.com/MicrosoftAI/status/2131059553689280603"
+    },
+    {
+      "avant": "aux annonces sur X du 10 décembre 2026 (Microsoft AI et Mustafa Suleyman) et au bilan annuel *MAI 2026 Year in Review*, qui présentent",
+      "apres": "aux annonces sur X des 10 et 11 décembre 2026, qui présentent",
+      "source": "https://x.com/MicrosoftAI/status/2131059553689280603"
+    },
+    {
+      "avant": "« très bientôt » sur GitHub Copilot et Microsoft Foundry[29](#source-29).",
+      "apres": "« très bientôt » sur GitHub Copilot et Microsoft Foundry ([10 décembre](https://x.com/MicrosoftAI/status/2131059553689280603), [11 décembre](https://x.com/MicrosoftAI/status/2131437727187099911)). Le bilan annuel *MAI 2026 Year in Review* ne mentionne pas MAI Code 2.1.",
+      "source": "https://x.com/MicrosoftAI/status/2131437727187099911"
+    },
+    {
+      "avant": "accompagnés d'un ratio de coût promotionnel[29](#source-29).",
+      "apres": "accompagnés d'un ratio de coût promotionnel ([annonce sur X](https://x.com/MicrosoftAI/status/2131059553689280603)).",
+      "source": "https://x.com/MicrosoftAI/status/2131059553689280603"
+    },
+    {
+      "avant": "AA Coding Agent Index (relais X et bilan)",
+      "apres": "AA Coding Agent Index (relais X)",
+      "source": "https://x.com/MicrosoftAI/status/2131059553689280603"
+    },
+    {
+      "avant": "Chiffre repris d'Artificial Analysis (max, Copilot CLI)[29](#source-29)",
+      "apres": "Chiffre repris d'Artificial Analysis (max, Copilot CLI), [annonce sur X](https://x.com/MicrosoftAI/status/2131059553689280603)",
+      "source": "https://x.com/MicrosoftAI/status/2131059553689280603"
+    },
+    {
+      "avant": "### Terminal-Bench 4.1, refus de sécurité et profil asymétrique",
+      "apres": "### Terminal-Bench 4.1, absence de refus et profil asymétrique",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "doublant le score de MAI Code 2 (27,0 %)",
+      "apres": "doublant le score de MAI Code 2 (26,8 %)",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "Claude Opus 5.6 dans Claude Code (high, 65,0 % ;",
+      "apres": "Claude Opus 5.6 dans Claude Code (high, 64,7 % ;",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "Artificial Analysis mesure un **taux de refus de sécurité de 5,43 %** sur MAI Code 2.1 contre 6,66 % sur MAI Code 2, soit environ une tâche légitime sur dix-huit interrompue pour motif de sécurité[23](#source-23).",
+      "apres": "Artificial Analysis ne relève **aucun refus de sécurité** sur les 966 essais de MAI Code 2.1, ni sur MAI Code 2[23](#source-23). Les taux de 5,43 % et 6,66 % affichés sur la même page sont ceux de Claude Sonnet 5.6 (max) et de Claude Opus 5.6 (max) dans Claude Code.",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "| 39,0 | 56,0 % | 27,0 % | 34,0 % |",
+      "apres": "| 39,0 | 56,5 % | 26,8 % | 33,7 % |",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "| 58,7 | 58,0 % | 65,0 % | 54,0 % |",
+      "apres": "| 58,7 | 57,8 % | 64,7 % | 53,7 % |",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "![Graphique 1 — mai-code-2.1](/reports/modeles/mai-code-2.1/image1.png)",
+      "apres": "![Graphique 1 — mai-code-2.1](/reports/modeles/mai-code-2.1/image1.png)\n\n*Correction du graphique : il affiche des valeurs arrondies. Valeurs exactes, dans l'ordre QnA / Terminal-Bench / FrontierCode : MAI Code 2 à 56,5 % / 26,8 % / 33,7 %, Claude Opus 5.6 high à 57,8 % / 64,7 % / 53,7 %. L'écart de MAI Code 2.1 sur Terminal-Bench 4.1 est de +26,8 points, et non +26,5.*",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "(+26,5 points sur Terminal-Bench 4.1)",
+      "apres": "(+26,8 points sur Terminal-Bench 4.1)",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "(+11,7 points sur SWE-Atlas-QnA-AA)",
+      "apres": "(+11,3 points sur SWE-Atlas-QnA-AA)",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "(+5,2 points sur FrontierCode-AA 2.0)",
+      "apres": "(+5,5 points sur FrontierCode-AA 2.0)",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "| Création d'interface from scratch | Oui | Validé sur Code Arena WebDev :",
+      "apres": "| Création d'interface from scratch | Non confirmé | Une seule source, Code Arena WebDev :",
+      "source": "https://www.vals.ai/benchmarks/vibe-code-v1-1-1"
+    },
+    {
+      "avant": "mais consigne un routage silencieux de mai-code-2 vers mai-code-2.1)",
+      "apres": "mais où un relecteur appelé comme mai-code-2 se présente comme mai-code-2.1)",
+      "source": "https://github.com/microsoft/waza/issues/1553"
+    },
+    {
+      "avant": "Moyenne / Observation dans issue open (attente v0.43.0)",
+      "apres": "Moyenne / Observation dans une issue fermée le 29 décembre 2026",
+      "source": "https://github.com/microsoft/waza/issues/1553"
+    },
+    {
+      "avant": "Une revue demandée sur mai-code-2 est exécutée et signée par mai-code-2.1[24]",
+      "apres": "Une revue demandée sur mai-code-2 est signée mai-code-2.1 (auto-déclaration, sans journal de routage)[24]",
+      "source": "https://github.com/microsoft/waza/issues/1553"
+    },
+    {
+      "avant": "11,5 points derrière Claude Opus 5.6 high",
+      "apres": "11,1 points derrière Claude Opus 5.6 high",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "contre 50,9 % à 54,0 % pour Claude Opus 5.6)",
+      "apres": "contre 53,0 % à 54,5 % pour Claude Opus 5.6 selon l'effort)",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "Enfin, son taux de refus de sécurité de 5,43 % sur la suite Coding Agent Index signale des faux positifs non négligeables, cohérents avec le système de filtrage bio/cyber à deux niveaux documenté sur la lignée MAI Code 2[23](#source-23).",
+      "apres": "En revanche, aucun refus de sécurité n'a été relevé sur les 966 essais de la suite Coding Agent Index[23](#source-23).",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "un seul organisme ayant mesuré ses défaillances agentiques et ses refus[23](#source-23)",
+      "apres": "un seul organisme ayant mesuré ses défaillances agentiques[23](#source-23)",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "| 56,0 % / 27,0 % / 34,0 % |",
+      "apres": "| 56,5 % / 26,8 % / 33,7 % |",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "| 58,0 % / 65,0 % / 54,0 % (high) |",
+      "apres": "| 57,8 % / 64,7 % / 53,7 % (high) |",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "FrontierCode-AA 2.0 (+14,8 points), Terminal-Bench 4.1 (+11,5 points dans Claude Code high)",
+      "apres": "FrontierCode-AA 2.0 (+14,5 points), Terminal-Bench 4.1 (+11,1 points dans Claude Code high)",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "GPT-6.2 Astra (5 millions de tokens, 51 tours)",
+      "apres": "GPT-6.2 Astra (environ 4,7 millions de tokens, 51 tours)",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "avant": "gouvernance (routage silencieux, refus, confidentialité)",
+      "apres": "gouvernance (identité du modèle, refus, confidentialité)",
+      "source": "https://github.com/microsoft/waza/issues/1553"
+    },
+    {
+      "avant": "Trois risques concrets ressortent du dossier : un routage silencieux observé dans microsoft/waza#1553 (requête mai-code-2 servie par mai-code-2.1, en cohérence avec la note GitHub sur les checkpoints glissants)[24](#source-24), un taux de refus de sécurité de 5,43 % mesuré par AA sur des tâches de code[23](#source-23), ainsi que la politique",
+      "apres": "Deux risques concrets ressortent du dossier : un doute sur le modèle réellement servi (dans microsoft/waza#1553, un relecteur appelé comme mai-code-2 s'est présenté comme mai-code-2.1, sans journal de routage pour le prouver ; GitHub prévient par ailleurs que ses checkpoints MAI évoluent)[24](#source-24), ainsi que la politique",
+      "source": "https://github.com/microsoft/waza/issues/1553"
+    },
+    {
+      "avant": "réservé sur approbation aux organisations Business et Enterprise éligibles)[55](#source-55).",
+      "apres": "réservé sur approbation aux organisations Business et Enterprise éligibles)[55](#source-55). Les refus ne sont pas un risque mesuré : Artificial Analysis n'en relève aucun sur 966 essais[23](#source-23).",
+      "source": "https://artificialanalysis.ai/agents/coding-agents"
+    }
+  ]
+}
