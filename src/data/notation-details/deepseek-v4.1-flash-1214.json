@@ -354,24 +354,24 @@
         3.5
       ],
       "regleDu5": {
-        "meilleur": 4.44850124159081,
+        "meilleur": 4.533293084891026,
         "marge": 0.25,
         "mesuresMin": 2,
         "nbMesures": 2,
         "baseSuffisante": true,
-        "procheDuPremier": true,
-        "obtenu": true
+        "procheDuPremier": false,
+        "obtenu": false
       },
       "plafond": null,
       "bruit": null,
-      "note": 5,
+      "note": 4,
       "confiance": "moyenne",
       "sensibilite": [
         {
           "test": "atlas",
           "marge": 3,
-          "sens": "bas",
-          "note": 4
+          "sens": "haut",
+          "note": 5
         }
       ]
     },

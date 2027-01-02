@@ -1,0 +1,711 @@
+{
+  "schemaVersion": 2,
+  "enrichment": "enriched",
+  "id": "muse-ember-1-1",
+  "name": "Muse Ember 1.1",
+  "provider": "Meta",
+  "harnesses": [
+    "muse-code",
+    "opencode",
+    "api"
+  ],
+  "status": "active",
+  "releaseDate": "2026-12-08",
+  "lastVerifiedAt": "2027-01-02",
+  "verifiedBy": {
+    "workerModel": "claude-opus-5-6",
+    "auditorModel": null
+  },
+  "effortsSupported": [
+    "minimal",
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+  ],
+  "recommendedEffortByRole": {
+    "lead": "max (à défaut d'un Lead plus fort)",
+    "builders": "max (high si budget ou délai serré)",
+    "ui_systems": "max",
+    "surgeons": "max",
+    "data_scouts": "xhigh (low pour le tri simple)",
+    "joker": "xhigh",
+    "auditor": "max (pré-filtre, 0,064 $/PR)"
+  },
+  "roleScores": {
+    "lead": {
+      "score": 2,
+      "justification": "37,4 sur l'AA Intelligence Index v5.1.1 et -2,6 en suivi des consignes sur Arena, les deux à max. Niveau moyen : 1,68, donc 2 (il faut 2,5 pour un 3). Meta le destine aux sous-tâches et laisse la planification à Muse Spark ou Muse Wonder.",
+      "confidence": "high"
+    },
+    "builders": {
+      "score": 2,
+      "justification": "45,9 sur l'AA Coding Agent Index v2.1 dans Muse Code à max : 2, à 0,1 point du seuil du 3 (46). Les tâches réussies sur Arena sont moyennes (0,0 à max). Le coût, affiché à part, est très bas : 0,077 $ par tâche de code.",
+      "confidence": "medium",
+      "borderlineWith": [
+        3
+      ]
+    },
+    "ui_systems": {
+      "score": 2,
+      "justification": "1652 Elo sur Code Arena WebDev à max : 2, à 2 points du seuil (1650). 70,94 % sur Vibe Code Bench v1.1.1, juste au-dessus des 70 % sous lesquels il perdrait un point. Les deux mesures sont tout près d'un seuil : la note pourrait être 1.",
+      "confidence": "medium",
+      "borderlineWith": [
+        1
+      ]
+    },
+    "surgeons": {
+      "score": 2,
+      "justification": "29,7 % sur FrontierCode-AA 2.0 à max : 2 (il faut 35 % pour un 3). C'est la seule mesure du rôle : ni CWE-bench v2 ni SWE-bench Multimodal ne le couvrent, d'où la confiance faible.",
+      "confidence": "low"
+    },
+    "data_scouts": {
+      "score": 5,
+      "justification": "Il lit bien le code, 61,3 % sur SWE-Atlas-QnA, pour 0,07 $ par million de tokens en entrée. Niveau moyen : 4,53, le plus haut du catalogue : 5. La lecture de code n'est mesurée qu'à max, alors que la fiche conseille xhigh : confiance moyenne.",
+      "confidence": "medium"
+    },
+    "joker": {
+      "score": 2,
+      "justification": "30,0 % sur Terminal-Bench-Science 0.1 à xhigh : 2, exactement au seuil (30 %). HLE-Diamond donne aussi 30,0 %. À max, il descend à 29,0 % sur les deux tests, ce qui donnerait 1.",
+      "confidence": "medium",
+      "borderlineWith": [
+        1
+      ]
+    },
+    "auditor": {
+      "score": 3,
+      "justification": "F2 de 43,5 sur Kodus en mode Balanced, au réglage par défaut : 3, à 0,5 point du seuil du 4 (44). C'est le seul des trois tests de relecture qui le couvre. 56,3 % de ses commentaires sont justes, pour 0,064 $ par PR.",
+      "confidence": "low",
+      "borderlineWith": [
+        4
+      ]
+    }
+  },
+  "strengths": [
+    {
+      "taskFamily": "builders",
+      "claim": "45,9 sur l'AA Coding Agent Index v2.1 dans Muse Code à max, pour 0,077 $ par tâche en moyenne (965 essais, 20,3 min et 173 étapes par tâche, 96,8 % de lecture en cache).",
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "taskFamily": "data_scouts",
+      "claim": "61,3 % sur SWE-Atlas-QnA dans Muse Code à max (371 essais) : bonne compréhension d'un dépôt de code.",
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    {
+      "taskFamily": "data_scouts",
+      "claim": "Très bon marché : 0,07 $ en entrée, 0,35 $ en sortie et 0,002 $ en lecture de cache par million de tokens, au même tarif quelle que soit la taille du contexte.",
+      "sourceUrl": "https://dev.meta.ai/docs/pricing-rate-limits"
+    },
+    {
+      "taskFamily": "auditor",
+      "claim": "5e sur 22 en F2 sur Kodus Code Review Bench, mode Balanced : 103 bugs trouvés sur 250 pour 0,064 $ par PR.",
+      "sourceUrl": "https://codereviewbench.com/model/muse-ember-1.1"
+    },
+    {
+      "taskFamily": "general",
+      "claim": "1er sur 59 sur HLAB-Vals-1.1 (travail juridique), avec 27,92 % ± 3,73 à max pour 0,08 $ par test.",
+      "sourceUrl": "https://www.vals.ai/models/meta_muse-ember-1-1"
+    }
+  ],
+  "benchmarks": {
+    "independent": [
+      {
+        "metric": "Artificial Analysis Coding Agent Index v2.1",
+        "score": "45,9 · FrontierCode 2.0 : 27,6 % · SWE-Atlas-QnA : 61,3 % · Terminal-Bench v4 : 49,0 %",
+        "context": "Muse Code 1.4.25, effort max, 965 essais ; 0,077 $ et 20,3 min par tâche",
+        "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents",
+        "date": null
+      },
+      {
+        "metric": "Artificial Analysis Intelligence Index v5.1.1",
+        "score": "33,8 (high) · 35,7 (xhigh) · 37,4 (max)",
+        "context": "Aucune mesure sous high ; 0,093 $ et 6,9 min par tâche à max",
+        "sourceUrl": "https://artificialanalysis.ai/models/muse-ember-1-1",
+        "date": null
+      },
+      {
+        "metric": "FrontierCode-AA 2.0",
+        "score": "25,9 % (high) · 27,0 % (xhigh) · 29,7 % (max)",
+        "context": "Artificial Analysis, mesure par modèle ; 27,6 % dans Muse Code à max",
+        "sourceUrl": "https://artificialanalysis.ai/models/muse-ember-1-1",
+        "date": null
+      },
+      {
+        "metric": "Terminal-Bench-Science 0.1",
+        "score": "25,7 % (high) · 30,0 % (xhigh) · 29,0 % (max)",
+        "context": "Artificial Analysis",
+        "sourceUrl": "https://artificialanalysis.ai/models/muse-ember-1-1",
+        "date": null
+      },
+      {
+        "metric": "HLE-Diamond",
+        "score": "27,6 % (high) · 30,0 % (xhigh) · 29,0 % (max)",
+        "context": "Artificial Analysis",
+        "sourceUrl": "https://artificialanalysis.ai/models/muse-ember-1-1",
+        "date": null
+      },
+      {
+        "metric": "AA-Omniscience v1.1",
+        "score": "Hallucination 21,7 % (high) · 20,1 % (xhigh) · 24,2 % (max) ; exactitude 24,7 % · 24,5 % · 25,0 %",
+        "context": "Artificial Analysis",
+        "sourceUrl": "https://artificialanalysis.ai/models/muse-ember-1-1",
+        "date": null
+      },
+      {
+        "metric": "Terminal-Bench 4.1",
+        "score": "41,9 % (high) · 45,5 % (xhigh) · 54,0 % (max)",
+        "context": "Artificial Analysis, mesure par modèle",
+        "sourceUrl": "https://artificialanalysis.ai/models/muse-ember-1-1",
+        "date": null
+      },
+      {
+        "metric": "GDP.pdf v1.1",
+        "score": "43,8 % (high) · 44,8 % (xhigh) · 43,0 % (max)",
+        "context": "Artificial Analysis, documents professionnels, réussite complète",
+        "sourceUrl": "https://artificialanalysis.ai/models/muse-ember-1-1",
+        "date": null
+      },
+      {
+        "metric": "Arena, suivi des consignes",
+        "score": "-2,6 (score Arena × 100 ; IC -3,6 à -1,7)",
+        "context": "Effort max, 28 702 sessions, 53e ; -2,4 au relevé du 28 décembre (81 766 sessions)",
+        "sourceUrl": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-23"
+      },
+      {
+        "metric": "Arena, tâche réussie",
+        "score": "0,0 (score Arena × 100 ; IC -1,7 à 1,7)",
+        "context": "Effort max, table agent_task_outcome_explicit, 15 935 sessions, 57e ; 0,3 au relevé du 28 décembre",
+        "sourceUrl": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-23"
+      },
+      {
+        "metric": "Code Arena WebDev",
+        "score": "1652 Elo (35e ; IC 1641–1664, 3 378 votes)",
+        "context": "Effort max ; 1656 Elo au relevé du 29 décembre (36e, 3 944 votes)",
+        "sourceUrl": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+        "date": "2026-12-23"
+      },
+      {
+        "metric": "Vals Vibe Code Bench v1.1.1",
+        "score": "70,94 % ± 4,28 (29e sur 65)",
+        "context": "OpenHands, effort max selon la fiche Vals ; 0,05 $ et 5 min 17 s par test",
+        "sourceUrl": "https://www.vals.ai/benchmarks/vibe-code-v1-1-1",
+        "date": "2026-12-31"
+      },
+      {
+        "metric": "Vals Terminal-Bench 4.1",
+        "score": "44,95 % ± 5,17 (22e sur 51)",
+        "context": "Vals AI, effort max ; 9 points sous la mesure d'Artificial Analysis au même effort",
+        "sourceUrl": "https://www.vals.ai/models/meta_muse-ember-1-1",
+        "date": null
+      },
+      {
+        "metric": "Vals Index",
+        "score": "61,72 % ± 1,32 (18e sur 43)",
+        "context": "Vals AI, effort max ; 0,14 $ et 29 min 11 s par test",
+        "sourceUrl": "https://www.vals.ai/models/meta_muse-ember-1-1",
+        "date": null
+      },
+      {
+        "metric": "Kodus Code Review Bench (gold-v13)",
+        "score": "Balanced : F2 43,5, rappel 41,2 %, précision 56,3 % · Heavy : F2 49,3, rappel 49,6 %, précision 47,9 %",
+        "context": "Harnais Kodus, raisonnement au défaut du fournisseur, 30 PR et 250 bugs ; 0,064 $ et 0,141 $ par PR",
+        "sourceUrl": "https://codereviewbench.com/model/muse-ember-1.1",
+        "date": "2026-12-10"
+      },
+      {
+        "metric": "VulcanBench Frontier v4",
+        "score": "84,53 (low) · 81,55 (medium) · 85,59 (high) · 85,44 (xhigh) · 84,58 (max)",
+        "context": "Muse Code 1.4.28, 23 tâches ; réussies : 15, 13, 15, 15 et 18 ; à medium, 78,00 si l'on compte à 0 la tâche arrêtée à 3 heures",
+        "sourceUrl": "https://vulcanbench.com/benchmarks/swe-v4-muse-ember11-v336.html",
+        "date": "2026-12-15"
+      },
+      {
+        "metric": "CodeBench 4.1 (Cursor)",
+        "score": "38,6 % (low) · 42,5 % (medium) · 45,8 % (high) · 46,2 % (xhigh) · 47,1 % (max)",
+        "context": "Agent Cursor ; 0,02 à 0,06 $ par tâche",
+        "sourceUrl": "https://cursor.com/cursorbench",
+        "date": null
+      }
+    ],
+    "vendor": [
+      {
+        "metric": "Artificial Analysis Intelligence Index v5.0.2 (repris par Meta)",
+        "score": "40,8",
+        "context": "Effort max, 0,077 $ par tâche ; ancienne version de l'indice, non comparable aux 37,4 de la v5.1.1",
+        "sourceUrl": "https://research.meta.ai/blog/muse-ember-1-1",
+        "date": "2026-12-08"
+      },
+      {
+        "metric": "Agents' Last Exam",
+        "score": "66,4 %",
+        "context": "Suite interne de Meta, effort max ; Ember 1.0 à 61,6 %",
+        "sourceUrl": "https://research.meta.ai/blog/muse-ember-1-1",
+        "date": "2026-12-08"
+      },
+      {
+        "metric": "OSWorld 2.1",
+        "score": "75,7 % (crédit partiel) · 39,1 % (réussite complète)",
+        "context": "Suite interne de Meta, effort max ; Ember 1.0 à 69,5 % et 33,8 %",
+        "sourceUrl": "https://research.meta.ai/blog/muse-ember-1-1",
+        "date": "2026-12-08"
+      },
+      {
+        "metric": "Personal Superintelligence Index",
+        "score": "50,6",
+        "context": "Suite interne de Meta, effort max ; Ember 1.0 à 46,7",
+        "sourceUrl": "https://research.meta.ai/blog/muse-ember-1-1",
+        "date": "2026-12-08"
+      },
+      {
+        "metric": "PerceptionBench (avec outils)",
+        "score": "84,2 %",
+        "context": "Tableau de la page modèle de Meta, effort max ; Ember 1.0 à 80,6 %",
+        "sourceUrl": "https://dev.meta.ai/models/muse-ember",
+        "date": null
+      }
+    ]
+  },
+  "economics": {
+    "apiInputPerM": 0.07,
+    "apiOutputPerM": 0.35,
+    "apiCacheReadPerM": 0.002,
+    "priceSourceUrl": "https://dev.meta.ai/docs/pricing-rate-limits",
+    "realCostPerTask": {
+      "value": "0,077 $",
+      "context": "Moyenne par tâche de code, AA Coding Agent Index v2.1, Muse Code, effort max (médiane 0,048 $)",
+      "sourceUrl": "https://artificialanalysis.ai/agents/coding-agents"
+    },
+    "speedTokPerSec": {
+      "value": 276,
+      "context": "Artificial Analysis, API de Meta, effort max ; première réponse après 15,8 s (7,9 s à xhigh, 4,7 s à high)",
+      "sourceUrl": "https://artificialanalysis.ai/models/muse-ember-1-1"
+    },
+    "verbosityNote": {
+      "claim": "Verbeux : 115k tokens de sortie par tâche de l'AA Intelligence Index à max, contre une médiane de 92,6k dans sa gamme de prix. 103k à xhigh et 84,3k à high.",
+      "sourceUrl": "https://artificialanalysis.ai/models/muse-ember-1-1"
+    }
+  },
+  "contextWindow": {
+    "advertised": {
+      "tokensK": 1000,
+      "label": "1M (1 048 576 tokens, entrée et sortie partagées ; 524K de sortie max ; tarif plat)",
+      "sourceUrl": "https://dev.meta.ai/docs/muse-ember"
+    },
+    "reliableThreshold": {
+      "tokensK": null,
+      "label": "Non documenté (aucune mesure de qualité par taille de contexte)",
+      "sourceUrl": null
+    },
+    "rotBehavior": {
+      "claim": "Aucune courbe de qualité par taille de contexte n'a été trouvée. Sur MLCR-AA, un test médical en contexte long, il obtient 22,8 % à max.",
+      "sourceUrl": "https://artificialanalysis.ai/models/muse-ember-1-1"
+    }
+  },
+  "effortPitfalls": [
+    {
+      "effort": "none",
+      "kind": "unsupported",
+      "claim": "Le raisonnement ne se coupe pas : none renvoie HTTP 400. Le plus bas niveau est minimal.",
+      "sourceUrl": "https://dev.meta.ai/docs/reasoning"
+    },
+    {
+      "effort": "max",
+      "kind": "cost",
+      "claim": "Sans réglage, l'API applique max. Le raisonnement est facturé comme la sortie et compte dans max_output_tokens : une limite trop basse peut couper la réponse visible.",
+      "sourceUrl": "https://dev.meta.ai/docs/reasoning"
+    },
+    {
+      "effort": "max",
+      "kind": "non_monotonic",
+      "claim": "xhigh fait un peu mieux que max sur HLE-Diamond et Terminal-Bench-Science (30,0 % contre 29,0 %), et hallucine moins (20,1 % contre 24,2 %). max reste devant en code : 54,0 % contre 45,5 % sur Terminal-Bench 4.1.",
+      "sourceUrl": "https://artificialanalysis.ai/models/muse-ember-1-1"
+    },
+    {
+      "effort": "medium",
+      "kind": "non_monotonic",
+      "claim": "Sur VulcanBench v4, le score ne monte pas avec l'effort : high est premier (85,59) et medium dernier (81,55). max réussit toutefois le plus de tâches, 18 sur 23.",
+      "sourceUrl": "https://vulcanbench.com/benchmarks/swe-v4-muse-ember11-v336.html"
+    },
+    {
+      "effort": "xhigh",
+      "kind": "cost",
+      "claim": "Sur VulcanBench v4, xhigh est le niveau le plus cher et le plus lent : 0,136 $ et 29,3 min par tâche, contre 0,099 $ et 25,2 min à max.",
+      "sourceUrl": "https://vulcanbench.com/benchmarks/swe-v4-muse-ember11-v336.html"
+    }
+  ],
+  "intrinsicLimits": [
+    {
+      "category": "hallucination",
+      "claim": "Peu de connaissances fiables sans source : 25,0 % de réponses exactes et 24,2 % d'hallucination sur AA-Omniscience v1.1 à max.",
+      "sourceUrl": "https://artificialanalysis.ai/models/muse-ember-1-1"
+    },
+    {
+      "category": "brownfield",
+      "claim": "29,7 % sur FrontierCode-AA 2.0 à max : moins d'un correctif sur trois est jugé acceptable dans un dépôt existant.",
+      "sourceUrl": "https://artificialanalysis.ai/models/muse-ember-1-1"
+    },
+    {
+      "category": "other",
+      "claim": "Revue de code bruyante : 56,3 % de commentaires justes en mode Balanced sur Kodus, 47,9 % en mode Heavy.",
+      "sourceUrl": "https://codereviewbench.com/model/muse-ember-1.1"
+    },
+    {
+      "category": "other",
+      "claim": "Meta conseille Muse Spark ou Muse Wonder pour le code difficile en un seul essai, les questions de connaissances et le code visuel.",
+      "sourceUrl": "https://dev.meta.ai/docs/choose-a-model"
+    },
+    {
+      "category": "tooling",
+      "claim": "tool_choice n'accepte que auto : none, required et le choix d'une fonction nommée renvoient HTTP 400.",
+      "sourceUrl": "https://dev.meta.ai/docs/tool-calling"
+    },
+    {
+      "category": "tooling",
+      "claim": "Chat Completions ne transmet pas le raisonnement d'un tour à l'autre. Pour un agent, Meta recommande l'API Responses avec reasoning.encrypted_content.",
+      "sourceUrl": "https://dev.meta.ai/docs/reasoning"
+    },
+    {
+      "category": "context",
+      "claim": "L'API ne tronque pas l'historique : une requête trop longue renvoie HTTP 400, il faut compacter soi-même.",
+      "sourceUrl": "https://dev.meta.ai/docs/protocols/responses"
+    }
+  ],
+  "pricingCliffs": [],
+  "subscriptionConstraints": [
+    {
+      "surface": "subscription",
+      "claim": "Inclus dans les 4 abonnements Muse Code (5, 15, 50 et 200 $ par mois). Everyday Usage donne 10 à 50 prompts par 5 heures, les autres 5, 20 et 80 fois plus.",
+      "sourceUrl": "https://dev.meta.ai/models/muse-ember"
+    },
+    {
+      "surface": "subscription",
+      "claim": "Deux limites s'appliquent, sur 5 heures et sur la semaine. L'abonnement ne sert que dans Muse Code ; toute autre clé API est facturée à l'usage.",
+      "sourceUrl": "https://dev.meta.ai/docs/muse-code/subscriptions"
+    },
+    {
+      "surface": "cli",
+      "claim": "Le mode Contributor est actif par défaut avec un abonnement : Meta peut entraîner ses modèles sur vos prompts, votre code et les réponses. Il se coupe dans /settings ou avec --contributor-mode off.",
+      "sourceUrl": "https://dev.meta.ai/docs/muse-code/subscriptions"
+    },
+    {
+      "surface": "cli",
+      "claim": "Muse Code applique max par défaut aux modèles qui l'acceptent, si vous n'avez pas choisi d'effort.",
+      "sourceUrl": "https://dev.meta.ai/docs/muse-code/changelog"
+    },
+    {
+      "surface": "api",
+      "claim": "3 000 requêtes et 4 millions de tokens par minute et par équipe. Mode Standard seulement : vos contenus ne servent pas à entraîner les modèles.",
+      "sourceUrl": "https://dev.meta.ai/docs/pricing-rate-limits"
+    },
+    {
+      "surface": "api",
+      "claim": "La rétention zéro (ZDR) couvre Ember 1.1, mais Meta l'active seulement après examen de la demande.",
+      "sourceUrl": "https://dev.meta.ai/help/policies-and-privacy/zero-data-retention"
+    },
+    {
+      "surface": "api",
+      "claim": "Sur Google Cloud, le modèle est encore en préversion (Preview).",
+      "sourceUrl": "https://docs.cloud.google.com/gemini/platform/models/partner-models/meta/muse-ember-1-1"
+    },
+    {
+      "surface": "api",
+      "claim": "Claude Code peut l'utiliser par l'API Messages de Meta, en sous-agent ou à la place de Haiku. Tous les alias doivent alors pointer vers des modèles Meta.",
+      "sourceUrl": "https://dev.meta.ai/docs/coding-agents"
+    },
+    {
+      "surface": "api",
+      "claim": "OpenCode le propose à l'usage au tarif de Meta, sans entraînement, avec 30 jours de conservation des données.",
+      "sourceUrl": "https://opencode.ai/docs/console/models/"
+    }
+  ],
+  "harnessBugs": [
+    {
+      "id": "muse-code-sdk-169",
+      "repo": "meta-models/muse-code-sdk",
+      "issueNumber": 169,
+      "url": "https://github.com/meta-models/muse-code-sdk/issues/169",
+      "harness": "muse-code",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Sous macOS, `muse acp` (Muse Code 1.5.1, modèle muse-ember-1.1) s'arrête parfois en plein tour avec « write to the editor failed: Resource temporarily unavailable (os error 35) » et ferme la connexion ACP. Plus de 13 cas signalés depuis fin novembre.",
+      "workaround": "Aucun contournement documenté dans l'issue.",
+      "lastCheckedAt": "2027-01-02"
+    },
+    {
+      "id": "muse-code-sdk-157",
+      "repo": "meta-models/muse-code-sdk",
+      "issueNumber": 157,
+      "url": "https://github.com/meta-models/muse-code-sdk/issues/157",
+      "harness": "muse-code",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Un seul outil MCP dont le schéma contient un $ref récursif fait échouer chaque tour en HTTP 400 « Recursive JSON schemas are not currently supported », quand 128 outils ou moins sont chargés. Signalé avec muse-wonder-full-1.0 ; le même rejet est signalé avec Ember 1.1 dans OpenBot (openbot#26812).",
+      "workaround": "Retirer le serveur MCP au schéma récursif : l'issue ne propose que des correctifs côté Muse Code.",
+      "lastCheckedAt": "2027-01-02"
+    },
+    {
+      "id": "muse-code-sdk-146",
+      "repo": "meta-models/muse-code-sdk",
+      "issueNumber": 146,
+      "url": "https://github.com/meta-models/muse-code-sdk/issues/146",
+      "harness": "muse-code",
+      "severity": "medium",
+      "status": "open",
+      "symptom": "Depuis Muse Code 1.4.15, des réponses normales en français sont jetées puis réécrites, 2 à 5 fois par question en usage réel (foreign-script-guard). Chaque brouillon consomme le quota. L'issue ne précise pas le modèle.",
+      "workaround": "Revenir à Muse Code 1.4.14 ; aucune réécriture observée avec des prompts en anglais.",
+      "lastCheckedAt": "2027-01-02"
+    },
+    {
+      "id": "opencode-45953",
+      "repo": "anomalyco/opencode",
+      "issueNumber": 45953,
+      "url": "https://github.com/anomalyco/opencode/issues/45953",
+      "harness": "opencode",
+      "severity": "medium",
+      "status": "fixed",
+      "symptom": "Un agent OpenCode qui atteint sa limite `steps` envoyait tool_choice: \"none\" au dernier tour. Ember 1.1 n'accepte que auto : HTTP 400 et tour perdu, confirmé sur opencode-go/muse-ember-1.1 en v2.4.4.",
+      "workaround": "Passer à OpenCode v2.6.3 ou plus récent (correctif #70023).",
+      "lastCheckedAt": "2027-01-02"
+    },
+    {
+      "id": "vscode-354125",
+      "repo": "microsoft/vscode",
+      "issueNumber": 354125,
+      "url": "https://github.com/microsoft/vscode/issues/354125",
+      "harness": "copilot",
+      "severity": "high",
+      "status": "open",
+      "symptom": "Dans Copilot Chat en mode agent (VS Code 1.151.0), une capture d'écran transmise à Ember 1.1 fait échouer le tour en HTTP 400 « did not match any supported type ».",
+      "workaround": "Changer de modèle pour les tours avec image ; les tours en texte seul fonctionnent.",
+      "lastCheckedAt": "2027-01-02"
+    }
+  ],
+  "injectableRule": "ember-1.1 : sous-agent borné, effort max en code (jamais none), tool_choice auto, sources dans le prompt, vérifier par tests",
+  "fieldNotes": [],
+  "sources": [
+    {
+      "title": "Meta — Pricing and rate limits",
+      "url": "https://dev.meta.ai/docs/pricing-rate-limits",
+      "type": "official_doc",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Meta — Muse Ember (fiche technique)",
+      "url": "https://dev.meta.ai/docs/muse-ember",
+      "type": "official_doc",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Meta — page modèle Muse Ember 1.1",
+      "url": "https://dev.meta.ai/models/muse-ember",
+      "type": "official_doc",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Meta — annonce de Muse Ember 1.1",
+      "url": "https://research.meta.ai/blog/muse-ember-1-1",
+      "type": "official_doc",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Meta — Reasoning",
+      "url": "https://dev.meta.ai/docs/reasoning",
+      "type": "official_doc",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Meta — Choose a model",
+      "url": "https://dev.meta.ai/docs/choose-a-model",
+      "type": "official_doc",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Meta — Tool calling",
+      "url": "https://dev.meta.ai/docs/tool-calling",
+      "type": "official_doc",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Meta — Responses API",
+      "url": "https://dev.meta.ai/docs/protocols/responses",
+      "type": "official_doc",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Meta — Use Model API with coding agents",
+      "url": "https://dev.meta.ai/docs/coding-agents",
+      "type": "official_doc",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Meta — Muse Code Subscriptions",
+      "url": "https://dev.meta.ai/docs/muse-code/subscriptions",
+      "type": "official_doc",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Meta — Muse Code Changelog",
+      "url": "https://dev.meta.ai/docs/muse-code/changelog",
+      "type": "official_doc",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Meta — Zero Data Retention",
+      "url": "https://dev.meta.ai/help/policies-and-privacy/zero-data-retention",
+      "type": "official_doc",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Google Cloud — Muse Ember 1.1",
+      "url": "https://docs.cloud.google.com/gemini/platform/models/partner-models/meta/muse-ember-1-1",
+      "type": "official_doc",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Artificial Analysis — Muse Ember 1.1",
+      "url": "https://artificialanalysis.ai/models/muse-ember-1-1",
+      "type": "benchmark",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Artificial Analysis — Coding Agents v2.1",
+      "url": "https://artificialanalysis.ai/agents/coding-agents",
+      "type": "benchmark",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Arena — leaderboard-dataset",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+      "type": "benchmark",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Vals AI — Vibe Code Bench v1.1.1",
+      "url": "https://www.vals.ai/benchmarks/vibe-code-v1-1-1",
+      "type": "benchmark",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Vals AI — Muse Ember 1.1",
+      "url": "https://www.vals.ai/models/meta_muse-ember-1-1",
+      "type": "benchmark",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Kodus — Code Review Bench, Muse Ember 1.1",
+      "url": "https://codereviewbench.com/model/muse-ember-1.1",
+      "type": "benchmark",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "VulcanBench — Muse Ember 1.1 à chaque effort",
+      "url": "https://vulcanbench.com/benchmarks/swe-v4-muse-ember11-v336.html",
+      "type": "benchmark",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "Cursor — CodeBench 4.1",
+      "url": "https://cursor.com/cursorbench",
+      "type": "benchmark",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "OpenCode — modèles et tarifs",
+      "url": "https://opencode.ai/docs/console/models/",
+      "type": "official_doc",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "meta-models/muse-code-sdk#169",
+      "url": "https://github.com/meta-models/muse-code-sdk/issues/169",
+      "type": "github_issue",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "meta-models/muse-code-sdk#157",
+      "url": "https://github.com/meta-models/muse-code-sdk/issues/157",
+      "type": "github_issue",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "meta-models/muse-code-sdk#146",
+      "url": "https://github.com/meta-models/muse-code-sdk/issues/146",
+      "type": "github_issue",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "anomalyco/opencode#45953",
+      "url": "https://github.com/anomalyco/opencode/issues/45953",
+      "type": "github_issue",
+      "accessedAt": "2027-01-02"
+    },
+    {
+      "title": "microsoft/vscode#354125",
+      "url": "https://github.com/microsoft/vscode/issues/354125",
+      "type": "github_issue",
+      "accessedAt": "2027-01-02"
+    }
+  ],
+  "engine": {
+    "shortId": "muse-ember-1-1",
+    "aliases": [
+      "ember",
+      "muse-ember"
+    ],
+    "harness": "muse",
+    "compatibleHarnesses": [
+      "muse",
+      "opencode"
+    ],
+    "defaultEffort": "max",
+    "avoidEfforts": [],
+    "pricingCliffK": null,
+    "status": "recommended",
+    "inReferencePreset": false,
+    "capabilities": {
+      "visualUiDebug": false,
+      "uiGreenfield": false,
+      "massiveContext250kPlus": false,
+      "cveSecurity": false,
+      "lowHallucination": false
+    },
+    "rationale": "Sous-agent très bon marché (0,07 $ / 0,35 $) : 61,3 % sur SWE-Atlas-QnA et 45,9 sur l'AA Coding Agent Index v2.1 pour 0,077 $ par tâche. Utile en exploration et en pré-filtre de PR (F2 43,5 sur Kodus). Trop faible pour diriger, corriger un dépôt complexe ou débloquer une impasse.",
+    "pitfalls": [
+      {
+        "id": "muse-ember-scope",
+        "severity": "medium",
+        "category": "model",
+        "summary": "Modèle d'exécution : faible en pilotage, en correctifs complexes et en connaissances",
+        "impact": "37,4 sur l'AA Intelligence Index, 29,7 % sur FrontierCode-AA 2.0 et 24,2 % d'hallucination à max.",
+        "rule": "Confier des tâches bornées, fournir les sources dans le prompt et vérifier le résultat par des tests."
+      },
+      {
+        "id": "muse-ember-api",
+        "severity": "medium",
+        "category": "api",
+        "summary": "Refuse l'effort none et tout tool_choice autre que auto (HTTP 400)",
+        "impact": "Un outil qui force ces valeurs fait échouer le tour.",
+        "rule": "Laisser tool_choice sur auto, régler l'effort entre minimal et max, et utiliser OpenCode v2.6.3 ou plus récent.",
+        "issueRef": "opencode#45953"
+      },
+      {
+        "id": "muse-ember-mcp-recursive",
+        "severity": "high",
+        "category": "bug",
+        "summary": "Un outil MCP au schéma récursif bloque toute la session Muse Code (HTTP 400)",
+        "impact": "Chaque tour échoue dès le premier message quand 128 outils ou moins sont chargés.",
+        "rule": "Retirer tout serveur MCP au schéma $ref récursif avant d'ouvrir la session.",
+        "issueRef": "muse-code-sdk#157"
+      }
+    ],
+    "uncertainFields": [
+      "Seuil de contexte fiable : aucune mesure par taille",
+      "Aucune mesure sur CWE-bench v2, SWE-bench Multimodal, MacroscopeBench ni Ironbee",
+      "Lecture de code, interface et revue : mesurées à un seul effort"
+    ]
+  }
+}

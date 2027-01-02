@@ -200,15 +200,15 @@
     {
       "id": "muse-ember-1-1",
       "provider": "Meta",
-      "tier": "backlog",
+      "tier": "documented",
       "wave": null,
-      "path": "data/backlog/meta/muse-ember-1-1.json",
-      "status": null,
-      "enrichment": null,
-      "lastVerifiedAt": null,
+      "path": "data/models/meta/muse-ember-1-1.json",
+      "status": "active",
+      "enrichment": "enriched",
+      "lastVerifiedAt": "2027-01-02",
       "lastCheckedAt": "2026-12-28T17:54:24.853Z",
       "openrouterId": "meta/muse-ember-1.1",
-      "note": "Pas encore documenté : données V1 conservées pour la rétrocompatibilité de l’Onglet 1."
+      "note": null
     },
     {
       "id": "kimi-k3.1-pro",
